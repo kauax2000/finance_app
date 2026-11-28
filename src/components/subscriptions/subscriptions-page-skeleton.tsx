@@ -1,62 +1,74 @@
+import { Card } from "@/components/ui/card"
+import { DateTileSkeleton } from "@/components/ui/date-tile"
+import { Item, ItemContent, ItemGroup } from "@/components/ui/item"
+import { PageHeaderSkeleton } from "@/components/ui/page-header"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
-import { TableSkeleton, type TableSkeletonColumn } from "@/components/ui/table"
-import { TablePanel, TablePanelToolbar } from "@/components/ui/data-table"
 
+/**
+ * A barra da tela: a busca e, no desktop, as abas de tipo à esquerda e o
+ * "Ordenar" (terciário: só o texto) à direita; no telefone, a busca e o "Nova
+ * assinatura" (que no desktop mora no cabeçalho).
+ */
 function ToolbarSkeleton() {
     return (
-        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3">
-            <div className="flex min-w-0 flex-row items-center gap-2 md:contents">
-                <Skeleton shape="control" className="min-w-0 flex-1 md:w-55 md:flex-none" />
-                <Skeleton shape="control" className="aspect-square md:hidden" />
-            </div>
-            <div className="hidden min-w-0 shrink-0 md:flex md:flex-wrap md:items-center md:justify-end md:gap-2">
-                <Skeleton shape="control" className="w-32" />
-                <Skeleton shape="control" className="w-41" />
-            </div>
+        <div className="flex items-center gap-2">
+            <Skeleton shape="control" className="min-w-0 flex-1 md:w-55 md:flex-none" />
+            <Skeleton shape="control" className="hidden w-64 md:block" />
+            <Skeleton shape="text" className="ms-auto hidden w-16 md:block md:me-3" />
+            <Skeleton shape="control" className="w-41 md:hidden" />
         </div>
     )
 }
 
-/**
- * As colunas reais do `DataTable` de assinaturas, na mesma ordem: a caixa, o
- * nome, o valor, a periodicidade, a próxima cobrança, a categoria, o status e
- * as ações. A altura da linha vem do degrau que o `TablePanel` publica.
- */
-const COLUNAS: TableSkeletonColumn[] = [
-    { selection: true },
-    { label: "Assinatura", caption: true },
-    { label: "Valor", numeric: true },
-    { label: "Periodicidade" },
-    { label: "Próxima" },
-    { label: "Categoria" },
-    { label: "Status" },
-    { label: "Ações", actions: true },
-]
+/** Larguras que variam por linha, para a coluna não ler como uma régua. */
+const NOMES = ["w-28", "w-36", "w-24"]
 
-const DEFAULT_ROW_COUNT = 6
+/** Dois grupos, como os "Próximos 7 dias" e "Próximos 30 dias" de um mês comum. */
+const GRUPOS = [3, 2]
 
-export function SubscriptionsPageSkeleton({
-    rowCount = DEFAULT_ROW_COUNT,
-}: {
-    rowCount?: number
-}) {
+/** A linha da agenda: a folhinha, o ladrilho (só no desktop), nome sobre legenda e o valor sobre a distância. */
+function LinhaSkeleton({ i }: { i: number }) {
     return (
-        <SkeletonGroup className="flex flex-col gap-4" label="Carregando assinaturas…" delay>
-            <ToolbarSkeleton />
-            {/* A barra da tabela: a busca (`sm`) e, à direita, Exportar e Exibir (terciários: só o texto). */}
-            <TablePanel
-                toolbar={
-                    <TablePanelToolbar className="max-md:hidden">
-                        <Skeleton shape="control" size="sm" className="w-56" />
-                        <div className="ms-auto flex items-center gap-6 pe-3">
-                            <Skeleton shape="text" className="w-16" />
-                            <Skeleton shape="text" className="w-12" />
+        <Item variant="flush" size="md">
+            <DateTileSkeleton group={false} />
+            <Skeleton shape="tile" size="lg" className="hidden shrink-0 md:block" />
+            <ItemContent className="gap-1.5">
+                <Skeleton shape="text" className={NOMES[i % NOMES.length]} />
+                <Skeleton shape="text" size="xs" className="w-32" />
+            </ItemContent>
+            <ItemContent className="items-end gap-1.5">
+                <Skeleton shape="text" className="w-16" />
+                <Skeleton shape="text" size="xs" className="w-12" />
+            </ItemContent>
+        </Item>
+    )
+}
+
+export function SubscriptionsPageSkeleton() {
+    return (
+        <SkeletonGroup className="flex min-w-0 flex-col gap-4" label="Carregando assinaturas…" delay>
+            {/* O ⋯ e o "Nova assinatura"; no telefone a subpágina não tem cabeçalho. */}
+            <PageHeaderSkeleton description={false} actions={["icon", "md"]} className="max-md:hidden" />
+            <div className="flex flex-col gap-(--space-block)">
+                <ToolbarSkeleton />
+                <div className="flex flex-col gap-6">
+                    {GRUPOS.map((linhas, g) => (
+                        <div key={g} className="flex flex-col gap-2">
+                            <div className="flex items-center justify-between gap-4">
+                                <Skeleton shape="text" className="w-32" />
+                                <Skeleton shape="text" className="w-16" />
+                            </div>
+                            <Card padding="none" className="overflow-hidden">
+                                <ItemGroup variant="divided">
+                                    {Array.from({ length: linhas }, (_, i) => (
+                                        <LinhaSkeleton key={i} i={i + g} />
+                                    ))}
+                                </ItemGroup>
+                            </Card>
                         </div>
-                    </TablePanelToolbar>
-                }
-            >
-                <TableSkeleton columns={COLUNAS} rows={rowCount} group={false} />
-            </TablePanel>
+                    ))}
+                </div>
+            </div>
         </SkeletonGroup>
     )
 }

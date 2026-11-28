@@ -283,10 +283,9 @@ describe("o DataTable", () => {
 })
 
 describe("as telas", () => {
-  it("transações e assinaturas são DataTable, sem a barra de seleção nem as classes à mão", () => {
+  it("transações é DataTable, sem a barra de seleção nem as classes à mão", () => {
     const telas = [
       "src/components/transactions/transactions-table.tsx",
-      "src/app/(app)/subscriptions/page-client.tsx",
     ]
     for (const tela of telas) {
       const codigo = lerFonte(tela)
@@ -304,7 +303,6 @@ describe("as telas", () => {
   it("as folhas e os esqueletos não reescrevem a densidade nem a linha atual", () => {
     for (const arquivo of [
       "src/components/transactions/installment-purchase-section.tsx",
-      "src/components/subscriptions/subscription-detail-sheet.tsx",
     ]) {
       const codigo = lerFonte(arquivo)
       expect(codigo, arquivo).not.toContain("px-2 py-1.5")
@@ -317,7 +315,6 @@ describe("as telas", () => {
     expect(transacoes).toContain("<TableGroupRow")
     expect(transacoes).not.toContain('className="bg-muted/50"')
     for (const arquivo of [
-      "src/components/subscriptions/subscriptions-page-skeleton.tsx",
       "src/components/credit-cards/credit-card-detail-skeleton.tsx",
     ]) {
       const codigo = lerFonte(arquivo)

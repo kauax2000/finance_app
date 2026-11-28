@@ -159,7 +159,8 @@ export function SubscriptionsToolbar({
                             </DropdownMenuRadioGroup>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button type="button" variant="secondary" onClick={onNewSubscription}>
+                    {/* No desktop "Nova assinatura" mora no cabeçalho da página. */}
+                    <Button type="button" variant="secondary" className="md:hidden" onClick={onNewSubscription}>
                         <PlusIcon aria-hidden />
                         Nova assinatura
                     </Button>
