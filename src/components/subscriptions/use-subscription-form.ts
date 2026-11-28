@@ -176,7 +176,6 @@ export function useSubscriptionForm({
     const formTitle = editingSubscription
         ? "Editar assinatura"
         : "Nova assinatura"
-    const formDescription: string | undefined = undefined
 
     // O "Salvando…" sai do verbo, no `FormSubmit`.
     const submitLabel = "Salvar"
@@ -213,7 +212,6 @@ export function useSubscriptionForm({
         handleSubmit,
         fieldsProps,
         formTitle,
-        formDescription,
         submitLabel,
         showFooter: true,
         submitDisabled: saving,

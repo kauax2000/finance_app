@@ -1687,8 +1687,8 @@ flowchart TD
       <figure>
         <div class="diagram"><pre class="mermaid">%%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"#121917","primaryColor":"#18211f","primaryTextColor":"#e8efec","primaryBorderColor":"#3b4a45","lineColor":"#6c7a75","textColor":"#c9d4d0","edgeLabelBackground":"#121917","fontFamily":"Inter, system-ui, sans-serif","fontSize":"14px"},"flowchart":{"useMaxWidth":true,"curve":"basis","padding":12}}}%%
 flowchart TD
-    subs["/subscriptions?tipo&amp;ordem&amp;sub&amp;new=1"] --&gt;|"new presente"| form(["Formulário: nome, tipo (Despesa · Receita), valor, periodicidade, próxima cobrança, forma, cartão, categoria, observações"])
-    form --&gt;|"Receita"| incomeSub(["Categorias de receita; sem cartão; dica da receita recorrente no campo"]) --&gt; form
+    subs["/subscriptions?tipo&amp;ordem&amp;sub&amp;new=1"] --&gt;|"new presente"| form(["Formulário: nome, tipo (Despesa · Receita), valor, repete, próxima cobrança, categoria, como é cobrada, cartão, observação"])
+    form --&gt;|"Receita"| incomeSub(["Categorias de receita; sem cartão; ajuda da receita sob a data"]) --&gt; form
     subs --&gt; list(["Lista por próxima cobrança: Próximos 7 dias, Próximos 30 dias, Mais tarde, Pausadas; marcador Receita"])
     list -.-&gt;|"tipo, ordem e linha aberta"| url["URL: tipo, ordem, sub"]
     list --&gt;|"Nova assinatura"| form

@@ -5,7 +5,6 @@ import {
   DialogBody,
   DialogClose,
   DialogCloseButton,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogHeaderRow,
@@ -31,7 +30,6 @@ export type SubscriptionFormSurfaceProps = {
     handleSubmit: (e: React.FormEvent) => void | Promise<void>
     fieldsProps: SubscriptionFormFieldsProps
     formTitle: string
-    formDescription?: string
     showFooter: boolean
     submitDisabled: boolean
     submitLabel: string
@@ -46,7 +44,6 @@ export function SubscriptionFormSurface({
     handleSubmit,
     fieldsProps,
     formTitle,
-    formDescription,
     showFooter,
     submitDisabled,
     submitLabel,
@@ -83,7 +80,6 @@ export function SubscriptionFormSurface({
                 <DialogHeader className={headerClassName}>
                     <DialogHeaderRow endAdornment={<DialogCloseButton placement="inline" disabled={saving} />}>
                         <DialogTitle>{formTitle}</DialogTitle>
-                        <DialogDescription>{formDescription}</DialogDescription>
                     </DialogHeaderRow>
                     {segmento}
                 </DialogHeader>
@@ -114,9 +110,6 @@ export function SubscriptionFormSurface({
         >
             <DialogHeader className={headerClassName}>
                 <DialogTitle>{formTitle}</DialogTitle>
-                {formDescription ? (
-                    <DialogDescription>{formDescription}</DialogDescription>
-                ) : null}
                 {segmento}
             </DialogHeader>
             <DialogBody className={scrollClassName}>

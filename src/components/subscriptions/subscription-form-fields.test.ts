@@ -88,6 +88,15 @@ describe("SubscriptionFormFields", () => {
     expect(html).toContain("Cadastre como conta a pagar</span></a>.")
   })
 
+  it("a observação abre pelo texto, não só no primeiro render", () => {
+    const src = semComentarios(
+      lerFonte("src/components/subscriptions/subscription-form-fields.tsx")
+    )
+    expect(src).not.toContain("defaultOpen")
+    expect(src).toContain('open={obsAberta || notes.trim() !== ""}')
+    expect(render({ notes: "" })).not.toMatch(/collapsible-row"[^>]*data-state="open"/)
+  })
+
   it("crédito sem cartão oferece cadastrar", () => {
     expect(render({ paymentMethod: "credit_card" })).toContain("Cadastrar cartão")
   })

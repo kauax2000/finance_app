@@ -45,7 +45,6 @@ export function SubscriptionFormDialog({
         handleSubmit,
         fieldsProps,
         formTitle,
-        formDescription,
         showFooter,
         submitDisabled,
         submitLabel,
@@ -79,7 +78,6 @@ export function SubscriptionFormDialog({
                     handleSubmit={handleSubmit}
                     fieldsProps={fieldsProps}
                     formTitle={formTitle}
-                    formDescription={formDescription}
                     showFooter={showFooter}
                     submitDisabled={submitDisabled}
                     submitLabel={submitLabel}

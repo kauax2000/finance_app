@@ -1188,8 +1188,8 @@ flowchart TD
 ```mermaid
 %%{init: {"theme": "dark"}}%%
 flowchart TD
-    subs["/subscriptions?tipo&ordem&sub&new=1"] -->|"new presente"| form(["Formulário: nome, tipo (Despesa · Receita), valor, periodicidade, próxima cobrança, forma, cartão, categoria, observações"])
-    form -->|"Receita"| incomeSub(["Categorias de receita; sem cartão; dica da receita recorrente no campo"]) --> form
+    subs["/subscriptions?tipo&ordem&sub&new=1"] -->|"new presente"| form(["Formulário: nome, tipo (Despesa · Receita), valor, repete, próxima cobrança, categoria, como é cobrada, cartão, observação"])
+    form -->|"Receita"| incomeSub(["Categorias de receita; sem cartão; ajuda da receita sob a data"]) --> form
     subs --> list(["Lista por próxima cobrança: Próximos 7 dias, Próximos 30 dias, Mais tarde, Pausadas; marcador Receita"])
     list -.->|"tipo, ordem e linha aberta"| url["URL: tipo, ordem, sub"]
     list -->|"Nova assinatura"| form

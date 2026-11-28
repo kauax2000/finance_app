@@ -34,6 +34,7 @@ import {
     FormPickerPopoverTrigger,
     FormRadioGroup,
 } from "@/components/ui/form"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { Popover } from "@/components/ui/popover"
 import { CreditCardBrandChip } from "@/components/credit-cards/credit-card-brand-chip"
 import { CreditCardRows } from "@/components/transactions/transaction-form-fields"
@@ -107,18 +108,14 @@ export function SubscriptionFormFields({
     setPaymentCreditCardId,
     kind,
 }: SubscriptionFormFieldsProps) {
+    const isMobile = useIsMobile()
     const [cardOpen, setCardOpen] = useState(false)
-    const cardSelectOptions = useMemo(() => {
-        const active = creditCards.filter((c) => c.is_active)
-        if (!paymentCreditCardId) return active
-        const sel = creditCards.find((c) => c.id === paymentCreditCardId)
-        if (sel && !sel.is_active) {
-            return [sel, ...active.filter((c) => c.id !== sel.id)]
-        }
-        return active
-    }, [creditCards, paymentCreditCardId])
+    const [obsAberta, setObsAberta] = useState(false)
+    const activeCards = useMemo(
+        () => creditCards.filter((c) => c.is_active),
+        [creditCards]
+    )
     const selectedCard = creditCards.find((c) => c.id === paymentCreditCardId)
-    const categoryLabel = "Categoria"
 
     return (
         <div className="space-y-3 pb-1">
@@ -179,7 +176,7 @@ export function SubscriptionFormFields({
                 rótulo aponta para ele explicitamente. */}
             <Field size="sm">
                 <FieldLabel htmlFor="subscription-category-picker" optional>
-                    {categoryLabel}
+                    Categoria
                 </FieldLabel>
                 <SubscriptionCategoryPicker
                     value={categoryId}
@@ -191,7 +188,7 @@ export function SubscriptionFormFields({
                     )}
                     categoriesHref={categoriesHref}
                     disabled={saving}
-                    label={categoryLabel}
+                    label="Categoria"
                 />
             </Field>
             {/* Um toque escolhe e outro na escolhida desmarca: a forma é opcional. */}
@@ -217,12 +214,12 @@ export function SubscriptionFormFields({
                 <Field size="sm">
                     {/* Sem cartões não há controle: o `for` apontava para nada, e
                         aqui vira título. */}
-                    {cardSelectOptions.length === 0 ? (
+                    {activeCards.length === 0 ? (
                         <FieldTitle>Cartão</FieldTitle>
                     ) : (
                         <FieldLabel htmlFor="sub-form-card">Cartão</FieldLabel>
                     )}
-                    {cardSelectOptions.length === 0 ? (
+                    {activeCards.length === 0 ? (
                         <EmptyState size="sm" layout="inline">
                             <EmptyStateIcon>
                                 <CreditCardIcon aria-hidden />
@@ -237,7 +234,7 @@ export function SubscriptionFormFields({
                             </EmptyStateActions>
                         </EmptyState>
                     ) : (
-                        <Popover open={cardOpen} onOpenChange={setCardOpen}>
+                        <Popover modal={isMobile} open={cardOpen} onOpenChange={setCardOpen}>
                             <FormPickerPopoverTrigger id="sub-form-card" disabled={saving}>
                                 {selectedCard ? (
                                     <span className="flex min-w-0 items-center gap-2">
@@ -259,7 +256,7 @@ export function SubscriptionFormFields({
                             <FormPickerPopoverContent>
                                 <FormPickerPopoverList>
                                     <CreditCardRows
-                                        cards={cardSelectOptions}
+                                        cards={activeCards}
                                         value={paymentCreditCardId}
                                         onPick={(id) => {
                                             setPaymentCreditCardId(id)
@@ -281,7 +278,10 @@ export function SubscriptionFormFields({
                     )}
                 </Field>
             ) : null}
-            <Collapsible defaultOpen={notes.trim() !== ""}>
+            <Collapsible
+                open={obsAberta || notes.trim() !== ""}
+                onOpenChange={setObsAberta}
+            >
                 <CollapsibleRow underline={false}>Adicionar observação</CollapsibleRow>
                 <CollapsibleContent className="pt-1">
                     <FormInput
