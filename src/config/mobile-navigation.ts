@@ -367,7 +367,7 @@ export function mobileHeaderFilterFor(pathname: string): MobileHeaderFilterIcon 
     ) {
         return "month"
     }
-    if (pathname === ROUTES.TRANSACTIONS || pathname === ROUTES.BILLS) return "filter"
+    if (pathname === ROUTES.TRANSACTIONS || pathname === ROUTES.BILLS || pathname === ROUTES.SUBSCRIPTIONS) return "filter"
     return null
 }
 

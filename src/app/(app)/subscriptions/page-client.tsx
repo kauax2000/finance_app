@@ -59,11 +59,8 @@ import { ReceitaRecorrenteMarcador } from "@/components/wireframe/receita-recorr
 import { SubscriptionFormDialog } from "@/components/subscriptions/subscription-form-dialog"
 import { SubscriptionDetailSheet } from "@/components/subscriptions/subscription-detail-sheet"
 import { SubscriptionsPageSkeleton } from "@/components/subscriptions/subscriptions-page-skeleton"
-import {
-    SubscriptionsToolbar,
-    type SubscriptionSortKey,
-    type SubscriptionStatusFilter,
-} from "@/components/subscriptions/subscriptions-toolbar"
+import { SubscriptionsToolbar } from "@/components/subscriptions/subscriptions-toolbar"
+import type { Ordem, TipoFiltro } from "@/lib/subscriptions/agenda"
 import {
     subscriptionBillingIntervalLabel,
     type SubscriptionFormPayload,
@@ -238,8 +235,11 @@ export default function SubscriptionsPageClient() {
 
     const didConsumeNewQuery = useRef(false)
 
+    // shortcut: estado local provisório até a Task 6 reescrever a tela (tipo e ordem ainda não filtram).
     const [statusFilter, setStatusFilter] =
-        useState<SubscriptionStatusFilter>("all")
+        useState<"all" | "active" | "inactive">("all")
+    const [tipo, setTipo] = useState<TipoFiltro>("todas")
+    const [ordem, setOrdem] = useState<Ordem>("proxima")
     const [sorting, setSorting] = useState<SortingState>(ORDEM_PADRAO)
     const [search, setSearch] = useState("")
     const [pagination, setPagination] =
@@ -561,18 +561,17 @@ export default function SubscriptionsPageClient() {
         // A barra e a lista são blocos diferentes: `--space-block`, como em Categorias e Transações.
         <div className="space-y-(--space-block)">
             <SubscriptionsToolbar
-                statusFilter={statusFilter}
-                onStatusFilterChange={(v) => {
-                    setStatusFilter(v)
+                q={search}
+                onQChange={(v) => {
+                    setSearch(v)
                     setRowSelection({})
                 }}
-                sortKey={
-                    (sorting[0]?.id as SubscriptionSortKey | undefined) ?? "name"
-                }
-                sortDir={sorting[0]?.desc ? "desc" : "asc"}
-                onSortChange={(k, d) => setSorting([{ id: k, desc: d === "desc" }])}
-                onResetFilters={resetFilters}
+                tipo={tipo}
+                onTipoChange={setTipo}
+                ordem={ordem}
+                onOrdemChange={setOrdem}
                 onNewSubscription={openCreate}
+                disabled={rows.length === 0}
             />
 
             <SubscriptionFormDialog
@@ -644,7 +643,7 @@ export default function SubscriptionsPageClient() {
                                 | undefined) ?? []
                         setStatusFilter(
                             valores.length === 1
-                                ? (valores[0] as SubscriptionStatusFilter)
+                                ? (valores[0] as "all" | "active" | "inactive")
                                 : "all"
                         )
                         setRowSelection({})

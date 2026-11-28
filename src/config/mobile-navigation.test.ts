@@ -92,6 +92,7 @@ describe("o filtro do cabeçalho pela rota", () => {
         expect(mobileHeaderFilterFor(`${ROUTES.DASHBOARD_CATEGORIES}/new`)).toBeNull()
         expect(mobileHeaderFilterFor(ROUTES.TRANSACTIONS)).toBe("filter")
         expect(mobileHeaderFilterFor(ROUTES.BILLS)).toBe("filter")
+        expect(mobileHeaderFilterFor("/subscriptions")).toBe("filter")
         expect(mobileHeaderFilterFor(ROUTES.SETTINGS_PRIVACIDADE)).toBeNull()
     })
 
@@ -104,6 +105,7 @@ describe("o filtro do cabeçalho pela rota", () => {
             const mes = fonte.includes("useMonthInHeader(")
             const lista =
                 fonte.includes("<BillsToolbar") ||
+                fonte.includes("<SubscriptionsToolbar") ||
                 // A barra nova de Transações publica o filtro sempre (`usePageChromeFilter`).
                 fonte.includes("<TransacoesToolbar")
             // Dois filtros numa tela só: o cabeçalho tem um botão.

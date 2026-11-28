@@ -1,122 +1,207 @@
 "use client"
 
-import { Toolbar, ToolbarActions, ToolbarButton } from "@/components/ui/toolbar"
-import { ArrowsUpDownIcon, ChevronDownIcon, PlusIcon } from "@heroicons/react/16/solid"
+import * as React from "react"
+import { ArrowsUpDownIcon, PlusIcon } from "@heroicons/react/16/solid"
+
+import { usePageChromeFilter } from "@/components/layout/page-chrome-provider"
 import { Button } from "@/components/ui/button"
+import {
+    DialogBody,
+    DialogCloseButton,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
 import {
     DropdownMenu,
     DropdownMenuContent,
-    DropdownMenuItem,
+    DropdownMenuHeader,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { FieldLegend, FieldSet } from "@/components/ui/field"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+    Toolbar,
+    ToolbarActions,
+    ToolbarFilters,
+    ToolbarSearch,
+} from "@/components/ui/toolbar"
+import type { Ordem, TipoFiltro } from "@/lib/subscriptions/agenda"
 
-export type SubscriptionStatusFilter = "all" | "active" | "inactive"
-
-export type SubscriptionSortKey = "name" | "amount" | "next_billing_date"
-
-export type SubscriptionSortDir = "asc" | "desc"
-
-const STATUS_TABS: { value: SubscriptionStatusFilter; label: string }[] = [
-    { value: "all", label: "Todas" },
-    { value: "active", label: "Ativas" },
-    { value: "inactive", label: "Inativas" },
+const TIPOS: { value: TipoFiltro; label: string }[] = [
+    { value: "todas", label: "Todas" },
+    { value: "despesa", label: "Despesas" },
+    { value: "receita", label: "Receitas" },
 ]
 
-const SORT_PRESETS = [
-    ["name", "asc"],
-    ["name", "desc"],
-    ["amount", "desc"],
-    ["amount", "asc"],
-    ["next_billing_date", "asc"],
-    ["next_billing_date", "desc"],
-] as const satisfies ReadonlyArray<
-    readonly [SubscriptionSortKey, SubscriptionSortDir]
->
+const ORDENS: { value: Ordem; label: string }[] = [
+    { value: "proxima", label: "Próxima cobrança" },
+    { value: "nome", label: "Nome" },
+    { value: "valor", label: "Valor" },
+]
 
-function sortSummaryLabel(key: SubscriptionSortKey, dir: SubscriptionSortDir): string {
-    if (key === "name") return `Nome (${dir === "asc" ? "A–Z" : "Z–A"})`
-    if (key === "amount")
-        return `Valor (${dir === "asc" ? "menor primeiro" : "maior primeiro"})`
-    return `Próx. cobrança (${dir === "asc" ? "mais antiga" : "mais recente"})`
-}
-
-function SortPresetDropdownItems({
-    onPick,
+function AbasDeTipo({
+    tipo,
+    onTipoChange,
+    disabled,
+    className,
 }: {
-    onPick: (key: SubscriptionSortKey, dir: SubscriptionSortDir) => void
+    tipo: TipoFiltro
+    onTipoChange: (v: TipoFiltro) => void
+    disabled: boolean
+    className?: string
 }) {
-    return SORT_PRESETS.map(([k, d]) => (
-        <DropdownMenuItem key={`${k}-${d}`} onClick={() => onPick(k, d)}>
-            {sortSummaryLabel(k, d)}
-        </DropdownMenuItem>
-    ))
+    return (
+        <Tabs
+            value={tipo}
+            onValueChange={(v) => onTipoChange(v as TipoFiltro)}
+            className={className}
+        >
+            <TabsList aria-label="Tipo">
+                {TIPOS.map((t) => (
+                    <TabsTrigger key={t.value} value={t.value} disabled={disabled}>
+                        {t.label}
+                    </TabsTrigger>
+                ))}
+            </TabsList>
+        </Tabs>
+    )
 }
 
 export function SubscriptionsToolbar({
-    statusFilter,
-    onStatusFilterChange,
-    sortKey: _sortKey,
-    sortDir: _sortDir,
-    onSortChange,
-    onResetFilters: _onResetFilters,
+    q,
+    onQChange,
+    tipo,
+    onTipoChange,
+    ordem,
+    onOrdemChange,
     onNewSubscription,
+    disabled,
 }: {
-    statusFilter: SubscriptionStatusFilter
-    onStatusFilterChange: (v: SubscriptionStatusFilter) => void
-    sortKey: SubscriptionSortKey
-    sortDir: SubscriptionSortDir
-    onSortChange: (key: SubscriptionSortKey, dir: SubscriptionSortDir) => void
-    onResetFilters: () => void
+    q: string
+    onQChange: (v: string) => void
+    tipo: TipoFiltro
+    onTipoChange: (v: TipoFiltro) => void
+    ordem: Ordem
+    onOrdemChange: (v: Ordem) => void
     onNewSubscription: () => void
+    /** Sem assinatura nenhuma: busca, tipo e ordem ficam desligados; "Nova assinatura", não. */
+    disabled: boolean
 }) {
-    return (
-        <Toolbar>
-            <Tabs
-                value={statusFilter}
-                onValueChange={(next) =>
-                    onStatusFilterChange(next as typeof statusFilter)
-                }
-                className="min-w-0 flex-1 md:flex-initial md:shrink-0"
-            >
-                <TabsList aria-label="Status da assinatura" className="w-full md:w-auto">
-                    {STATUS_TABS.map((tab) => (
-                        <TabsTrigger key={tab.value} value={tab.value}>
-                            {tab.label}
-                        </TabsTrigger>
-                    ))}
-                </TabsList>
-            </Tabs>
+    const [folhaAberta, setFolhaAberta] = React.useState(false)
+    const ativo = tipo !== "todas" || ordem !== "proxima"
 
-            {/* Um "Ordenar" só: rotulado a partir de `md`, só o ícone abaixo
-                (era um par `md:hidden` / `hidden md:flex`). "Nova assinatura"
-                continua só a partir de `md`, como antes. */}
-            <ToolbarActions>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <ToolbarButton
-                            type="button"
-                            collapse
-                            icon={<ArrowsUpDownIcon aria-hidden />}
-                            label="Ordenar"
-                        >
-                            <ChevronDownIcon aria-hidden className="opacity-70" />
-                        </ToolbarButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" size="xl">
-                        <SortPresetDropdownItems onPick={onSortChange} />
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                <Button
-                    type="button"
-                    variant="primary"
-                    className="max-md:hidden"
-                    onClick={onNewSubscription}
-                >
-                    <PlusIcon aria-hidden />
-                    Nova assinatura
-                </Button>
-            </ToolbarActions>
-        </Toolbar>
+    // No telefone o tipo e a ordem moram na folha, aberta pelo filtro do cabeçalho.
+    usePageChromeFilter({
+        label: ativo ? "Filtros e ordenação — ativos" : "Filtros e ordenação",
+        active: ativo,
+        disabled,
+        onOpen: () => setFolhaAberta(true),
+    })
+
+    return (
+        <>
+            {/* Presa sob a barra do topo enquanto a lista rola; a placa atravessa
+                a calha da página, como em Contas a pagar. */}
+            <Toolbar
+                sticky
+                className="[--toolbar-bleed:--spacing(4)] md:[--toolbar-bleed:--spacing(6)]"
+            >
+                <ToolbarFilters>
+                    <ToolbarSearch
+                        value={q}
+                        onChange={(e) => onQChange(e.target.value)}
+                        onClear={() => onQChange("")}
+                        placeholder="Buscar assinatura"
+                        aria-label="Buscar assinatura"
+                        disabled={disabled}
+                    />
+                    <AbasDeTipo
+                        tipo={tipo}
+                        onTipoChange={onTipoChange}
+                        disabled={disabled}
+                        className="shrink-0 max-md:hidden"
+                    />
+                </ToolbarFilters>
+
+                <ToolbarActions>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="tertiary"
+                                className="max-md:hidden"
+                                disabled={disabled}
+                            >
+                                <ArrowsUpDownIcon aria-hidden />
+                                Ordenar
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" size="lg">
+                            <DropdownMenuHeader title="Ordenar por" />
+                            <DropdownMenuRadioGroup
+                                value={ordem}
+                                onValueChange={(v) => onOrdemChange(v as Ordem)}
+                            >
+                                {ORDENS.map((o) => (
+                                    <DropdownMenuRadioItem
+                                        key={o.value}
+                                        value={o.value}
+                                        indicator="check"
+                                    >
+                                        {o.label}
+                                    </DropdownMenuRadioItem>
+                                ))}
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button type="button" variant="secondary" onClick={onNewSubscription}>
+                        <PlusIcon aria-hidden />
+                        Nova assinatura
+                    </Button>
+                </ToolbarActions>
+            </Toolbar>
+
+            <Sheet open={folhaAberta} onOpenChange={setFolhaAberta}>
+                <SheetContent side="bottom" variant="flush">
+                    <DialogHeader>
+                        <DialogTitle>Filtros e ordenação</DialogTitle>
+                        <DialogDescription>
+                            O que aparece na lista e em que ordem.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogBody>
+                        <div className="flex flex-col gap-6 pb-2">
+                            <FieldSet>
+                                <FieldLegend>Tipo</FieldLegend>
+                                <AbasDeTipo
+                                    tipo={tipo}
+                                    onTipoChange={onTipoChange}
+                                    disabled={disabled}
+                                />
+                            </FieldSet>
+                            <FieldSet>
+                                <FieldLegend>Ordenar por</FieldLegend>
+                                <RadioGroup
+                                    value={ordem}
+                                    onValueChange={(v) => onOrdemChange(v as Ordem)}
+                                >
+                                    {ORDENS.map((o) => (
+                                        <RadioGroupItem key={o.value} value={o.value}>
+                                            {o.label}
+                                        </RadioGroupItem>
+                                    ))}
+                                </RadioGroup>
+                            </FieldSet>
+                        </div>
+                    </DialogBody>
+                    <DialogCloseButton />
+                </SheetContent>
+            </Sheet>
+        </>
     )
 }
