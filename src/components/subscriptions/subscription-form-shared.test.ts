@@ -179,8 +179,8 @@ describe("buildSubscriptionFormPayload kind", () => {
 })
 
 describe("categoria por tipo", () => {
-    const despesas = [{ id: "d1", name: "Lazer", color: "#000" }]
-    const receitas = [{ id: "r1", name: "Salário", color: "#000" }]
+    const despesas = [{ id: "d1", name: "Lazer", color: "#000", icon: null }]
+    const receitas = [{ id: "r1", name: "Salário", color: "#000", icon: null }]
 
     it("a receita escolhe entre as categorias de receita", () => {
         expect(categoriesForKind("income", despesas, receitas)).toBe(receitas)

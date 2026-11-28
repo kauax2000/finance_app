@@ -111,7 +111,7 @@ export function buildSubscriptionFormPayload(opts: {
     }
 }
 
-export type ExpenseCategoryOption = Pick<Category, "id" | "name" | "color">
+export type ExpenseCategoryOption = Pick<Category, "id" | "name" | "color" | "icon">
 
 /** As categorias que o seletor oferece: a receita escolhe entre as de receita. */
 export function categoriesForKind(

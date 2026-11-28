@@ -12,6 +12,12 @@ import {
     FormPickerPopoverTrigger,
 } from "@/components/ui/form"
 import { Popover } from "@/components/ui/popover"
+import { ColorTile } from "@/components/ui/color-tile"
+import {
+    CategoryIconPreview,
+    normalizeCategoryIcon,
+} from "@/components/categories/category-appearance-fields"
+import { corDaCategoria } from "@/lib/tile-palette"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
     SUBSCRIPTION_SELECT_NONE,
@@ -55,14 +61,9 @@ function CategoryRows({
                             selected={selected}
                             onClick={() => onPick(c.id)}
                         >
-                            <span
-                                className="size-2.5 shrink-0 rounded-full"
-                                style={{
-                                    backgroundColor:
-                                        c.color || "var(--muted-foreground)",
-                                }}
-                                aria-hidden
-                            />
+                            <ColorTile size="xs" color={corDaCategoria(c)} className="shrink-0">
+                                <CategoryIconPreview name={normalizeCategoryIcon(c.icon)} />
+                            </ColorTile>
                             <span className="min-w-0 truncate">{c.name}</span>
                         </FormPickerPopoverItem>
                     </li>
@@ -120,14 +121,9 @@ export function SubscriptionCategoryPicker({
             >
                 {selected ? (
                     <>
-                        <span
-                            className="size-2.5 shrink-0 rounded-full"
-                            style={{
-                                backgroundColor:
-                                    selected.color || "var(--muted-foreground)",
-                            }}
-                            aria-hidden
-                        />
+                        <ColorTile size="xs" color={corDaCategoria(selected)} className="shrink-0">
+                            <CategoryIconPreview name={normalizeCategoryIcon(selected.icon)} />
+                        </ColorTile>
                         <span className="truncate">{selected.name}</span>
                     </>
                 ) : (

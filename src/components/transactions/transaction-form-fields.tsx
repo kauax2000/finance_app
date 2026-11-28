@@ -150,7 +150,7 @@ const SLOT_TONE = {
     older: "destructive",
 } as const
 
-function CreditCardRows({
+export function CreditCardRows({
     cards,
     value,
     onPick,
