@@ -11,7 +11,6 @@ import {
   escreverEstadoDaTela,
   filtrarAssinaturas,
   legendaCurta,
-  legendaDaLinha,
   lerEstadoDaTela,
   mudancaDePreco,
   resumoDoPago,
@@ -77,12 +76,6 @@ describe("textoDaPeriodicidade", () => {
   it("bimestral", () => expect(textoDaPeriodicidade(sub({ billing_interval: "bimonthly", next_billing_date: "2026-12-15" }))).toBe("Bimestral, todo dia 15"))
   it("semanal", () => expect(textoDaPeriodicidade(sub({ billing_interval: "weekly", next_billing_date: "2026-12-02" }))).toBe("Semanal, toda quarta"))
   it("anual", () => expect(textoDaPeriodicidade(sub({ billing_interval: "yearly", next_billing_date: "2027-03-14" }))).toBe("Anual, todo 14 de março"))
-})
-
-describe("legendaDaLinha", () => {
-  it("crédito com cartão", () => expect(legendaDaLinha(sub({ billing_interval: "monthly", payment_method: "credit_card", payment_credit_card_id: "c1" }), [card({ id: "c1", name: "Nubank", last_four: "4321" })])).toBe("Mensal · Nubank •• 4321"))
-  it("pix", () => expect(legendaDaLinha(sub({ billing_interval: "yearly", payment_method: "pix" }), [])).toBe("Anual · PIX"))
-  it("sem forma", () => expect(legendaDaLinha(sub({ billing_interval: "monthly", payment_method: null }), [])).toBe("Mensal"))
 })
 
 describe("filtrarAssinaturas", () => {

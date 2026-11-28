@@ -62,23 +62,13 @@ function cartaoDa(s: Row, cards: CreditCard[]): CreditCard | undefined {
     : undefined
 }
 
-export function legendaDaLinha(s: Row, cards: CreditCard[]): string {
-  const rotulo = subscriptionBillingIntervalLabel(s.billing_interval)
-  const card = cartaoDa(s, cards)
-  if (s.payment_method === "credit_card" && card) {
-    return `${rotulo} · ${card.name} •• ${card.last_four}`
-  }
-  const forma = paymentMethodLabel(s.payment_method)
-  return forma ? `${rotulo} · ${forma}` : rotulo
-}
-
 /** "2 dez": a data da próxima cobrança na linha. */
 export function dataCurta(ymd: string | null): string {
   const d = parseYmdLocal(ymd ?? "")
   return d ? `${d.getDate()} ${formatMonthShortPtBr(d)}` : ""
 }
 
-/** "qua, 2 dez": a data com o dia da semana, para a linha larga. */
+/** "qua, 2 dez": a data com o dia da semana, na linha do telefone. */
 export function dataComDia(ymd: string | null): string {
   const d = parseYmdLocal(ymd ?? "")
   if (!d) return ""

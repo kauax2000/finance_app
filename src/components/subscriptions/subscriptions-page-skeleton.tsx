@@ -27,7 +27,7 @@ const GRUPOS = [3, 2]
 
 /**
  * A linha da agenda: do `md` para cima a data, o ladrilho, o nome e as colunas de
- * periodicidade e distância; no telefone, o ladrilho, nome sobre legenda e o valor
+ * periodicidade (só do `lg`) e distância (osso + recuo somam a coluna: 24 e 36); no telefone, o ladrilho, nome sobre legenda e o valor
  * sobre a data.
  */
 function LinhaSkeleton({ i }: { i: number }) {
@@ -39,8 +39,8 @@ function LinhaSkeleton({ i }: { i: number }) {
                 <Skeleton shape="text" className={NOMES[i % NOMES.length]} />
                 <Skeleton shape="text" size="xs" className="w-32 md:hidden" />
             </ItemContent>
-            <Skeleton shape="text" className="hidden w-14 shrink-0 md:me-10 md:block" />
-            <Skeleton shape="text" className="hidden w-16 shrink-0 md:me-8 md:block" />
+            <Skeleton shape="text" className="hidden w-14 shrink-0 lg:me-10 lg:block" />
+            <Skeleton shape="text" className="hidden w-16 shrink-0 md:me-20 md:block" />
             <ItemContent className="flex-none items-end gap-1.5 md:w-28">
                 <Skeleton shape="text" className="w-16" />
                 <Skeleton shape="text" size="xs" className="w-24 md:hidden" />

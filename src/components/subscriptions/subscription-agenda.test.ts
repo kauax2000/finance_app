@@ -2,6 +2,7 @@ import { createElement as h, isValidElement, type ReactElement, type ReactNode }
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
+import { dataComDia } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { SubscriptionAgenda } from "./subscription-agenda"
 import { SubscriptionRow } from "./subscription-row"
@@ -86,7 +87,11 @@ describe("SubscriptionAgenda", () => {
 
   it("atrasada em destructive", () => {
     const html = agenda([sub({ name: "Netflix", next_billing_date: "2026-11-26" })])
-    expect(html).toMatch(/<[^>]*class="[^"]*text-destructive[^"]*"[^>]*>atrasada há 2 dias</)
+    // A coluna do desktop e a linha do telefone: as duas no vermelho.
+    const spans = [...html.matchAll(/<span class="([^"]*)">atrasada há 2 dias</g)].map((m) => m[1].split(" "))
+    expect(spans).toHaveLength(2)
+    expect(spans.every((c) => c.includes("text-destructive"))).toBe(true)
+    expect(spans.filter((c) => c.includes("md:block"))).toHaveLength(1)
   })
 
   it("receita mostra o selo \"Receita\"", () => {
@@ -156,7 +161,39 @@ describe("SubscriptionRow", () => {
     const classes = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1].split(" "))
     const colunas = (w: string) => classes.filter((c) => c.includes(w) && c.includes("hidden") && c.includes("md:block"))
     expect(colunas("w-14")).toHaveLength(1)
-    expect(colunas("w-24")).toHaveLength(2)
+    expect(colunas("w-36")).toHaveLength(1)
+    // A periodicidade só do `lg`: entre 768 e 1023px, com a barra lateral, o nome não caberia.
+    const periodicidade = classes.filter((c) => c.includes("w-24") && c.includes("hidden"))
+    expect(periodicidade).toHaveLength(1)
+    expect(periodicidade[0]).toContain("lg:block")
+    expect(periodicidade[0]).not.toContain("md:block")
+  })
+
+  it("a distância atrasada cabe na coluna, numa linha só", () => {
+    const html = linha({ next_billing_date: "2026-11-16" })
+    const desktop = [...html.matchAll(/<span class="([^"]*)">atrasada há 12 dias</g)]
+      .map((m) => m[1].split(" "))
+      .find((c) => c.includes("md:block"))
+    expect(desktop).toContain("w-36")
+    expect(desktop).toContain("whitespace-nowrap")
+  })
+
+  it("atrasada no telefone mostra só a distância, sem a data", () => {
+    const html = linha({ next_billing_date: "2026-11-25" })
+    expect(html).toContain("atrasada há 3 dias")
+    expect(html).not.toContain(dataComDia("2026-11-25"))
+    expect(html).toContain('md:hidden"><span class="text-destructive">atrasada há 3 dias</span></span>')
+  })
+
+  it("pausada: esmaecida e sem distância", () => {
+    const html = linha({ is_active: false })
+    expect(html).toContain("data-inactive")
+    expect(html).not.toMatch(/em \d+ dias|amanhã|hoje|atrasada/)
+  })
+
+  it("sem data: não quebra, e a célula da data guarda a largura", () => {
+    const html = linha({ next_billing_date: null, start_date: null as never })
+    expect(html).toMatch(/<span class="[^"]*\bw-14\b[^"]*md:block[^"]*"><\/span>/)
   })
 
   it("legenda curta no telefone", () => {

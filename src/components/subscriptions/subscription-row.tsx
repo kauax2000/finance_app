@@ -21,8 +21,10 @@ const TOM_DA_DISTANCIA = {
 
 /**
  * A linha da agenda (L1c/L1). Do `md` para cima, uma linha em colunas fixas: data
- * curta, ladrilho, nome, periodicidade, distância e valor. No telefone, o ladrilho,
- * nome sobre "periodicidade · forma" e o valor sobre "dia, data · distância". A
+ * curta, ladrilho, nome, periodicidade (só do `lg`, para o nome caber com a barra
+ * lateral aberta), distância e valor. No telefone, o ladrilho, nome sobre
+ * "periodicidade · forma" e o valor sobre "dia, data · distância" (atrasada, só a
+ * distância). A
  * linha inteira é o botão que abre o detalhe. Os outros props (os do
  * `ContextMenuTrigger asChild`) vão ao botão.
  */
@@ -40,6 +42,7 @@ export function SubscriptionRow({
 } & Omit<React.ComponentProps<"button">, "children">) {
   const data = dataDaCobranca(s)
   const distancia = s.is_active ? distanciaDaCobranca(data, hojeYmd) : null
+  const atrasada = distancia?.tom === "atrasada"
   const receita = s.kind === "income"
   const nome = [
     s.name,
@@ -70,10 +73,10 @@ export function SubscriptionRow({
           </ItemTitle>
           <ItemDescription className="truncate md:hidden">{legendaCurta(s, cards)}</ItemDescription>
         </ItemContent>
-        <span className="hidden w-24 shrink-0 text-sm text-muted-foreground md:block">
+        <span className="hidden w-24 shrink-0 text-sm text-muted-foreground lg:block">
           {subscriptionBillingIntervalLabel(s.billing_interval)}
         </span>
-        <span className={cn("hidden w-24 shrink-0 text-sm md:block", distancia && TOM_DA_DISTANCIA[distancia.tom])}>
+        <span className={cn("hidden w-36 shrink-0 whitespace-nowrap text-sm md:block", distancia && TOM_DA_DISTANCIA[distancia.tom])}>
           {distancia?.texto}
         </span>
         <ItemContent className="flex-none items-end text-end md:w-28">
@@ -84,10 +87,11 @@ export function SubscriptionRow({
             className="font-medium"
           />
           <span className="text-xs text-muted-foreground md:hidden">
-            {dataComDia(data)}
+            {/* Atrasada, a distância já diz tudo: a data apertaria o nome. */}
+            {atrasada ? null : dataComDia(data)}
             {distancia?.texto ? (
               <>
-                {" · "}
+                {atrasada ? null : " · "}
                 <span className={TOM_DA_DISTANCIA[distancia.tom]}>{distancia.texto}</span>
               </>
             ) : null}
