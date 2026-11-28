@@ -1,6 +1,6 @@
 "use client"
 
-import { paymentMethodOptions } from "@/lib/payment-methods"
+import { paymentMethodChipOptions } from "@/lib/payment-methods"
 import { CreditCardIcon } from "@heroicons/react/16/solid"
 import {
     EmptyState,
@@ -16,7 +16,7 @@ import {
     FieldLabel,
     FieldTitle,
 } from "@/components/ui/field"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import type {
     CreditCard,
@@ -25,14 +25,18 @@ import type {
     WorkspaceSubscription,
 } from "@/lib/supabase"
 import type { PaymentMethod } from "@/lib/payment-methods"
-import { FormInput } from "@/components/ui/form"
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
+    FormInput,
+    FormPickerPopoverContent,
+    FormPickerPopoverFooter,
+    FormPickerPopoverFooterAction,
+    FormPickerPopoverList,
+    FormPickerPopoverTrigger,
+    FormRadioGroup,
+} from "@/components/ui/form"
+import { Popover } from "@/components/ui/popover"
+import { CreditCardBrandChip } from "@/components/credit-cards/credit-card-brand-chip"
+import { CreditCardRows } from "@/components/transactions/transaction-form-fields"
 import {
     Collapsible,
     CollapsibleContent,
@@ -45,7 +49,6 @@ import { DatePicker } from "@/components/ui/date-picker"
 import { SubscriptionCategoryPicker } from "@/components/subscriptions/subscription-form-pickers"
 import {
     SUBSCRIPTION_BILLING_OPTIONS,
-    SUBSCRIPTION_PAYMENT_NONE,
     categoriesForKind,
     categoryIdForKind,
     type ExpenseCategoryOption,
@@ -81,7 +84,6 @@ export type SubscriptionFormFieldsProps = {
 
 export function SubscriptionFormFields({
     saving,
-    editingSubscription,
     expenseCategories,
     incomeCategories,
     categoriesHref,
@@ -105,6 +107,7 @@ export function SubscriptionFormFields({
     setPaymentCreditCardId,
     kind,
 }: SubscriptionFormFieldsProps) {
+    const [cardOpen, setCardOpen] = useState(false)
     const cardSelectOptions = useMemo(() => {
         const active = creditCards.filter((c) => c.is_active)
         if (!paymentCreditCardId) return active
@@ -114,26 +117,11 @@ export function SubscriptionFormFields({
         }
         return active
     }, [creditCards, paymentCreditCardId])
+    const selectedCard = creditCards.find((c) => c.id === paymentCreditCardId)
+    const categoryLabel = "Categoria"
 
     return (
         <div className="space-y-3 pb-1">
-            {/* Fechada: a diferença só interessa a quem está em dúvida. O link
-                de dentro do diálogo o fecha antes de abrir a outra tela. */}
-            <Collapsible>
-                <CollapsibleRow underline={false}>Conta ou assinatura?</CollapsibleRow>
-                <CollapsibleContent className="space-y-1 pt-1">
-                    <Muted>
-                        Assinatura é cobrada sozinha, e o app lança. Se você paga
-                        por boleto ou Pix, cadastre como conta a pagar.
-                    </Muted>
-                    <Button variant="link" asChild>
-                        <Link href={`${ROUTES.BILLS}?new=1`}>Nova conta a pagar</Link>
-                    </Button>
-                </CollapsibleContent>
-            </Collapsible>
-            {kind === "income" ? (
-                <Muted>Receita recorrente entra sozinha no dia, como o salário.</Muted>
-            ) : null}
             <FormInput
                 id="sub-form-name"
                 fieldSize="sm"
@@ -144,56 +132,33 @@ export function SubscriptionFormFields({
                 className="text-sm"
                 required
             />
-            <div className="grid gap-3 sm:grid-cols-2">
-                <FormInput
-                    money
-                    fieldSize="sm"
-                    label="Valor"
-                    value={amount}
-                    onValueChange={setAmount}
-                    placeholder="0,00"
-                    required
-                />
-                <Field size="sm">
-                    <FieldLabel>Periodicidade</FieldLabel>
-                    <Select
-                        value={billingInterval}
-                        onValueChange={(v) =>
-                            setBillingInterval(v as SubscriptionBillingInterval)
-                        }
-                        disabled={saving}
-                    >
-                        <FieldControl>
-                            <SelectTrigger
-                                id="sub-form-billing"
-                                className="w-full min-w-0"
-                            >
-                                <SelectValue />
-                            </SelectTrigger>
-                        </FieldControl>
-                        <SelectContent
-                            align="start"
-                            sideOffset={6}
-                        >
-                            {SUBSCRIPTION_BILLING_OPTIONS.map((o) => (
-                                <SelectItem
-                                    key={o.value}
-                                    value={o.value}
-                                >
-                                    {o.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </Field>
-            </div>
-            {/* A ajuda fica entre o rótulo e o controle, como antes; como
-                `FieldDescription` ela passa a entrar no `aria-describedby`. */}
+            <FormInput
+                money
+                fieldSize="sm"
+                label="Valor"
+                value={amount}
+                onValueChange={setAmount}
+                placeholder="0,00"
+                required
+            />
+            <FormRadioGroup
+                fieldSize="sm"
+                label="Repete"
+                variant="chip"
+                value={billingInterval}
+                onValueChange={(v) =>
+                    setBillingInterval(v as SubscriptionBillingInterval)
+                }
+                options={SUBSCRIPTION_BILLING_OPTIONS}
+                disabled={saving}
+                className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-4 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
+            />
             <Field size="sm">
-                <FieldLabel>Data da próxima cobrança</FieldLabel>
+                <FieldLabel>Próxima cobrança</FieldLabel>
                 <FieldDescription>
-                    Usamos esta data como referência do ciclo (cartão, débito,
-                    etc.). Ela é salva como início e próxima cobrança.
+                    {kind === "income"
+                        ? "Entra sozinha neste dia, como o salário."
+                        : "A cobrança entra sozinha neste dia, e repete a partir dele."}
                 </FieldDescription>
                 <FieldControl>
                     <DatePicker
@@ -210,74 +175,52 @@ export function SubscriptionFormFields({
                     />
                 </FieldControl>
             </Field>
+            {/* O seletor não repassa `id`: o gatilho dele tem o seu, fixo, e o
+                rótulo aponta para ele explicitamente. */}
             <Field size="sm">
-                <FieldLabel optional>Forma de cobrança</FieldLabel>
-                <FieldDescription>
-                    Define como o lançamento automático será registrado (útil para
-                    crédito e fatura). Débito automático costuma ser débito em
-                    conta.
-                </FieldDescription>
-                <Select
-                    value={
-                        paymentMethod === null
-                            ? SUBSCRIPTION_PAYMENT_NONE
-                            : paymentMethod
-                    }
-                    onValueChange={(v) => {
-                        const next: PaymentMethod | null =
-                            v === SUBSCRIPTION_PAYMENT_NONE
-                                ? null
-                                : (v as PaymentMethod)
-                        setPaymentMethod(next)
-                        if (next !== "credit_card") {
-                            setPaymentCreditCardId("")
-                        }
-                    }}
+                <FieldLabel htmlFor="subscription-category-picker" optional>
+                    {categoryLabel}
+                </FieldLabel>
+                <SubscriptionCategoryPicker
+                    value={categoryId}
+                    onChange={setCategoryId}
+                    categories={categoriesForKind(
+                        kind,
+                        expenseCategories,
+                        incomeCategories
+                    )}
+                    categoriesHref={categoriesHref}
                     disabled={saving}
-                >
-                    <FieldControl>
-                        <SelectTrigger
-                            id="sub-form-payment-method"
-                            className="w-full min-w-0"
-                        >
-                            <SelectValue placeholder="Não informado" />
-                        </SelectTrigger>
-                    </FieldControl>
-                    <SelectContent
-                        align="start"
-                        sideOffset={6}
-                    >
-                        <SelectItem
-                            value={SUBSCRIPTION_PAYMENT_NONE}
-                            variant="none"
-                        >
-                            Não informado
-                        </SelectItem>
-                        {paymentMethodOptions()
-                            .filter(
-                                (o) =>
-                                    kind !== "income" ||
-                                    o.value !== "credit_card"
-                            )
-                            .map((o) => (
-                                <SelectItem
-                                    key={o.value}
-                                    value={o.value}
-                                >
-                                    {o.label}
-                                </SelectItem>
-                            ))}
-                    </SelectContent>
-                </Select>
+                    label={categoryLabel}
+                />
             </Field>
+            {/* Um toque escolhe e outro na escolhida desmarca: a forma é opcional. */}
+            <FormRadioGroup
+                fieldSize="sm"
+                label="Como é cobrada"
+                optional
+                variant="chip"
+                deselectable
+                value={paymentMethod ?? ""}
+                onValueChange={(next) => {
+                    const forma = (next || null) as PaymentMethod | null
+                    setPaymentMethod(forma)
+                    if (forma !== "credit_card") setPaymentCreditCardId("")
+                }}
+                options={paymentMethodChipOptions().filter(
+                    (o) => kind !== "income" || o.value !== "credit_card"
+                )}
+                disabled={saving}
+                className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-3 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
+            />
             {paymentMethod === "credit_card" ? (
                 <Field size="sm">
                     {/* Sem cartões não há controle: o `for` apontava para nada, e
                         aqui vira título. */}
                     {cardSelectOptions.length === 0 ? (
-                        <FieldTitle>Cartão de crédito</FieldTitle>
+                        <FieldTitle>Cartão</FieldTitle>
                     ) : (
-                        <FieldLabel>Cartão de crédito</FieldLabel>
+                        <FieldLabel htmlFor="sub-form-card">Cartão</FieldLabel>
                     )}
                     {cardSelectOptions.length === 0 ? (
                         <EmptyState size="sm" layout="inline">
@@ -294,83 +237,74 @@ export function SubscriptionFormFields({
                             </EmptyStateActions>
                         </EmptyState>
                     ) : (
-                        <Select
-                            value={
-                                paymentCreditCardId
-                                    ? paymentCreditCardId
-                                    : "__pick__"
-                            }
-                            onValueChange={(v) =>
-                                setPaymentCreditCardId(
-                                    v === "__pick__" ? "" : v
-                                )
-                            }
-                            disabled={saving}
-                        >
-                            <FieldControl>
-                                <SelectTrigger
-                                    id="sub-form-card"
-                                    className="w-full min-w-0"
-                                >
-                                    <SelectValue placeholder="Selecione o cartão" />
-                                </SelectTrigger>
-                            </FieldControl>
-                            <SelectContent
-                                align="start"
-                                sideOffset={6}
-                            >
-                                <SelectItem
-                                    value="__pick__"
-                                >
-                                    Selecione o cartão
-                                </SelectItem>
-                                {cardSelectOptions.map((c) => (
-                                    <SelectItem
-                                        key={c.id}
-                                        value={c.id}
-                                    >
-                                        {c.name} · •••• {c.last_four}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <Popover open={cardOpen} onOpenChange={setCardOpen}>
+                            <FormPickerPopoverTrigger id="sub-form-card" disabled={saving}>
+                                {selectedCard ? (
+                                    <span className="flex min-w-0 items-center gap-2">
+                                        <CreditCardBrandChip brand={selectedCard.brand} />
+                                        <span className="min-w-0 truncate">
+                                            {selectedCard.name}
+                                            <span className="nums text-muted-foreground">
+                                                {" "}
+                                                •••• {selectedCard.last_four}
+                                            </span>
+                                        </span>
+                                    </span>
+                                ) : (
+                                    <span className="min-w-0 truncate text-muted-foreground">
+                                        Selecione o cartão
+                                    </span>
+                                )}
+                            </FormPickerPopoverTrigger>
+                            <FormPickerPopoverContent>
+                                <FormPickerPopoverList>
+                                    <CreditCardRows
+                                        cards={cardSelectOptions}
+                                        value={paymentCreditCardId}
+                                        onPick={(id) => {
+                                            setPaymentCreditCardId(id)
+                                            setCardOpen(false)
+                                        }}
+                                        purchaseIso={null}
+                                        embedInScrollContainer
+                                    />
+                                </FormPickerPopoverList>
+                                <FormPickerPopoverFooter>
+                                    <FormPickerPopoverFooterAction className="text-xs">
+                                        <Link href={creditCardsHref}>
+                                            Cadastrar cartão
+                                        </Link>
+                                    </FormPickerPopoverFooterAction>
+                                </FormPickerPopoverFooter>
+                            </FormPickerPopoverContent>
+                        </Popover>
                     )}
                 </Field>
             ) : null}
-            {/* O seletor não repassa `id`: o gatilho dele tem o seu, fixo, e o
-                rótulo aponta para ele explicitamente. */}
-            <Field size="sm">
-                <FieldLabel htmlFor="subscription-category-picker" optional>
-                    {kind === "income"
-                        ? "Categoria de receita"
-                        : "Categoria de despesa"}
-                </FieldLabel>
-                <SubscriptionCategoryPicker
-                    value={categoryId}
-                    onChange={setCategoryId}
-                    categories={categoriesForKind(
-                        kind,
-                        expenseCategories,
-                        incomeCategories
-                    )}
-                    categoriesHref={categoriesHref}
-                    disabled={saving}
-                    label={
-                        kind === "income"
-                            ? "Categoria de receita"
-                            : "Categoria de despesa"
-                    }
-                />
-            </Field>
-            <FormInput
-                id="sub-form-notes"
-                fieldSize="sm"
-                label="Observações"
-                optional
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="text-sm"
-            />
+            <Collapsible defaultOpen={notes.trim() !== ""}>
+                <CollapsibleRow underline={false}>Adicionar observação</CollapsibleRow>
+                <CollapsibleContent className="pt-1">
+                    <FormInput
+                        id="sub-form-notes"
+                        fieldSize="sm"
+                        label="Observações"
+                        optional
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="text-sm"
+                    />
+                </CollapsibleContent>
+            </Collapsible>
+            {/* O link de dentro do diálogo o fecha antes de abrir a outra tela. */}
+            <Muted>
+                Paga por boleto ou Pix todo mês?{" "}
+                <Button variant="underline" asChild>
+                    <Link href={`${ROUTES.BILLS}?new=1`}>
+                        Cadastre como conta a pagar
+                    </Link>
+                </Button>
+                .
+            </Muted>
         </div>
     )
 }
