@@ -73,6 +73,7 @@ import {
 } from "@/lib/subscriptions/mutations"
 import { dispatchFinanceSubscriptionsMutated } from "@/lib/workspace-data-events"
 import { formatSubscriptionTxSummary } from "@/lib/subscription-tx-summary"
+import { localYmdFromDate } from "@/lib/transaction-date"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { useSubscriptionsPageBundle } from "@/lib/queries/use-subscriptions-page-bundle"
 
@@ -598,11 +599,8 @@ export default function SubscriptionsPageClient() {
                             setDetailLaunchEdit(false)
                         }
                     }}
-                    txSummaryLine={formatSubscriptionTxSummary(
-                        detailSub.id,
-                        billingStats,
-                        detailSub.next_billing_date ?? detailSub.start_date
-                    )}
+                    cards={creditCards}
+                    hojeYmd={localYmdFromDate(new Date())}
                     expenseCategories={expenseCategories}
                     incomeCategories={incomeCategories}
                     categoriesHref={ROUTES.DASHBOARD_CATEGORIES}

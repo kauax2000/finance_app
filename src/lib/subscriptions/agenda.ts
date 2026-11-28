@@ -8,6 +8,7 @@ import {
   compareYmd,
   daysBetweenYmd,
   formatMonthLongPtBr,
+  formatMonthShortPtBr,
   parseYmdLocal,
 } from "@/lib/transaction-date"
 
@@ -165,6 +166,44 @@ export function resumoDoPago(
     total: centavos(cobrancas.reduce((t, c) => t + c.amount, 0)),
     quantidade: cobrancas.length,
   }
+}
+
+/** "quarta, 2 dez": a próxima cobrança no detalhe. */
+export function textoDaData(ymd: string): string {
+  const d = parseYmdLocal(ymd)
+  if (!d) return ymd
+  const dia = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")
+  return `${dia}, ${d.getDate()} ${formatMonthShortPtBr(d)}`
+}
+
+const SUFIXO: Record<Row["billing_interval"], string> = {
+  monthly: "/mês",
+  bimonthly: "/bimestre",
+  yearly: "/ano",
+  weekly: "/semana",
+}
+
+/** O "/mês" ao lado do valor grande do detalhe. */
+export function sufixoDaPeriodicidade(i: Row["billing_interval"]): string {
+  return SUFIXO[i] ?? ""
+}
+
+/**
+ * O rótulo de cada barra das cobranças: o mês ("nov"); se um mês se repete (a
+ * anual), mês e ano ("dez/24"); se ainda repete (a semanal), dia e mês ("18/11").
+ */
+export function rotulosDasBarras(datas: string[]): string[] {
+  const mes = (ymd: string) => formatMonthShortPtBr(parseYmdLocal(ymd) ?? new Date(NaN))
+  const tentativas = [
+    mes,
+    (ymd: string) => `${mes(ymd)}/${ymd.slice(2, 4)}`,
+    (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`,
+  ]
+  for (const rotulo of tentativas) {
+    const r = datas.map(rotulo)
+    if (new Set(r).size === r.length) return r
+  }
+  return datas
 }
 
 export type EstadoDaTela = { q: string; tipo: TipoFiltro; ordem: Ordem; sub: string | null }

@@ -11,7 +11,10 @@ import {
   lerEstadoDaTela,
   mudancaDePreco,
   resumoDoPago,
+  rotulosDasBarras,
   subValido,
+  sufixoDaPeriodicidade,
+  textoDaData,
   textoDaPeriodicidade,
 } from "./agenda"
 
@@ -189,4 +192,19 @@ describe("estado da tela na URL", () => {
   it("escreve e limpa padrão, mantém new", () => expect(escreverEstadoDaTela(new URLSearchParams("new=1&tipo=receita"), { tipo: "todas", ordem: "nome" }).toString()).toBe("new=1&ordem=nome"))
   it("sub inexistente é null", () => expect(subValido("zzz", [sub({ id: "a" })])).toBeNull())
   it("sub existente passa", () => expect(subValido("a", [sub({ id: "a" })])).toBe("a"))
+})
+
+describe("detalhe", () => {
+  it("textoDaData: dia da semana, dia e mês curto", () => expect(textoDaData("2026-12-02")).toBe("quarta, 2 dez"))
+  it("sufixoDaPeriodicidade", () => {
+    expect(sufixoDaPeriodicidade("monthly")).toBe("/mês")
+    expect(sufixoDaPeriodicidade("bimonthly")).toBe("/bimestre")
+    expect(sufixoDaPeriodicidade("yearly")).toBe("/ano")
+    expect(sufixoDaPeriodicidade("weekly")).toBe("/semana")
+  })
+  it("rotulosDasBarras: mês; com mês repetido, mês/ano; depois dia/mês", () => {
+    expect(rotulosDasBarras(["2026-10-02", "2026-11-02"])).toEqual(["out", "nov"])
+    expect(rotulosDasBarras(["2024-12-02", "2025-12-02"])).toEqual(["dez/24", "dez/25"])
+    expect(rotulosDasBarras(["2026-11-18", "2026-11-25"])).toEqual(["18/11", "25/11"])
+  })
 })
