@@ -298,7 +298,7 @@ export function SubscriptionFormFields({
             {/* O link de dentro do diálogo o fecha antes de abrir a outra tela. */}
             <Muted>
                 Paga por boleto ou Pix todo mês?{" "}
-                <Button variant="underline" asChild>
+                <Button asChild variant="underline" className="h-auto px-0 text-sm">
                     <Link href={`${ROUTES.BILLS}?new=1`}>
                         Cadastre como conta a pagar
                     </Link>

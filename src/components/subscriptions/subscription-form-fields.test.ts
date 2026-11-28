@@ -82,6 +82,12 @@ describe("SubscriptionFormFields", () => {
     expect(inc).not.toContain("Crédito")
   })
 
+  it("o link do fim fica na linha, sem a caixa do botão", () => {
+    const html = render()
+    expect(html).toMatch(/<a [^>]*class="[^"]*\bh-auto\b[^"]*\bpx-0\b[^"]*"[^>]*href="[^"]*new=1"|<a [^>]*href="[^"]*new=1"[^>]*class="[^"]*\bh-auto\b[^"]*\bpx-0\b/)
+    expect(html).toContain("Cadastre como conta a pagar</span></a>.")
+  })
+
   it("crédito sem cartão oferece cadastrar", () => {
     expect(render({ paymentMethod: "credit_card" })).toContain("Cadastrar cartão")
   })
