@@ -2150,7 +2150,10 @@ declaração de `background-color` no trilho).
   `tone="overdue"` pinta **só o mês** em `text-destructive` (no padrão ele fica
   no `muted-foreground`). O nó é um `<time role="img">` com a data por extenso no
   nome ("vence em 10 de dezembro") e o desenho `aria-hidden`; data inválida não
-  desenha nada. `DateTileSkeleton` (`size`, `group`). O card da fatura do detalhe
+  desenha nada. Numa linha `Item interactive` acesa, a superfície
+  vem de `--item-tile-surface` (o `--card`, que o `Item` publica no `hover:` e no
+  `active:`), para a folhinha não sumir no `bg-muted` da linha; o `ItemMedia tile`
+  neutro lê a mesma variável. `DateTileSkeleton` (`size`, `group`). O card da fatura do detalhe
   do lançamento (G8) é quem usa. `date-tile-versions.test.ts`.
 - **`Toast`**: a placa flutuante; o tipo pinta só o poço do ícone; **sem barra
   de tempo**. **Nenhuma tela importa o `toast` do sonner**: use `@/lib/toast`

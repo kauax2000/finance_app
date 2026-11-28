@@ -41,6 +41,11 @@ describe("DateTile", () => {
     expect(FONTE).toContain('lg: "w-16 py-2"')
   })
 
+  it("numa linha interativa acesa a superfície vem do Item (--item-tile-surface), senão é o --muted", () => {
+    const html = renderToStaticMarkup(h(DateTile, { date: "2026-12-10" }))
+    expect(html).toContain("bg-(--item-tile-surface,var(--color-muted))")
+  })
+
   it("o esqueleto anuncia e sai do grupo com group={false}", () => {
     expect(renderToStaticMarkup(h(DateTileSkeleton))).toContain('data-slot="skeleton-group"')
     expect(renderToStaticMarkup(h(DateTileSkeleton, { group: false }))).not.toContain("skeleton-group")

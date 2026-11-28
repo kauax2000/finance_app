@@ -86,6 +86,11 @@ const itemVariants = cva(
           // empilhada apontaria para o mesmo ancestral e não casaria; a saída é
           // a variável.
           "hover:[--item-nudge:--spacing(0.5)] active:[--item-nudge:--spacing(0.5)] hover:[--item-chevron:var(--color-foreground)] active:[--item-chevron:var(--color-foreground)]",
+          // O realce é `bg-muted`, a mesma superfície do ladrilho de dentro (o
+          // `DateTile`, o `ItemMedia tile` neutro): sem a troca ele sumia na
+          // linha. Aceso, o ladrilho vai à superfície do cartão (`--card`),
+          // que nos dois temas fica do outro lado do `--muted`.
+          "hover:[--item-tile-surface:var(--color-card)] active:[--item-tile-surface:var(--color-card)]",
         ].join(" "),
         false: "",
       },
@@ -231,7 +236,7 @@ const itemMediaVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "tile", tint: "soft", tone: "neutral", className: "bg-muted text-muted-foreground" },
+      { variant: "tile", tint: "soft", tone: "neutral", className: "bg-(--item-tile-surface,var(--color-muted)) text-muted-foreground" },
       { variant: "tile", tint: "soft", tone: "success", className: "bg-success-muted text-success-muted-foreground" },
       { variant: "tile", tint: "soft", tone: "info", className: "bg-info-muted text-info-muted-foreground" },
       { variant: "tile", tint: "soft", tone: "warning", className: "bg-warning-muted text-warning-muted-foreground" },

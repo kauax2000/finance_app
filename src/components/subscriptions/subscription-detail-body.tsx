@@ -60,10 +60,14 @@ const TOM_DA_DISTANCIA = {
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
     return (
         <Item variant="flush" size="sm" className="px-4">
-            <ItemContent>
+            {/* O rótulo não encolhe ("Forma de cobrança" lê inteiro); quem quebra a
+                linha é o valor, encostado à direita. */}
+            <ItemContent className="flex-none">
                 <ItemDescription>{rotulo}</ItemDescription>
             </ItemContent>
-            <ItemActions className="min-w-0 text-end text-sm">{children}</ItemActions>
+            <ItemActions className="min-w-0 flex-1 justify-end text-end text-sm wrap-anywhere">
+                {children}
+            </ItemActions>
         </Item>
     )
 }

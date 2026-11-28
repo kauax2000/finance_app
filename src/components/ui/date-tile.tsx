@@ -52,7 +52,7 @@ function DateTile({ date, caption, tone = "default", size = "md", className }: D
       dateTime={localYmdFromDate(d)}
       role="img"
       aria-label={caption ? `${caption} em ${extenso}` : extenso}
-      className={cn("grid shrink-0 justify-items-center rounded-row-lg bg-muted leading-tight", CAIXA[size], className)}
+      className={cn("grid shrink-0 justify-items-center rounded-row-lg bg-(--item-tile-surface,var(--color-muted)) leading-tight transition-colors duration-(--duration-instant)", CAIXA[size], className)}
     >
       <span aria-hidden className={cn("text-2xs font-bold tracking-wider uppercase", MES[tone])}>
         {formatMonthShortPtBr(d)}

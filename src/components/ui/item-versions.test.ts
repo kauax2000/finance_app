@@ -89,7 +89,7 @@ describe("Item · ladrilho, link esticado e rótulo de grupo", () => {
     expect(aviso).toContain("bg-warning-muted")
     expect(aviso).toContain("rounded-full")
     const neutro = renderToStaticMarkup(h(ItemMedia, { variant: "tile" }))
-    expect(neutro).toContain("bg-muted")
+    expect(neutro).toContain("bg-(--item-tile-surface,var(--color-muted))")
     expect(neutro).not.toContain("bg-warning-muted")
     // O tom é do ladrilho: no ícone solto ele não pinta nada.
     expect(renderToStaticMarkup(h(ItemMedia, { variant: "icon", tone: "warning" }))).not.toContain("bg-warning-muted")
@@ -166,6 +166,13 @@ describe("escada do Item", () => {
 
     const desligado = itemVariants({ interactive: false, variant: "plain" })
     expect(desligado).not.toContain("hover:bg-muted")
+  })
+
+  it("6. aceso, o ladrilho de dentro troca de superfície pela variável, e não some no realce", () => {
+    const ligado = itemVariants({ interactive: true, variant: "plain" })
+    expect(ligado).toContain("hover:[--item-tile-surface:var(--color-card)]")
+    expect(ligado).toContain("active:[--item-tile-surface:var(--color-card)]")
+    expect(itemVariants({ interactive: false, variant: "plain" })).not.toContain("--item-tile-surface")
   })
 })
 

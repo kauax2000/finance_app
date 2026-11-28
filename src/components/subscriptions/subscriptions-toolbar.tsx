@@ -27,6 +27,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
     Toolbar,
     ToolbarActions,
+    ToolbarButton,
     ToolbarFilters,
     ToolbarSearch,
 } from "@/components/ui/toolbar"
@@ -160,10 +161,16 @@ export function SubscriptionsToolbar({
                         </DropdownMenuContent>
                     </DropdownMenu>
                     {/* No desktop "Nova assinatura" mora no cabeçalho da página. */}
-                    <Button type="button" variant="secondary" className="md:hidden" onClick={onNewSubscription}>
-                        <PlusIcon aria-hidden />
-                        Nova assinatura
-                    </Button>
+                    {/* No telefone, só o ícone (o rótulo segue como nome): a busca fica com a largura. */}
+                    <ToolbarButton
+                        type="button"
+                        variant="secondary"
+                        collapse
+                        className="md:hidden"
+                        icon={<PlusIcon aria-hidden />}
+                        label="Nova assinatura"
+                        onClick={onNewSubscription}
+                    />
                 </ToolbarActions>
             </Toolbar>
 

@@ -81,6 +81,10 @@ export default function DateTileDoc() {
         <code>bg-muted</code> com <code>rounded-row-lg</code> (16px), o degrau da linha alta na escala de Shape &amp; Elevation; o mockup tinha 14px, fora da escala. Com legenda, o <code>md</code> mede 56 × 76 e o <code>lg</code> 64 × 84 (medido); o esqueleto guarda essas caixas. O mês é <code>text-2xs</code> em negrito com <code>tracking-wider</code>, o dia é <code>text-2xl</code> (md) ou <code>text-3xl</code> (lg) com algarismos tabulares, e a legenda é <code>text-2xs</code> no <code>muted-foreground</code>.
       </DocNote>
 
+      <DocNote title="Numa linha que acende, a folhinha troca de superfície">
+        O realce do <code>Item interactive</code> é <code>bg-muted</code>, a mesma superfície da folhinha: sob o cursor ou o dedo ela sumia na linha. A linha acesa publica <code>--item-tile-surface</code> (o <code>--card</code>) e a folhinha a lê no lugar do <code>--muted</code>: no claro ela vai de 0,92 a 1, sobre a linha de 0,92; no escuro, de 0,29 a 0,205, sobre a linha de 0,29. O <code>ItemMedia tile</code> neutro lê a mesma variável. Fora de uma linha interativa nada muda.
+      </DocNote>
+
       <DocNote title="O vermelho é só do vencido">
         No tom padrão o mês fica no <code>muted-foreground</code>; o vermelho de calendário de papel foi guardado para <code>tone=&quot;overdue&quot;</code>, em <code>text-destructive</code>. Vermelho sempre aceso não diria nada quando a data passasse.
       </DocNote>
