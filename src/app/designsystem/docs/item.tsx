@@ -350,7 +350,7 @@ export default function ItemDoc() {
       </DocSection>
 
       <DocNote title="A linha só quebra quando tem faixa">
-          Sem <code>ItemHeader</code> ou <code>ItemFooter</code>, conteúdo e ações ficam na mesma linha e o título trunca (<code>ItemContent</code> tem <code>min-w-0</code>). Com eles, a linha quebra, porque as faixas ocupam a largura toda. Era <code>flex-wrap</code> sempre, e seis linhas do app o desligavam à mão. A linha-botão também alinha à esquerda de fábrica: sete escreviam <code>text-left</code>.
+          Sem <code>ItemHeader</code> ou <code>ItemFooter</code>, conteúdo e ações ficam na mesma linha e o título trunca (<code>ItemContent</code> tem <code>min-w-0</code>, e o <code>ItemTitle</code> não passa dele, com <code>max-w-full</code>: o texto vai num <code>span</code> com <code>truncate</code>). Com eles, a linha quebra, porque as faixas ocupam a largura toda. Era <code>flex-wrap</code> sempre, e seis linhas do app o desligavam à mão. A linha-botão também alinha à esquerda de fábrica: sete escreviam <code>text-left</code>.
       </DocNote>
 
       <DocNote title="Onde o app usa">

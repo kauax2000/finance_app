@@ -204,6 +204,8 @@ describe("SubscriptionRow", () => {
 
   it("nome trunca", () => {
     expect(linha()).toMatch(/<[^>]*class="[^"]*\btruncate\b[^"]*"[^>]*>Netflix</)
+    // O título não passa do conteúdo: sem o teto, o nome longo invadia a coluna da distância.
+    expect(linha()).toMatch(/data-slot="item-title" class="[^"]*\bmax-w-full\b/)
   })
 
   it("o nome acessível da linha é nome, valor e distância", () => {

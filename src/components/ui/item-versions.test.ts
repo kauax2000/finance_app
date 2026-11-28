@@ -6,7 +6,7 @@ import { arquivosTsx, lerFonte, semComentarios } from "@/test/fonte"
 import { esperarSemClasseMontada } from "@/test/regras"
 
 import { cn } from "@/lib/utils"
-import { Item, ItemGroupLabel, ItemLink, ItemMedia, itemVariants } from "./item"
+import { Item, ItemGroupLabel, ItemLink, ItemMedia, ItemTitle, itemVariants } from "./item"
 
 /** As versões do `Item`. */
 
@@ -17,6 +17,13 @@ describe("Item", () => {
     expect(classes).toContain("py-3")
     expect(classes).not.toContain("px-3")
     expect(classes).toContain("rounded-none")
+  })
+
+  it("o título não passa do conteúdo, para o texto longo cortar", () => {
+    const html = renderToStaticMarkup(h(ItemTitle, {}, "Plano de saúde Temaki"))
+    const classes = html.match(/class="([^"]*)"/)?.[1].split(" ") ?? []
+    expect(classes).toContain("max-w-full")
+    expect(classes).toContain("w-fit")
   })
 
   it("a selecionada é aria-current, com o contorno do cartão de escolha", () => {

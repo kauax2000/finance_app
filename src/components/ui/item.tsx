@@ -299,7 +299,9 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
         // acontecia; quem precisa cortar põe o texto num `span` com `truncate`.
         // `flex-wrap`: numa linha que não quebra o título encolhe, e um `Badge`
         // dentro dele era espremido em três linhas; assim ele desce inteiro.
-        "flex w-fit flex-wrap items-center gap-x-2 gap-y-0.5 text-sm leading-snug font-medium underline-offset-4",
+        // `max-w-full`: o `w-fit` media o texto inteiro (o `truncate` não quebra)
+        // e o título vazava do `ItemContent`; com o teto, o `span` corta.
+        "flex w-fit max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-sm leading-snug font-medium underline-offset-4",
         className
       )}
       {...props}
