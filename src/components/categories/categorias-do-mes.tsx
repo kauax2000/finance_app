@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowDownIcon, ArrowTrendingUpIcon, BanknotesIcon, BarsArrowDownIcon, LanguageIcon } from "@heroicons/react/16/solid"
+import { ArrowDownIcon, ArrowTrendingUpIcon, BanknotesIcon, ArrowsUpDownIcon, LanguageIcon } from "@heroicons/react/16/solid"
 import Link from "next/link"
 import { Fragment, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -79,7 +79,7 @@ export function OrdemDasCategorias({
             {compacta ? (
                 <DropdownMenuTrigger asChild>
                     <TopBarAction type="button" label={nome} plate tooltip={false}>
-                        <BarsArrowDownIcon className="size-4" aria-hidden />
+                        <ArrowsUpDownIcon className="size-4" aria-hidden />
                     </TopBarAction>
                 </DropdownMenuTrigger>
             ) : (
@@ -100,7 +100,7 @@ export function OrdemDasCategorias({
                                 onPointerLeave={() => (calada.current = false)}
                                 onBlur={() => (calada.current = false)}
                             >
-                                <BarsArrowDownIcon aria-hidden />
+                                <ArrowsUpDownIcon aria-hidden />
                             </Button>
                         </DropdownMenuTrigger>
                     </TooltipTrigger>

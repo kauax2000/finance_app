@@ -1,0 +1,168 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · L1</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ledger&display=swap" rel="stylesheet"><style>
+:root{--bg:#0a0a0a;--page:#0f0f0f;--card:#161616;--card2:#1d1d1d;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--mut2:#6b6b6b;
+--red:#f28b82;--green:#7ad7a0;--amber:#f0c27a;--blue:#8ab4f8;
+--t1:oklch(0.72 0.15 25);--t2:oklch(0.74 0.15 145);--t3:oklch(0.72 0.13 240);--t4:oklch(0.7 0.16 300);--t5:oklch(0.8 0.14 85);--t6:oklch(0.72 0.14 190);--t7:oklch(0.68 0.17 350)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1000px}
+.opt{margin-top:56px}
+.opt>h2{font:600 18px Inter;margin:0 0 4px}
+.opt>h2 small{font:500 12px Inter;color:var(--mut);margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
+.opt>.sub{color:#a3a3a3;margin:0 0 6px;max-width:1000px;font-size:13.5px}
+.opt>.sub b{color:#e5e5e5;font-weight:500}
+.pros{display:flex;gap:28px;font-size:12.5px;color:#9a9a9a;margin:0 0 18px;max-width:1100px}
+.pros div{flex:1}.pros b{display:block;font-weight:600;color:#cfcfcf;margin-bottom:2px}
+.row2{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+/* janela desktop */
+.win{width:980px;flex:none;background:var(--page);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;height:640px}
+.side{width:200px;flex:none;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.side .s{padding:7px 10px;border-radius:12px;color:#a3a3a3;font-size:13px}
+.side .s.on{background:rgba(255,255,255,.07);color:var(--fg)}
+.side .brand{font:600 14px Inter;padding:2px 10px 14px}
+.main{flex:1;padding:22px 28px;overflow:hidden;position:relative}
+.ptitle{font:400 26px Ledger,Georgia,serif;margin:0 0 16px;letter-spacing:-.01em}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.pill{height:34px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;background:rgba(255,255,255,.06);color:#d4d4d4}
+.pill.search{flex:0 0 240px;color:var(--mut)}
+.seg{display:inline-flex;background:rgba(255,255,255,.05);border-radius:99px;padding:3px;gap:2px}
+.seg span{height:28px;padding:0 12px;border-radius:99px;display:inline-flex;align-items:center;font-size:12.5px;color:#a3a3a3}
+.seg span.on{background:rgba(255,255,255,.1);color:var(--fg)}
+.btn{height:34px;border-radius:99px;padding:0 16px;display:inline-flex;align-items:center;font:500 13px Inter;background:var(--fg);color:#111;margin-left:auto}
+.btn2{height:34px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;font:500 13px Inter;background:rgba(255,255,255,.08);color:var(--fg)}
+/* peças */
+.tile{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:600 14px Inter;color:#111;flex:none}
+.tile.sm{width:28px;height:28px;border-radius:9px;font-size:12px}
+.date{width:44px;flex:none;text-align:center;background:rgba(255,255,255,.05);border-radius:12px;padding:5px 0 6px}
+.date i{display:block;font:700 9.5px Inter;letter-spacing:.08em;color:var(--mut);font-style:normal}
+.date b{display:block;font:600 17px Inter;line-height:1.1}
+.name{font-weight:500}
+.meta{color:var(--mut);font-size:12.5px}
+.amt{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.when{font-size:12px;color:var(--mut);text-align:right}
+.when.soon{color:var(--amber)}
+.inc{color:var(--green)}
+.badge{font:500 11px Inter;padding:2px 8px;border-radius:99px;background:rgba(122,215,160,.12);color:var(--green);margin-left:6px;vertical-align:1px}
+.badge.p{background:rgba(255,255,255,.08);color:var(--mut)}
+.group{font:600 12px Inter;color:var(--mut);text-transform:none;margin:18px 4px 8px;display:flex;justify-content:space-between}
+.group:first-child{margin-top:0}
+.list{background:var(--card);border-radius:22px;padding:4px 0}
+.it{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.it+.it{border-top:1px solid var(--line)}
+.it .grow{flex:1;min-width:0}
+.it.off{opacity:.55}
+.warn{border:1.5px dashed rgba(240,194,122,.5);border-radius:16px;padding:10px 14px;margin-bottom:16px;display:flex;gap:28px;align-items:baseline;font-size:13px;color:#cfcfcf}
+.warn em{font-style:normal;font-size:11.5px;color:var(--amber);margin-left:auto}
+.warn b{font-size:17px;font-weight:600;color:var(--fg)}
+/* telefone */
+.phone{width:375px;height:760px;flex:none;background:var(--page);border:1px solid var(--line);border-radius:44px;overflow:hidden;position:relative;padding:54px 16px 0}
+.phone .top{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
+.circ{width:44px;height:44px;border-radius:99px;background:rgba(255,255,255,.07);display:grid;place-items:center;color:#cfcfcf;font-size:16px}
+.phone .ptitle{font-size:30px;margin:2px 4px 12px}
+.phone .it{padding:10px 14px}
+.tabbar{position:absolute;left:16px;right:16px;bottom:22px;height:64px;border-radius:99px;background:rgba(40,40,40,.92);display:flex;align-items:center;justify-content:space-around;font-size:11px;color:#aaa}
+.tabbar span.on{color:var(--fg);background:rgba(255,255,255,.1);padding:8px 12px;border-radius:99px}
+/* B calendário */
+.cal{background:var(--card);border-radius:22px;padding:14px 16px}
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:600}
+.calh .nav{margin-left:auto;display:flex;gap:6px}
+.calh .nav span{width:28px;height:28px;border-radius:99px;background:rgba(255,255,255,.06);display:grid;place-items:center;color:#bbb;font-size:12px}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid7 .wd{font-size:11px;color:var(--mut2);text-align:center;padding-bottom:4px}
+.day{height:62px;border-radius:12px;padding:5px 6px;font-size:12px;color:#bdbdbd;background:rgba(255,255,255,.025);position:relative}
+.day.x{opacity:.3}
+.day.today{outline:1.5px solid rgba(255,255,255,.5)}
+.day .dots{position:absolute;left:6px;bottom:6px;display:flex;gap:3px}
+.day .dots i{width:16px;height:16px;border-radius:5px;display:block}
+.day .v{position:absolute;right:6px;bottom:6px;font-size:10.5px;color:#ddd;font-weight:500}
+.day.sel{background:rgba(255,255,255,.09)}
+.check{color:var(--green);font-size:12px;margin-left:4px}
+.mini7 .day{height:44px;padding:4px;font-size:11px}
+.mini7 .day .dots{left:4px;bottom:4px}.mini7 .day .dots i{width:7px;height:7px;border-radius:9px}
+/* C cartões */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sc{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.sc .h{display:flex;align-items:center;gap:10px}
+.sc .big{font:600 20px Inter;font-variant-numeric:tabular-nums}
+.sc .big small{font:400 12px Inter;color:var(--mut);margin-left:4px}
+.track{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:rgba(255,255,255,.55)}
+.sc .f{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.sc .f b{color:var(--fg);font-weight:500}
+.sc.soon .f b{color:var(--amber)}
+.label{font:600 11px Inter;letter-spacing:.08em;color:var(--mut2);text-transform:uppercase;margin:0 0 8px}
+/* A2 linha do tempo */
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:8px;top:8px;bottom:8px;border-left:2px dashed rgba(255,255,255,.14)}
+.tl .dh{position:relative;display:flex;align-items:baseline;gap:8px;margin:16px 0 8px;font-weight:600}
+.tl .dh:first-child{margin-top:0}
+.tl .dh:before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:99px;background:var(--page);border:2px solid rgba(255,255,255,.5)}
+.tl .dh.now:before{background:var(--amber);border-color:var(--amber)}
+.tl .dh span{font-weight:400;color:var(--mut);font-size:12.5px}
+.tl .dh .sum{margin-left:auto}
+.todayline{position:relative;font:600 11px Inter;color:var(--amber);letter-spacing:.06em;margin:0 0 10px}
+.todayline:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:99px;background:var(--amber);box-shadow:0 0 0 4px rgba(240,194,122,.18)}
+/* A3 coluna do dia, cobradas e a cobrar */
+.dcol{width:34px;flex:none;text-align:center;font:600 15px Inter;color:#d4d4d4}
+.dcol small{display:block;font:500 10px Inter;color:var(--mut2)}
+.it.done{opacity:.5}
+.ok{width:20px;height:20px;border-radius:99px;background:rgba(122,215,160,.15);color:var(--green);display:grid;place-items:center;font-size:11px;flex:none}
+.pend{width:20px;height:20px;border-radius:99px;border:1.5px dashed rgba(255,255,255,.25);flex:none}
+.nowrule{display:flex;align-items:center;gap:10px;padding:2px 16px;font:600 11px Inter;color:var(--amber);letter-spacing:.06em}
+.nowrule:after{content:"";flex:1;border-top:1.5px solid rgba(240,194,122,.45)}
+/* C2 destaque */
+.hero{background:linear-gradient(160deg,#232323,#171717);border-radius:22px;padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.hero .k{font:600 11px Inter;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.hero .t{font:400 24px Ledger,Georgia,serif;margin:2px 0}
+.hero .v{margin-left:auto;text-align:right}
+.hero .v b{display:block;font:600 24px Inter}
+.hero .v span{color:var(--amber);font-size:13px}
+.tile.lg{width:52px;height:52px;border-radius:16px;font-size:20px}
+.cards2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mc{background:var(--card);border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center}
+.mc .grow{flex:1;min-width:0}
+.mc .amt{font-size:13.5px}
+/* C3 anel */
+.ring{width:54px;height:54px;border-radius:99px;flex:none;display:grid;place-items:center;position:relative}
+.ring:after{content:"";position:absolute;inset:5px;border-radius:99px;background:var(--card)}
+.ring b{position:relative;z-index:1;font:600 15px Inter;line-height:1;text-align:center}
+.ring b small{display:block;font:500 9.5px Inter;color:var(--mut)}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rc{background:var(--card);border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px}
+.rc .grow{flex:1;min-width:0}
+/* H híbrido */
+.hr .bar2{height:4px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:7px;overflow:hidden}
+.hr .bar2 i{display:block;height:100%;background:rgba(255,255,255,.5);border-radius:99px}
+.hr.soon .bar2 i{background:var(--amber)}
+.chip{font:500 11.5px Inter;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:#cfcfcf;white-space:nowrap}
+.chip.soon{background:rgba(240,194,122,.14);color:var(--amber)}
+
+.w720{max-width:720px}
+.tile .ic{font-size:15px;color:#111}
+.dt2{width:46px;flex:none;border-radius:12px;overflow:hidden;text-align:center;background:rgba(255,255,255,.06)}
+.dt2 i{display:block;font:700 9.5px Inter;letter-spacing:.08em;color:#111;font-style:normal;padding:3px 0}
+.dt2 b{display:block;font:600 17px Inter;line-height:1;padding:5px 0 7px}
+.chip{font:500 11.5px Inter;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:#cfcfcf;white-space:nowrap}
+.chip.soon{background:rgba(240,194,122,.14);color:var(--amber)}
+.gh{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}
+.gh:first-child{margin-top:0}
+.gh b{font:600 13px Inter;color:#cfcfcf}.gh span{font-size:12px;color:var(--mut)}
+.gh small{font:500 12px Inter;color:var(--mut);margin-left:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mc2{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.mc2 .top{display:flex;align-items:center;justify-content:space-between}
+.mc2 .v{font:600 18px Inter;font-variant-numeric:tabular-nums}
+.big .it{padding:14px 16px}.big .name{font-size:15px}
+.thin .it{padding:8px 16px}
+.dtx{width:70px;flex:none;font-size:12.5px;color:var(--mut)}
+.dtx b{color:#e5e5e5;font-weight:600;display:block;font-size:13px}
+.dot{width:10px;height:10px;border-radius:99px;flex:none}
+
+.solto{display:flex;flex-direction:column;gap:6px}
+.solto .it{background:var(--card);border-radius:16px;border:0!important}
+.chev{color:var(--mut2);font-size:16px;margin-left:4px}
+.one .it{padding:9px 16px;gap:14px}
+.one .dt{width:52px;flex:none;font:600 13px Inter;color:#e5e5e5}
+.one .cad{width:80px;flex:none;color:var(--mut);font-size:12.5px}
+.one .tile{width:28px;height:28px;border-radius:9px}
+</style></head><body><h1>Assinaturas · L1 e L1c</h1><p class="lead">Mockup indicativo, com os seus dados. Base: L1 (uma peça só por linha, data em texto, 720px no desktop). Referências: Orbit, Rocket Money, Revolut Business, Quicken e Copilot web.</p><section class="opt"><h2>L1 · A escolhida (referência)</h2><p class="sub">Uma peça só, a data em texto ao lado do valor, cartão encurtado, 720px.</p><div class="pros"><div><b>Ganha</b>—</div><div><b>Perde</b>—</div></div><div class="row2"><div class="win" style="height:auto;min-height:640px"><div class="side"><div class="brand">Finance</div><div class="s">Painel</div><div class="s">Transações</div><div class="s">Categorias</div><div class="s on">Assinaturas</div><div class="s">Contas a pagar</div><div class="s">Cartões</div></div><div class="main"><div class="ptitle">Assinaturas</div><div class="bar"><span class="seg"><span class="on">Todas</span><span>Despesas</span><span>Receitas</span></span><span class="btn2" style="margin-left:auto">⇅ Ordenar</span></div><div class="w720"><div class="gh"><b>Próximos 7 dias</b><span>R$ 469,29</span></div><div class="list"><div class="it"><div class="tile " style="background:var(--t5)"><span class="ic">🎁</span></div><div class="grow"><div class="name">Ração temaki</div><div class="meta">Bimestral · ••3063</div></div><div><div class="amt">R$ 196,29</div><div class="when soon">sáb, 29 nov · amanhã</div></div></div><div class="it"><div class="tile " style="background:var(--t3)"><span class="ic">🧩</span></div><div class="grow"><div class="name">Jiu Jitsu</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 273,00</div><div class="when soon">qua, 2 dez · em 4 dias</div></div></div></div><div class="gh"><b>Próximos 30 dias</b><span>R$ 230,54</span></div><div class="list"><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Apple</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 39,90</div><div class="when ">dom, 20 dez · em 22 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">iCloud</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 66,90</div><div class="when ">qui, 24 dez · em 26 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Seguro cartão</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 9,99</div><div class="when ">sex, 25 dez · em 27 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Meli +</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 19,90</div><div class="when ">sáb, 26 dez · em 28 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t5)"><span class="ic">🎁</span></div><div class="grow"><div class="name">Plano de saúde Temaki</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 93,85</div><div class="when ">sáb, 26 dez · em 28 dias</div></div></div></div></div></div></div><div class="phone"><div class="top"><span class="circ">‹</span><span class="circ">≡</span></div><div class="gh"><b>Próximos 7 dias</b><span>R$ 469,29</span></div><div class="list"><div class="it"><div class="tile " style="background:var(--t5)"><span class="ic">🎁</span></div><div class="grow"><div class="name">Ração temaki</div><div class="meta">Bimestral · ••3063</div></div><div><div class="amt">R$ 196,29</div><div class="when soon">sáb, 29 nov · amanhã</div></div></div><div class="it"><div class="tile " style="background:var(--t3)"><span class="ic">🧩</span></div><div class="grow"><div class="name">Jiu Jitsu</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 273,00</div><div class="when soon">qua, 2 dez · em 4 dias</div></div></div></div><div class="gh"><b>Próximos 30 dias</b><span>R$ 230,54</span></div><div class="list"><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Apple</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 39,90</div><div class="when ">dom, 20 dez · em 22 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">iCloud</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 66,90</div><div class="when ">qui, 24 dez · em 26 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Seguro cartão</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 9,99</div><div class="when ">sex, 25 dez · em 27 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Meli +</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 19,90</div><div class="when ">sáb, 26 dez · em 28 dias</div></div></div></div><div class="tabbar"><span>Painel</span><span>Transações</span><span>Categorias</span><span class="on">Você</span></div></div></div></section><section class="opt"><h2>L1c · Uma linha só no desktop</h2><p class="sub">No desktop cada assinatura cabe numa linha, em colunas alinhadas: data, ladrilho, nome, periodicidade, distância e valor (como o Copilot web). No telefone fica a L1.</p><div class="pros"><div><b>Ganha</b>A mais densa e a melhor para comparar: os valores e as datas ficam em coluna.</div><div><b>Perde</b>Cara de tabela no desktop, e o desktop e o telefone mostram formas diferentes.</div></div><div class="row2"><div class="win" style="height:auto;min-height:640px"><div class="side"><div class="brand">Finance</div><div class="s">Painel</div><div class="s">Transações</div><div class="s">Categorias</div><div class="s on">Assinaturas</div><div class="s">Contas a pagar</div><div class="s">Cartões</div></div><div class="main"><div class="ptitle">Assinaturas</div><div class="bar"><span class="seg"><span class="on">Todas</span><span>Despesas</span><span>Receitas</span></span><span class="btn2" style="margin-left:auto">⇅ Ordenar</span></div><div class="gh"><b>Próximos 7 dias</b><span>R$ 469,29</span></div><div class="list one"><div class="it"><div class="dt">29 nov</div><div class="tile " style="background:var(--t5)"><span class="ic">🎁</span></div><div class="grow"><span class="name">Ração temaki</span></div><div class="cad">Bimestral</div><div class="when soon" style="width:80px">amanhã</div><div class="amt" style="width:90px">R$ 196,29</div></div><div class="it"><div class="dt">2 dez</div><div class="tile " style="background:var(--t3)"><span class="ic">🧩</span></div><div class="grow"><span class="name">Jiu Jitsu</span></div><div class="cad">Mensal</div><div class="when soon" style="width:80px">em 4 dias</div><div class="amt" style="width:90px">R$ 273,00</div></div></div><div class="gh"><b>Próximos 30 dias</b><span>R$ 230,54</span></div><div class="list one"><div class="it"><div class="dt">20 dez</div><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><span class="name">Apple</span></div><div class="cad">Mensal</div><div class="when " style="width:80px">em 22 dias</div><div class="amt" style="width:90px">R$ 39,90</div></div><div class="it"><div class="dt">24 dez</div><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><span class="name">iCloud</span></div><div class="cad">Mensal</div><div class="when " style="width:80px">em 26 dias</div><div class="amt" style="width:90px">R$ 66,90</div></div><div class="it"><div class="dt">25 dez</div><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><span class="name">Seguro cartão</span></div><div class="cad">Mensal</div><div class="when " style="width:80px">em 27 dias</div><div class="amt" style="width:90px">R$ 9,99</div></div><div class="it"><div class="dt">26 dez</div><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><span class="name">Meli +</span></div><div class="cad">Mensal</div><div class="when " style="width:80px">em 28 dias</div><div class="amt" style="width:90px">R$ 19,90</div></div><div class="it"><div class="dt">26 dez</div><div class="tile " style="background:var(--t5)"><span class="ic">🎁</span></div><div class="grow"><span class="name">Plano de saúde Temaki</span></div><div class="cad">Mensal</div><div class="when " style="width:80px">em 28 dias</div><div class="amt" style="width:90px">R$ 93,85</div></div></div></div></div><div class="phone"><div class="top"><span class="circ">‹</span><span class="circ">≡</span></div><div class="gh"><b>Próximos 7 dias</b><span>R$ 469,29</span></div><div class="list"><div class="it"><div class="tile " style="background:var(--t5)"><span class="ic">🎁</span></div><div class="grow"><div class="name">Ração temaki</div><div class="meta">Bimestral · ••3063</div></div><div><div class="amt">R$ 196,29</div><div class="when soon">sáb, 29 nov · amanhã</div></div></div><div class="it"><div class="tile " style="background:var(--t3)"><span class="ic">🧩</span></div><div class="grow"><div class="name">Jiu Jitsu</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 273,00</div><div class="when soon">qua, 2 dez · em 4 dias</div></div></div></div><div class="gh"><b>Próximos 30 dias</b><span>R$ 230,54</span></div><div class="list"><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Apple</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 39,90</div><div class="when ">dom, 20 dez · em 22 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">iCloud</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 66,90</div><div class="when ">qui, 24 dez · em 26 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Seguro cartão</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 9,99</div><div class="when ">sex, 25 dez · em 27 dias</div></div></div><div class="it"><div class="tile " style="background:var(--t1)"><span class="ic">…</span></div><div class="grow"><div class="name">Meli +</div><div class="meta">Mensal · ••3063</div></div><div><div class="amt">R$ 19,90</div><div class="when ">sáb, 26 dez · em 28 dias</div></div></div></div><div class="tabbar"><span>Painel</span><span>Transações</span><span>Categorias</span><span class="on">Você</span></div></div></div></section></body></html>

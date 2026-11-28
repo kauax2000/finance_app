@@ -82,27 +82,12 @@ describe("legendaDaLinha", () => {
 })
 
 describe("filtrarAssinaturas", () => {
-  const rows = [
-    sub({ name: "Netflíx", category: { name: "Streaming" } as never }),
-    sub({ name: "Academia", payment_method: "credit_card", payment_credit_card_id: "c1" }),
-    sub({ name: "Salário", kind: "income", payment_method: "pix" }),
-  ]
-  const cards = [card({ id: "c1", name: "Nubank" })]
-  const nomes = (q: string, tipo: "todas" | "despesa" | "receita" = "todas") =>
-    filtrarAssinaturas(rows, { q, tipo }, cards).map((r) => r.name)
-  it("busca sem acento por nome, categoria e cartão", () => {
-    expect(nomes("netflix")).toEqual(["Netflíx"])
-    expect(nomes("NUBANK")).toEqual(["Academia"])
-    expect(nomes("streaming")).toEqual(["Netflíx"])
-  })
-  it("busca pela forma de pagar", () => {
-    expect(nomes("pix")).toEqual(["Salário"])
-    expect(nomes("PÍX")).toEqual(["Salário"])
-  })
+  const rows = [sub({ name: "Netflix" }), sub({ name: "Academia" }), sub({ name: "Salário", kind: "income" })]
+  const nomes = (tipo: "todas" | "despesa" | "receita") => filtrarAssinaturas(rows, { tipo }).map((r) => r.name)
   it("tipo receita só income; despesa só expense; todas tudo", () => {
-    expect(nomes("", "receita")).toEqual(["Salário"])
-    expect(nomes("", "despesa")).toEqual(["Netflíx", "Academia"])
-    expect(nomes("", "todas")).toHaveLength(3)
+    expect(nomes("receita")).toEqual(["Salário"])
+    expect(nomes("despesa")).toEqual(["Netflix", "Academia"])
+    expect(nomes("todas")).toHaveLength(3)
   })
 })
 
@@ -190,8 +175,8 @@ describe("resumoDoPago", () => {
 })
 
 describe("estado da tela na URL", () => {
-  it("lê padrões", () => expect(lerEstadoDaTela(new URLSearchParams(""))).toEqual({ q: "", tipo: "todas", ordem: "proxima", sub: null }))
-  it("lê valores", () => expect(lerEstadoDaTela(new URLSearchParams("q=net&tipo=receita&ordem=valor&sub=abc"))).toEqual({ q: "net", tipo: "receita", ordem: "valor", sub: "abc" }))
+  it("lê padrões", () => expect(lerEstadoDaTela(new URLSearchParams(""))).toEqual({ tipo: "todas", ordem: "proxima", sub: null }))
+  it("lê valores", () => expect(lerEstadoDaTela(new URLSearchParams("tipo=receita&ordem=valor&sub=abc"))).toEqual({ tipo: "receita", ordem: "valor", sub: "abc" }))
   it("valor inválido cai no padrão", () => expect(lerEstadoDaTela(new URLSearchParams("tipo=x&ordem=y"))).toMatchObject({ tipo: "todas", ordem: "proxima" }))
   it("escreve e limpa padrão, mantém new", () => expect(escreverEstadoDaTela(new URLSearchParams("new=1&tipo=receita"), { tipo: "todas", ordem: "nome" }).toString()).toBe("new=1&ordem=nome"))
   it("sub inexistente é null", () => expect(subValido("zzz", [sub({ id: "a" })])).toBeNull())

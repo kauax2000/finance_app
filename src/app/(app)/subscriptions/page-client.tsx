@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/empty-state"
 import { currencyBRL } from "@/lib/formatters"
 import { ArrowDownTrayIcon, EllipsisHorizontalIcon, PlusIcon } from "@heroicons/react/16/solid"
-import { ArrowPathRoundedSquareIcon, FunnelIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { ArrowPathRoundedSquareIcon, FunnelIcon, BanknotesIcon } from "@heroicons/react/24/outline"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -137,7 +137,7 @@ export default function SubscriptionsPageClient() {
     const hojeYmd = localYmdFromDate(new Date())
 
     // --- Estado: a URL é a fonte; o otimista cobre o vão até o `replace` chegar
-    // (o mesmo de Transações), senão a busca perde letras digitadas depressa.
+    // (o mesmo de Transações), senão dois toques seguidos se atropelam.
     const qs = searchParams.toString()
     const lido = useMemo(() => lerEstadoDaTela(new URLSearchParams(qs)), [qs])
     const [otimista, setOtimista] = useState<{ de: string; estado: EstadoDaTela } | null>(null)
@@ -194,8 +194,8 @@ export default function SubscriptionsPageClient() {
     )
 
     const filtradas = useMemo(
-        () => filtrarAssinaturas(rows, estado, creditCards),
-        [rows, estado, creditCards]
+        () => filtrarAssinaturas(rows, estado),
+        [rows, estado]
     )
 
     const detailSub = useMemo(
@@ -211,7 +211,7 @@ export default function SubscriptionsPageClient() {
     const folhaSub = detailSub ?? ultimoDetalhe
 
     // Trocar de carteira zera a tela. Só a troca: o primeiro id (null → id) é a
-    // chegada, e um `?sub=` ou `?q=` vindo de um link fica.
+    // chegada, e um `?sub=` vindo de um link fica.
     const prevWorkspaceIdRef = useRef<string | null>(null)
     useEffect(() => {
         const anterior = prevWorkspaceIdRef.current
@@ -219,7 +219,7 @@ export default function SubscriptionsPageClient() {
         if (anterior === currentWorkspaceId) return
         didConsumeNewQuery.current = false
         setUltimoDetalhe(null)
-        if (anterior !== null) setEstado({ q: "", tipo: "todas", ordem: "proxima", sub: null })
+        if (anterior !== null) setEstado({ tipo: "todas", ordem: "proxima", sub: null })
     }, [currentWorkspaceId, setEstado])
 
     // Um `?sub=` que não acha a linha (apagada, de outra carteira) sai, depois do carregamento.
@@ -364,7 +364,7 @@ export default function SubscriptionsPageClient() {
         void refreshBundle()
     }
 
-    const limparFiltros = () => setEstado({ q: "", tipo: "todas" })
+    const limparFiltros = () => setEstado({ tipo: "todas" })
 
     // Na ordem da tela: os grupos de cima para baixo.
     const exportar = () =>
@@ -440,7 +440,7 @@ export default function SubscriptionsPageClient() {
                     <PageHeaderActions>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button type="button" variant="tertiary" size="icon-md" aria-label="Mais ações">
+                                <Button type="button" variant="tertiary" size="icon-lg" aria-label="Mais ações">
                                     <EllipsisHorizontalIcon aria-hidden />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -462,8 +462,6 @@ export default function SubscriptionsPageClient() {
             {/* A barra e a lista são blocos diferentes: `--space-block`, como em Categorias e Transações. */}
             <div className="space-y-(--space-block)">
                 <SubscriptionsToolbar
-                    q={estado.q}
-                    onQChange={(q) => setEstado({ q })}
                     tipo={estado.tipo}
                     onTipoChange={(tipo) => setEstado({ tipo })}
                     ordem={estado.ordem}
@@ -500,17 +498,17 @@ export default function SubscriptionsPageClient() {
                 ) : filtradas.length === 0 ? (
                     <EmptyState variant="plain">
                         <EmptyStateIcon variant="stack">
-                            <MagnifyingGlassIcon aria-hidden />
+                            <BanknotesIcon aria-hidden />
                             <ArrowPathRoundedSquareIcon aria-hidden />
                             <FunnelIcon aria-hidden />
                         </EmptyStateIcon>
-                        <EmptyStateTitle>Nenhuma assinatura com esses filtros</EmptyStateTitle>
+                        <EmptyStateTitle>Nenhuma assinatura deste tipo</EmptyStateTitle>
                         <EmptyStateDescription>
-                            Tente outro tipo ou outra busca.
+                            Mostre todas para ver as outras.
                         </EmptyStateDescription>
                         <EmptyStateActions>
                             <Button type="button" variant="outline" onClick={limparFiltros}>
-                                Limpar filtros
+                                Ver todas
                             </Button>
                         </EmptyStateActions>
                     </EmptyState>

@@ -29,7 +29,6 @@ import {
     ToolbarActions,
     ToolbarButton,
     ToolbarFilters,
-    ToolbarSearch,
 } from "@/components/ui/toolbar"
 import type { Ordem, TipoFiltro } from "@/lib/subscriptions/agenda"
 
@@ -74,8 +73,6 @@ function AbasDeTipo({
 }
 
 export function SubscriptionsToolbar({
-    q,
-    onQChange,
     tipo,
     onTipoChange,
     ordem,
@@ -83,14 +80,12 @@ export function SubscriptionsToolbar({
     onNewSubscription,
     disabled,
 }: {
-    q: string
-    onQChange: (v: string) => void
     tipo: TipoFiltro
     onTipoChange: (v: TipoFiltro) => void
     ordem: Ordem
     onOrdemChange: (v: Ordem) => void
     onNewSubscription: () => void
-    /** Sem assinatura nenhuma: busca, tipo e ordem ficam desligados; "Nova assinatura", não. */
+    /** Sem assinatura nenhuma: tipo e ordem ficam desligados; "Nova assinatura", não. */
     disabled: boolean
 }) {
     const [folhaAberta, setFolhaAberta] = React.useState(false)
@@ -113,14 +108,6 @@ export function SubscriptionsToolbar({
                 className="[--toolbar-bleed:--spacing(4)] md:[--toolbar-bleed:--spacing(6)]"
             >
                 <ToolbarFilters>
-                    <ToolbarSearch
-                        value={q}
-                        onChange={(e) => onQChange(e.target.value)}
-                        onClear={() => onQChange("")}
-                        placeholder="Buscar assinatura"
-                        aria-label="Buscar assinatura"
-                        disabled={disabled}
-                    />
                     <AbasDeTipo
                         tipo={tipo}
                         onTipoChange={onTipoChange}
@@ -161,11 +148,9 @@ export function SubscriptionsToolbar({
                         </DropdownMenuContent>
                     </DropdownMenu>
                     {/* No desktop "Nova assinatura" mora no cabeçalho da página. */}
-                    {/* No telefone, só o ícone (o rótulo segue como nome): a busca fica com a largura. */}
                     <ToolbarButton
                         type="button"
                         variant="secondary"
-                        collapse
                         className="md:hidden"
                         icon={<PlusIcon aria-hidden />}
                         label="Nova assinatura"

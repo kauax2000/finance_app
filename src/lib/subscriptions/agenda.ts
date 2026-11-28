@@ -1,5 +1,4 @@
 import { subscriptionBillingIntervalLabel } from "@/components/subscriptions/subscription-form-shared"
-import { normalizeSearchText } from "@/lib/command-filter"
 import { currencyBRL } from "@/lib/formatters"
 import { paymentMethodLabel } from "@/lib/payment-methods"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
@@ -73,21 +72,9 @@ export function legendaDaLinha(s: Row, cards: CreditCard[]): string {
   return forma ? `${rotulo} · ${forma}` : rotulo
 }
 
-export function filtrarAssinaturas(
-  rows: Row[],
-  { q, tipo }: { q: string; tipo: TipoFiltro },
-  cards: CreditCard[]
-): Row[] {
-  const busca = normalizeSearchText(q.trim())
-  return rows.filter((s) => {
-    if (tipo === "despesa" && s.kind !== "expense") return false
-    if (tipo === "receita" && s.kind !== "income") return false
-    if (!busca) return true
-    const palheiro = [s.name, s.category?.name, paymentMethodLabel(s.payment_method), cartaoDa(s, cards)?.name]
-      .filter(Boolean)
-      .join(" ")
-    return normalizeSearchText(palheiro).includes(busca)
-  })
+export function filtrarAssinaturas(rows: Row[], { tipo }: { tipo: TipoFiltro }): Row[] {
+  if (tipo === "todas") return rows
+  return rows.filter((s) => s.kind === (tipo === "despesa" ? "expense" : "income"))
 }
 
 const TITULOS: Record<GrupoId | "todas", string> = {
@@ -214,13 +201,12 @@ export function rotulosDasBarras(datas: string[]): string[] {
   })
 }
 
-export type EstadoDaTela = { q: string; tipo: TipoFiltro; ordem: Ordem; sub: string | null }
+export type EstadoDaTela = { tipo: TipoFiltro; ordem: Ordem; sub: string | null }
 
 export function lerEstadoDaTela(params: URLSearchParams): EstadoDaTela {
   const tipo = params.get("tipo")
   const ordem = params.get("ordem")
   return {
-    q: params.get("q") ?? "",
     tipo: tipo === "despesa" || tipo === "receita" ? tipo : "todas",
     ordem: ordem === "nome" || ordem === "valor" ? ordem : "proxima",
     sub: params.get("sub") || null,
@@ -229,7 +215,7 @@ export function lerEstadoDaTela(params: URLSearchParams): EstadoDaTela {
 
 export function escreverEstadoDaTela(base: URLSearchParams, estado: Partial<EstadoDaTela>): URLSearchParams {
   const out = new URLSearchParams(base)
-  const padrao: EstadoDaTela = { q: "", tipo: "todas", ordem: "proxima", sub: null }
+  const padrao: EstadoDaTela = { tipo: "todas", ordem: "proxima", sub: null }
   for (const k of Object.keys(estado) as (keyof EstadoDaTela)[]) {
     const v = estado[k]
     if (v == null || v === padrao[k]) out.delete(k)

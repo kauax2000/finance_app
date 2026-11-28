@@ -2,7 +2,7 @@ import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { mesmoTitulo } from "@/hooks/use-page-title-dock"
-import { lerFonte, semComentarios } from "@/test/fonte"
+import { arquivosTsx, lerFonte, semComentarios } from "@/test/fonte"
 import { esperarDepoisDeNoScrollbar } from "@/test/regras"
 
 import { PageHeader, PageHeaderHero, PageHeaderTitle, PageHeaderTitleRow, pageHeaderVariants } from "./page-header"
@@ -180,6 +180,20 @@ describe("PageHeader", () => {
     const cls = pageHeaderVariants({})
     expect(cls).toMatch(/(?:^|\s)grid(?:\s|$)/)
     expect(cls).not.toMatch(/flex-row/)
+  })
+})
+
+describe("as ações do cabeçalho na mesma altura (28/11/2026)", () => {
+  // O botão de texto do cabeçalho é `lg` (36); o de ícone ao lado é o par, `icon-lg`.
+  // O ⋯ de Assinaturas nasceu `icon-md` (a regra do ⋯ de linha) e ficou 4px menor.
+  it("nenhum botão de ícone das ações do cabeçalho é menor que icon-lg", () => {
+    const menores = arquivosTsx("src/app").flatMap((arquivo) =>
+      (semComentarios(lerFonte(arquivo)).match(/<PageHeaderActions[\s\S]*?<\/PageHeaderActions>/g) ?? [])
+        // Só as tags de botão: o `size` de um `DropdownMenuContent` é a largura dele.
+        .filter((bloco) => /<(?:Button|ToolbarButton)\b[^>]*\bsize="(?:icon-(?:xs|sm|md)|xs|sm|md)"/.test(bloco))
+        .map(() => arquivo)
+    )
+    expect(menores).toEqual([])
   })
 })
 

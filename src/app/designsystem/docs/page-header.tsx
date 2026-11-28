@@ -56,10 +56,10 @@ function Acoes({ quantas }: { quantas: "uma" | "três" }) {
     <PageHeaderActions overflow={quantas === "três" ? "menu" : undefined}>
       {quantas === "três" ? (
         <>
-          <Button variant="tertiary" size="icon-md" aria-label="Compartilhar">
+          <Button variant="tertiary" size="icon-lg" aria-label="Compartilhar">
             <ShareIcon aria-hidden />
           </Button>
-          <Button variant="tertiary" size="icon-md" aria-label="Exportar">
+          <Button variant="tertiary" size="icon-lg" aria-label="Exportar">
             <ArrowDownTrayIcon aria-hidden />
           </Button>
         </>
@@ -322,8 +322,8 @@ export default function PageHeaderDoc() {
     <PageHeaderDescription>…</PageHeaderDescription>
   </PageHeaderTitleRow>
   <PageHeaderActions overflow="menu">
-    <Button variant="tertiary" size="icon-md" aria-label="Compartilhar"><ShareIcon /></Button>
-    <Button variant="tertiary" size="icon-md" aria-label="Exportar"><ArrowDownTrayIcon /></Button>
+    <Button variant="tertiary" size="icon-lg" aria-label="Compartilhar"><ShareIcon /></Button>
+    <Button variant="tertiary" size="icon-lg" aria-label="Exportar"><ArrowDownTrayIcon /></Button>
     <Button><PlusIcon />nova transação</Button>
   </PageHeaderActions>
   <PageHeaderMeta>
