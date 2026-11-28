@@ -233,7 +233,7 @@ export default function ItemDoc() {
 
       <DocSection
         title="Linha inativa"
-        description="inactive recua o conteúdo a 60% — a linha que existe mas não corre, como a assinatura pausada. Esmaece os filhos, e não a linha, para o fio do ItemGroup divided seguir inteiro; continua legível e clicável. O selo de estado, se houver, é de quem chama."
+        description="inactive recua o conteúdo a 80%, o mesmo degrau do Card inactive — a linha que existe mas não corre, como a assinatura pausada. Esmaece os filhos, e não a linha, para o fio do ItemGroup divided seguir inteiro; continua clicável. O selo de estado, se houver, é de quem chama."
         code={`<Item variant="flush" inactive={!assinatura.is_active}>…</Item>`}
         previewClassName="items-stretch"
       >
@@ -402,7 +402,7 @@ export default function ItemDoc() {
             prop: "inactive",
             type: "boolean",
             default: "false",
-            description: "A linha que existe mas não corre (a assinatura pausada): os filhos a 60%, o fio inteiro, com data-inactive.",
+            description: "A linha que existe mas não corre (a assinatura pausada): os filhos a 80% (o degrau do Card inactive), o fio inteiro, com data-inactive.",
           },
           {
             prop: "size",

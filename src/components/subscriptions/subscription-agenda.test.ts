@@ -91,6 +91,20 @@ describe("SubscriptionAgenda", () => {
     expect(html).toContain("text-income")
   })
 
+  it("a receita fica fora da soma do grupo, e Pausadas não tem soma", () => {
+    const html = agenda([
+      sub({ name: "Netflix", amount: 55.9, next_billing_date: "2026-11-30" }),
+      sub({ name: "Salário", kind: "income", amount: 6500, next_billing_date: "2026-12-01" }),
+      sub({ name: "Academia", amount: 119.9, is_active: false }),
+    ])
+    const pausadas = html.indexOf(">Pausadas<")
+    const seteDias = html.slice(html.indexOf(">Próximos 7 dias<"), pausadas)
+    const soma = (trecho: string) => trecho.match(/data-slot="page-section-actions"[^>]*>(.*?)<\/div>/)?.[1] ?? null
+    expect(soma(seteDias)).toMatch(/R\$\s55,90/)
+    const cabecaPausadas = html.slice(html.lastIndexOf('data-slot="page-section-header"', pausadas), html.indexOf('data-slot="card"', pausadas))
+    expect(cabecaPausadas).not.toContain("page-section-actions")
+  })
+
   it("pausada fica esmaecida e sem a distância", () => {
     const html = agenda([sub({ name: "Academia", is_active: false, next_billing_date: "2026-12-02" })])
     expect(html).toContain("data-inactive")
@@ -106,8 +120,20 @@ describe("SubscriptionRow", () => {
     const arvore = SubscriptionRow({ subscription: s, cards: [], hojeYmd: HOJE, onOpen })
     const botao = achar(arvore, (e) => e.type === "button")
     expect(botao).not.toBeNull()
-    ;(botao!.props.onClick as () => void)()
+    ;(botao!.props.onClick as (e: { defaultPrevented: boolean }) => void)({ defaultPrevented: false })
     expect(onOpen).toHaveBeenCalledWith(s)
+  })
+
+  it("o onClick de fora corre antes, e preventDefault segura o onOpen", () => {
+    const s = sub({ name: "Netflix" })
+    const onOpen = vi.fn()
+    const deFora = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    const arvore = SubscriptionRow({ subscription: s, cards: [], hojeYmd: HOJE, onOpen, onClick: deFora as never })
+    const botao = achar(arvore, (e) => e.type === "button")
+    const evento = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true } }
+    ;(botao!.props.onClick as (e: typeof evento) => void)(evento)
+    expect(deFora).toHaveBeenCalled()
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
   it("o nome acessível da linha é nome, valor e distância", () => {

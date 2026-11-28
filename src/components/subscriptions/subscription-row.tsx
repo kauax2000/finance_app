@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 // Tabela por extenso: classe montada em tempo de execução não chega ao CSS.
 const TOM_DA_DISTANCIA = {
   neutro: "text-muted-foreground",
-  perto: "text-warning",
+  perto: "text-warning-muted-foreground",
   atrasada: "text-destructive",
 } as const
 
@@ -50,7 +50,10 @@ export function SubscriptionRow({
 
   return (
     <Item variant="flush" size="md" interactive inactive={!s.is_active} asChild>
-      <button type="button" {...botao} aria-label={nome} onClick={() => onOpen(s)}>
+      <button type="button" {...botao} aria-label={nome} onClick={(e) => {
+          botao.onClick?.(e)
+          if (!e.defaultPrevented) onOpen(s)
+        }}>
         {data ? <DateTile date={data} tone={distancia?.tom === "atrasada" ? "overdue" : "default"} /> : null}
         <ColorTile size="lg" color={corDaCategoria(s.category, s.kind)} className="hidden md:flex">
           {s.category ? <CategoryIconPreview name={normalizeCategoryIcon(s.category.icon)} /> : null}

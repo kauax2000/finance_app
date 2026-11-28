@@ -1656,7 +1656,7 @@ declaração de `background-color` no trilho).
 #### Listas, tabelas e navegação
 
 - **`Item`**: `variant="flush"`, `selected` (`aria-current`; **destaque de
-  passagem não é seleção**), `inactive` (a linha que não corre, como a assinatura pausada: os filhos a 60%, o fio do `divided` inteiro), `ItemChevron`, `ItemMedia variant="tile" tone tint`
+  passagem não é seleção**), `inactive` (a linha que não corre, como a assinatura pausada: os filhos a 80%, o degrau do `Card inactive`, e o fio do `divided` inteiro), `ItemChevron`, `ItemMedia variant="tile" tone tint`
   (o círculo do tom: `soft`, o padrão, na superfície `-muted`; `vivid`, a cor
   cheia com a tinta `-foreground`, como o `ColorTile` e o `Avatar` — as
   notificações), `ItemLink` (a linha clicável com

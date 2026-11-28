@@ -72,11 +72,11 @@ const itemVariants = cva(
       },
       /**
        * A linha que existe mas não corre (a assinatura pausada): o conteúdo recua
-       * a 60% e continua legível e clicável. Esmaece os filhos, e não a linha, para
+       * a 80%, o mesmo degrau do `Card inactive`, e continua clicável. Esmaece os filhos, e não a linha, para
        * o fio do `ItemGroup divided` seguir inteiro. O `Badge` de estado é de quem chama.
        */
       inactive: {
-        true: "*:opacity-60",
+        true: "*:opacity-80",
         false: "",
       },
       interactive: {
