@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { currencyBRL } from "@/lib/formatters"
+import { paymentMethodLabel } from "@/lib/payment-methods"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import {
   agruparAssinaturas,
+  dataComDia,
+  dataCurta,
   dataDaCobranca,
   distanciaDaCobranca,
   escreverEstadoDaTela,
   filtrarAssinaturas,
+  legendaCurta,
   legendaDaLinha,
   lerEstadoDaTela,
   mudancaDePreco,
@@ -201,4 +205,12 @@ describe("detalhe", () => {
     expect(new Set(r).size).toBe(3)
     expect(r.map((x) => x.replace(/\u200b/g, ""))).toEqual(["02/10", "02/11", "02/11"])
   })
+})
+
+describe("textos curtos da linha", () => {
+  it("dataCurta", () => { expect(dataCurta("2026-12-02")).toBe("2 dez"); expect(dataCurta(null)).toBe(""); expect(dataCurta("x")).toBe("") })
+  it("dataComDia", () => { expect(dataComDia("2026-12-02")).toBe("qua, 2 dez"); expect(dataComDia("2026-11-29")).toBe("dom, 29 nov"); expect(dataComDia(null)).toBe("") })
+  it("legendaCurta com cartão", () => expect(legendaCurta(sub({ billing_interval: "monthly", payment_method: "credit_card", payment_credit_card_id: "c1" }), [card({ id: "c1", name: "Bradesco Visa Infinity", last_four: "3063" })])).toBe("Mensal · ••3063"))
+  it("legendaCurta sem cartão", () => expect(legendaCurta(sub({ billing_interval: "monthly", payment_method: "pix" }), [])).toBe(`Mensal · ${paymentMethodLabel("pix")}`))
+  it("legendaCurta sem forma", () => expect(legendaCurta(sub({ billing_interval: "yearly", payment_method: null }), [])).toBe("Anual"))
 })
