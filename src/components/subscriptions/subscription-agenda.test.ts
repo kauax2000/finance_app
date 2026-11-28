@@ -2,7 +2,7 @@ import { createElement as h, isValidElement, type ReactElement, type ReactNode }
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import type { WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { SubscriptionAgenda } from "./subscription-agenda"
 import { SubscriptionRow } from "./subscription-row"
 
@@ -79,10 +79,14 @@ describe("SubscriptionAgenda", () => {
     expect(seteDias).toMatch(/R\$\s77,80/)
   })
 
-  it("atrasada mostra a distância e o DateTile overdue", () => {
+  it("sem folhinha", () => {
     const html = agenda([sub({ name: "Netflix", next_billing_date: "2026-11-26" })])
-    expect(html).toMatch(/data-slot="date-tile"[^>]*data-tone="overdue"/)
-    expect(html).toContain("atrasada há 2 dias")
+    expect(html).not.toContain('data-slot="date-tile"')
+  })
+
+  it("atrasada em destructive", () => {
+    const html = agenda([sub({ name: "Netflix", next_billing_date: "2026-11-26" })])
+    expect(html).toMatch(/<[^>]*class="[^"]*text-destructive[^"]*"[^>]*>atrasada há 2 dias</)
   })
 
   it("receita mostra o selo \"Receita\"", () => {
@@ -134,6 +138,35 @@ describe("SubscriptionRow", () => {
     ;(botao!.props.onClick as (e: typeof evento) => void)(evento)
     expect(deFora).toHaveBeenCalled()
     expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  const linha = (over: Partial<WorkspaceSubscriptionListRow> = {}) =>
+    renderToStaticMarkup(
+      h(SubscriptionRow, {
+        subscription: sub({ name: "Netflix", payment_method: "credit_card", payment_credit_card_id: "c1", ...over }),
+        cards: [{ id: "c1", name: "Bradesco Visa Infinity", last_four: "3063" } as CreditCard],
+        hojeYmd: HOJE,
+        onOpen: nada,
+      })
+    )
+
+  it("colunas fixas", () => {
+    const html = linha()
+    expect(html).toContain("md:w-28")
+    const classes = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1].split(" "))
+    const colunas = (w: string) => classes.filter((c) => c.includes(w) && c.includes("hidden") && c.includes("md:block"))
+    expect(colunas("w-14")).toHaveLength(1)
+    expect(colunas("w-24")).toHaveLength(2)
+  })
+
+  it("legenda curta no telefone", () => {
+    const html = linha()
+    expect(html).toContain("Mensal · ••3063")
+    expect(html).toContain("qua, 2 dez")
+  })
+
+  it("nome trunca", () => {
+    expect(linha()).toMatch(/<[^>]*class="[^"]*\btruncate\b[^"]*"[^>]*>Netflix</)
   })
 
   it("o nome acessível da linha é nome, valor e distância", () => {

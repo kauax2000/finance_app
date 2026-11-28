@@ -89,7 +89,7 @@ export function dataComDia(ymd: string | null): string {
 /** "Mensal · ••3063": a legenda da linha sem o nome do cartão. */
 export function legendaCurta(s: Row, cards: CreditCard[]): string {
   const rotulo = subscriptionBillingIntervalLabel(s.billing_interval)
-  const card = cartaoDa(s, cards)
+  const card = s.payment_method === "credit_card" ? cartaoDa(s, cards) : undefined
   const forma = card ? `••${card.last_four}` : paymentMethodLabel(s.payment_method)
   return forma ? `${rotulo} · ${forma}` : rotulo
 }

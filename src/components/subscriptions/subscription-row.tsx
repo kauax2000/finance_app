@@ -1,13 +1,13 @@
 import type * as React from "react"
 
 import { CategoryIconPreview, normalizeCategoryIcon } from "@/components/categories/category-appearance-fields"
+import { subscriptionBillingIntervalLabel } from "@/components/subscriptions/subscription-form-shared"
 import { Badge } from "@/components/ui/badge"
 import { ColorTile } from "@/components/ui/color-tile"
-import { DateTile } from "@/components/ui/date-tile"
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { MoneyDisplay } from "@/components/ui/money-display"
 import { currencyBRL } from "@/lib/formatters"
-import { dataDaCobranca, distanciaDaCobranca, legendaDaLinha } from "@/lib/subscriptions/agenda"
+import { dataComDia, dataCurta, dataDaCobranca, distanciaDaCobranca, legendaCurta } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { corDaCategoria } from "@/lib/tile-palette"
 import { cn } from "@/lib/utils"
@@ -20,9 +20,10 @@ const TOM_DA_DISTANCIA = {
 } as const
 
 /**
- * A linha da agenda (A1): a folhinha da próxima cobrança, o ladrilho da categoria
- * (só do `md` para cima), nome sobre "periodicidade · forma", e o valor sobre a
- * distância. A linha inteira é o botão que abre o detalhe. Os outros props (os do
+ * A linha da agenda (L1c/L1). Do `md` para cima, uma linha em colunas fixas: data
+ * curta, ladrilho, nome, periodicidade, distância e valor. No telefone, o ladrilho,
+ * nome sobre "periodicidade · forma" e o valor sobre "dia, data · distância". A
+ * linha inteira é o botão que abre o detalhe. Os outros props (os do
  * `ContextMenuTrigger asChild`) vão ao botão.
  */
 export function SubscriptionRow({
@@ -54,8 +55,8 @@ export function SubscriptionRow({
           botao.onClick?.(e)
           if (!e.defaultPrevented) onOpen(s)
         }}>
-        {data ? <DateTile date={data} tone={distancia?.tom === "atrasada" ? "overdue" : "default"} /> : null}
-        <ColorTile size="lg" color={corDaCategoria(s.category, s.kind)} className="hidden md:flex">
+        <span className="hidden w-14 shrink-0 text-sm font-medium nums md:block">{dataCurta(data)}</span>
+        <ColorTile size="md" color={corDaCategoria(s.category, s.kind)}>
           {s.category ? <CategoryIconPreview name={normalizeCategoryIcon(s.category.icon)} /> : null}
         </ColorTile>
         <ItemContent>
@@ -67,18 +68,30 @@ export function SubscriptionRow({
               </Badge>
             ) : null}
           </ItemTitle>
-          <ItemDescription className="truncate">{legendaDaLinha(s, cards)}</ItemDescription>
+          <ItemDescription className="truncate md:hidden">{legendaCurta(s, cards)}</ItemDescription>
         </ItemContent>
-        <ItemContent className="items-end text-end">
+        <span className="hidden w-24 shrink-0 text-sm text-muted-foreground md:block">
+          {subscriptionBillingIntervalLabel(s.billing_interval)}
+        </span>
+        <span className={cn("hidden w-24 shrink-0 text-sm md:block", distancia && TOM_DA_DISTANCIA[distancia.tom])}>
+          {distancia?.texto}
+        </span>
+        <ItemContent className="flex-none items-end text-end md:w-28">
           <MoneyDisplay
             value={s.amount}
             signed={receita}
             tone={receita ? "income" : "default"}
             className="font-medium"
           />
-          {distancia?.texto ? (
-            <span className={cn("text-xs", TOM_DA_DISTANCIA[distancia.tom])}>{distancia.texto}</span>
-          ) : null}
+          <span className="text-xs text-muted-foreground md:hidden">
+            {dataComDia(data)}
+            {distancia?.texto ? (
+              <>
+                {" · "}
+                <span className={TOM_DA_DISTANCIA[distancia.tom]}>{distancia.texto}</span>
+              </>
+            ) : null}
+          </span>
         </ItemContent>
       </button>
     </Item>

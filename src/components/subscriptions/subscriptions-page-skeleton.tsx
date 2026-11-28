@@ -1,5 +1,4 @@
 import { Card } from "@/components/ui/card"
-import { DateTileSkeleton } from "@/components/ui/date-tile"
 import { Item, ItemContent, ItemGroup } from "@/components/ui/item"
 import { PageHeaderSkeleton } from "@/components/ui/page-header"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
@@ -26,19 +25,25 @@ const NOMES = ["w-28", "w-36", "w-24"]
 /** Dois grupos, como os "Próximos 7 dias" e "Próximos 30 dias" de um mês comum. */
 const GRUPOS = [3, 2]
 
-/** A linha da agenda: a folhinha, o ladrilho (só no desktop), nome sobre legenda e o valor sobre a distância. */
+/**
+ * A linha da agenda: do `md` para cima a data, o ladrilho, o nome e as colunas de
+ * periodicidade e distância; no telefone, o ladrilho, nome sobre legenda e o valor
+ * sobre a data.
+ */
 function LinhaSkeleton({ i }: { i: number }) {
     return (
         <Item variant="flush" size="md">
-            <DateTileSkeleton group={false} />
-            <Skeleton shape="tile" size="lg" className="hidden shrink-0 md:block" />
+            <Skeleton shape="text" className="hidden w-10 shrink-0 md:me-4 md:block" />
+            <Skeleton shape="tile" size="md" />
             <ItemContent className="gap-1.5">
                 <Skeleton shape="text" className={NOMES[i % NOMES.length]} />
-                <Skeleton shape="text" size="xs" className="w-32" />
+                <Skeleton shape="text" size="xs" className="w-32 md:hidden" />
             </ItemContent>
-            <ItemContent className="items-end gap-1.5">
+            <Skeleton shape="text" className="hidden w-14 shrink-0 md:me-10 md:block" />
+            <Skeleton shape="text" className="hidden w-16 shrink-0 md:me-8 md:block" />
+            <ItemContent className="flex-none items-end gap-1.5 md:w-28">
                 <Skeleton shape="text" className="w-16" />
-                <Skeleton shape="text" size="xs" className="w-12" />
+                <Skeleton shape="text" size="xs" className="w-24 md:hidden" />
             </ItemContent>
         </Item>
     )
