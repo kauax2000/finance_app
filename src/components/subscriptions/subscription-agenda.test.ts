@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
 import { dataComDia } from "@/lib/subscriptions/agenda"
+import { lerFonte, semComentarios } from "@/test/fonte"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { SubscriptionAgenda } from "./subscription-agenda"
 import { SubscriptionRow } from "./subscription-row"
@@ -213,5 +214,21 @@ describe("SubscriptionRow", () => {
       h(SubscriptionRow, { subscription: sub({ name: "Netflix", amount: 55.9 }), cards: [], hojeYmd: HOJE, onOpen: nada })
     )
     expect(html).toMatch(/<button[^>]*aria-label="Netflix, R\$\s55,90, em 4 dias"/)
+  })
+})
+
+describe("ordem da agenda", () => {
+  it("o Ordenar é o MenuDeOrdem de Categorias, com os sentidos de cada critério", () => {
+    const t = semComentarios(lerFonte("src/components/subscriptions/subscriptions-toolbar.tsx"))
+    expect(t).toContain("<MenuDeOrdem")
+    expect(t).not.toContain("DropdownMenu")
+    for (const s of ["Mais perto primeiro", "Mais longe primeiro", "A → Z", "Z → A", "Maior primeiro", "Menor primeiro"]) expect(t).toContain(`"${s}"`)
+    expect(t).toContain("<FieldLegend>Sentido</FieldLegend>")
+  })
+  it("a tela passa o sentido à agenda e ao CSV, e trocar o critério volta ao de partida", () => {
+    const p = semComentarios(lerFonte("src/app/(app)/subscriptions/page-client.tsx"))
+    expect(p).toContain("agruparAssinaturas(filtradas, hojeYmd, estado.ordem, invertida)")
+    expect(p).toContain("invertida={invertida}")
+    expect(p).toMatch(/setInvertida\(false\)\s*setEstado\(\{ ordem \}\)/)
   })
 })

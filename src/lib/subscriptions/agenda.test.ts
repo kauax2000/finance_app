@@ -147,6 +147,25 @@ describe("agruparAssinaturas", () => {
     expect(g[0].soma).toBeNull()
     expect(g[0].itens.map((i) => i.name)).toEqual(["c", "a", "b"])
   })
+  it("invertida: próxima cobrança mais longe primeiro, sem data no fim, pausadas no fim", () => {
+    const g = agruparAssinaturas(
+      [...base, sub({ name: "sem", next_billing_date: null, start_date: "" })],
+      HOJE,
+      "proxima",
+      true
+    )
+    expect(ids(g)).toEqual([
+      ["depois", ["d31", "sem"]],
+      ["30dias", ["d30", "d8"]],
+      ["7dias", ["d7", "atrasada"]],
+      ["pausadas", ["pausada"]],
+    ])
+  })
+  it("invertida: nome Z–A e valor menor primeiro, pausadas no fim", () => {
+    const rows = [sub({ name: "Zeta", amount: 50 }), sub({ name: "Beta", amount: 99, is_active: false }), sub({ name: "Água", amount: 10 })]
+    expect(agruparAssinaturas(rows, HOJE, "nome", true)[0].itens.map((i) => i.name)).toEqual(["Zeta", "Água", "Beta"])
+    expect(agruparAssinaturas(rows, HOJE, "valor", true)[0].itens.map((i) => i.name)).toEqual(["Água", "Zeta", "Beta"])
+  })
   it("sem data vai para 'depois'", () => {
     const g = agruparAssinaturas([sub({ name: "x", next_billing_date: null, start_date: "" })], HOJE, "proxima")
     expect(ids(g)).toEqual([["depois", ["x"]]])

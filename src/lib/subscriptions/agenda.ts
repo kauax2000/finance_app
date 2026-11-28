@@ -103,16 +103,19 @@ const somaDespesas = (itens: Row[]) =>
 export function agruparAssinaturas(
   rows: Row[],
   hojeYmd: string,
-  ordem: Ordem
+  ordem: Ordem,
+  /** O sentido contrário: mais longe, Z–A, menor primeiro. Pausadas e sem data seguem no fim. */
+  invertida = false
 ): { id: GrupoId | "todas"; titulo: string; soma: number | null; itens: Row[] }[] {
+  const sinal = invertida ? -1 : 1
   const ativas = rows.filter((s) => s.is_active)
   const pausadas = rows.filter((s) => !s.is_active).sort(porNome)
 
   if (ordem !== "proxima") {
     const ordenadas =
       ordem === "nome"
-        ? [...ativas].sort(porNome)
-        : [...ativas].sort((a, b) => b.amount - a.amount || porNome(a, b))
+        ? [...ativas].sort((a, b) => sinal * porNome(a, b))
+        : [...ativas].sort((a, b) => sinal * (b.amount - a.amount) || porNome(a, b))
     const itens = [...ordenadas, ...pausadas]
     return itens.length
       ? [{ id: "todas", titulo: TITULOS.todas, soma: null, itens }]
@@ -122,7 +125,7 @@ export function agruparAssinaturas(
   const proximas = [...ativas].sort((a, b) => {
     const da = dataDaCobranca(a)
     const db = dataDaCobranca(b)
-    if (da !== db) return da === null ? 1 : db === null ? -1 : compareYmd(da, db)
+    if (da !== db) return da === null ? 1 : db === null ? -1 : sinal * compareYmd(da, db)
     return porNome(a, b)
   })
   const limite7 = addDaysYmd(hojeYmd, 7)
@@ -134,7 +137,7 @@ export function agruparAssinaturas(
     return compareYmd(d, limite30) <= 0 ? "30dias" : "depois"
   }
 
-  const ids: GrupoId[] = ["7dias", "30dias", "depois"]
+  const ids: GrupoId[] = invertida ? ["depois", "30dias", "7dias"] : ["7dias", "30dias", "depois"]
   const grupos = ids.map((id) => {
     const itens = proximas.filter((s) => grupo(s) === id)
     return { id, titulo: TITULOS[id], soma: somaDespesas(itens) as number | null, itens }

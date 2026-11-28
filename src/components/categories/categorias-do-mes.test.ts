@@ -44,7 +44,7 @@ describe("a cápsula do telefone", () => {
         expect(t).toContain("ordem && nova ? [ordem, nova] : (ordem ?? nova)")
     })
     it("o gatilho da ordem no telefone é um TopBarAction plate", () => {
-        const o = semComentarios(lerFonte("src/components/categories/categorias-do-mes.tsx"))
+        const o = semComentarios(lerFonte("src/components/layout/menu-de-ordem.tsx"))
         expect(o).toMatch(/<TopBarAction[^>]*label=\{nome\}[^>]*plate/)
     })
 })
@@ -80,17 +80,17 @@ describe("OrdemDasCategorias", () => {
     })
 
     it("a escolhida mostra a seta do sentido e inverte ao tocar de novo, sem fechar", () => {
-        const fonte = semComentarios(lerFonte("src/components/categories/categorias-do-mes.tsx"))
+        const fonte = semComentarios(lerFonte("src/components/layout/menu-de-ordem.tsx"))
         for (const t of ["indicatorIcon=", "ArrowDownIcon", "rotate-180", "preventDefault()", "text-xs text-muted-foreground"]) expect(fonte).toContain(t)
     })
 
     it("o sentido fica à vista em todas as ordens: a escolhida, o atual; as outras, o inicial", () => {
-        const fonte = semComentarios(lerFonte("src/components/categories/categorias-do-mes.tsx"))
+        const fonte = semComentarios(lerFonte("src/components/layout/menu-de-ordem.tsx"))
         expect(fonte).toContain("{o.value === criterio ? sentido : o.sentidos[0]}")
     })
 
     it("a dica não reabre quando o menu fecha e devolve o foco ao botão", () => {
-        const fonte = semComentarios(lerFonte("src/components/categories/categorias-do-mes.tsx"))
+        const fonte = semComentarios(lerFonte("src/components/layout/menu-de-ordem.tsx"))
         expect(fonte).toContain("if (aberta && (menuAberto || calada.current)) return")
         expect(fonte).toContain("if (!aberto) calada.current = true")
         expect(fonte).toContain("onPointerLeave={() => (calada.current = false)}")
@@ -98,8 +98,10 @@ describe("OrdemDasCategorias", () => {
 
     it("o menu tem título, tique, ícones e os seis sentidos", () => {
         const fonte = semComentarios(lerFonte("src/components/categories/categorias-do-mes.tsx"))
-        expect(fonte).toContain('title="Ordenar por"')
-        expect(fonte).toContain('indicator="check"')
+        const menu = semComentarios(lerFonte("src/components/layout/menu-de-ordem.tsx"))
+        expect(menu).toContain('title="Ordenar por"')
+        expect(menu).toContain('indicator="check"')
+        expect(fonte).toContain("<MenuDeOrdem")
         for (const t of ["Gasto", "Receita", "Nome", "Variação"]) expect(fonte).toContain(`"${t}"`)
         for (const t of ["Maior primeiro", "Menor primeiro", "A → Z", "Z → A", "Mais subiu", "Mais caiu"]) expect(fonte).toContain(`"${t}"`)
         for (const i of ["BanknotesIcon", "LanguageIcon", "ArrowTrendingUpIcon"]) expect(fonte).toContain(i)

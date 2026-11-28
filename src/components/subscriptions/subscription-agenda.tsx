@@ -30,6 +30,7 @@ export function SubscriptionAgenda({
   cards,
   hojeYmd,
   ordem,
+  invertida = false,
   onOpen,
   onEdit,
   onToggleActive,
@@ -39,6 +40,7 @@ export function SubscriptionAgenda({
   cards: CreditCard[]
   hojeYmd: string
   ordem: Ordem
+  invertida?: boolean
   onOpen: (s: Row) => void
   onEdit: (s: Row) => void
   onToggleActive: (s: Row, ativa: boolean) => void
@@ -75,7 +77,7 @@ export function SubscriptionAgenda({
 
   return (
     <div className="flex flex-col gap-6">
-      {agruparAssinaturas(rows, hojeYmd, ordem).map((g) =>
+      {agruparAssinaturas(rows, hojeYmd, ordem, invertida).map((g) =>
         // Plana (nome ou valor): o cartão só, sem repetir o nome da tela num título.
         g.id === "todas" ? (
           <div key={g.id}>{linhas(g.itens)}</div>

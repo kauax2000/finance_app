@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { ArrowsUpDownIcon, PlusIcon } from "@heroicons/react/16/solid"
+import { BanknotesIcon, CalendarIcon, LanguageIcon, PlusIcon } from "@heroicons/react/16/solid"
 
+import { MenuDeOrdem, type OpcaoDeOrdem } from "@/components/layout/menu-de-ordem"
 import { usePageChromeFilter } from "@/components/layout/page-chrome-provider"
-import { Button } from "@/components/ui/button"
 import {
     DialogBody,
     DialogCloseButton,
@@ -12,14 +12,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuHeader,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { FieldLegend, FieldSet } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
@@ -38,10 +30,10 @@ const TIPOS: { value: TipoFiltro; label: string }[] = [
     { value: "receita", label: "Receitas" },
 ]
 
-const ORDENS: { value: Ordem; label: string }[] = [
-    { value: "proxima", label: "Próxima cobrança" },
-    { value: "nome", label: "Nome" },
-    { value: "valor", label: "Valor" },
+const ORDENS: OpcaoDeOrdem<Ordem>[] = [
+    { value: "proxima", label: "Próxima cobrança", icon: CalendarIcon, sentidos: ["Mais perto primeiro", "Mais longe primeiro"] },
+    { value: "nome", label: "Nome", icon: LanguageIcon, sentidos: ["A → Z", "Z → A"] },
+    { value: "valor", label: "Valor", icon: BanknotesIcon, sentidos: ["Maior primeiro", "Menor primeiro"] },
 ]
 
 function AbasDeTipo({
@@ -77,6 +69,8 @@ export function SubscriptionsToolbar({
     onTipoChange,
     ordem,
     onOrdemChange,
+    invertida,
+    onInvertidaChange,
     onNewSubscription,
     disabled,
 }: {
@@ -84,12 +78,15 @@ export function SubscriptionsToolbar({
     onTipoChange: (v: TipoFiltro) => void
     ordem: Ordem
     onOrdemChange: (v: Ordem) => void
+    invertida: boolean
+    onInvertidaChange: (invertida: boolean) => void
     onNewSubscription: () => void
     /** Sem assinatura nenhuma: tipo e ordem ficam desligados; "Nova assinatura", não. */
     disabled: boolean
 }) {
     const [folhaAberta, setFolhaAberta] = React.useState(false)
-    const ativo = tipo !== "todas" || ordem !== "proxima"
+    const ativo = tipo !== "todas" || ordem !== "proxima" || invertida
+    const sentidos = (ORDENS.find((o) => o.value === ordem) ?? ORDENS[0]).sentidos
 
     // No telefone o tipo e a ordem moram na folha, aberta pelo filtro do cabeçalho.
     usePageChromeFilter({
@@ -117,36 +114,16 @@ export function SubscriptionsToolbar({
                 </ToolbarFilters>
 
                 <ToolbarActions>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="tertiary"
-                                className="max-md:hidden"
-                                disabled={disabled}
-                            >
-                                <ArrowsUpDownIcon aria-hidden />
-                                Ordenar
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" size="lg">
-                            <DropdownMenuHeader title="Ordenar por" />
-                            <DropdownMenuRadioGroup
-                                value={ordem}
-                                onValueChange={(v) => onOrdemChange(v as Ordem)}
-                            >
-                                {ORDENS.map((o) => (
-                                    <DropdownMenuRadioItem
-                                        key={o.value}
-                                        value={o.value}
-                                        indicator="check"
-                                    >
-                                        {o.label}
-                                    </DropdownMenuRadioItem>
-                                ))}
-                            </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <MenuDeOrdem
+                        assunto="assinaturas"
+                        opcoes={ORDENS}
+                        criterio={ordem}
+                        onCriterioChange={onOrdemChange}
+                        invertida={invertida}
+                        onInvertidaChange={onInvertidaChange}
+                        disabled={disabled}
+                        className="max-md:hidden"
+                    />
                     {/* No desktop "Nova assinatura" mora no cabeçalho da página. */}
                     <ToolbarButton
                         type="button"
@@ -188,6 +165,16 @@ export function SubscriptionsToolbar({
                                             {o.label}
                                         </RadioGroupItem>
                                     ))}
+                                </RadioGroup>
+                            </FieldSet>
+                            <FieldSet>
+                                <FieldLegend>Sentido</FieldLegend>
+                                <RadioGroup
+                                    value={invertida ? "invertida" : "partida"}
+                                    onValueChange={(v) => onInvertidaChange(v === "invertida")}
+                                >
+                                    <RadioGroupItem value="partida">{sentidos[0]}</RadioGroupItem>
+                                    <RadioGroupItem value="invertida">{sentidos[1]}</RadioGroupItem>
                                 </RadioGroup>
                             </FieldSet>
                         </div>

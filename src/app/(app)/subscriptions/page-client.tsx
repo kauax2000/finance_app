@@ -143,6 +143,8 @@ export default function SubscriptionsPageClient() {
     const [otimista, setOtimista] = useState<{ de: string; estado: EstadoDaTela } | null>(null)
     if (otimista && otimista.de !== qs) setOtimista(null)
     const estado = otimista?.de === qs ? otimista.estado : lido
+    // O sentido da ordem fica na tela, como em Categorias: trocar o critério volta ao sentido de partida.
+    const [invertida, setInvertida] = useState(false)
     const estadoRef = useRef(estado)
     const urlRef = useRef(qs)
     useLayoutEffect(() => {
@@ -371,7 +373,7 @@ export default function SubscriptionsPageClient() {
         downloadCsv(
             "assinaturas.csv",
             toCsv(
-                agruparAssinaturas(filtradas, hojeYmd, estado.ordem).flatMap((g) => g.itens),
+                agruparAssinaturas(filtradas, hojeYmd, estado.ordem, invertida).flatMap((g) => g.itens),
                 colunasDoCsv(creditCards)
             )
         )
@@ -465,7 +467,12 @@ export default function SubscriptionsPageClient() {
                     tipo={estado.tipo}
                     onTipoChange={(tipo) => setEstado({ tipo })}
                     ordem={estado.ordem}
-                    onOrdemChange={(ordem) => setEstado({ ordem })}
+                    onOrdemChange={(ordem) => {
+                        setInvertida(false)
+                        setEstado({ ordem })
+                    }}
+                    invertida={invertida}
+                    onInvertidaChange={setInvertida}
                     onNewSubscription={openCreate}
                     disabled={rows.length === 0}
                 />
@@ -518,6 +525,7 @@ export default function SubscriptionsPageClient() {
                         cards={creditCards}
                         hojeYmd={hojeYmd}
                         ordem={estado.ordem}
+                        invertida={invertida}
                         onOpen={(s) => openDetail(s)}
                         onEdit={(s) => openDetail(s, { edit: true })}
                         onToggleActive={(s, ativa) => void handleToggleSubscriptionActive(s.id, ativa)}
