@@ -1,0 +1,119 @@
+import { createElement as h, isValidElement, type ReactElement, type ReactNode } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
+
+import type { WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import { SubscriptionAgenda } from "./subscription-agenda"
+import { SubscriptionRow } from "./subscription-row"
+
+const HOJE = "2026-11-28"
+
+function sub(over: Partial<WorkspaceSubscriptionListRow> = {}): WorkspaceSubscriptionListRow {
+  return {
+    id: over.name ?? "s",
+    workspace_id: "w",
+    user_id: "u",
+    name: "Sub",
+    amount: 10,
+    billing_interval: "monthly",
+    currency: "BRL",
+    start_date: "2026-01-01",
+    next_billing_date: "2026-12-02",
+    day_of_month: null,
+    category_id: null,
+    notes: null,
+    payment_method: null,
+    payment_credit_card_id: null,
+    is_active: true,
+    kind: "expense",
+    created_at: "",
+    updated_at: "",
+    ...over,
+  } as WorkspaceSubscriptionListRow
+}
+
+const nada = () => {}
+const agenda = (rows: WorkspaceSubscriptionListRow[]) =>
+  renderToStaticMarkup(
+    h(SubscriptionAgenda, {
+      rows,
+      cards: [],
+      hojeYmd: HOJE,
+      ordem: "proxima",
+      onOpen: nada,
+      onEdit: nada,
+      onToggleActive: nada,
+      onDelete: nada,
+    })
+  )
+
+/** O primeiro elemento da árvore (sem renderizar componentes) que casa com `teste`. */
+function achar(no: ReactNode, teste: (e: ReactElement<Record<string, unknown>>) => boolean): ReactElement<Record<string, unknown>> | null {
+  if (Array.isArray(no)) {
+    for (const filho of no) {
+      const achado = achar(filho, teste)
+      if (achado) return achado
+    }
+    return null
+  }
+  if (!isValidElement<Record<string, unknown>>(no)) return null
+  if (teste(no)) return no
+  return achar(no.props.children as ReactNode, teste)
+}
+
+describe("SubscriptionAgenda", () => {
+  it("renderiza os grupos na ordem e com soma", () => {
+    const html = agenda([
+      sub({ name: "Spotify", amount: 21.9, next_billing_date: "2026-11-30" }),
+      sub({ name: "Netflix", amount: 55.9, next_billing_date: "2026-12-02" }),
+      sub({ name: "ChatGPT Plus", amount: 110, next_billing_date: "2026-12-10" }),
+      sub({ name: "Amazon Prime", amount: 166.8, billing_interval: "yearly", next_billing_date: "2027-03-14" }),
+      sub({ name: "Academia", amount: 119.9, is_active: false }),
+    ])
+    const titulos = ["Próximos 7 dias", "Próximos 30 dias", "Mais tarde", "Pausadas"]
+    const posicoes = titulos.map((t) => html.indexOf(`>${t}<`))
+    expect(posicoes.every((p) => p >= 0)).toBe(true)
+    expect([...posicoes].sort((a, b) => a - b)).toEqual(posicoes)
+
+    const seteDias = html.slice(posicoes[0], posicoes[1])
+    expect(seteDias).toMatch(/R\$\s77,80/)
+  })
+
+  it("atrasada mostra a distância e o DateTile overdue", () => {
+    const html = agenda([sub({ name: "Netflix", next_billing_date: "2026-11-26" })])
+    expect(html).toMatch(/data-slot="date-tile"[^>]*data-tone="overdue"/)
+    expect(html).toContain("atrasada há 2 dias")
+  })
+
+  it("receita mostra o selo \"Receita\"", () => {
+    const html = agenda([sub({ name: "Salário", kind: "income", amount: 6500 })])
+    expect(html).toMatch(/data-slot="badge"[^>]*>Receita</)
+    expect(html).toContain("text-income")
+  })
+
+  it("pausada fica esmaecida e sem a distância", () => {
+    const html = agenda([sub({ name: "Academia", is_active: false, next_billing_date: "2026-12-02" })])
+    expect(html).toContain("data-inactive")
+    expect(html).not.toContain("em 4 dias")
+  })
+})
+
+describe("SubscriptionRow", () => {
+  it("toque chama onOpen com a assinatura", () => {
+    const s = sub({ name: "Netflix", amount: 55.9 })
+    const onOpen = vi.fn()
+    // O componente não tem hook: chamá-lo devolve a árvore, e o botão dela é a linha.
+    const arvore = SubscriptionRow({ subscription: s, cards: [], hojeYmd: HOJE, onOpen })
+    const botao = achar(arvore, (e) => e.type === "button")
+    expect(botao).not.toBeNull()
+    ;(botao!.props.onClick as () => void)()
+    expect(onOpen).toHaveBeenCalledWith(s)
+  })
+
+  it("o nome acessível da linha é nome, valor e distância", () => {
+    const html = renderToStaticMarkup(
+      h(SubscriptionRow, { subscription: sub({ name: "Netflix", amount: 55.9 }), cards: [], hojeYmd: HOJE, onOpen: nada })
+    )
+    expect(html).toMatch(/<button[^>]*aria-label="Netflix, R\$\s55,90, em 4 dias"/)
+  })
+})

@@ -37,6 +37,15 @@ describe("Item", () => {
     expect(renderToStaticMarkup(h(Item, {}))).not.toContain("data-tone")
   })
 
+  it("a inativa esmaece os filhos, não a linha, e se marca", () => {
+    const html = renderToStaticMarkup(h(Item, { inactive: true }))
+    expect(html).toContain('data-inactive="true"')
+    const classes = cn(itemVariants({ variant: "flush", inactive: true })).split(/\s+/)
+    expect(classes).toContain("*:opacity-60")
+    expect(classes).not.toContain("opacity-60")
+    expect(renderToStaticMarkup(h(Item, {}))).not.toContain("data-inactive")
+  })
+
   it("só quebra com faixa, e alinha à esquerda de fábrica", () => {
     const base = itemVariants({})
     expect(base).toContain("flex-nowrap")

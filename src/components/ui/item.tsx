@@ -70,6 +70,15 @@ const itemVariants = cva(
         warning:
           "bg-warning/15 [&_[data-slot=item-title]]:font-semibold [&_[data-slot=item-title]]:text-warning-muted-foreground",
       },
+      /**
+       * A linha que existe mas não corre (a assinatura pausada): o conteúdo recua
+       * a 60% e continua legível e clicável. Esmaece os filhos, e não a linha, para
+       * o fio do `ItemGroup divided` seguir inteiro. O `Badge` de estado é de quem chama.
+       */
+      inactive: {
+        true: "*:opacity-60",
+        false: "",
+      },
       interactive: {
         true: [
           "cursor-pointer hover:bg-muted active:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/45 pointer-coarse:min-h-11",
@@ -90,6 +99,7 @@ const itemVariants = cva(
       variant: "plain",
       size: "md",
       selected: false,
+      inactive: false,
       interactive: false,
     },
   }
@@ -163,6 +173,7 @@ function Item({
   size = "md",
   interactive = false,
   selected = false,
+  inactive = false,
   tone,
   asChild = false,
   ...props
@@ -176,9 +187,10 @@ function Item({
       data-size={size}
       data-interactive={interactive ? "true" : undefined}
       data-selected={selected || undefined}
+      data-inactive={inactive || undefined}
       data-tone={tone ?? undefined}
       aria-current={selected ? "true" : undefined}
-      className={cn(itemVariants({ variant, size, interactive, selected, tone, className }))}
+      className={cn(itemVariants({ variant, size, interactive, selected, inactive, tone, className }))}
       {...props}
     />
   )

@@ -232,6 +232,32 @@ export default function ItemDoc() {
       </DocSection>
 
       <DocSection
+        title="Linha inativa"
+        description="inactive recua o conteúdo a 60% — a linha que existe mas não corre, como a assinatura pausada. Esmaece os filhos, e não a linha, para o fio do ItemGroup divided seguir inteiro; continua legível e clicável. O selo de estado, se houver, é de quem chama."
+        code={`<Item variant="flush" inactive={!assinatura.is_active}>…</Item>`}
+        previewClassName="items-stretch"
+      >
+        <Card padding="none" className="w-full overflow-hidden">
+          <ItemGroup variant="divided">
+            {[
+              { nome: "Netflix", legenda: "Mensal · Nubank •• 4321", valor: 55.9, ativa: true },
+              { nome: "Academia", legenda: "Mensal · Pix", valor: 119.9, ativa: false },
+            ].map((l) => (
+              <Item key={l.nome} variant="flush" inactive={!l.ativa}>
+                <ItemContent>
+                  <ItemTitle>{l.nome}</ItemTitle>
+                  <ItemDescription>{l.legenda}</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <MoneyDisplay value={l.valor} className="font-medium" />
+                </ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
+        </Card>
+      </DocSection>
+
+      <DocSection
         title="Lista espaçada"
         description="O padrão: linhas que são cartões, separadas por respiro — quando cada uma é um objeto, não um registro de série."
         code={`<ItemGroup>
@@ -371,6 +397,12 @@ export default function ItemDoc() {
             type: '"warning"',
             default: "—",
             description: "A linha que pede atenção sem ser escolhida: véu de 15% do --warning e o título na tinta --warning-muted-foreground, em negrito. Sem contorno nem aria-current.",
+          },
+          {
+            prop: "inactive",
+            type: "boolean",
+            default: "false",
+            description: "A linha que existe mas não corre (a assinatura pausada): os filhos a 60%, o fio inteiro, com data-inactive.",
           },
           {
             prop: "size",
