@@ -104,7 +104,6 @@ export function SubscriptionFormFields({
     paymentCreditCardId,
     setPaymentCreditCardId,
     kind,
-    setKind,
 }: SubscriptionFormFieldsProps) {
     const cardSelectOptions = useMemo(() => {
         const active = creditCards.filter((c) => c.is_active)
@@ -132,36 +131,9 @@ export function SubscriptionFormFields({
                     </Button>
                 </CollapsibleContent>
             </Collapsible>
-            <Field size="sm">
-                <FieldControl>
-                    <TransactionFormTypeSegment
-                        aria-label="Tipo da assinatura"
-                        value={kind}
-                        disabled={saving}
-                        onChange={(next) => {
-                            setKind(next)
-                            setCategoryId(
-                                categoryIdForKind(
-                                    categoryId,
-                                    next,
-                                    expenseCategories,
-                                    incomeCategories
-                                )
-                            )
-                            // Receita não usa cartão: a escolha anterior cai.
-                            if (next === "income" && paymentMethod === "credit_card") {
-                                setPaymentMethod(null)
-                                setPaymentCreditCardId("")
-                            }
-                        }}
-                    />
-                </FieldControl>
-                {kind === "income" ? (
-                    <FieldDescription>
-                        Receita recorrente entra sozinha no dia, como o salário.
-                    </FieldDescription>
-                ) : null}
-            </Field>
+            {kind === "income" ? (
+                <Muted>Receita recorrente entra sozinha no dia, como o salário.</Muted>
+            ) : null}
             <FormInput
                 id="sub-form-name"
                 fieldSize="sm"
@@ -400,5 +372,39 @@ export function SubscriptionFormFields({
                 className="text-sm"
             />
         </div>
+    )
+}
+
+/**
+ * O tipo da assinatura, no cabeçalho fixo do formulário (como no lançamento):
+ * trocar o tipo leva a categoria ao lado certo e, em receita, tira o cartão.
+ */
+export function SubscriptionFormKindSegment({
+    saving,
+    kind,
+    setKind,
+    categoryId,
+    setCategoryId,
+    expenseCategories,
+    incomeCategories,
+    paymentMethod,
+    setPaymentMethod,
+    setPaymentCreditCardId,
+}: SubscriptionFormFieldsProps) {
+    return (
+        <TransactionFormTypeSegment
+            aria-label="Tipo da assinatura"
+            value={kind}
+            disabled={saving}
+            onChange={(next) => {
+                setKind(next)
+                setCategoryId(categoryIdForKind(categoryId, next, expenseCategories, incomeCategories))
+                // Receita não usa cartão: a escolha anterior cai.
+                if (next === "income" && paymentMethod === "credit_card") {
+                    setPaymentMethod(null)
+                    setPaymentCreditCardId("")
+                }
+            }}
+        />
     )
 }

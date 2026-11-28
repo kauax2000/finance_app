@@ -1,0 +1,172 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · melhorias da lista</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ledger&display=swap" rel="stylesheet"><style>
+:root{--bg:#0a0a0a;--page:#0b0b0b;--card:#181818;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--mut2:#6b6b6b;--amber:#f0c27a;--green:#7ad7a0;
+--c-amber:#e3a50a;--c-blue:#5aa9f2;--c-orange:#ff8a5b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}
+.lead b{color:#e5e5e5;font-weight:500}
+.opt{margin-top:60px}
+.opt>h2{font:600 18px Inter;margin:0 0 4px}
+.opt>h2 small{font:500 12px Inter;color:var(--mut);margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
+.opt>h2 .ds{font:500 11.5px Inter;color:var(--amber);margin-left:8px;text-transform:none;letter-spacing:0}
+.opt>.sub{color:#a3a3a3;margin:0 0 6px;max-width:1100px;font-size:13.5px}
+.opt>.sub b{color:#e5e5e5;font-weight:500}
+.pros{display:flex;gap:28px;font-size:12.5px;color:#9a9a9a;margin:0 0 18px;max-width:1100px}
+.pros div{flex:1}.pros b{display:block;font-weight:600;color:#cfcfcf;margin-bottom:2px}
+.win{width:1200px;background:var(--page);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;height:600px}
+.side{width:200px;flex:none;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;background:#121212}
+.side .s{padding:7px 10px;border-radius:12px;color:#a3a3a3;font-size:13px}
+.side .s.on{background:rgba(255,255,255,.07);color:var(--fg)}
+.main{flex:1;padding:22px 30px;overflow:hidden}
+.ptitle{font:400 28px Ledger,Georgia,serif;margin:0 0 14px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+.seg span{height:30px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;font-size:13px;color:#a3a3a3}
+.seg span.on{background:rgba(255,255,255,.1);color:var(--fg)}
+.sort{margin-left:auto;font:500 13px Inter;color:var(--fg)}
+.cap{max-width:760px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;font:600 13px Inter;color:var(--mut);margin:20px 4px 8px}
+.gh:first-child{margin-top:0}
+.gh.al{padding-right:20px;margin-left:0;margin-right:0}
+.list{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.it{display:flex;align-items:center;gap:14px;padding:0 20px;min-height:64px}
+.it+.it{border-top:1px solid var(--line)}
+.it.two{min-height:66px}
+.tile{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;font:600 14px Inter;color:#111;flex:none}
+.grow{flex:1;min-width:0}
+.name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--mut);font-size:12.5px}
+.amt{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.soon{color:var(--amber)}
+.c-date{width:56px;flex:none;font-weight:500}
+.c-per{width:96px;flex:none;color:var(--mut)}
+.c-dist{width:144px;flex:none;color:var(--mut)}
+.c-amt{width:112px;flex:none}
+.when{width:64px;flex:none}
+.when b{display:block;font-weight:500;font-size:14px}
+.when span{display:block;font-size:12px;color:var(--mut)}
+.when span.soon{color:var(--amber)}
+.eq{display:block;font:400 12px Inter;color:var(--mut);text-align:right}
+.mono{font:600 14px Inter}
+/* D lado a lado */
+.split{display:flex;gap:20px;align-items:flex-start}
+.split .left{width:430px;flex:none}
+.split .it.sel{background:rgba(255,255,255,.06)}
+.panel{flex:1;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.panel .h{display:flex;align-items:center;gap:12px}
+.panel .big{font:600 30px Inter;margin:18px 0 2px;font-variant-numeric:tabular-nums}
+.panel .big small{font:400 14px Inter;color:var(--mut);margin-left:4px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:20px 0;font-size:13px}
+.dl i{display:block;font-style:normal;color:var(--mut);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:90px;margin-top:6px}
+.bars div{flex:1;background:rgba(255,255,255,.12);border-radius:8px 8px 3px 3px}
+.bars div.on{background:var(--c-amber)}
+.bl{display:flex;gap:10px;font-size:11px;color:var(--mut)}.bl span{flex:1;text-align:center}
+.btns{display:flex;gap:8px;margin-top:18px}
+.b1{height:34px;border-radius:99px;padding:0 16px;display:inline-flex;align-items:center;font:500 13px Inter;background:rgba(255,255,255,.08)}
+.b0{height:34px;border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;font:500 13px Inter;color:#cfcfcf}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+</style></head><body>
+<h1>Assinaturas · melhorias da lista (desktop)</h1>
+<p class="lead">Seus dados de hoje, na largura da sua tela. O que a tela atual tem de fraco: <b>~400px vazios</b> entre o nome e as colunas, então o olho atravessa a tela até o valor; <b>data e distância dizem a mesma coisa</b> duas vezes ("29 nov" e "amanhã"); "Mensal" repete em 6 de 7 linhas; quatro ladrilhos laranja iguais (Outros) não ajudam a achar nada; e a soma do grupo não alinha com a coluna de valores (22px para fora).</p>
+<p class="lead">O telefone (L1) não muda em nenhuma opção.</p>
+
+<!-- ATUAL -->
+<section class="opt"><h2>Atual <small>referência</small></h2>
+<div class="win"><div class="side"><div class="s">Painel</div><div class="s">Transações</div><div class="s on">Assinaturas</div><div class="s">Contas a pagar</div></div>
+<div class="main"><div class="ptitle">Assinaturas</div>
+<div class="bar"><div class="seg"><span class="on">Todas</span><span>Despesas</span><span>Receitas</span></div><span class="sort">⇅ Ordenar</span></div>
+<div class="gh"><span>Próximos 7 dias</span><span>R$ 469,29</span></div>
+<div class="list">
+<div class="it"><span class="c-date">29 nov</span><span class="tile" style="background:var(--c-amber)">🎁</span><span class="grow name">Ração temaki</span><span class="c-per">Bimestral</span><span class="c-dist soon">amanhã</span><span class="c-amt amt">R$ 196,29</span></div>
+<div class="it"><span class="c-date">2 dez</span><span class="tile" style="background:var(--c-blue)">✚</span><span class="grow name">Jiu Jitsu</span><span class="c-per">Mensal</span><span class="c-dist soon">em 4 dias</span><span class="c-amt amt">R$ 273,00</span></div>
+</div>
+<div class="gh"><span>Próximos 30 dias</span><span>R$ 230,54</span></div>
+<div class="list">
+<div class="it"><span class="c-date">20 dez</span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow name">Apple</span><span class="c-per">Mensal</span><span class="c-dist">em 22 dias</span><span class="c-amt amt">R$ 39,90</span></div>
+<div class="it"><span class="c-date">24 dez</span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow name">iCloud</span><span class="c-per">Mensal</span><span class="c-dist">em 26 dias</span><span class="c-amt amt">R$ 66,90</span></div>
+<div class="it"><span class="c-date">25 dez</span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow name">Seguro cartão</span><span class="c-per">Mensal</span><span class="c-dist">em 27 dias</span><span class="c-amt amt">R$ 9,99</span></div>
+<div class="it"><span class="c-date">26 dez</span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow name">Meli +</span><span class="c-per">Mensal</span><span class="c-dist">em 28 dias</span><span class="c-amt amt">R$ 19,90</span></div>
+</div></div></div></section>
+
+<!-- A -->
+<section class="opt"><h2>A · Quando numa coluna só <small>largura toda</small></h2>
+<p class="sub">A data fica em cima e a distância embaixo, na mesma coluna (só a distância leva a cor). A periodicidade vira legenda sob o nome. Uma cobrança que não é mensal mostra o <b>"≈ R$ 98/mês"</b> sob o valor, para comparar com as outras. A soma do grupo alinha com os valores.</p>
+<div class="pros"><div><b>Ganha</b>3 colunas em vez de 5: a linha se lê da esquerda para a direita sem pular. É a forma do telefone, então as duas falam igual.</div><div><b>Perde</b>O vão entre nome e valor continua numa tela larga.</div></div>
+<div class="win"><div class="side"><div class="s">Painel</div><div class="s">Transações</div><div class="s on">Assinaturas</div><div class="s">Contas a pagar</div></div>
+<div class="main"><div class="ptitle">Assinaturas</div>
+<div class="bar"><div class="seg"><span class="on">Todas</span><span>Despesas</span><span>Receitas</span></div><span class="sort">⇅ Ordenar</span></div>
+<div class="gh al"><span>Próximos 7 dias</span><span>R$ 469,29</span></div>
+<div class="list">
+<div class="it two"><span class="when"><b>29 nov</b><span class="soon">amanhã</span></span><span class="tile" style="background:var(--c-amber)">🎁</span><span class="grow"><span class="name">Ração temaki</span><br><span class="meta">Bimestral</span></span><span class="amt">R$ 196,29<span class="eq">≈ R$ 98,15/mês</span></span></div>
+<div class="it two"><span class="when"><b>2 dez</b><span class="soon">em 4 dias</span></span><span class="tile" style="background:var(--c-blue)">✚</span><span class="grow"><span class="name">Jiu Jitsu</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 273,00</span></div>
+</div>
+<div class="gh al"><span>Próximos 30 dias</span><span>R$ 230,54</span></div>
+<div class="list">
+<div class="it two"><span class="when"><b>20 dez</b><span>em 22 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">Apple</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 39,90</span></div>
+<div class="it two"><span class="when"><b>24 dez</b><span>em 26 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">iCloud</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 66,90</span></div>
+<div class="it two"><span class="when"><b>25 dez</b><span>em 27 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">Seguro cartão</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 9,99</span></div>
+</div></div></div></section>
+
+<!-- B -->
+<section class="opt"><h2>B · A, numa coluna contida <small>minha recomendação</small></h2>
+<p class="sub">A mesma linha da A, com a lista e a barra presas a <b>760px</b>. O valor fica a um palmo do nome, como numa conta de celular. O resto da tela fica vazio, como em Configurações.</p>
+<div class="pros"><div><b>Ganha</b>Leitura curta e o olho não atravessa a tela. Funciona igual de 1024 a 1920px.</div><div><b>Perde</b>Sobra espaço à direita em telas grandes (a D usa esse espaço).</div></div>
+<div class="win"><div class="side"><div class="s">Painel</div><div class="s">Transações</div><div class="s on">Assinaturas</div><div class="s">Contas a pagar</div></div>
+<div class="main"><div class="cap"><div class="ptitle">Assinaturas</div>
+<div class="bar"><div class="seg"><span class="on">Todas</span><span>Despesas</span><span>Receitas</span></div><span class="sort">⇅ Ordenar</span></div>
+<div class="gh al"><span>Próximos 7 dias</span><span>R$ 469,29</span></div>
+<div class="list">
+<div class="it two"><span class="when"><b>29 nov</b><span class="soon">amanhã</span></span><span class="tile" style="background:var(--c-amber)">🎁</span><span class="grow"><span class="name">Ração temaki</span><br><span class="meta">Bimestral</span></span><span class="amt">R$ 196,29<span class="eq">≈ R$ 98,15/mês</span></span></div>
+<div class="it two"><span class="when"><b>2 dez</b><span class="soon">em 4 dias</span></span><span class="tile" style="background:var(--c-blue)">✚</span><span class="grow"><span class="name">Jiu Jitsu</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 273,00</span></div>
+</div>
+<div class="gh al"><span>Próximos 30 dias</span><span>R$ 230,54</span></div>
+<div class="list">
+<div class="it two"><span class="when"><b>20 dez</b><span>em 22 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">Apple</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 39,90</span></div>
+<div class="it two"><span class="when"><b>24 dez</b><span>em 26 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">iCloud</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 66,90</span></div>
+<div class="it two"><span class="when"><b>25 dez</b><span>em 27 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">Seguro cartão</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 9,99</span></div>
+</div></div></div></div></section>
+
+<!-- C -->
+<section class="opt"><h2>C · Inicial do serviço no ladrilho <small>soma-se a A ou B</small><span class="ds">⚠️ Fora do padrão do DS</span></h2>
+<p class="sub">O ladrilho mantém a cor da categoria, mas mostra a <b>inicial do serviço</b> no lugar do ícone da categoria. "Apple", "iCloud" e "Meli +" deixam de ser três laranjas iguais. Hoje o ladrilho do app sempre carrega o ícone da categoria (Transações, Categorias), por isso é fora do padrão.</p>
+<div class="pros"><div><b>Ganha</b>Cada linha tem rosto próprio e acha-se a assinatura pelo olho.</div><div><b>Perde</b>A categoria fica só na cor. Ladrilho diferente do resto do app.</div></div>
+<div class="win" style="height:420px"><div class="side"><div class="s on">Assinaturas</div></div>
+<div class="main"><div class="cap">
+<div class="gh al"><span>Próximos 30 dias</span><span>R$ 230,54</span></div>
+<div class="list">
+<div class="it two"><span class="when"><b>20 dez</b><span>em 22 dias</span></span><span class="tile mono" style="background:var(--c-orange)">A</span><span class="grow"><span class="name">Apple</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 39,90</span></div>
+<div class="it two"><span class="when"><b>24 dez</b><span>em 26 dias</span></span><span class="tile mono" style="background:var(--c-orange)">I</span><span class="grow"><span class="name">iCloud</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 66,90</span></div>
+<div class="it two"><span class="when"><b>25 dez</b><span>em 27 dias</span></span><span class="tile mono" style="background:var(--c-orange)">S</span><span class="grow"><span class="name">Seguro cartão</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 9,99</span></div>
+<div class="it two"><span class="when"><b>26 dez</b><span>em 28 dias</span></span><span class="tile mono" style="background:var(--c-orange)">M</span><span class="grow"><span class="name">Meli +</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 19,90</span></div>
+<div class="it two"><span class="when"><b>26 dez</b><span>em 28 dias</span></span><span class="tile mono" style="background:var(--c-amber)">P</span><span class="grow"><span class="name">Plano de saúde Temaki</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 93,85</span></div>
+</div></div></div></div></section>
+
+<!-- D -->
+<section class="opt"><h2>D · Lista e detalhe lado a lado <small>do lg para cima</small><span class="ds">⚠️ Muda a jornada</span></h2>
+<p class="sub">A lista da A, estreita à esquerda. Clicar numa assinatura abre o detalhe <b>no painel à direita</b> no lugar da folha lateral, como no Mail. A primeira da lista já vem aberta. Abaixo de 1024px, a folha de hoje continua.</p>
+<div class="pros"><div><b>Ganha</b>Usa a tela larga inteira. Comparar assinaturas é clicar de uma em outra, sem abrir e fechar folha.</div><div><b>Perde</b>Mudança de jornada (JORNADAS §8 e Atlas). Duas formas do detalhe para manter (painel e folha).</div></div>
+<div class="win"><div class="side"><div class="s">Painel</div><div class="s">Transações</div><div class="s on">Assinaturas</div><div class="s">Contas a pagar</div></div>
+<div class="main"><div class="ptitle">Assinaturas</div>
+<div class="bar"><div class="seg"><span class="on">Todas</span><span>Despesas</span><span>Receitas</span></div><span class="sort">⇅ Ordenar</span></div>
+<div class="split"><div class="left">
+<div class="gh al"><span>Próximos 7 dias</span><span>R$ 469,29</span></div>
+<div class="list">
+<div class="it two sel"><span class="when"><b>29 nov</b><span class="soon">amanhã</span></span><span class="tile" style="background:var(--c-amber)">🎁</span><span class="grow"><span class="name">Ração temaki</span><br><span class="meta">Bimestral</span></span><span class="amt">R$ 196,29</span></div>
+<div class="it two"><span class="when"><b>2 dez</b><span class="soon">em 4 dias</span></span><span class="tile" style="background:var(--c-blue)">✚</span><span class="grow"><span class="name">Jiu Jitsu</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 273,00</span></div>
+</div>
+<div class="gh al"><span>Próximos 30 dias</span><span>R$ 230,54</span></div>
+<div class="list">
+<div class="it two"><span class="when"><b>20 dez</b><span>em 22 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">Apple</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 39,90</span></div>
+<div class="it two"><span class="when"><b>24 dez</b><span>em 26 dias</span></span><span class="tile" style="background:var(--c-orange)">•••</span><span class="grow"><span class="name">iCloud</span><br><span class="meta">Mensal</span></span><span class="amt">R$ 66,90</span></div>
+</div></div>
+<div class="panel"><div class="h"><span class="tile" style="background:var(--c-amber);width:44px;height:44px;border-radius:16px">🎁</span><div><div style="font:600 17px Inter">Ração temaki</div><div class="meta">Pet · Bimestral</div></div></div>
+<div class="big">R$ 196,29<small>/bimestre</small></div><div class="soon" style="font-size:13px">Próxima: domingo, 29 nov · amanhã</div>
+<div class="dl"><div><i>Forma de pagar</i>Bradesco Visa ••3063</div><div><i>Pago até hoje</i>R$ 1.177,74 em 6 cobranças</div></div>
+<div class="meta">Cobranças</div>
+<div class="bars"><div style="height:80%"></div><div style="height:80%"></div><div style="height:85%"></div><div style="height:85%"></div><div style="height:92%"></div><div class="on" style="height:92%"></div></div>
+<div class="bl"><span>jun</span><span>ago</span><span>out</span><span>dez</span><span>fev</span><span>abr</span></div>
+<div class="btns"><span class="b1">Editar</span><span class="b0">Pausar</span></div></div>
+</div></div></div></section>
+</body></html>

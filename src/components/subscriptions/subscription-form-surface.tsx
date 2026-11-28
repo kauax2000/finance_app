@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import {
     SubscriptionFormFields,
+    SubscriptionFormKindSegment,
     type SubscriptionFormFieldsProps,
 } from "@/components/subscriptions/subscription-form-fields"
 
@@ -62,6 +63,16 @@ export function SubscriptionFormSurface({
         </FormSubmit>
     )
 
+    // O tipo fica no cabeçalho fixo, 12px sob o título, como no lançamento
+    // (`transaction-form-surface`): sempre à vista, e o corpo que rola começa
+    // nos campos. Com ele, o cabeçalho perde o respiro de baixo.
+    const segmento = (
+        <div className="relative z-10 pt-3">
+            <SubscriptionFormKindSegment {...fieldsProps} />
+        </div>
+    )
+    const headerClassName = "group-data-[layout=fixed]/dialog-content:pb-0"
+
     if (variant === "detail-sheet") {
         return (
             <CustomForm
@@ -69,11 +80,12 @@ export function SubscriptionFormSurface({
                 onSubmit={handleSubmit}
                 className="flex min-h-0 flex-1 flex-col"
             >
-                <DialogHeader>
+                <DialogHeader className={headerClassName}>
                     <DialogHeaderRow endAdornment={<DialogCloseButton placement="inline" disabled={saving} />}>
                         <DialogTitle>{formTitle}</DialogTitle>
                         <DialogDescription>{formDescription}</DialogDescription>
                     </DialogHeaderRow>
+                    {segmento}
                 </DialogHeader>
                 <DialogBody className={scrollClassName}>
                     <SubscriptionFormFields {...fieldsProps} />
@@ -100,11 +112,12 @@ export function SubscriptionFormSurface({
             onSubmit={handleSubmit}
             className="flex min-h-0 flex-1 flex-col"
         >
-            <DialogHeader>
+            <DialogHeader className={headerClassName}>
                 <DialogTitle>{formTitle}</DialogTitle>
                 {formDescription ? (
                     <DialogDescription>{formDescription}</DialogDescription>
                 ) : null}
+                {segmento}
             </DialogHeader>
             <DialogBody className={scrollClassName}>
                 <SubscriptionFormFields {...fieldsProps} />

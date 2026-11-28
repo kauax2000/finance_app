@@ -9,14 +9,14 @@ import {
     EmptyStateTitle,
 } from "@/components/ui/empty-state"
 import { currencyBRL } from "@/lib/formatters"
-import { ArrowDownTrayIcon, EllipsisHorizontalIcon, PlusIcon } from "@heroicons/react/16/solid"
+import { PlusIcon } from "@heroicons/react/16/solid"
 import { ArrowPathRoundedSquareIcon, FunnelIcon, BanknotesIcon } from "@heroicons/react/24/outline"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
-import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import type { WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { toastError, toastSuccess } from "@/lib/toast"
 import { SUBSCRIPTION_SAVE_TOAST_ID } from "@/components/subscriptions/use-subscription-form"
 import { Card, CardContent, CardMessage } from "@/components/ui/card"
@@ -32,12 +32,6 @@ import {
     AlertDialogList,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { PageHeader, PageHeaderActions, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
 import { ROUTES } from "@/config/navigation"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -47,13 +41,10 @@ import { SubscriptionDetailSheet } from "@/components/subscriptions/subscription
 import { SubscriptionsPageSkeleton } from "@/components/subscriptions/subscriptions-page-skeleton"
 import { SubscriptionsToolbar } from "@/components/subscriptions/subscriptions-toolbar"
 import {
-    agruparAssinaturas,
-    dataDaCobranca,
     escreverEstadoDaTela,
     filtrarAssinaturas,
     lerEstadoDaTela,
     subValido,
-    textoDaPeriodicidade,
     type EstadoDaTela,
 } from "@/lib/subscriptions/agenda"
 import {
@@ -66,37 +57,12 @@ import {
     setSubscriptionActive,
     updateSubscription,
 } from "@/lib/subscriptions/mutations"
-import { downloadCsv, toCsv, type CsvColumn } from "@/lib/data-table/csv"
-import { paymentMethodLabel } from "@/lib/payment-methods"
 import { dispatchFinanceSubscriptionsMutated } from "@/lib/workspace-data-events"
 import { localYmdFromDate } from "@/lib/transaction-date"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { useSubscriptionsPageBundle } from "@/lib/queries/use-subscriptions-page-bundle"
 
 type Row = WorkspaceSubscriptionListRow
-
-/** As colunas do "Exportar CSV": o que a linha e o detalhe mostram, com o valor cru para somar no Excel. */
-function colunasDoCsv(cards: CreditCard[]): CsvColumn<Row>[] {
-    return [
-        { header: "Nome", value: (s) => s.name },
-        { header: "Tipo", value: (s) => (s.kind === "income" ? "Receita" : "Despesa") },
-        { header: "Valor", value: (s) => Number(s.amount) },
-        { header: "Periodicidade", value: textoDaPeriodicidade },
-        { header: "Próxima cobrança", value: (s) => dataDaCobranca(s) },
-        { header: "Categoria", value: (s) => s.category?.name },
-        {
-            header: "Forma",
-            value: (s) => {
-                const card =
-                    s.payment_method === "credit_card"
-                        ? cards.find((c) => c.id === s.payment_credit_card_id)
-                        : undefined
-                return card ? `${card.name} •• ${card.last_four}` : paymentMethodLabel(s.payment_method)
-            },
-        },
-        { header: "Status", value: (s) => (s.is_active ? "Ativa" : "Pausada") },
-    ]
-}
 
 export default function SubscriptionsPageClient() {
     const queryClient = useQueryClient()
@@ -368,16 +334,6 @@ export default function SubscriptionsPageClient() {
 
     const limparFiltros = () => setEstado({ tipo: "todas" })
 
-    // Na ordem da tela: os grupos de cima para baixo.
-    const exportar = () =>
-        downloadCsv(
-            "assinaturas.csv",
-            toCsv(
-                agruparAssinaturas(filtradas, hojeYmd, estado.ordem, invertida).flatMap((g) => g.itens),
-                colunasDoCsv(creditCards)
-            )
-        )
-
     if (workspaceError) {
         return (
             <Card>
@@ -438,21 +394,8 @@ export default function SubscriptionsPageClient() {
                             <p aria-hidden="true">Assinaturas</p>
                         </PageHeaderTitle>
                     </PageHeaderTitleRow>
-                    {/* Sem `primary`: a mais usada na ponta direita, com fundo; o ⋯ à esquerda, sem. */}
+                    {/* Sem `primary`: a ação única é `secondary`. */}
                     <PageHeaderActions>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button type="button" variant="tertiary" size="icon-lg" aria-label="Mais ações">
-                                    <EllipsisHorizontalIcon aria-hidden />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" size="sm">
-                                <DropdownMenuItem onSelect={exportar} disabled={filtradas.length === 0}>
-                                    <ArrowDownTrayIcon aria-hidden />
-                                    Exportar CSV
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
                         <Button type="button" variant="secondary" onClick={openCreate}>
                             <PlusIcon aria-hidden />
                             Nova assinatura

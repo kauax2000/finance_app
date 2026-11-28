@@ -1,0 +1,114 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · formulário</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#070707;--modal:#141414;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--fill:rgba(255,255,255,.06);--amber:#f0c27a;--green:#7ad7a0;--c-red:#ff8a5b;--c-blue:#5aa9f2;--c-violet:#a98bf5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}.lead b{color:#e5e5e5;font-weight:500}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:28px}
+.col{width:448px;flex:none}
+.col>h2{font:600 17px Inter;margin:0 0 4px}
+.col>h2 small{font:500 11.5px Inter;color:var(--mut);margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.col>.sub{color:#a3a3a3;font-size:13px;margin:0 0 6px;min-height:76px}
+.col>.sub b{color:#e5e5e5;font-weight:500}
+.ds{font:500 11.5px Inter;color:var(--amber)}
+.dlg{background:var(--modal);border:1px solid var(--line);border-radius:28px;overflow:hidden;position:relative}
+.hd{padding:22px 24px 0}
+.ttl{font:600 16px Inter;display:flex;justify-content:space-between}
+.ttl i{font-style:normal;color:var(--mut);font-weight:400}
+.desc{color:var(--mut);font-size:13px;margin-top:2px}
+.seg{display:flex;background:var(--fill);border:1px solid var(--line);border-radius:99px;padding:2px;margin-top:12px}
+.seg span{flex:1;height:30px;border-radius:99px;display:grid;place-items:center;font:500 13px Inter;color:var(--mut)}
+.seg span.on{background:rgba(255,255,255,.1);color:var(--fg)}
+.bd{padding:16px 24px 8px;display:flex;flex-direction:column;gap:14px}
+.f label{display:block;font:500 13px Inter;margin-bottom:6px}
+.f label em{font-style:normal;color:var(--mut);font-weight:400;margin-left:4px}
+.f .help{color:var(--mut);font-size:12.5px;margin:-2px 0 6px;line-height:1.4}
+.in{height:36px;border-radius:99px;background:var(--fill);display:flex;align-items:center;padding:0 14px;color:#cfcfcf;gap:8px}
+.in.ph{color:#777}
+.in .chev{margin-left:auto;color:var(--mut);font-size:11px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.coll{display:flex;justify-content:space-between;font:500 14px Inter;padding:4px 0}
+.coll i{font-style:normal;color:var(--mut);font-size:11px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chips.c4{grid-template-columns:repeat(4,1fr)}
+.chip{height:32px;border-radius:99px;background:var(--fill);display:grid;place-items:center;font:500 12.5px Inter;color:#cfcfcf}
+.chip.on{background:var(--fg);color:#111}
+.tile{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;color:#111;flex:none}
+.ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px 22px}
+.b0{height:36px;border-radius:99px;padding:0 16px;display:grid;place-items:center;font:500 13.5px Inter;color:#ddd}
+.b1{height:36px;border-radius:99px;padding:0 18px;display:grid;place-items:center;font:600 13.5px Inter;background:var(--fg);color:#111}
+.note{font-size:12.5px;color:var(--mut)}
+.note a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.prev{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.12)}
+.prev .t{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;color:#111;flex:none}
+.prev .g{flex:1;min-width:0}.prev .n{font-weight:500}.prev .m{color:var(--mut);font-size:12.5px}
+.prev .v{text-align:right;font-weight:600}.prev .v small{display:block;font-weight:400;color:var(--amber);font-size:12px}
+.hero{text-align:center;padding:6px 0 2px}
+.hero .cur{font:600 34px Inter;letter-spacing:-.01em}
+.hero .cur span{color:var(--mut);font-weight:500;font-size:20px;margin-right:4px}
+.hero .lab{color:var(--mut);font-size:12.5px}
+.sent{font-size:15px;line-height:2.3;color:#bdbdbd}
+.sent .pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:var(--fill);color:var(--fg);font-weight:500;vertical-align:middle}
+.sep{height:1px;background:var(--line);margin:2px 0}
+</style></head><body>
+<h1>Assinaturas · formulário (Nova assinatura)</h1>
+<p class="lead">O que pesa hoje: a primeira coisa do corpo é uma dúvida ("Conta ou assinatura?"); dois parágrafos de ajuda de duas linhas (data e forma); <b>quatro selects</b> (periodicidade, forma, cartão, categoria) onde o lançamento já usa fichas e o seletor com ladrilho; a descrição do topo só repete o título. As peças das opções já existem no formulário de lançamento.</p>
+
+<div class="row">
+
+<!-- ATUAL -->
+<div class="col"><h2>Atual <small>referência</small></h2><p class="sub">Selects para tudo, ajuda longa, a dúvida no topo.</p>
+<div class="dlg"><div class="hd"><div class="ttl">Nova assinatura<i>✕</i></div><div class="desc">Serviços e cobranças recorrentes (streaming, software, etc.).</div>
+<div class="seg"><span class="on">↘ Despesa</span><span>↗ Receita</span></div></div>
+<div class="bd">
+<div class="coll">Conta ou assinatura?<i>⌄</i></div>
+<div class="f"><label>Nome</label><div class="in ph">Ex.: Netflix</div></div>
+<div class="two"><div class="f"><label>Valor</label><div class="in ph">0,00</div></div><div class="f"><label>Periodicidade</label><div class="in">Mensal<span class="chev">⌄</span></div></div></div>
+<div class="f"><label>Data da próxima cobrança</label><div class="help">Usamos esta data como referência do ciclo (cartão, débito, etc.). Ela é salva como início e próxima cobrança.</div><div class="in">📅 Hoje · 28 de novembro de 2026</div></div>
+<div class="f"><label>Forma de cobrança<em>(opcional)</em></label><div class="help">Define como o lançamento automático será registrado (útil para crédito e fatura). Débito automático costuma ser débito em conta.</div><div class="in">Não informado<span class="chev">⌄</span></div></div>
+<div class="f"><label>Categoria de despesa<em>(opcional)</em></label><div class="in">Nenhuma<span class="chev">⌄</span></div></div>
+</div><div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div></div></div>
+
+<!-- A -->
+<div class="col"><h2>A · Peças do lançamento <small>minha recomendação</small></h2><p class="sub">Sem descrição no topo. <b>Periodicidade em 4 fichas</b>, <b>forma em fichas 3×2</b>, categoria e cartão no seletor com ladrilho e busca (os do lançamento). Ajuda em uma linha curta. A dúvida "conta ou assinatura" vira uma frase com link no fim.</p>
+<div class="dlg"><div class="hd"><div class="ttl">Nova assinatura<i>✕</i></div>
+<div class="seg"><span class="on">↘ Despesa</span><span>↗ Receita</span></div></div>
+<div class="bd">
+<div class="f"><label>Nome</label><div class="in">Netflix</div></div>
+<div class="f"><label>Valor</label><div class="in">R$ 55,90</div></div>
+<div class="f"><label>Repete</label><div class="chips c4"><span class="chip on">Mensal</span><span class="chip">Bimestral</span><span class="chip">Anual</span><span class="chip">Semanal</span></div></div>
+<div class="f"><label>Próxima cobrança</label><div class="in">📅 qua, 2 de dezembro</div></div>
+<div class="f"><label>Categoria<em>(opcional)</em></label><div class="in"><span class="tile" style="background:var(--c-red)">▶</span>Streaming<span class="chev">⌄</span></div></div>
+<div class="f"><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Pix</span><span class="chip on">Crédito</span><span class="chip">Débito</span><span class="chip">Dinheiro</span><span class="chip">Transferência</span><span class="chip">Outro</span></div></div>
+<div class="f"><label>Cartão</label><div class="in"><span class="tile" style="background:var(--c-violet)">💳</span>Nubank ••3063<span class="chev">⌄</span></div></div>
+<div class="note">Paga por boleto ou Pix todo mês? <a>Cadastre como conta a pagar</a>.</div>
+</div><div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div></div></div>
+
+<!-- B -->
+<div class="col"><h2>B · A, com a prévia da linha <small>como no formulário de categoria</small></h2><p class="sub">A mesma forma da A, com a <b>prévia da linha</b> como ela vai aparecer na lista, mudando enquanto a pessoa preenche (ladrilho, nome, "Mensal · ••3063", valor e "em 4 dias").</p>
+<div class="dlg"><div class="hd"><div class="ttl">Nova assinatura<i>✕</i></div>
+<div class="seg"><span class="on">↘ Despesa</span><span>↗ Receita</span></div></div>
+<div class="bd">
+<div class="prev"><span class="t" style="background:var(--c-red)">▶</span><div class="g"><div class="n">Netflix</div><div class="m">Mensal · ••3063</div></div><div class="v">R$ 55,90<small>qua, 2 dez · em 4 dias</small></div></div>
+<div class="f"><label>Nome</label><div class="in">Netflix</div></div>
+<div class="two"><div class="f"><label>Valor</label><div class="in">R$ 55,90</div></div><div class="f"><label>Próxima cobrança</label><div class="in">📅 2 dez</div></div></div>
+<div class="f"><label>Repete</label><div class="chips c4"><span class="chip on">Mensal</span><span class="chip">Bimestral</span><span class="chip">Anual</span><span class="chip">Semanal</span></div></div>
+<div class="f"><label>Categoria<em>(opcional)</em></label><div class="in"><span class="tile" style="background:var(--c-red)">▶</span>Streaming<span class="chev">⌄</span></div></div>
+<div class="f"><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Pix</span><span class="chip on">Crédito</span><span class="chip">Débito</span><span class="chip">Dinheiro</span><span class="chip">Transferência</span><span class="chip">Outro</span></div></div>
+<div class="note">Paga por boleto ou Pix todo mês? <a>Cadastre como conta a pagar</a>.</div>
+</div><div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div></div></div>
+
+<!-- C -->
+<div class="col"><h2>C · Valor em destaque e frase <small>mais ousada</small> <span class="ds">⚠️ Fora do padrão do DS</span></h2><p class="sub">O valor grande no topo, e o resto como <b>uma frase com pílulas</b> que abrem o seletor: "Cobra todo mês, a partir de 2 dez, no Nubank ••3063". Lê como a pessoa pensa a assinatura. Não existe essa peça no DS.</p>
+<div class="dlg"><div class="hd"><div class="ttl">Nova assinatura<i>✕</i></div>
+<div class="seg"><span class="on">↘ Despesa</span><span>↗ Receita</span></div></div>
+<div class="bd">
+<div class="hero"><div class="cur"><span>R$</span>55,90</div><div class="lab">por mês</div></div>
+<div class="f"><div class="in">Netflix</div></div>
+<div class="sent">Cobra <span class="pill">todo mês ⌄</span>, a partir de <span class="pill">📅 2 dez</span>, no <span class="pill"><span class="tile" style="background:var(--c-violet);width:18px;height:18px;border-radius:6px">💳</span>Nubank ••3063</span>, em <span class="pill"><span class="tile" style="background:var(--c-red);width:18px;height:18px;border-radius:6px">▶</span>Streaming</span>.</div>
+<div class="note">Paga por boleto ou Pix todo mês? <a>Cadastre como conta a pagar</a>.</div>
+</div><div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div></div></div>
+
+</div>
+<p class="lead" style="margin-top:28px">Em todas: o telefone é a mesma coisa em gaveta, e Observações fica no fim, recolhida em "Adicionar observação".</p>
+</body></html>

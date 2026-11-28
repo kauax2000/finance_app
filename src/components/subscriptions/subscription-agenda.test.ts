@@ -225,10 +225,28 @@ describe("ordem da agenda", () => {
     for (const s of ["Mais perto primeiro", "Mais longe primeiro", "A → Z", "Z → A", "Maior primeiro", "Menor primeiro"]) expect(t).toContain(`"${s}"`)
     expect(t).toContain("<FieldLegend>Sentido</FieldLegend>")
   })
-  it("a tela passa o sentido à agenda e ao CSV, e trocar o critério volta ao de partida", () => {
+  it("a tela passa o sentido à agenda, e trocar o critério volta ao de partida", () => {
     const p = semComentarios(lerFonte("src/app/(app)/subscriptions/page-client.tsx"))
-    expect(p).toContain("agruparAssinaturas(filtradas, hojeYmd, estado.ordem, invertida)")
     expect(p).toContain("invertida={invertida}")
     expect(p).toMatch(/setInvertida\(false\)\s*setEstado\(\{ ordem \}\)/)
+  })
+})
+
+describe("cabeçalho", () => {
+  it("sem Exportar CSV nem ⋯: só Nova assinatura", () => {
+    const p = semComentarios(lerFonte("src/app/(app)/subscriptions/page-client.tsx"))
+    expect(p).not.toContain("Exportar CSV")
+    expect(p).not.toContain("EllipsisHorizontalIcon")
+    expect(p).not.toContain("downloadCsv")
+  })
+})
+
+describe("formulário", () => {
+  it("o tipo mora no cabeçalho fixo, como no lançamento, nas duas superfícies", () => {
+    const s = semComentarios(lerFonte("src/components/subscriptions/subscription-form-surface.tsx"))
+    expect(s.match(/\{segmento\}\s*<\/DialogHeader>/g)).toHaveLength(2)
+    const f = semComentarios(lerFonte("src/components/subscriptions/subscription-form-fields.tsx"))
+    const corpo = f.slice(0, f.indexOf("export function SubscriptionFormKindSegment"))
+    expect(corpo).not.toContain("<TransactionFormTypeSegment")
   })
 })
