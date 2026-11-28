@@ -29607,3 +29607,21 @@ dica nem a leitura no toque. Medido também: o clique focava `g.recharts-zIndex-
 (`tabindex="-1"`) e o navegador desenhava um retângulo branco em volta do gráfico; a regra
 `[&_g[tabindex='-1']]:outline-none` no `ChartContainer` o tira em toda largura. No desktop a dica
 segue no cursor (conferido a 1280px).
+
+## Rodada 417 — `Item inactive` e o ladrilho da linha acesa (28/11/2026)
+
+Da tela de Assinaturas (`docs/superpowers/specs/2026-11-28-assinaturas-redesign-design.md`), duas
+mudanças no `Item`:
+
+- **`inactive`** (a assinatura pausada): `*:opacity-80`, o mesmo degrau do `Card inactive` (nasceu a
+  60% e subiu a 80% para casar com ele). Esmaece os filhos e não a linha, para o fio do `ItemGroup
+  divided` seguir inteiro; a linha continua clicável, e o `Badge` de estado é de quem chama.
+- **`--item-tile-surface`**: o realce do `Item interactive` é `bg-muted`, a superfície da folhinha
+  (`DateTile`) e do `ItemMedia tile` neutro `soft`, e sob o cursor ou o dedo o ladrilho sumia na
+  linha. A linha acesa publica `--item-tile-surface: var(--color-card)` (`hover:` e `active:`), e os
+  dois a leem no lugar do `--muted` (`bg-(--item-tile-surface,var(--color-muted))`). Medido: no claro
+  o ladrilho vai de 0,92 a 1 sobre a linha de 0,92; no escuro, de 0,29 a 0,205 sobre a de 0,29. Fora
+  de uma linha interativa nada muda. O `ItemMedia tile` `vivid` não lê a variável: a linha de
+  notificação (`notification-row.tsx`, realce próprio em `bg-foreground/9`) usa só `vivid`, e o
+  neutro dela segue `bg-muted-foreground`. `item-versions.test.ts` e `date-tile-versions.test.ts`
+  trancam.

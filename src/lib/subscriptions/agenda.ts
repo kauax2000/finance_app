@@ -83,7 +83,7 @@ export function filtrarAssinaturas(
     if (tipo === "despesa" && s.kind !== "expense") return false
     if (tipo === "receita" && s.kind !== "income") return false
     if (!busca) return true
-    const palheiro = [s.name, s.category?.name, cartaoDa(s, cards)?.name]
+    const palheiro = [s.name, s.category?.name, paymentMethodLabel(s.payment_method), cartaoDa(s, cards)?.name]
       .filter(Boolean)
       .join(" ")
     return normalizeSearchText(palheiro).includes(busca)
@@ -191,6 +191,9 @@ export function sufixoDaPeriodicidade(i: Row["billing_interval"]): string {
 /**
  * O rótulo de cada barra das cobranças: o mês ("nov"); se um mês se repete (a
  * anual), mês e ano ("dez/24"); se ainda repete (a semanal), dia e mês ("18/11").
+ * Duas cobranças no mesmo dia ficam com o mesmo texto, mas a chave tem de ser
+ * única (`selected` e `partial` casam pelo `x`): a repetida leva espaços de
+ * largura zero no fim, invisíveis na barra e no leitor de tela.
  */
 export function rotulosDasBarras(datas: string[]): string[] {
   const mes = (ymd: string) => formatMonthShortPtBr(parseYmdLocal(ymd) ?? new Date(NaN))
@@ -203,7 +206,12 @@ export function rotulosDasBarras(datas: string[]): string[] {
     const r = datas.map(rotulo)
     if (new Set(r).size === r.length) return r
   }
-  return datas
+  const vistos = new Map<string, number>()
+  return datas.map(tentativas[2]).map((r) => {
+    const n = vistos.get(r) ?? 0
+    vistos.set(r, n + 1)
+    return r + "\u200b".repeat(n)
+  })
 }
 
 export type EstadoDaTela = { q: string; tipo: TipoFiltro; ordem: Ordem; sub: string | null }

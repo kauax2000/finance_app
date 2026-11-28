@@ -202,6 +202,13 @@ export default function SubscriptionsPageClient() {
         () => rows.find((r) => r.id === subValido(estado.sub, rows)) ?? null,
         [rows, estado.sub]
     )
+    // A folha fica montada com a última linha válida, para fechar animando (×, Esc,
+    // fora, Excluir); trocar de carteira a esquece.
+    const [ultimoDetalhe, setUltimoDetalhe] = useState<Row | null>(null)
+    useEffect(() => {
+        if (detailSub) setUltimoDetalhe(detailSub)
+    }, [detailSub])
+    const folhaSub = detailSub ?? ultimoDetalhe
 
     // Trocar de carteira zera a tela. Só a troca: o primeiro id (null → id) é a
     // chegada, e um `?sub=` ou `?q=` vindo de um link fica.
@@ -211,6 +218,7 @@ export default function SubscriptionsPageClient() {
         prevWorkspaceIdRef.current = currentWorkspaceId
         if (anterior === currentWorkspaceId) return
         didConsumeNewQuery.current = false
+        setUltimoDetalhe(null)
         if (anterior !== null) setEstado({ q: "", tipo: "todas", ordem: "proxima", sub: null })
     }, [currentWorkspaceId, setEstado])
 
@@ -533,10 +541,10 @@ export default function SubscriptionsPageClient() {
                 onSave={handleSaveSubscription}
             />
 
-            {detailSub ? (
+            {folhaSub ? (
                 <SubscriptionDetailSheet
-                    subscription={detailSub}
-                    open
+                    subscription={folhaSub}
+                    open={Boolean(detailSub)}
                     onOpenChange={(next) => {
                         if (next) return
                         setDetailLaunchEdit(false)

@@ -85,7 +85,7 @@ describe("filtrarAssinaturas", () => {
   const rows = [
     sub({ name: "Netflíx", category: { name: "Streaming" } as never }),
     sub({ name: "Academia", payment_method: "credit_card", payment_credit_card_id: "c1" }),
-    sub({ name: "Salário", kind: "income" }),
+    sub({ name: "Salário", kind: "income", payment_method: "pix" }),
   ]
   const cards = [card({ id: "c1", name: "Nubank" })]
   const nomes = (q: string, tipo: "todas" | "despesa" | "receita" = "todas") =>
@@ -94,6 +94,10 @@ describe("filtrarAssinaturas", () => {
     expect(nomes("netflix")).toEqual(["Netflíx"])
     expect(nomes("NUBANK")).toEqual(["Academia"])
     expect(nomes("streaming")).toEqual(["Netflíx"])
+  })
+  it("busca pela forma de pagar", () => {
+    expect(nomes("pix")).toEqual(["Salário"])
+    expect(nomes("PÍX")).toEqual(["Salário"])
   })
   it("tipo receita só income; despesa só expense; todas tudo", () => {
     expect(nomes("", "receita")).toEqual(["Salário"])
@@ -206,5 +210,10 @@ describe("detalhe", () => {
     expect(rotulosDasBarras(["2026-10-02", "2026-11-02"])).toEqual(["out", "nov"])
     expect(rotulosDasBarras(["2024-12-02", "2025-12-02"])).toEqual(["dez/24", "dez/25"])
     expect(rotulosDasBarras(["2026-11-18", "2026-11-25"])).toEqual(["18/11", "25/11"])
+  })
+  it("rotulosDasBarras: duas cobranças no mesmo dia dão chaves distintas com o mesmo texto", () => {
+    const r = rotulosDasBarras(["2026-10-02", "2026-11-02", "2026-11-02"])
+    expect(new Set(r).size).toBe(3)
+    expect(r.map((x) => x.replace(/\u200b/g, ""))).toEqual(["02/10", "02/11", "02/11"])
   })
 })

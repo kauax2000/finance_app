@@ -39,8 +39,9 @@ function useCobrancasDaAssinatura(id: string | null, open: boolean): Cobranca[] 
             vivo = false
         }
     }, [open, id])
-    // A leitura de outra assinatura (ou de antes de reabrir) não vale: espera a nova.
-    return estado && estado.id === id && open ? estado.valor : "lendo"
+    // A leitura de outra assinatura não vale: espera a nova. A da mesma fica à vista
+    // enquanto a folha fecha e, ao reabrir, enquanto relê (o valor velho até chegar o novo).
+    return estado && estado.id === id ? estado.valor : "lendo"
 }
 
 export type SubscriptionDetailSheetProps = {

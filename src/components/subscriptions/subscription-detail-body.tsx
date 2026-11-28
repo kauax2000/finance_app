@@ -270,7 +270,7 @@ export function SubscriptionDetailBody({
                                 <Switch
                                     checked={ativa}
                                     pending={activeToggleSaving}
-                                    aria-label={ativa ? "Pausar assinatura" : "Reativar assinatura"}
+                                    aria-label="Ativa"
                                     onCheckedChange={onAtivaChange}
                                 />
                             </Linha>
@@ -278,9 +278,9 @@ export function SubscriptionDetailBody({
                             <Linha rotulo="Categoria">{s.category?.name ?? "Sem categoria"}</Linha>
                             <Linha rotulo="Forma de cobrança">
                                 {cartaoSumiu ? (
-                                    <Link href={creditCardsHref} className="underline underline-offset-2">
-                                        {forma}
-                                    </Link>
+                                    <Button asChild variant="underline" className="h-auto px-0 text-sm">
+                                        <Link href={creditCardsHref}>{forma}</Link>
+                                    </Button>
                                 ) : (
                                     forma
                                 )}
