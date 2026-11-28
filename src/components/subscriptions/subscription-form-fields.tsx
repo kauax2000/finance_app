@@ -33,8 +33,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ReceitaRecorrenteWireframe } from "@/components/wireframe/receita-recorrente-wireframe"
-import { ContaOuAssinaturaWireframe } from "@/components/wireframe/conta-ou-assinatura-wireframe"
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleRow,
+} from "@/components/ui/collapsible"
+import { Muted } from "@/components/ui/typography"
+import { TransactionFormTypeSegment } from "@/components/transactions/transaction-type-segment"
+import { ROUTES } from "@/config/navigation"
 import { DatePicker } from "@/components/ui/date-picker"
 import { SubscriptionCategoryPicker } from "@/components/subscriptions/subscription-form-pickers"
 import {
@@ -112,9 +118,23 @@ export function SubscriptionFormFields({
 
     return (
         <div className="space-y-3 pb-1">
-            <ContaOuAssinaturaWireframe onde="assinatura" />
-            <ReceitaRecorrenteWireframe
-                kind={kind}
+            {/* Fechada: a diferença só interessa a quem está em dúvida. O link
+                de dentro do diálogo o fecha antes de abrir a outra tela. */}
+            <Collapsible>
+                <CollapsibleRow underline={false}>Conta ou assinatura?</CollapsibleRow>
+                <CollapsibleContent className="space-y-1 pt-1">
+                    <Muted>
+                        Assinatura é cobrada sozinha, e o app lança. Se você paga
+                        por boleto ou Pix, cadastre como conta a pagar.
+                    </Muted>
+                    <Button variant="link" asChild>
+                        <Link href={`${ROUTES.BILLS}?new=1`}>Nova conta a pagar</Link>
+                    </Button>
+                </CollapsibleContent>
+            </Collapsible>
+            <TransactionFormTypeSegment
+                aria-label="Tipo da assinatura"
+                value={kind}
                 disabled={saving}
                 onChange={(next) => {
                     setKind(next)
