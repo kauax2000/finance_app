@@ -68,8 +68,7 @@ export function legendaDaLinha(s: Row, cards: CreditCard[]): string {
   if (s.payment_method === "credit_card" && card) {
     return `${rotulo} · ${card.name} •• ${card.last_four}`
   }
-  // paymentMethodLabel escreve "PIX"; a legenda da lista fala "Pix".
-  const forma = s.payment_method === "pix" ? "Pix" : paymentMethodLabel(s.payment_method)
+  const forma = paymentMethodLabel(s.payment_method)
   return forma ? `${rotulo} · ${forma}` : rotulo
 }
 
@@ -153,9 +152,7 @@ export function mudancaDePreco(cobrancas: Cobranca[]): string | null {
     if (c[i].amount === c[i - 1].amount) continue
     const verbo = c[i].amount > c[i - 1].amount ? "Subiu" : "Caiu"
     const mes = formatMonthLongPtBr(parseYmdLocal(c[i].date) ?? new Date(NaN))
-    // currencyBRL separa "R$" do número com espaço sem quebra; a frase usa o comum.
-    const brl = (n: number) => currencyBRL(n).replace(/ /g, " ")
-    return `${verbo} de ${brl(c[i - 1].amount)} para ${brl(c[i].amount)} em ${mes}.`
+    return `${verbo} de ${currencyBRL(c[i - 1].amount)} para ${currencyBRL(c[i].amount)} em ${mes}.`
   }
   return null
 }

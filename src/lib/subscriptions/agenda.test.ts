@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { currencyBRL } from "@/lib/formatters"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import {
   agruparAssinaturas,
@@ -70,7 +71,7 @@ describe("textoDaPeriodicidade", () => {
 
 describe("legendaDaLinha", () => {
   it("crédito com cartão", () => expect(legendaDaLinha(sub({ billing_interval: "monthly", payment_method: "credit_card", payment_credit_card_id: "c1" }), [card({ id: "c1", name: "Nubank", last_four: "4321" })])).toBe("Mensal · Nubank •• 4321"))
-  it("pix", () => expect(legendaDaLinha(sub({ billing_interval: "yearly", payment_method: "pix" }), [])).toBe("Anual · Pix"))
+  it("pix", () => expect(legendaDaLinha(sub({ billing_interval: "yearly", payment_method: "pix" }), [])).toBe("Anual · PIX"))
   it("sem forma", () => expect(legendaDaLinha(sub({ billing_interval: "monthly", payment_method: null }), [])).toBe("Mensal"))
 })
 
@@ -161,10 +162,12 @@ describe("agruparAssinaturas", () => {
 })
 
 describe("mudancaDePreco", () => {
-  it("acha a mudança mais recente", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-09-02" }, { amount: 49.9, date: "2026-08-02" }])).toBe("Subiu de R$ 49,90 para R$ 55,90 em setembro."))
+  const subiu = `Subiu de ${currencyBRL(49.9)} para ${currencyBRL(55.9)} em setembro.`
+  const caiu = `Caiu de ${currencyBRL(55.9)} para ${currencyBRL(49.9)} em setembro.`
+  it("acha a mudança mais recente", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-09-02" }, { amount: 49.9, date: "2026-08-02" }])).toBe(subiu))
   it("preço sempre igual é null", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-10-02" }])).toBeNull())
-  it("subiu na última", () => expect(mudancaDePreco([{ amount: 49.9, date: "2026-08-02" }, { amount: 55.9, date: "2026-09-02" }])).toBe("Subiu de R$ 49,90 para R$ 55,90 em setembro."))
-  it("caiu na última", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-08-02" }, { amount: 49.9, date: "2026-09-02" }])).toBe("Caiu de R$ 55,90 para R$ 49,90 em setembro."))
+  it("subiu na última", () => expect(mudancaDePreco([{ amount: 49.9, date: "2026-08-02" }, { amount: 55.9, date: "2026-09-02" }])).toBe(subiu))
+  it("caiu na última", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-08-02" }, { amount: 49.9, date: "2026-09-02" }])).toBe(caiu))
   it("vazio ou uma cobrança", () => {
     expect(mudancaDePreco([])).toBeNull()
     expect(mudancaDePreco([{ amount: 1, date: "2026-08-02" }])).toBeNull()
