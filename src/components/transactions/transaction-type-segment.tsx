@@ -78,19 +78,26 @@ export function TransactionFormTypeSegment({
     className,
     disabled = false,
     "aria-label": ariaLabel = "Tipo de lançamento",
+    id,
+    "aria-describedby": ariaDescribedBy,
 }: {
     value: "income" | "expense"
     onChange: (next: "income" | "expense") => void
     className?: string
     disabled?: boolean
     "aria-label"?: string
+    /** O `FieldControl` liga a descrição do campo por estes dois. */
+    id?: string
+    "aria-describedby"?: string
 }) {
     return (
         <ToggleGroup
             type="single"
             variant="floating"
             stretch
+            id={id}
             aria-label={ariaLabel}
+            aria-describedby={ariaDescribedBy}
             disabled={disabled}
             value={value}
             onValueChange={(next) => onChange(next as "income" | "expense")}

@@ -132,27 +132,36 @@ export function SubscriptionFormFields({
                     </Button>
                 </CollapsibleContent>
             </Collapsible>
-            <TransactionFormTypeSegment
-                aria-label="Tipo da assinatura"
-                value={kind}
-                disabled={saving}
-                onChange={(next) => {
-                    setKind(next)
-                    setCategoryId(
-                        categoryIdForKind(
-                            categoryId,
-                            next,
-                            expenseCategories,
-                            incomeCategories
-                        )
-                    )
-                    // Receita não usa cartão: a escolha anterior cai.
-                    if (next === "income" && paymentMethod === "credit_card") {
-                        setPaymentMethod(null)
-                        setPaymentCreditCardId("")
-                    }
-                }}
-            />
+            <Field size="sm">
+                <FieldControl>
+                    <TransactionFormTypeSegment
+                        aria-label="Tipo da assinatura"
+                        value={kind}
+                        disabled={saving}
+                        onChange={(next) => {
+                            setKind(next)
+                            setCategoryId(
+                                categoryIdForKind(
+                                    categoryId,
+                                    next,
+                                    expenseCategories,
+                                    incomeCategories
+                                )
+                            )
+                            // Receita não usa cartão: a escolha anterior cai.
+                            if (next === "income" && paymentMethod === "credit_card") {
+                                setPaymentMethod(null)
+                                setPaymentCreditCardId("")
+                            }
+                        }}
+                    />
+                </FieldControl>
+                {kind === "income" ? (
+                    <FieldDescription>
+                        Receita recorrente entra sozinha no dia, como o salário.
+                    </FieldDescription>
+                ) : null}
+            </Field>
             <FormInput
                 id="sub-form-name"
                 fieldSize="sm"
