@@ -1,0 +1,171 @@
+import { subscriptionBillingIntervalLabel } from "@/components/subscriptions/subscription-form-shared"
+import { normalizeSearchText } from "@/lib/command-filter"
+import { currencyBRL } from "@/lib/formatters"
+import { paymentMethodLabel } from "@/lib/payment-methods"
+import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import {
+  addDaysYmd,
+  compareYmd,
+  daysBetweenYmd,
+  formatMonthLongPtBr,
+  parseYmdLocal,
+} from "@/lib/transaction-date"
+
+export type GrupoId = "7dias" | "30dias" | "depois" | "pausadas"
+export type Ordem = "proxima" | "nome" | "valor"
+export type TipoFiltro = "todas" | "despesa" | "receita"
+
+type Row = WorkspaceSubscriptionListRow
+type Cobranca = { amount: number; date: string }
+
+const porNome = (a: Row, b: Row) => a.name.localeCompare(b.name, "pt-BR")
+const centavos = (n: number) => Math.round(n * 100) / 100
+
+export function dataDaCobranca(s: Row): string | null {
+  const ymd = (s.next_billing_date ?? s.start_date ?? "").slice(0, 10)
+  return parseYmdLocal(ymd) ? ymd : null
+}
+
+export function distanciaDaCobranca(
+  ymd: string | null,
+  hojeYmd: string
+): { texto: string; tom: "neutro" | "perto" | "atrasada" } {
+  const d = ymd ? daysBetweenYmd(hojeYmd, ymd) : null
+  if (d === null) return { texto: "", tom: "neutro" }
+  if (d < 0) return { texto: `atrasada há ${-d} ${d === -1 ? "dia" : "dias"}`, tom: "atrasada" }
+  if (d === 0) return { texto: "hoje", tom: "perto" }
+  if (d === 1) return { texto: "amanhã", tom: "perto" }
+  if (d <= 30) return { texto: `em ${d} dias`, tom: d <= 4 ? "perto" : "neutro" }
+  if (d <= 45) return { texto: "em 1 mês", tom: "neutro" }
+  return { texto: `em ${Math.max(2, Math.round(d / 30.44))} meses`, tom: "neutro" }
+}
+
+export function textoDaPeriodicidade(s: Row): string {
+  const rotulo = subscriptionBillingIntervalLabel(s.billing_interval)
+  const date = parseYmdLocal(dataDaCobranca(s) ?? "")
+  if (!date) return rotulo
+  if (s.billing_interval === "weekly") {
+    const dia = date
+      .toLocaleDateString("pt-BR", { weekday: "long" })
+      .replace("-feira", "")
+    return `${rotulo}, ${date.getDay() % 6 === 0 ? "todo" : "toda"} ${dia}`
+  }
+  if (s.billing_interval === "yearly") {
+    return `${rotulo}, todo ${date.getDate()} de ${formatMonthLongPtBr(date)}`
+  }
+  return `${rotulo}, todo dia ${date.getDate()}`
+}
+
+function cartaoDa(s: Row, cards: CreditCard[]): CreditCard | undefined {
+  return s.payment_credit_card_id
+    ? cards.find((c) => c.id === s.payment_credit_card_id)
+    : undefined
+}
+
+export function legendaDaLinha(s: Row, cards: CreditCard[]): string {
+  const rotulo = subscriptionBillingIntervalLabel(s.billing_interval)
+  const card = cartaoDa(s, cards)
+  if (s.payment_method === "credit_card" && card) {
+    return `${rotulo} · ${card.name} •• ${card.last_four}`
+  }
+  // paymentMethodLabel escreve "PIX"; a legenda da lista fala "Pix".
+  const forma = s.payment_method === "pix" ? "Pix" : paymentMethodLabel(s.payment_method)
+  return forma ? `${rotulo} · ${forma}` : rotulo
+}
+
+export function filtrarAssinaturas(
+  rows: Row[],
+  { q, tipo }: { q: string; tipo: TipoFiltro },
+  cards: CreditCard[]
+): Row[] {
+  const busca = normalizeSearchText(q.trim())
+  return rows.filter((s) => {
+    if (tipo === "despesa" && s.kind !== "expense") return false
+    if (tipo === "receita" && s.kind !== "income") return false
+    if (!busca) return true
+    const palheiro = [s.name, s.category?.name, cartaoDa(s, cards)?.name]
+      .filter(Boolean)
+      .join(" ")
+    return normalizeSearchText(palheiro).includes(busca)
+  })
+}
+
+const TITULOS: Record<GrupoId | "todas", string> = {
+  "7dias": "Próximos 7 dias",
+  "30dias": "Próximos 30 dias",
+  depois: "Mais tarde",
+  pausadas: "Pausadas",
+  todas: "Assinaturas",
+}
+
+const somaDespesas = (itens: Row[]) =>
+  centavos(itens.filter((s) => s.kind === "expense").reduce((t, s) => t + s.amount, 0))
+
+export function agruparAssinaturas(
+  rows: Row[],
+  hojeYmd: string,
+  ordem: Ordem
+): { id: GrupoId | "todas"; titulo: string; soma: number | null; itens: Row[] }[] {
+  const ativas = rows.filter((s) => s.is_active)
+  const pausadas = rows.filter((s) => !s.is_active).sort(porNome)
+
+  if (ordem !== "proxima") {
+    const ordenadas =
+      ordem === "nome"
+        ? [...ativas].sort(porNome)
+        : [...ativas].sort((a, b) => b.amount - a.amount || porNome(a, b))
+    const itens = [...ordenadas, ...pausadas]
+    return itens.length
+      ? [{ id: "todas", titulo: TITULOS.todas, soma: null, itens }]
+      : []
+  }
+
+  const proximas = [...ativas].sort((a, b) => {
+    const da = dataDaCobranca(a)
+    const db = dataDaCobranca(b)
+    if (da !== db) return da === null ? 1 : db === null ? -1 : compareYmd(da, db)
+    return porNome(a, b)
+  })
+  const limite7 = addDaysYmd(hojeYmd, 7)
+  const limite30 = addDaysYmd(hojeYmd, 30)
+  const grupo = (s: Row): GrupoId => {
+    const d = dataDaCobranca(s)
+    if (!d) return "depois"
+    if (compareYmd(d, limite7) <= 0) return "7dias"
+    return compareYmd(d, limite30) <= 0 ? "30dias" : "depois"
+  }
+
+  const ids: GrupoId[] = ["7dias", "30dias", "depois"]
+  const grupos = ids.map((id) => {
+    const itens = proximas.filter((s) => grupo(s) === id)
+    return { id, titulo: TITULOS[id], soma: somaDespesas(itens) as number | null, itens }
+  })
+  grupos.push({ id: "pausadas", titulo: TITULOS.pausadas, soma: null, itens: pausadas })
+  return grupos.filter((g) => g.itens.length > 0)
+}
+
+const porData = (cobrancas: Cobranca[]) =>
+  [...cobrancas].sort((a, b) => compareYmd(a.date, b.date))
+
+export function mudancaDePreco(cobrancas: Cobranca[]): string | null {
+  const c = porData(cobrancas)
+  for (let i = c.length - 1; i > 0; i--) {
+    if (c[i].amount === c[i - 1].amount) continue
+    const verbo = c[i].amount > c[i - 1].amount ? "Subiu" : "Caiu"
+    const mes = formatMonthLongPtBr(parseYmdLocal(c[i].date) ?? new Date(NaN))
+    // currencyBRL separa "R$" do número com espaço sem quebra; a frase usa o comum.
+    const brl = (n: number) => currencyBRL(n).replace(/ /g, " ")
+    return `${verbo} de ${brl(c[i - 1].amount)} para ${brl(c[i].amount)} em ${mes}.`
+  }
+  return null
+}
+
+export function resumoDoPago(
+  cobrancas: Cobranca[]
+): { total: number; quantidade: number } | null {
+  if (!cobrancas.length) return null
+  return {
+    total: centavos(cobrancas.reduce((t, c) => t + c.amount, 0)),
+    quantidade: cobrancas.length,
+  }
+}

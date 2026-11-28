@@ -1,0 +1,177 @@
+import { describe, expect, it } from "vitest"
+import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import {
+  agruparAssinaturas,
+  dataDaCobranca,
+  distanciaDaCobranca,
+  filtrarAssinaturas,
+  legendaDaLinha,
+  mudancaDePreco,
+  resumoDoPago,
+  textoDaPeriodicidade,
+} from "./agenda"
+
+const HOJE = "2026-11-28"
+
+function sub(over: Partial<WorkspaceSubscriptionListRow> = {}): WorkspaceSubscriptionListRow {
+  return {
+    id: over.name ?? "s",
+    workspace_id: "w",
+    user_id: "u",
+    name: "Sub",
+    amount: 10,
+    billing_interval: "monthly",
+    currency: "BRL",
+    start_date: "2026-01-01",
+    next_billing_date: "2026-12-02",
+    day_of_month: null,
+    category_id: null,
+    notes: null,
+    payment_method: null,
+    payment_credit_card_id: null,
+    is_active: true,
+    kind: "expense",
+    created_at: "",
+    updated_at: "",
+    ...over,
+  } as WorkspaceSubscriptionListRow
+}
+
+function card(over: Partial<CreditCard>): CreditCard {
+  return { name: "Cartão", last_four: "0000", ...over } as CreditCard
+}
+
+describe("dataDaCobranca", () => {
+  it("usa next_billing_date", () => expect(dataDaCobranca(sub({ next_billing_date: "2026-12-02" }))).toBe("2026-12-02"))
+  it("cai para start_date", () => expect(dataDaCobranca(sub({ next_billing_date: null, start_date: "2026-12-05" }))).toBe("2026-12-05"))
+  it("ilegível é null", () => expect(dataDaCobranca(sub({ next_billing_date: null, start_date: "" }))).toBeNull())
+})
+
+describe("distanciaDaCobranca", () => {
+  it.each([
+    ["2026-11-28", "hoje", "perto"],
+    ["2026-11-29", "amanhã", "perto"],
+    ["2026-12-02", "em 4 dias", "perto"],
+    ["2026-12-03", "em 5 dias", "neutro"],
+    ["2027-03-14", "em 3 meses", "neutro"],
+    ["2026-11-27", "atrasada há 1 dia", "atrasada"],
+    ["2026-11-26", "atrasada há 2 dias", "atrasada"],
+    ["2027-01-05", "em 1 mês", "neutro"],
+  ])("%s → %s", (ymd, texto, tom) => expect(distanciaDaCobranca(ymd, HOJE)).toEqual({ texto, tom }))
+  it("sem data", () => expect(distanciaDaCobranca(null, HOJE)).toEqual({ texto: "", tom: "neutro" }))
+})
+
+describe("textoDaPeriodicidade", () => {
+  it("mensal", () => expect(textoDaPeriodicidade(sub({ billing_interval: "monthly", next_billing_date: "2026-12-02" }))).toBe("Mensal, todo dia 2"))
+  it("bimestral", () => expect(textoDaPeriodicidade(sub({ billing_interval: "bimonthly", next_billing_date: "2026-12-15" }))).toBe("Bimestral, todo dia 15"))
+  it("semanal", () => expect(textoDaPeriodicidade(sub({ billing_interval: "weekly", next_billing_date: "2026-12-02" }))).toBe("Semanal, toda quarta"))
+  it("anual", () => expect(textoDaPeriodicidade(sub({ billing_interval: "yearly", next_billing_date: "2027-03-14" }))).toBe("Anual, todo 14 de março"))
+})
+
+describe("legendaDaLinha", () => {
+  it("crédito com cartão", () => expect(legendaDaLinha(sub({ billing_interval: "monthly", payment_method: "credit_card", payment_credit_card_id: "c1" }), [card({ id: "c1", name: "Nubank", last_four: "4321" })])).toBe("Mensal · Nubank •• 4321"))
+  it("pix", () => expect(legendaDaLinha(sub({ billing_interval: "yearly", payment_method: "pix" }), [])).toBe("Anual · Pix"))
+  it("sem forma", () => expect(legendaDaLinha(sub({ billing_interval: "monthly", payment_method: null }), [])).toBe("Mensal"))
+})
+
+describe("filtrarAssinaturas", () => {
+  const rows = [
+    sub({ name: "Netflíx", category: { name: "Streaming" } as never }),
+    sub({ name: "Academia", payment_method: "credit_card", payment_credit_card_id: "c1" }),
+    sub({ name: "Salário", kind: "income" }),
+  ]
+  const cards = [card({ id: "c1", name: "Nubank" })]
+  const nomes = (q: string, tipo: "todas" | "despesa" | "receita" = "todas") =>
+    filtrarAssinaturas(rows, { q, tipo }, cards).map((r) => r.name)
+  it("busca sem acento por nome, categoria e cartão", () => {
+    expect(nomes("netflix")).toEqual(["Netflíx"])
+    expect(nomes("NUBANK")).toEqual(["Academia"])
+    expect(nomes("streaming")).toEqual(["Netflíx"])
+  })
+  it("tipo receita só income; despesa só expense; todas tudo", () => {
+    expect(nomes("", "receita")).toEqual(["Salário"])
+    expect(nomes("", "despesa")).toEqual(["Netflíx", "Academia"])
+    expect(nomes("", "todas")).toHaveLength(3)
+  })
+})
+
+describe("agruparAssinaturas", () => {
+  const ids = (g: ReturnType<typeof agruparAssinaturas>) => g.map((x) => [x.id, x.itens.map((i) => i.name)])
+  const base = [
+    sub({ name: "atrasada", next_billing_date: "2026-11-26" }),
+    sub({ name: "d7", next_billing_date: "2026-12-05" }),
+    sub({ name: "d8", next_billing_date: "2026-12-06" }),
+    sub({ name: "d30", next_billing_date: "2026-12-28" }),
+    sub({ name: "d31", next_billing_date: "2026-12-29" }),
+    sub({ name: "pausada", next_billing_date: "2026-12-01", is_active: false }),
+  ]
+  it("cortes de 7 e 30 dias, atrasada no topo, pausadas no fim", () => {
+    expect(ids(agruparAssinaturas(base, HOJE, "proxima"))).toEqual([
+      ["7dias", ["atrasada", "d7"]],
+      ["30dias", ["d8", "d30"]],
+      ["depois", ["d31"]],
+      ["pausadas", ["pausada"]],
+    ])
+  })
+  it("grupo vazio some", () => {
+    const g = agruparAssinaturas([sub({ name: "a", next_billing_date: "2026-12-29" })], HOJE, "proxima")
+    expect(g.map((x) => x.id)).toEqual(["depois"])
+  })
+  it("empate de data ordena por nome pt-BR", () => {
+    const g = agruparAssinaturas([sub({ name: "Zeta" }), sub({ name: "Água" })], HOJE, "proxima")
+    expect(g[0].itens.map((i) => i.name)).toEqual(["Água", "Zeta"])
+  })
+  it("soma conta só despesa; pausadas sem soma", () => {
+    const g = agruparAssinaturas(
+      [
+        sub({ name: "a", amount: 21.9 }),
+        sub({ name: "b", amount: 55.9 }),
+        sub({ name: "c", amount: 6500, kind: "income" }),
+        sub({ name: "p", amount: 9, is_active: false }),
+      ],
+      HOJE,
+      "proxima"
+    )
+    expect(g.find((x) => x.id === "7dias")?.soma).toBe(77.8)
+    expect(g.find((x) => x.id === "pausadas")?.soma).toBeNull()
+  })
+  it("ordem nome: um grupo 'todas' A–Z com pausadas no fim, soma null", () => {
+    const g = agruparAssinaturas(
+      [sub({ name: "Zeta" }), sub({ name: "Beta", is_active: false }), sub({ name: "Água" })],
+      HOJE,
+      "nome"
+    )
+    expect(g).toHaveLength(1)
+    expect(g[0]).toMatchObject({ id: "todas", titulo: "Assinaturas", soma: null })
+    expect(g[0].itens.map((i) => i.name)).toEqual(["Água", "Zeta", "Beta"])
+  })
+  it("ordem valor: maior primeiro, pausadas no fim, soma null", () => {
+    const g = agruparAssinaturas(
+      [sub({ name: "a", amount: 10 }), sub({ name: "b", amount: 99, is_active: false }), sub({ name: "c", amount: 50 })],
+      HOJE,
+      "valor"
+    )
+    expect(g[0].soma).toBeNull()
+    expect(g[0].itens.map((i) => i.name)).toEqual(["c", "a", "b"])
+  })
+  it("sem data vai para 'depois'", () => {
+    const g = agruparAssinaturas([sub({ name: "x", next_billing_date: null, start_date: "" })], HOJE, "proxima")
+    expect(ids(g)).toEqual([["depois", ["x"]]])
+  })
+})
+
+describe("mudancaDePreco", () => {
+  it("acha a mudança mais recente", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-09-02" }, { amount: 49.9, date: "2026-08-02" }])).toBe("Subiu de R$ 49,90 para R$ 55,90 em setembro."))
+  it("preço sempre igual é null", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-10-02" }])).toBeNull())
+  it("subiu na última", () => expect(mudancaDePreco([{ amount: 49.9, date: "2026-08-02" }, { amount: 55.9, date: "2026-09-02" }])).toBe("Subiu de R$ 49,90 para R$ 55,90 em setembro."))
+  it("caiu na última", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-08-02" }, { amount: 49.9, date: "2026-09-02" }])).toBe("Caiu de R$ 55,90 para R$ 49,90 em setembro."))
+  it("vazio ou uma cobrança", () => {
+    expect(mudancaDePreco([])).toBeNull()
+    expect(mudancaDePreco([{ amount: 1, date: "2026-08-02" }])).toBeNull()
+  })
+})
+
+describe("resumoDoPago", () => {
+  it("soma e conta", () => expect(resumoDoPago([{ amount: 55.9, date: "2026-11-02" }, { amount: 49.9, date: "2026-10-02" }])).toEqual({ total: 105.8, quantidade: 2 }))
+  it("vazio é null", () => expect(resumoDoPago([])).toBeNull())
+})
