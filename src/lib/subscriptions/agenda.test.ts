@@ -5,10 +5,13 @@ import {
   agruparAssinaturas,
   dataDaCobranca,
   distanciaDaCobranca,
+  escreverEstadoDaTela,
   filtrarAssinaturas,
   legendaDaLinha,
+  lerEstadoDaTela,
   mudancaDePreco,
   resumoDoPago,
+  subValido,
   textoDaPeriodicidade,
 } from "./agenda"
 
@@ -177,4 +180,13 @@ describe("mudancaDePreco", () => {
 describe("resumoDoPago", () => {
   it("soma e conta", () => expect(resumoDoPago([{ amount: 55.9, date: "2026-11-02" }, { amount: 49.9, date: "2026-10-02" }])).toEqual({ total: 105.8, quantidade: 2 }))
   it("vazio é null", () => expect(resumoDoPago([])).toBeNull())
+})
+
+describe("estado da tela na URL", () => {
+  it("lê padrões", () => expect(lerEstadoDaTela(new URLSearchParams(""))).toEqual({ q: "", tipo: "todas", ordem: "proxima", sub: null }))
+  it("lê valores", () => expect(lerEstadoDaTela(new URLSearchParams("q=net&tipo=receita&ordem=valor&sub=abc"))).toEqual({ q: "net", tipo: "receita", ordem: "valor", sub: "abc" }))
+  it("valor inválido cai no padrão", () => expect(lerEstadoDaTela(new URLSearchParams("tipo=x&ordem=y"))).toMatchObject({ tipo: "todas", ordem: "proxima" }))
+  it("escreve e limpa padrão, mantém new", () => expect(escreverEstadoDaTela(new URLSearchParams("new=1&tipo=receita"), { tipo: "todas", ordem: "nome" }).toString()).toBe("new=1&ordem=nome"))
+  it("sub inexistente é null", () => expect(subValido("zzz", [sub({ id: "a" })])).toBeNull())
+  it("sub existente passa", () => expect(subValido("a", [sub({ id: "a" })])).toBe("a"))
 })

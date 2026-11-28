@@ -166,3 +166,31 @@ export function resumoDoPago(
     quantidade: cobrancas.length,
   }
 }
+
+export type EstadoDaTela = { q: string; tipo: TipoFiltro; ordem: Ordem; sub: string | null }
+
+export function lerEstadoDaTela(params: URLSearchParams): EstadoDaTela {
+  const tipo = params.get("tipo")
+  const ordem = params.get("ordem")
+  return {
+    q: params.get("q") ?? "",
+    tipo: tipo === "despesa" || tipo === "receita" ? tipo : "todas",
+    ordem: ordem === "nome" || ordem === "valor" ? ordem : "proxima",
+    sub: params.get("sub") || null,
+  }
+}
+
+export function escreverEstadoDaTela(base: URLSearchParams, estado: Partial<EstadoDaTela>): URLSearchParams {
+  const out = new URLSearchParams(base)
+  const padrao: EstadoDaTela = { q: "", tipo: "todas", ordem: "proxima", sub: null }
+  for (const k of Object.keys(estado) as (keyof EstadoDaTela)[]) {
+    const v = estado[k]
+    if (v == null || v === padrao[k]) out.delete(k)
+    else out.set(k, v)
+  }
+  return out
+}
+
+export function subValido(sub: string | null, rows: WorkspaceSubscriptionListRow[]): string | null {
+  return sub && rows.some((r) => r.id === sub) ? sub : null
+}
