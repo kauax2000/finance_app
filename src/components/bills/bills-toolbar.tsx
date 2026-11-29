@@ -142,13 +142,8 @@ export function BillsToolbar({
 
     return (
         <>
-            {/* Presa sob a barra do topo enquanto a lista rola; a placa
-                atravessa a calha da página (16px no telefone, 24 a partir de
-                `md`, a da casca do app). */}
-            <Toolbar
-                sticky
-                className="[--toolbar-bleed:--spacing(4)] md:[--toolbar-bleed:--spacing(6)]"
-            >
+            {/* Rola com a lista, como em Transações e Categorias: não fica presa no topo. */}
+            <Toolbar>
                 <ToolbarFilters className="max-w-full shrink-0 flex-none">
                     {/* Aba, e não filtro: ela troca o cartão da tela e reseta o
                         eixo de ordenação. O `Tabs` de fábrica (a pílula

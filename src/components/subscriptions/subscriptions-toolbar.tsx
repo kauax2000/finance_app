@@ -99,12 +99,8 @@ export function SubscriptionsToolbar({
 
     return (
         <>
-            {/* Presa sob a barra do topo enquanto a lista rola; a placa atravessa
-                a calha da página, como em Contas a pagar. */}
-            <Toolbar
-                sticky
-                className="[--toolbar-bleed:--spacing(4)] md:[--toolbar-bleed:--spacing(6)]"
-            >
+            {/* Rola com a lista, como em Transações e Categorias: não fica presa no topo. */}
+            <Toolbar>
                 <ToolbarFilters>
                     <AbasDeTipo
                         tipo={tipo}
