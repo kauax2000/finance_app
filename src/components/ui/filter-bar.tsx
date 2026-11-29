@@ -1421,6 +1421,9 @@ function FilterBar({
             if (!clicouFora.current) focarDestino()
           }}
         >
+          {/* O respiro do pé da gaveta mora no fim do que vem por último (a lista, o rodapé):
+              a marca diz ao meio da gaveta que não o some de novo. `contents` não mexe no layout. */}
+          <div data-drawer-pe-proprio="" className="contents">
           {aberto?.tipo === "campos" ? (
             <ListaDeCampos
               fields={fields}
@@ -1451,6 +1454,7 @@ function FilterBar({
               onVoltar={voltar}
             />
           ) : null}
+          </div>
         </PopoverContent>
       </Popover>
     </div>

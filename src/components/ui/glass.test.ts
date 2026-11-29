@@ -585,7 +585,7 @@ describe("a superfície de vidro", () => {
             "data-[vaul-drawer-direction=bottom]:pb-(--drawer-safe)"
         )
         expect(gaveta, "sem rodapé o meio leva o respiro por dentro").toContain(
-            "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]]:pb-(--drawer-pe)"
+            "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]:not(:has([data-drawer-pe-proprio]))]:pb-(--drawer-pe)"
         )
         expect(gaveta, "o respiro do pé é publicado para quem rola por dentro").toContain(
             "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[--drawer-pe:var(--drawer-safe)]"

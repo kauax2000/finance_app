@@ -112,6 +112,17 @@ describe("a escada e as superfícies", () => {
     expect(CODIGO.match(/naGaveta && LISTA_NA_GAVETA/g)).toHaveLength(2)
   })
 
+  it("o respiro do pé entra uma vez: o meio da gaveta não o soma ao que o FilterBar já põe", () => {
+    const gaveta = semComentarios(lerFonte("src/components/ui/drawer.tsx"))
+    // O meio só ganha o respiro quando o conteúdo não o põe por conta própria.
+    expect(gaveta).toContain("[&_[data-drawer-meio]:not(:has([data-drawer-pe-proprio]))]:pb-(--drawer-pe)")
+    expect(gaveta).not.toContain("[&_[data-drawer-meio]]:pb-(--drawer-pe)")
+    // E nem o recuo do invólucro do popover (`pb-2`): o fim é só o do conteúdo.
+    expect(gaveta).toContain("[&_[data-drawer-meio]:has([data-drawer-pe-proprio])]:pb-0")
+    // O conteúdo do editor (lista, rodapé, editor de valor) se marca.
+    expect(CODIGO).toContain('<div data-drawer-pe-proprio="" className="contents">')
+  })
+
   it("sem size, fala o degrau de quem está em volta — a Toolbar", () => {
     expect(CODIGO).toContain("React.useContext(ButtonSizeContext)")
     expect(CODIGO).toContain("<ButtonSizeContext.Provider value={size}>")

@@ -150,7 +150,10 @@ const drawerContentVariants = cva(
     // Sem rodapé a lista ia até uma faixa vazia de vidro: agora passa por trás da barra de
     // gestos, e o último item assenta acima dela.
     "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:pb-0",
-    "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]]:pb-(--drawer-pe)",
+    // O meio leva o respiro do pé, menos quando o conteúdo o põe por conta própria
+    // (`data-drawer-pe-proprio`, o do `FilterBar`): os dois somados deixavam um vão embaixo.
+    "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]:not(:has([data-drawer-pe-proprio]))]:pb-(--drawer-pe)",
+    "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]:has([data-drawer-pe-proprio])]:pb-0",
     // O respiro do pé, publicado para quem rola por dentro do meio (a lista do `FilterBar`)
     // o pôr no próprio fim; só vale sem rodapé.
     "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[--drawer-pe:var(--drawer-safe)]",
