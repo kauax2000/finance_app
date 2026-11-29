@@ -95,11 +95,17 @@ describe("SubscriptionFormFields", () => {
     expect(exp).toContain("Paga você mesmo todo mês, por boleto ou Pix?")
   })
 
-  it("frequência e próxima cobrança na mesma linha", () => {
+  it("frequência em fichas e a data embaixo", () => {
     const src = semComentarios(lerFonte("src/components/subscriptions/subscription-form-fields.tsx"))
-    const linha = src.slice(src.indexOf("<FieldRow"), src.indexOf("</FieldRow>"))
-    expect(linha).toContain("Frequência")
-    expect(linha).toContain("Próxima cobrança")
+    expect(src).not.toContain("<FieldRow")
+    expect(src).not.toContain("<SelectTrigger")
+    const grupo = src.slice(src.indexOf("<FormRadioGroup"))
+    expect(grupo.slice(0, grupo.indexOf("/>"))).toContain('label="Frequência"')
+    const html = render()
+    for (const t of ["Mensal", "Bimestral", "Trimestral", "Semestral", "Anual", "28 de novembro de 2026"])
+      expect(html).toContain(t)
+    expect(render({ billingInterval: "weekly" })).toContain("Semanal")
+    expect(render({ billingInterval: "quarterly" })).toContain("Cobra todo dia 28, a cada 3 meses:")
   })
 
   it("o link do fim fica na linha, sem a caixa do botão", () => {
