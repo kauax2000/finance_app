@@ -250,3 +250,36 @@ describe("formulário", () => {
     expect(corpo).not.toContain("<TransactionFormTypeSegment")
   })
 })
+
+describe("grade de cartões", () => {
+  const html = (ordem: "criacao" | "proxima" | "nome" | "valor") =>
+    renderToStaticMarkup(
+      h(SubscriptionAgenda, {
+        rows: [sub({ name: "A" }), sub({ name: "B" }), sub({ name: "C" })],
+        cards: [],
+        hojeYmd: HOJE,
+        ordem,
+        onOpen: nada,
+        onEdit: nada,
+        onToggleActive: nada,
+        onDelete: nada,
+      })
+    )
+  it("criação, nome e valor: um cartão por assinatura numa grade, sem linhas", () => {
+    for (const o of ["criacao", "nome", "valor"] as const) {
+      const out = html(o)
+      expect(out).toContain("lg:grid-cols-3")
+      expect(out.match(/data-slot="card"/g)).toHaveLength(3)
+      expect(out).not.toContain('data-slot="item"')
+    }
+  })
+  it("próxima cobrança segue em grupos de linhas, sem a grade", () => {
+    const out = html("proxima")
+    expect(out).not.toContain("lg:grid-cols-3")
+    expect(out).toContain('data-slot="item"')
+    expect(out).toContain("Próximos 7 dias")
+  })
+  it("o esqueleto mostra a grade", () => {
+    expect(lerFonte("src/components/subscriptions/subscriptions-page-skeleton.tsx")).toContain("lg:grid-cols-3")
+  })
+})

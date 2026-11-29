@@ -1,5 +1,4 @@
 import { Card } from "@/components/ui/card"
-import { Item, ItemContent, ItemGroup } from "@/components/ui/item"
 import { PageHeaderSkeleton } from "@/components/ui/page-header"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
 
@@ -19,33 +18,20 @@ function ToolbarSkeleton() {
     )
 }
 
-/** Larguras que variam por linha, para a coluna não ler como uma régua. */
+/** Larguras que variam por cartão, para a grade não ler como uma régua. */
 const NOMES = ["w-28", "w-36", "w-24"]
 
-/** Dois grupos, como os "Próximos 7 dias" e "Próximos 30 dias" de um mês comum. */
-const GRUPOS = [3, 2]
-
-/**
- * A linha da agenda: do `md` para cima a data, o ladrilho, o nome e as colunas de
- * periodicidade (só do `lg`) e distância (osso + recuo somam a coluna: 24 e 36); no telefone, o ladrilho, nome sobre legenda e o valor
- * sobre a data.
- */
-function LinhaSkeleton({ i }: { i: number }) {
+/** A grade da lista: seis cartões, na forma do `SubscriptionCard` (ladrilho, nome, valor e pé). */
+function CartaoSkeleton({ i }: { i: number }) {
     return (
-        <Item variant="flush" size="md">
-            <Skeleton shape="text" className="hidden w-10 shrink-0 md:me-4 md:block" />
-            <Skeleton shape="tile" size="md" />
-            <ItemContent className="gap-1.5">
+        <Card className="gap-3">
+            <div className="flex items-center gap-3">
+                <Skeleton shape="tile" size="xl" />
                 <Skeleton shape="text" className={NOMES[i % NOMES.length]} />
-                <Skeleton shape="text" size="xs" className="w-32 md:hidden" />
-            </ItemContent>
-            <Skeleton shape="text" className="hidden w-14 shrink-0 lg:me-10 lg:block" />
-            <Skeleton shape="text" className="hidden w-16 shrink-0 md:me-20 md:block" />
-            <ItemContent className="flex-none items-end gap-1.5 md:w-28">
-                <Skeleton shape="text" className="w-16" />
-                <Skeleton shape="text" size="xs" className="w-24 md:hidden" />
-            </ItemContent>
-        </Item>
+            </div>
+            <Skeleton shape="text" className="w-20" />
+            <Skeleton shape="text" size="xs" className="w-32" />
+        </Card>
     )
 }
 
@@ -56,21 +42,9 @@ export function SubscriptionsPageSkeleton() {
             <PageHeaderSkeleton description={false} actions={["icon", "md"]} className="max-md:hidden" />
             <div className="flex flex-col gap-(--space-block)">
                 <ToolbarSkeleton />
-                <div className="flex flex-col gap-6">
-                    {GRUPOS.map((linhas, g) => (
-                        <div key={g} className="flex flex-col gap-2">
-                            <div className="flex items-center justify-between gap-4">
-                                <Skeleton shape="text" className="w-32" />
-                                <Skeleton shape="text" className="w-16" />
-                            </div>
-                            <Card padding="none" className="overflow-hidden">
-                                <ItemGroup variant="divided">
-                                    {Array.from({ length: linhas }, (_, i) => (
-                                        <LinhaSkeleton key={i} i={i + g} />
-                                    ))}
-                                </ItemGroup>
-                            </Card>
-                        </div>
+                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {Array.from({ length: 6 }, (_, i) => (
+                        <CartaoSkeleton key={i} i={i} />
                     ))}
                 </div>
             </div>

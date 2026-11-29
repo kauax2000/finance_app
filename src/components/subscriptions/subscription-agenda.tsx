@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { PauseIcon, PencilIcon, PlayIcon, TrashIcon } from "@heroicons/react/16/solid"
 
 import { Card } from "@/components/ui/card"
@@ -16,13 +17,14 @@ import { MoneyDisplay } from "@/components/ui/money-display"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { agruparAssinaturas, type Ordem } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import { SubscriptionCard } from "./subscription-card"
 import { SubscriptionRow } from "./subscription-row"
 
 type Row = WorkspaceSubscriptionListRow
 
 /**
  * A lista da tela (A1): pela próxima cobrança, um cartão por grupo de proximidade
- * com a soma das despesas ao lado do título; por nome ou valor, um cartão só. O
+ * com a soma das despesas ao lado do título; pelas outras ordens, uma grade de cartões. O
  * clique direito e o toque longo abrem Editar, Pausar (ou Reativar) e Excluir.
  */
 export function SubscriptionAgenda({
@@ -46,41 +48,52 @@ export function SubscriptionAgenda({
   onToggleActive: (s: Row, ativa: boolean) => void
   onDelete: (s: Row) => void
 }) {
+  /** O menu de contexto de uma assinatura, em volta da linha ou do cartão. */
+  const comMenu = (s: Row, gatilho: ReactNode) => (
+    <ContextMenu key={s.id}>
+      <ContextMenuTrigger asChild>{gatilho}</ContextMenuTrigger>
+      <ContextMenuContent size="lg" header={<ContextMenuHeader title={s.name} />}>
+        <ContextMenuItem onSelect={() => onEdit(s)}>
+          <PencilIcon aria-hidden />
+          Editar
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => onToggleActive(s, !s.is_active)}>
+          {s.is_active ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
+          {s.is_active ? "Pausar" : "Reativar"}
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive" onSelect={() => onDelete(s)}>
+          <TrashIcon aria-hidden />
+          Excluir
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+
   const linhas = (itens: Row[]) => (
     <Card padding="none" className="overflow-hidden">
       <ItemGroup variant="divided">
-        {itens.map((s) => (
-          <ContextMenu key={s.id}>
-            <ContextMenuTrigger asChild>
-              <SubscriptionRow subscription={s} cards={cards} hojeYmd={hojeYmd} onOpen={onOpen} />
-            </ContextMenuTrigger>
-            <ContextMenuContent size="lg" header={<ContextMenuHeader title={s.name} />}>
-              <ContextMenuItem onSelect={() => onEdit(s)}>
-                <PencilIcon aria-hidden />
-                Editar
-              </ContextMenuItem>
-              <ContextMenuItem onSelect={() => onToggleActive(s, !s.is_active)}>
-                {s.is_active ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
-                {s.is_active ? "Pausar" : "Reativar"}
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem variant="destructive" onSelect={() => onDelete(s)}>
-                <TrashIcon aria-hidden />
-                Excluir
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
-        ))}
+        {itens.map((s) =>
+          comMenu(s, <SubscriptionRow subscription={s} cards={cards} hojeYmd={hojeYmd} onOpen={onOpen} />)
+        )}
       </ItemGroup>
     </Card>
+  )
+
+  const grade = (itens: Row[]) => (
+    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      {itens.map((s) =>
+        comMenu(s, <SubscriptionCard subscription={s} cards={cards} hojeYmd={hojeYmd} onOpen={onOpen} />)
+      )}
+    </div>
   )
 
   return (
     <div className="flex flex-col gap-6">
       {agruparAssinaturas(rows, hojeYmd, ordem, invertida).map((g) =>
-        // Plana (nome ou valor): o cartão só, sem repetir o nome da tela num título.
+        // Plana (criação, nome ou valor): a grade de cartões, sem repetir o nome da tela num título.
         g.id === "todas" ? (
-          <div key={g.id}>{linhas(g.itens)}</div>
+          <div key={g.id}>{grade(g.itens)}</div>
         ) : (
           <PageSection key={g.id} size="sm" className="gap-2">
             <PageSectionHeader
