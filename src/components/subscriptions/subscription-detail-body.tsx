@@ -244,7 +244,8 @@ export function SubscriptionDetailBody({
                             <Card padding="sm">
                                 <SubscriptionChargesChart
                                     cobrancas={ultimas}
-                                    proxima={data ? { amount: s.amount, date: data } : null}
+                                    faltas={[]}
+                                    valorEsperado={s.amount}
                                     cor={cor ?? "var(--muted-foreground)"}
                                 />
                             </Card>
