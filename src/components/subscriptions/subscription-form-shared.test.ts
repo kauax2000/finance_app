@@ -4,6 +4,9 @@ import {
     categoriesForKind,
     categoryIdForKind,
     SUBSCRIPTION_SELECT_NONE,
+    subscriptionBillingChoices,
+    subscriptionPaymentChoices,
+    subscriptionPaymentFits,
 } from "./subscription-form-shared"
 
 describe("buildSubscriptionFormPayload", () => {
@@ -193,4 +196,60 @@ describe("categoria por tipo", () => {
         expect(categoryIdForKind("r1", "income", despesas, receitas)).toBe("r1")
         expect(categoryIdForKind(SUBSCRIPTION_SELECT_NONE, "income", despesas, receitas)).toBe(SUBSCRIPTION_SELECT_NONE)
     })
+})
+
+describe("subscriptionBillingChoices", () => {
+  it("sem semanal e quinzenal, do mais curto ao mais longo", () => {
+    expect(subscriptionBillingChoices("monthly").map((o) => o.label)).toEqual([
+      "Mensal",
+      "Bimestral",
+      "Trimestral",
+      "Semestral",
+      "Anual",
+    ])
+  })
+  it("a escolhida volta à lista quando a assinatura já a usa", () => {
+    expect(subscriptionBillingChoices("weekly").map((o) => o.value)).toEqual([
+      "weekly",
+      "monthly",
+      "bimonthly",
+      "quarterly",
+      "semiannual",
+      "yearly",
+    ])
+  })
+})
+
+describe("subscriptionPaymentChoices", () => {
+  it("despesa: só o que cobra sozinho", () => {
+    expect(subscriptionPaymentChoices("expense", null).map((o) => o.label)).toEqual([
+      "Crédito",
+      "Débito",
+      "Débito em conta",
+      "Pix Automático",
+    ])
+  })
+  it("receita: como o dinheiro entra, sem crédito", () => {
+    expect(subscriptionPaymentChoices("income", null).map((o) => o.label)).toEqual([
+      "Pix",
+      "Transferência",
+      "Dinheiro",
+      "Outro",
+    ])
+  })
+  it("a forma que a assinatura já usa volta ao fim", () => {
+    expect(subscriptionPaymentChoices("expense", "cash").map((o) => o.value)).toEqual([
+      "credit_card",
+      "debit_card",
+      "ted",
+      "pix",
+      "cash",
+    ])
+  })
+  it("a troca de tipo mantém só o que cabe", () => {
+    expect(subscriptionPaymentFits("income", "pix")).toBe(true)
+    expect(subscriptionPaymentFits("income", "debit_card")).toBe(false)
+    expect(subscriptionPaymentFits("expense", "cash")).toBe(false)
+    expect(subscriptionPaymentFits("expense", null)).toBe(true)
+  })
 })

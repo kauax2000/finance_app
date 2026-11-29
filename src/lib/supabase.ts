@@ -154,8 +154,11 @@ export interface CaptureToken {
 
 export type SubscriptionBillingInterval =
     | 'weekly'
+    | 'biweekly'
     | 'monthly'
     | 'bimonthly'
+    | 'quarterly'
+    | 'semiannual'
     | 'yearly'
 
 /** `'income'`: receita recorrente (salário), que nunca usa cartão. */

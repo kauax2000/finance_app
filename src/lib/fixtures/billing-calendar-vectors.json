@@ -5,11 +5,19 @@
     { "from": "2026-02-28", "interval": "bimonthly", "anchor_day": 31, "expected": "2026-04-30" },
     { "from": "2027-02-28", "interval": "yearly", "anchor_day": 29, "expected": "2028-02-29" },
     { "from": "2026-04-30", "interval": "monthly", "anchor_day": 31, "expected": "2026-05-31" },
-    { "from": "2026-01-15", "interval": "weekly", "anchor_day": 31, "expected": "2026-01-22" }
+    { "from": "2026-01-15", "interval": "weekly", "anchor_day": 31, "expected": "2026-01-22" },
+    { "from": "2026-04-30", "interval": "quarterly", "anchor_day": 31, "expected": "2026-07-31" },
+    { "from": "2027-02-28", "interval": "semiannual", "anchor_day": 31, "expected": "2027-08-31" }
   ],
   "subscription_stepping": [
     { "from": "2026-01-15", "interval": "weekly", "expected": "2026-01-22" },
     { "from": "2026-12-28", "interval": "weekly", "expected": "2027-01-04" },
+    { "from": "2026-01-01", "interval": "biweekly", "expected": "2026-01-15" },
+    { "from": "2026-12-25", "interval": "biweekly", "expected": "2027-01-08" },
+    { "from": "2026-01-31", "interval": "quarterly", "expected": "2026-04-30" },
+    { "from": "2026-11-30", "interval": "quarterly", "expected": "2027-02-28" },
+    { "from": "2026-08-31", "interval": "semiannual", "expected": "2027-02-28" },
+    { "from": "2026-03-15", "interval": "semiannual", "expected": "2026-09-15" },
     { "from": "2026-01-15", "interval": "monthly", "expected": "2026-02-15" },
     { "from": "2026-01-31", "interval": "monthly", "expected": "2026-02-28" },
     { "from": "2024-01-31", "interval": "monthly", "expected": "2024-02-29" },

@@ -196,7 +196,7 @@ function picoDasParcelas(porMes: Map<string, number>, mesDeHoje: string): { valo
 
 /** A receita recorrente por mês, em centavos. */
 function rendaMensal(dados: DadosDaPrevisao): number {
-    const porMes = { weekly: 52 / 12, monthly: 1, bimonthly: 1 / 2, yearly: 1 / 12 }
+    const porMes = { weekly: 52 / 12, biweekly: 26 / 12, monthly: 1, bimonthly: 1 / 2, quarterly: 1 / 3, semiannual: 1 / 6, yearly: 1 / 12 }
     return dados.assinaturas
         .filter((s) => s.kind === "income" && s.is_active)
         .reduce((s, a) => s + centavos(a.amount) * porMes[a.billing_interval], 0)

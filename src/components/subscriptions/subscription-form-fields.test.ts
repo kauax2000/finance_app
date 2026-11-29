@@ -48,7 +48,7 @@ describe("SubscriptionFormFields", () => {
     for (const t of [
       "Nome",
       "Valor",
-      "Repete",
+      "Frequência",
       "Próxima cobrança",
       "Categoria",
       "Como é cobrada",
@@ -73,13 +73,33 @@ describe("SubscriptionFormFields", () => {
       expect(html).not.toContain(t)
   })
 
-  it("ajuda da data pelo tipo; receita sem Crédito", () => {
-    expect(render()).toContain(
-      "A cobrança entra sozinha neste dia, e repete a partir dele."
-    )
+  it("a frase sob a frequência e a data diz o verbo pelo tipo e as próximas datas; receita sem Crédito", () => {
+    const html = render({ billingInterval: "quarterly" })
+    expect(html).toContain("Cobra todo dia 28, a cada 3 meses:")
+    expect(html).toContain("28 nov · 28 fev · 28 mai")
     const inc = render({ kind: "income" })
-    expect(inc).toContain("Entra sozinha neste dia, como o salário.")
+    expect(inc).toContain("Entra todo dia 28:")
     expect(inc).not.toContain("Crédito")
+  })
+
+  it("despesa só com formas que cobram sozinhas; receita com como entra", () => {
+    const exp = render()
+    expect(exp).toContain("Como é cobrada")
+    expect(exp).toContain("Pix Automático")
+    expect(exp).toContain("Débito em conta")
+    expect(exp).not.toContain("Dinheiro")
+    const inc = render({ kind: "income" })
+    expect(inc).toContain("Como é recebida")
+    expect(inc).toContain("Dinheiro")
+    expect(inc).not.toContain("Pix Automático")
+    expect(exp).toContain("Paga você mesmo todo mês, por boleto ou Pix?")
+  })
+
+  it("frequência e próxima cobrança na mesma linha", () => {
+    const src = semComentarios(lerFonte("src/components/subscriptions/subscription-form-fields.tsx"))
+    const linha = src.slice(src.indexOf("<FieldRow"), src.indexOf("</FieldRow>"))
+    expect(linha).toContain("Frequência")
+    expect(linha).toContain("Próxima cobrança")
   })
 
   it("o link do fim fica na linha, sem a caixa do botão", () => {

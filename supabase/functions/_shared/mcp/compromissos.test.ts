@@ -45,3 +45,17 @@ Deno.test('mcp: assinaturas ativas e total mensal', () => {
   assertEquals(r.itens.map((i) => i.id), ['m', 'y', 'w'])
   assertEquals(r.total_mensal.valor, 93.23)
 })
+
+Deno.test('mcp: quinzenal, trimestral e semestral entram no mensal equivalente', () => {
+  const s = (id: string, amount: number, billing_interval: 'biweekly' | 'quarterly' | 'semiannual') => ({
+    id,
+    name: id,
+    amount,
+    billing_interval,
+    next_billing_date: null,
+    is_active: true,
+  })
+  const r = assinaturasAtivas([s('q', 26, 'biweekly'), s('t', 90, 'quarterly'), s('s', 60, 'semiannual')])
+  // 26 × 26 / 12 = 56,33; 90 / 3 = 30; 60 / 6 = 10
+  assertEquals(r.total_mensal.valor, 96.33)
+})

@@ -5,7 +5,7 @@ import type {
     SubscriptionKind,
     TransactionPaymentMethod,
 } from "@/lib/supabase"
-import type { PaymentMethod } from "@/lib/payment-methods"
+import { paymentMethodChipOptions, type PaymentMethod } from "@/lib/payment-methods"
 
 export const SUBSCRIPTION_SELECT_NONE = "__none__"
 
@@ -13,11 +13,64 @@ export const SUBSCRIPTION_BILLING_OPTIONS: {
     value: SubscriptionBillingInterval
     label: string
 }[] = [
+    // Do ciclo mais curto ao mais longo.
+    { value: "weekly", label: "Semanal" },
+    { value: "biweekly", label: "Quinzenal" },
     { value: "monthly", label: "Mensal" },
     { value: "bimonthly", label: "Bimestral" },
+    { value: "quarterly", label: "Trimestral" },
+    { value: "semiannual", label: "Semestral" },
     { value: "yearly", label: "Anual" },
-    { value: "weekly", label: "Semanal" },
 ]
+
+/**
+ * As fichas do formulário: semanal e quinzenal quase nunca são assinatura e
+ * ficam de fora (o banco segue aceitando as sete). Editando uma assinatura que
+ * já usa uma delas, a dela volta à lista, para a escolha aparecer marcada.
+ */
+export function subscriptionBillingChoices(
+    atual: SubscriptionBillingInterval
+): { value: SubscriptionBillingInterval; label: string }[] {
+    return SUBSCRIPTION_BILLING_OPTIONS.filter(
+        (o) => (o.value !== "weekly" && o.value !== "biweekly") || o.value === atual
+    )
+}
+
+/**
+ * As formas que cabem numa assinatura. Despesa: só as que cobram sozinhas
+ * (o que se paga à mão é conta a pagar). Receita: como o dinheiro entra.
+ * Editando uma assinatura que já usa outra forma, a dela volta ao fim da
+ * lista, para a escolha aparecer marcada.
+ */
+const FORMAS_DA_ASSINATURA: Record<SubscriptionKind, { value: PaymentMethod; label: string }[]> = {
+    expense: [
+        { value: "credit_card", label: "Crédito" },
+        { value: "debit_card", label: "Débito" },
+        { value: "ted", label: "Débito em conta" },
+        { value: "pix", label: "Pix Automático" },
+    ],
+    income: [
+        { value: "pix", label: "Pix" },
+        { value: "ted", label: "Transferência" },
+        { value: "cash", label: "Dinheiro" },
+        { value: "other", label: "Outro" },
+    ],
+}
+
+export function subscriptionPaymentChoices(
+    tipo: SubscriptionKind,
+    atual: PaymentMethod | null
+): { value: PaymentMethod; label: string }[] {
+    const formas = FORMAS_DA_ASSINATURA[tipo]
+    if (!atual || formas.some((f) => f.value === atual)) return formas
+    const dela = paymentMethodChipOptions().find((o) => o.value === atual)
+    return dela ? [...formas, dela] : formas
+}
+
+/** A forma escolhida segue valendo no outro tipo? Senão, a troca a limpa. */
+export function subscriptionPaymentFits(tipo: SubscriptionKind, forma: PaymentMethod | null): boolean {
+    return forma === null || FORMAS_DA_ASSINATURA[tipo].some((f) => f.value === forma)
+}
 
 export function subscriptionBillingIntervalLabel(
     i: SubscriptionBillingInterval

@@ -39,15 +39,24 @@ export function contasAPagar(
   }
 }
 
-// Mensal equivalente em centavos; semanal × 52 / 12, anual / 12, bimestral / 2.
-const aoMes = { weekly: (c: number) => (c * 52) / 12, monthly: (c: number) => c, bimonthly: (c: number) => c / 2, yearly: (c: number) => c / 12 }
+// Mensal equivalente em centavos; semanal × 52 / 12, quinzenal × 26 / 12, e as
+// por mês divididas pelos meses do ciclo.
+const aoMes = {
+  weekly: (c: number) => (c * 52) / 12,
+  biweekly: (c: number) => (c * 26) / 12,
+  monthly: (c: number) => c,
+  bimonthly: (c: number) => c / 2,
+  quarterly: (c: number) => c / 3,
+  semiannual: (c: number) => c / 6,
+  yearly: (c: number) => c / 12,
+}
 
 export function assinaturasAtivas(
   linhas: {
     id: string
     name: string
     amount: string | number
-    billing_interval: 'weekly' | 'monthly' | 'bimonthly' | 'yearly'
+    billing_interval: 'weekly' | 'biweekly' | 'monthly' | 'bimonthly' | 'quarterly' | 'semiannual' | 'yearly'
     next_billing_date: string | null
     is_active: boolean
   }[],

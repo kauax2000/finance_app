@@ -218,7 +218,7 @@ export function diaDeMaisGasto(
     return melhor
 }
 
-const MESES_POR_COBRANCA = { weekly: 12 / 52, monthly: 1, bimonthly: 2, yearly: 12 } as const
+const MESES_POR_COBRANCA = { weekly: 12 / 52, biweekly: 12 / 26, monthly: 1, bimonthly: 2, quarterly: 3, semiannual: 6, yearly: 12 } as const
 
 export type Compromissos = {
     itens: {

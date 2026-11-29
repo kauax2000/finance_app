@@ -1,6 +1,5 @@
 "use client"
 
-import { paymentMethodChipOptions } from "@/lib/payment-methods"
 import { CreditCardIcon } from "@heroicons/react/16/solid"
 import {
     EmptyState,
@@ -12,10 +11,17 @@ import { Button } from "@/components/ui/button"
 import {
     Field,
     FieldControl,
-    FieldDescription,
     FieldLabel,
+    FieldRow,
     FieldTitle,
 } from "@/components/ui/field"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import type {
@@ -49,11 +55,14 @@ import { ROUTES } from "@/config/navigation"
 import { DatePicker } from "@/components/ui/date-picker"
 import { SubscriptionCategoryPicker } from "@/components/subscriptions/subscription-form-pickers"
 import {
-    SUBSCRIPTION_BILLING_OPTIONS,
     categoriesForKind,
     categoryIdForKind,
+    subscriptionBillingChoices,
+    subscriptionPaymentChoices,
+    subscriptionPaymentFits,
     type ExpenseCategoryOption,
 } from "@/components/subscriptions/subscription-form-shared"
+import { resumoDaRecorrencia } from "@/lib/subscriptions/agenda"
 import { localYmdFromDate, parseYmdLocal } from "@/lib/transaction-date"
 export type SubscriptionFormFieldsProps = {
     saving: boolean
@@ -111,6 +120,7 @@ export function SubscriptionFormFields({
     const isMobile = useIsMobile()
     const [cardOpen, setCardOpen] = useState(false)
     const [obsAberta, setObsAberta] = useState(false)
+    const resumo = resumoDaRecorrencia(billingInterval, billingDate, kind)
     const activeCards = useMemo(
         () => creditCards.filter((c) => c.is_active),
         [creditCards]
@@ -138,40 +148,59 @@ export function SubscriptionFormFields({
                 placeholder="0,00"
                 required
             />
-            <FormRadioGroup
-                fieldSize="sm"
-                label="Repete"
-                variant="chip"
-                value={billingInterval}
-                onValueChange={(v) =>
-                    setBillingInterval(v as SubscriptionBillingInterval)
-                }
-                options={SUBSCRIPTION_BILLING_OPTIONS}
-                disabled={saving}
-                className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-4 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
-            />
-            <Field size="sm">
-                <FieldLabel>Próxima cobrança</FieldLabel>
-                <FieldDescription>
-                    {kind === "income"
-                        ? "Entra sozinha neste dia, como o salário."
-                        : "A cobrança entra sozinha neste dia, e repete a partir dele."}
-                </FieldDescription>
-                <FieldControl>
-                    <DatePicker
-                        id="sub-form-billing-date"
-                        value={parseYmdLocal(billingDate)}
-                        onChange={(d) =>
-                            setBillingDate(
-                                d ? localYmdFromDate(d) : localYmdFromDate(new Date())
-                            )
-                        }
-                        placeholder="Selecione a data"
-                        displayStyle="relative"
-                        showToday
-                    />
-                </FieldControl>
-            </Field>
+            {/* Quando e de quanto em quanto tempo numa linha só (empilha no
+                telefone), e a frase embaixo confirma com as próximas datas. */}
+            <div className="space-y-2">
+                <FieldRow size="sm">
+                    <Field size="sm">
+                        <FieldLabel>Frequência</FieldLabel>
+                        <Select
+                            value={billingInterval}
+                            onValueChange={(v) =>
+                                setBillingInterval(v as SubscriptionBillingInterval)
+                            }
+                            disabled={saving}
+                        >
+                            <FieldControl>
+                                <SelectTrigger id="sub-form-billing" className="w-full min-w-0">
+                                    <SelectValue />
+                                </SelectTrigger>
+                            </FieldControl>
+                            <SelectContent align="start" sideOffset={6}>
+                                {subscriptionBillingChoices(billingInterval).map((o) => (
+                                    <SelectItem key={o.value} value={o.value}>
+                                        {o.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </Field>
+                    <Field size="sm">
+                        <FieldLabel>Próxima cobrança</FieldLabel>
+                        <FieldControl>
+                            <DatePicker
+                                id="sub-form-billing-date"
+                                value={parseYmdLocal(billingDate)}
+                                onChange={(d) =>
+                                    setBillingDate(
+                                        d ? localYmdFromDate(d) : localYmdFromDate(new Date())
+                                    )
+                                }
+                                placeholder="Selecione a data"
+                                // Meia linha: a data curta cabe; a frase embaixo a escreve por extenso.
+                                displayStyle="numeric"
+                                showToday
+                            />
+                        </FieldControl>
+                    </Field>
+                </FieldRow>
+                {resumo ? (
+                    <p data-slot="resumo-da-recorrencia" aria-live="polite" className="text-sm text-muted-foreground">
+                        {resumo.frase}:{" "}
+                        <span className="nums text-foreground">{resumo.datas.join(" · ")}</span>
+                    </p>
+                ) : null}
+            </div>
             {/* O seletor não repassa `id`: o gatilho dele tem o seu, fixo, e o
                 rótulo aponta para ele explicitamente. */}
             <Field size="sm">
@@ -191,10 +220,11 @@ export function SubscriptionFormFields({
                     label="Categoria"
                 />
             </Field>
-            {/* Um toque escolhe e outro na escolhida desmarca: a forma é opcional. */}
+            {/* Um toque escolhe e outro na escolhida desmarca: a forma é opcional.
+                Na despesa, só o que cobra sozinho; na receita, como entra. */}
             <FormRadioGroup
                 fieldSize="sm"
-                label="Como é cobrada"
+                label={kind === "income" ? "Como é recebida" : "Como é cobrada"}
                 optional
                 variant="chip"
                 deselectable
@@ -204,11 +234,9 @@ export function SubscriptionFormFields({
                     setPaymentMethod(forma)
                     if (forma !== "credit_card") setPaymentCreditCardId("")
                 }}
-                options={paymentMethodChipOptions().filter(
-                    (o) => kind !== "income" || o.value !== "credit_card"
-                )}
+                options={subscriptionPaymentChoices(kind, paymentMethod)}
                 disabled={saving}
-                className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-3 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
+                className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-2 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
             />
             {paymentMethod === "credit_card" ? (
                 <Field size="sm">
@@ -297,7 +325,7 @@ export function SubscriptionFormFields({
             </Collapsible>
             {/* O link de dentro do diálogo o fecha antes de abrir a outra tela. */}
             <Muted>
-                Paga por boleto ou Pix todo mês?{" "}
+                Paga você mesmo todo mês, por boleto ou Pix?{" "}
                 <Button asChild variant="underline" className="h-auto px-0 text-sm">
                     <Link href={`${ROUTES.BILLS}?new=1`}>
                         Cadastre como conta a pagar
@@ -333,8 +361,9 @@ export function SubscriptionFormKindSegment({
             onChange={(next) => {
                 setKind(next)
                 setCategoryId(categoryIdForKind(categoryId, next, expenseCategories, incomeCategories))
-                // Receita não usa cartão: a escolha anterior cai.
-                if (next === "income" && paymentMethod === "credit_card") {
+                // A forma que não cabe no outro tipo cai (receita não usa cartão;
+                // despesa não é cobrada em dinheiro).
+                if (!subscriptionPaymentFits(next, paymentMethod)) {
                     setPaymentMethod(null)
                     setPaymentCreditCardId("")
                 }

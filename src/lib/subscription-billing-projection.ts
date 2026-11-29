@@ -32,19 +32,25 @@ function addDays(d: Date, n: number): Date {
     return t
 }
 
-function monthsFor(interval: SubscriptionBillingInterval): number {
-    if (interval === "monthly") return 1
-    if (interval === "bimonthly") return 2
-    return 12
+const MESES: Record<Exclude<SubscriptionBillingInterval, "weekly" | "biweekly">, number> = {
+    monthly: 1,
+    bimonthly: 2,
+    quarterly: 3,
+    semiannual: 6,
+    yearly: 12,
 }
+
+/** O passo em dias das periodicidades por semana; as outras andam por mês. */
+const DIAS: Partial<Record<SubscriptionBillingInterval, number>> = { weekly: 7, biweekly: 14 }
 
 export function advanceBilling(
     d: Date,
     interval: SubscriptionBillingInterval,
     anchorDay?: number | null,
 ): Date {
-    if (interval === "weekly") return addDays(d, 7)
-    return addMonths(d, monthsFor(interval), anchorDay)
+    const dias = DIAS[interval]
+    if (dias) return addDays(d, dias)
+    return addMonths(d, MESES[interval as keyof typeof MESES], anchorDay)
 }
 
 export function rewindBilling(
@@ -52,8 +58,9 @@ export function rewindBilling(
     interval: SubscriptionBillingInterval,
     anchorDay?: number | null,
 ): Date {
-    if (interval === "weekly") return addDays(d, -7)
-    return addMonths(d, -monthsFor(interval), anchorDay)
+    const dias = DIAS[interval]
+    if (dias) return addDays(d, -dias)
+    return addMonths(d, -MESES[interval as keyof typeof MESES], anchorDay)
 }
 
 /** Dia-âncora da assinatura: a coluna, ou o dia da referência para linhas antigas. */

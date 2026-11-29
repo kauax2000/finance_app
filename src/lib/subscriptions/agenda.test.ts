@@ -19,6 +19,7 @@ import {
   sufixoDaPeriodicidade,
   textoDaData,
   textoDaPeriodicidade,
+  resumoDaRecorrencia,
 } from "./agenda"
 
 const HOJE = "2026-11-28"
@@ -226,4 +227,40 @@ describe("textos curtos da linha", () => {
   it("legendaCurta sem cartão", () => expect(legendaCurta(sub({ billing_interval: "monthly", payment_method: "pix" }), [])).toBe(`Mensal · ${paymentMethodLabel("pix")}`))
   it("legendaCurta ignora cartão velho fora do crédito", () => expect(legendaCurta(sub({ billing_interval: "monthly", payment_method: "pix", payment_credit_card_id: "c1" }), [card({ id: "c1", last_four: "3063" })])).toBe(`Mensal · ${paymentMethodLabel("pix")}`))
   it("legendaCurta sem forma", () => expect(legendaCurta(sub({ billing_interval: "yearly", payment_method: null }), [])).toBe("Anual"))
+})
+
+describe("resumoDaRecorrencia", () => {
+  it("mensal: o dia e as três primeiras datas", () => {
+    expect(resumoDaRecorrencia("monthly", "2026-12-02", "expense")).toEqual({
+      frase: "Cobra todo dia 2",
+      datas: ["2 dez", "2 jan", "2 fev"],
+    })
+  })
+  it("trimestral, com o verbo da receita", () => {
+    expect(resumoDaRecorrencia("quarterly", "2026-12-02", "income")).toEqual({
+      frase: "Entra todo dia 2, a cada 3 meses",
+      datas: ["2 dez", "2 mar", "2 jun"],
+    })
+  })
+  it("dia 31 fica no último dia do mês curto e volta ao 31", () => {
+    expect(resumoDaRecorrencia("monthly", "2027-01-31", "expense")?.datas).toEqual(["31 jan", "28 fev", "31 mar"])
+  })
+  it("bimestral, semestral e anual", () => {
+    expect(resumoDaRecorrencia("bimonthly", "2026-12-02", "expense")?.frase).toBe("Cobra todo dia 2, a cada 2 meses")
+    expect(resumoDaRecorrencia("semiannual", "2026-12-02", "expense")?.datas).toEqual(["2 dez", "2 jun", "2 dez"])
+    expect(resumoDaRecorrencia("yearly", "2026-12-02", "expense")).toEqual({
+      frase: "Cobra todo 2 de dezembro",
+      datas: ["2 dez 2026", "2 dez 2027", "2 dez 2028"],
+    })
+  })
+  it("semanal e quinzenal pelo dia da semana", () => {
+    expect(resumoDaRecorrencia("weekly", "2026-12-02", "expense")).toEqual({
+      frase: "Cobra toda quarta",
+      datas: ["2 dez", "9 dez", "16 dez"],
+    })
+    expect(resumoDaRecorrencia("biweekly", "2026-12-05", "expense")?.frase).toBe("Cobra a cada 2 semanas, aos sábados")
+  })
+  it("sem data, nada", () => {
+    expect(resumoDaRecorrencia("monthly", "", "expense")).toBeNull()
+  })
 })

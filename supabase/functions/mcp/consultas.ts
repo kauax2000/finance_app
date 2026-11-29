@@ -155,7 +155,7 @@ export async function assinaturas(supabase: Cliente, carteiraId: string) {
     id: string
     name: string
     amount: string | number
-    billing_interval: 'weekly' | 'monthly' | 'bimonthly' | 'yearly'
+    billing_interval: 'weekly' | 'biweekly' | 'monthly' | 'bimonthly' | 'quarterly' | 'semiannual' | 'yearly'
     next_billing_date: string | null
     is_active: boolean
   }[]

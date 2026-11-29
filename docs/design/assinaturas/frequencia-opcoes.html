@@ -1,0 +1,64 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · frequência</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#070707;--modal:#141414;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--fill:rgba(255,255,255,.06);--amber:#f0c27a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}.lead b{color:#e5e5e5;font-weight:500}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:28px}
+.col{width:448px;flex:none}
+.col>h2{font:600 17px Inter;margin:0 0 4px}
+.col>h2 small{font:500 11.5px Inter;color:var(--mut);margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.col>.sub{color:#a3a3a3;font-size:13px;margin:0 0 10px;min-height:58px}
+.col>.sub b{color:#e5e5e5;font-weight:500}
+.dlg{background:var(--modal);border:1px solid var(--line);border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.f label{display:block;font:500 13px Inter;margin-bottom:6px}
+.help{color:var(--mut);font-size:12.5px;margin:-2px 0 6px}
+.in{height:36px;border-radius:99px;background:var(--fill);display:flex;align-items:center;padding:0 14px;color:#cfcfcf;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chip{height:32px;border-radius:99px;background:var(--fill);display:grid;place-items:center;font:600 12px Inter;color:#9a9a9a}
+.chip.on{background:rgba(255,255,255,.1);color:var(--fg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.seg{display:flex;background:var(--fill);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+.seg span{flex:1;height:30px;border-radius:99px;display:grid;place-items:center;font:500 12.5px Inter;color:var(--mut)}
+.seg span.on{background:rgba(255,255,255,.12);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{border-radius:16px;background:var(--fill);padding:9px 12px;display:flex;flex-direction:column}
+.card b{font:600 13px Inter;color:#d4d4d4}.card span{font-size:11.5px;color:var(--mut)}
+.card.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.card.on b{color:var(--fg)}
+.prox{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--mut);margin-top:8px}
+.prox i{font-style:normal;background:var(--fill);border-radius:99px;padding:3px 10px;color:#d4d4d4;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sel{height:36px;border-radius:99px;background:var(--fill);display:flex;align-items:center;padding:0 14px;color:#e5e5e5;justify-content:space-between}
+.sel em{font-style:normal;color:var(--mut)}
+</style></head><body>
+<h1>Assinaturas · o campo Frequência</h1>
+<p class="lead">Hoje: cinco fichas de texto miúdo (12px), as não escolhidas quase somem, e nada diz o que cada uma significa nem quando vem a próxima. As opções abaixo mostram só a Frequência e a Próxima cobrança, no diálogo de 448px.</p>
+
+<div class="row">
+
+<div class="col"><h2>Atual <small>referência</small></h2><p class="sub">Fichas soltas em cinco colunas.</p>
+<div class="dlg">
+<div class="f"><label>Frequência</label><div class="chips"><span class="chip on">Mensal</span><span class="chip">Bimestral</span><span class="chip">Trimestral</span><span class="chip">Semestral</span><span class="chip">Anual</span></div></div>
+<div class="f"><label>Próxima cobrança</label><div class="help">A cobrança entra sozinha neste dia, e repete a partir dele.</div><div class="in">📅 Hoje · 28 de novembro de 2026</div></div>
+</div></div>
+
+<div class="col"><h2>F1 · Trilho segmentado <small>minha recomendação</small></h2><p class="sub">As cinco num trilho só (o <b>ToggleGroup segmentado</b> do DS, o marcador viaja), como o Despesa/Receita. Abaixo da data, as <b>próximas três cobranças</b> confirmam a escolha.</p>
+<div class="dlg">
+<div class="f"><label>Frequência</label><div class="seg"><span class="on">Mensal</span><span>Bimestral</span><span>Trimestral</span><span>Semestral</span><span>Anual</span></div></div>
+<div class="f"><label>Próxima cobrança</label><div class="in">📅 qua, 2 de dezembro</div>
+<div class="prox">Depois: <i>2 jan</i><i>2 fev</i><i>2 mar</i></div></div>
+</div></div>
+
+<div class="col"><h2>F2 · Cartões com o que significa <small>mais claro</small></h2><p class="sub">Cada opção diz em palavras o ciclo ("a cada 3 meses"). Ocupa duas linhas, mas não precisa de ajuda embaixo.</p>
+<div class="dlg">
+<div class="f"><label>Frequência</label><div class="cards"><span class="card on"><b>Mensal</b><span>todo mês</span></span><span class="card"><b>Bimestral</b><span>a cada 2 meses</span></span><span class="card"><b>Trimestral</b><span>a cada 3 meses</span></span><span class="card"><b>Semestral</b><span>a cada 6 meses</span></span><span class="card"><b>Anual</b><span>uma vez por ano</span></span></div></div>
+<div class="f"><label>Próxima cobrança</label><div class="in">📅 qua, 2 de dezembro</div></div>
+</div></div>
+
+<div class="col"><h2>F3 · Uma linha só: quando e de quanto em quanto</h2><p class="sub">Frequência e data lado a lado, como Valor e Periodicidade antes, com a frase-resumo embaixo: <b>"Cobra todo dia 2, a cada 3 meses."</b></p>
+<div class="dlg">
+<div class="two"><div class="f"><label>Frequência</label><div class="sel">Trimestral<em>⌄</em></div></div><div class="f"><label>Próxima cobrança</label><div class="in">📅 2 dez</div></div></div>
+<div class="prox">Cobra todo dia 2, a cada 3 meses: <i>2 dez</i><i>2 mar</i><i>2 jun</i></div>
+</div></div>
+
+</div>
+</body></html>

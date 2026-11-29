@@ -1,13 +1,20 @@
 import { subscriptionBillingIntervalLabel } from "@/components/subscriptions/subscription-form-shared"
+import { advanceBilling } from "@/lib/subscription-billing-projection"
 import { currencyBRL } from "@/lib/formatters"
 import { paymentMethodLabel } from "@/lib/payment-methods"
-import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
+import type {
+  CreditCard,
+  SubscriptionBillingInterval,
+  SubscriptionKind,
+  WorkspaceSubscriptionListRow,
+} from "@/lib/supabase"
 import {
   addDaysYmd,
   compareYmd,
   daysBetweenYmd,
   formatMonthLongPtBr,
   formatMonthShortPtBr,
+  localYmdFromDate,
   parseYmdLocal,
 } from "@/lib/transaction-date"
 
@@ -50,6 +57,7 @@ export function textoDaPeriodicidade(s: Row): string {
       .replace("-feira", "")
     return `${rotulo}, ${date.getDay() % 6 === 0 ? "todo" : "toda"} ${dia}`
   }
+  if (s.billing_interval === "biweekly") return `${rotulo}, a cada 2 semanas`
   if (s.billing_interval === "yearly") {
     return `${rotulo}, todo ${date.getDate()} de ${formatMonthLongPtBr(date)}`
   }
@@ -82,6 +90,47 @@ export function legendaCurta(s: Row, cards: CreditCard[]): string {
   const card = s.payment_method === "credit_card" ? cartaoDa(s, cards) : undefined
   const forma = card ? `••${card.last_four}` : paymentMethodLabel(s.payment_method)
   return forma ? `${rotulo} · ${forma}` : rotulo
+}
+
+const MESES_DO_CICLO: Partial<Record<SubscriptionBillingInterval, number>> = {
+  bimonthly: 2,
+  quarterly: 3,
+  semiannual: 6,
+}
+
+/**
+ * A frase e as três primeiras cobranças, sob a data do formulário:
+ * "Cobra todo dia 2, a cada 3 meses" e ["2 dez", "2 mar", "2 jun"]. A anual
+ * leva o ano nas datas, que senão se repetiriam.
+ */
+export function resumoDaRecorrencia(
+  intervalo: SubscriptionBillingInterval,
+  ymd: string,
+  tipo: SubscriptionKind
+): { frase: string; datas: string[] } | null {
+  const inicio = parseYmdLocal(ymd)
+  if (!inicio) return null
+  const verbo = tipo === "income" ? "Entra" : "Cobra"
+  const ancora = inicio.getDate()
+  const diaDaSemana = inicio.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")
+  const fimDeSemana = inicio.getDay() % 6 === 0
+
+  let quando: string
+  if (intervalo === "weekly") quando = `${fimDeSemana ? "todo" : "toda"} ${diaDaSemana}`
+  else if (intervalo === "biweekly") quando = `a cada 2 semanas, ${fimDeSemana ? "aos" : "às"} ${diaDaSemana}s`
+  else if (intervalo === "yearly") quando = `todo ${ancora} de ${formatMonthLongPtBr(inicio)}`
+  else {
+    const meses = MESES_DO_CICLO[intervalo]
+    quando = `todo dia ${ancora}${meses ? `, a cada ${meses} meses` : ""}`
+  }
+
+  const datas: Date[] = [inicio]
+  while (datas.length < 3) datas.push(advanceBilling(datas[datas.length - 1], intervalo, ancora))
+  const rotulo = (d: Date) => {
+    const curta = dataCurta(localYmdFromDate(d))
+    return intervalo === "yearly" ? `${curta} ${d.getFullYear()}` : curta
+  }
+  return { frase: `${verbo} ${quando}`, datas: datas.map(rotulo) }
 }
 
 export function filtrarAssinaturas(rows: Row[], { tipo }: { tipo: TipoFiltro }): Row[] {
@@ -179,10 +228,13 @@ export function textoDaData(ymd: string): string {
 }
 
 const SUFIXO: Record<Row["billing_interval"], string> = {
+  weekly: "/semana",
+  biweekly: "/quinzena",
   monthly: "/mês",
   bimonthly: "/bimestre",
+  quarterly: "/trimestre",
+  semiannual: "/semestre",
   yearly: "/ano",
-  weekly: "/semana",
 }
 
 /** O "/mês" ao lado do valor grande do detalhe. */
