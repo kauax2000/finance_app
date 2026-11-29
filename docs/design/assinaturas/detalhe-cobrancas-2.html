@@ -1,0 +1,112 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · últimas cobranças</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ledger&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#0a0a0a;--sheet:#141414;--card:#1b1b1b;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--mut2:#6b6b6b;--amber:#f0c27a;--red:#f28b82;--green:#7ad7a0;--blue:#3ab0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}
+.probs{max-width:1100px;margin:14px 0 0;padding-left:18px;color:#b5b5b5;font-size:13.5px}
+.probs li{margin:3px 0}.probs b{color:#e5e5e5;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:36px}
+.col{width:448px;flex:none}
+.col h2{font:600 17px Inter;margin:0 0 4px}
+.col h2 small{font:500 11px Inter;color:var(--mut);margin-left:6px;letter-spacing:.05em;text-transform:uppercase}
+.col .sub{color:#a3a3a3;font-size:13px;margin:0 0 6px;min-height:58px}
+.col .tr{font-size:12.5px;color:#9a9a9a;margin:0 0 14px;min-height:36px}.tr b{color:#cfcfcf;font-weight:600}
+.sheet{width:448px;background:var(--sheet);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:flex-end;gap:6px;padding:12px 14px 0}
+.ic{width:32px;height:32px;border-radius:99px;display:grid;place-items:center;color:#cfcfcf}
+.body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:22px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:#0b2233;font-size:18px}
+.tile.xs{width:24px;height:24px;border-radius:7px;font-size:11px}
+.nm{font:400 24px Ledger,Georgia,serif;line-height:1.1}
+.val{font:600 34px "Geist Mono",monospace;letter-spacing:-.02em}.val small{font:400 13px Inter;color:var(--mut);margin-left:4px;letter-spacing:0}
+.heroSub{color:var(--mut);font-size:13px;margin-top:2px}
+.sec h3{font:600 14px Inter;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h3 a{font:500 13px Inter;color:var(--fg);text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 16px;font-size:13.5px}
+.li+.li{border-top:1px solid var(--line)}
+.li .k{color:var(--mut)}.li .v{margin-left:auto;text-align:right}
+.li .g{flex:1;min-width:0}
+.mono{font-variant-numeric:tabular-nums;font-weight:500}
+.next{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.date{width:52px;flex:none;text-align:center;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 0 7px}
+.date i{display:block;font:700 10px Inter;letter-spacing:.08em;color:var(--mut);font-style:normal}
+.date b{display:block;font:600 20px Inter;line-height:1.1}
+.soon{color:var(--amber)}.mut{color:var(--mut)}
+.chip{font:500 11.5px Inter;padding:2px 8px;border-radius:99px;background:rgba(240,194,122,.13);color:var(--amber);margin-left:8px}
+.chip.n{background:rgba(255,255,255,.08);color:#bdbdbd}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.st i{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
+.st b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.st span{font-size:11.5px}
+.bars{display:flex;gap:10px;align-items:flex-end;height:84px;padding:14px 16px 4px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bars div i{display:block;height:56px;border-radius:8px;background:#2a2a2a;margin-bottom:6px}
+.bars div.on i{background:var(--blue)}
+.bars div.miss i{background:none;border:1.5px dashed #4a4a4a}
+.bars div.nx i{background:none;border:1.5px dashed #6a6a6a}
+.note{padding:4px 16px 12px;font-size:12.5px;color:var(--amber)}
+.tl{padding:6px 16px}
+.ti{display:flex;gap:12px;position:relative;padding:8px 0}
+.ti .dot{width:12px;height:12px;border-radius:99px;background:#3a3a3a;margin-top:4px;flex:none;position:relative;z-index:1}
+.ti .dot.up{background:none;border:2px solid var(--blue)}
+.ti .dot.ok{background:#4a4a4a}
+.ti:not(:last-child)::before{content:"";position:absolute;left:5.5px;top:20px;bottom:-6px;width:1px;background:var(--line)}
+.ti .g{flex:1;min-width:0}.ti .g small{display:block;color:var(--mut);font-size:12px}
+.ti .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+.b{height:36px;border-radius:99px;padding:0 16px;display:inline-flex;align-items:center;font:500 13.5px Inter}
+.b.p{background:var(--fg);color:#111}.b.t{color:var(--fg)}
+.x{text-decoration:line-through;color:var(--mut2)}
+
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.bd{height:30px;border-radius:99px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;background:rgba(255,255,255,.07);color:#d4d4d4}
+.bd .pt{width:8px;height:8px;border-radius:99px;background:var(--blue)}
+.nmS{font:600 16px Inter}
+.cap{font-size:12.5px;color:var(--mut)}.cap b{color:var(--fg);font-weight:400}
+.col .sheet{min-height:0}
+.cur{opacity:.9}
+</style><style>
+.nx{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px}
+.nx.mu{background:rgba(255,255,255,.06)}
+.nx.am{background:#3d2a07}
+.nx.ln{border:1px solid var(--line);background:var(--card)}
+.nx .date{background:var(--sheet)}
+.nx .t{font-weight:500}.nx .s{font-size:13px;color:var(--mut)}
+.red{color:var(--red)}
+.states{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.states p{margin:0 0 -2px;font-size:11.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.05em}
+.big{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06)}
+.big b{font-size:22px;font-weight:600}.big span{color:var(--mut);font-size:13px;text-align:right}
+</style><style>
+.months{display:flex;justify-content:space-between;padding:16px 16px 6px}
+.months div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.months i{width:22px;height:22px;border-radius:99px;background:var(--blue);display:block}
+.months .miss i{background:none;border:1.5px dashed #555}
+.months .nx2 i{background:none;border:1.5px solid var(--blue)}
+.foot{padding:6px 16px 14px;font-size:13px;color:var(--mut)}.foot b{color:var(--fg);font-weight:500}
+.sec h3 span{font:400 13px Inter;color:var(--mut)}
+</style><style>
+.ref{font-size:12px;color:var(--mut2);margin:-8px 0 10px}.ref a{color:#9ab}
+.up{color:var(--amber)}
+.lnch{padding:14px 12px 4px}
+.num{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+</style></head><body><h1>Detalhe da assinatura · 3. As últimas cobranças · mais opções</h1><p class="lead">Busquei no Mobbin como outros apps mostram o histórico de uma assinatura (Copilot, Orbit, Monzo, Netflix, Ubank, Wise). Quatro caminhos novos, todos com T1 e P3 em cima:</p><div class="row"><div class="col"><h2>V1 · Linha do preço</h2><p class="sub">Uma <b>linha com um ponto por cobrança</b>, com a escala apertada em volta do preço: o degrau de R$ 270 para R$ 273 aparece. Tracejado até a próxima. Embaixo, as duas últimas cobranças.</p><p class="ref">Referência: <a href="https://mobbin.com/screens/b8ee0b14-088d-407e-88ee-627b31d1bd7e">Copilot</a></p><p class="tr"><b>Ganha:</b> o gráfico passa a dizer algo (o preço mudou). <b>Perde:</b> é uma linha reta na maioria das assinaturas.</p><div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body"><div class="hero"><div class="tile">✦</div><div><div class="nmS">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="cap"><b>Todo dia 2</b> · desde junho de 2026</div></div><div class="badges"><span class="bd">▭ Bradesco •• 3063</span><span class="bd"><span class="pt"></span>Kauã</span></div></div>
+<div class="nx ln"><div class="date"><i>DEZ</i><b>2</b></div><div><div class="t">Quarta, 2 dez</div><div class="s"><span class="soon">em 3 dias</span> · próxima cobrança</div></div></div><div class="sec"><h3>Cobranças <a href="#">Ver em Transações →</a></h3><div class="card"><div class="lnch"><svg viewBox="0 0 400 110" width="100%" height="110"><polyline points="20,70 80,30 140,30 200,30 260,30 320,30" fill="none" stroke="#3ab0ff" stroke-width="2"/><line x1="320" y1="30" x2="380" y2="30" stroke="#666" stroke-width="2" stroke-dasharray="4 4"/>
+<g fill="#141414" stroke="#3ab0ff" stroke-width="2"><circle cx="20" cy="70" r="4"/><circle cx="80" cy="30" r="4"/><circle cx="140" cy="30" r="4"/><circle cx="200" cy="30" r="4"/><circle cx="260" cy="30" r="4"/><circle cx="320" cy="30" r="4" fill="#3ab0ff"/></g><circle cx="380" cy="30" r="4" fill="#141414" stroke="#888" stroke-width="2"/>
+<g fill="#8f8f8f" font-size="11" font-family="Inter" text-anchor="middle"><text x="20" y="100">jun</text><text x="80" y="100">jul</text><text x="140" y="100">ago</text><text x="200" y="100">set</text><text x="260" y="100">out</text><text x="320" y="100">nov</text><text x="380" y="100">dez</text>
+<text x="20" y="58">270</text><text x="80" y="18">273</text></g></svg></div>
+<div class="li" style="border-top:1px solid var(--line)"><span class="g">2 nov</span><span class="mono">R$ 273,00</span></div><div class="li"><span class="g">2 out</span><span class="mono">R$ 273,00</span></div></div></div></div></div></div><div class="col"><h2>V2 · Histórico de preço</h2><p class="sub">Em vez das cobranças, <b>só as mudanças de preço</b>: cada linha é um preço novo, com a seta e a diferença. Assinatura que nunca mudou mostra uma linha só.</p><p class="ref">Referência: <a href="https://mobbin.com/screens/f5aee086-c46d-41db-8fc1-aee8319a38fa">Orbit</a></p><p class="tr"><b>Ganha:</b> curto e direto. <b>Perde:</b> não mostra se cobrou todo mês.</p><div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body"><div class="hero"><div class="tile">✦</div><div><div class="nmS">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="cap"><b>Todo dia 2</b> · desde junho de 2026</div></div><div class="badges"><span class="bd">▭ Bradesco •• 3063</span><span class="bd"><span class="pt"></span>Kauã</span></div></div>
+<div class="nx ln"><div class="date"><i>DEZ</i><b>2</b></div><div><div class="t">Quarta, 2 dez</div><div class="s"><span class="soon">em 3 dias</span> · próxima cobrança</div></div></div><div class="sec"><h3>Histórico de preço <a href="#">Ver cobranças →</a></h3><div class="card">
+<div class="li"><span class="g">julho de 2026</span><span class="up" style="font-size:13px;margin-right:12px">↑ R$ 3,00</span><span class="mono">R$ 273,00</span></div>
+<div class="li"><span class="g k">junho de 2026 · início</span><span class="mono">R$ 270,00</span></div></div></div></div></div></div><div class="col"><h2>V3 · Em números</h2><p class="sub">Três linhas: <b>quantas cobranças, a média e o total pago</b>. O link leva às cobranças em Transações.</p><p class="ref">Referência: <a href="https://mobbin.com/screens/29581257-69b0-47b7-a52f-197021967a78">Monzo</a></p><p class="tr"><b>Ganha:</b> o mais simples de ler e de construir. <b>Perde:</b> a mudança de preço some.</p><div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body"><div class="hero"><div class="tile">✦</div><div><div class="nmS">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="cap"><b>Todo dia 2</b> · desde junho de 2026</div></div><div class="badges"><span class="bd">▭ Bradesco •• 3063</span><span class="bd"><span class="pt"></span>Kauã</span></div></div>
+<div class="nx ln"><div class="date"><i>DEZ</i><b>2</b></div><div><div class="t">Quarta, 2 dez</div><div class="s"><span class="soon">em 3 dias</span> · próxima cobrança</div></div></div><div class="sec"><h3>Até agora <a href="#">Ver as 6 em Transações →</a></h3><div class="card">
+<div class="li"><span class="k g">Cobranças</span><span class="num">6</span></div>
+<div class="li"><span class="k g">Média por cobrança</span><span class="num">R$ 272,50</span></div>
+<div class="li"><span class="k g">Total pago</span><span class="num">R$ 1.635,00</span></div></div></div></div></div></div><div class="col"><h2>V4 · Total e preço <small>recomendada</small></h2><p class="sub">Duas linhas: <b>o total pago</b> (com as cobranças e o “desde”) e <b>o preço</b> (de quanto para quanto, e quando subiu). Assinatura que nunca mudou mostra só o total.</p><p class="ref">Referência: <a href="https://mobbin.com/screens/29581257-69b0-47b7-a52f-197021967a78">Monzo</a> + <a href="https://mobbin.com/screens/f5aee086-c46d-41db-8fc1-aee8319a38fa">Orbit</a></p><p class="tr"><b>Ganha:</b> as duas respostas que importam, sem gráfico. <b>Perde:</b> não mostra o mês que faltou.</p><div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body"><div class="hero"><div class="tile">✦</div><div><div class="nmS">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="cap"><b>Todo dia 2</b> · desde junho de 2026</div></div><div class="badges"><span class="bd">▭ Bradesco •• 3063</span><span class="bd"><span class="pt"></span>Kauã</span></div></div>
+<div class="nx ln"><div class="date"><i>DEZ</i><b>2</b></div><div><div class="t">Quarta, 2 dez</div><div class="s"><span class="soon">em 3 dias</span> · próxima cobrança</div></div></div><div class="sec"><h3>Até agora <a href="#">Ver em Transações →</a></h3><div class="card">
+<div class="li"><span class="k g">Total pago<br><span style="font-size:12px">6 cobranças desde junho</span></span><span class="num">R$ 1.635,00</span></div>
+<div class="li"><span class="k g">Preço<br><span style="font-size:12px" class="up">subiu R$ 3,00 em julho</span></span><span class="num">R$ 270 → R$ 273</span></div></div></div></div></div></div></div></body></html>

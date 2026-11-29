@@ -1,0 +1,168 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · melhorias do detalhe</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ledger&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#0a0a0a;--sheet:#141414;--card:#1b1b1b;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--mut2:#6b6b6b;--amber:#f0c27a;--red:#f28b82;--green:#7ad7a0;--blue:#3ab0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}
+.probs{max-width:1100px;margin:14px 0 0;padding-left:18px;color:#b5b5b5;font-size:13.5px}
+.probs li{margin:3px 0}.probs b{color:#e5e5e5;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:36px}
+.col{width:448px;flex:none}
+.col h2{font:600 17px Inter;margin:0 0 4px}
+.col h2 small{font:500 11px Inter;color:var(--mut);margin-left:6px;letter-spacing:.05em;text-transform:uppercase}
+.col .sub{color:#a3a3a3;font-size:13px;margin:0 0 6px;min-height:58px}
+.col .tr{font-size:12.5px;color:#9a9a9a;margin:0 0 14px;min-height:36px}.tr b{color:#cfcfcf;font-weight:600}
+.sheet{width:448px;background:var(--sheet);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:flex-end;gap:6px;padding:12px 14px 0}
+.ic{width:32px;height:32px;border-radius:99px;display:grid;place-items:center;color:#cfcfcf}
+.body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:22px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:#0b2233;font-size:18px}
+.tile.xs{width:24px;height:24px;border-radius:7px;font-size:11px}
+.nm{font:400 24px Ledger,Georgia,serif;line-height:1.1}
+.val{font:600 34px "Geist Mono",monospace;letter-spacing:-.02em}.val small{font:400 13px Inter;color:var(--mut);margin-left:4px;letter-spacing:0}
+.heroSub{color:var(--mut);font-size:13px;margin-top:2px}
+.sec h3{font:600 14px Inter;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h3 a{font:500 13px Inter;color:var(--fg);text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 16px;font-size:13.5px}
+.li+.li{border-top:1px solid var(--line)}
+.li .k{color:var(--mut)}.li .v{margin-left:auto;text-align:right}
+.li .g{flex:1;min-width:0}
+.mono{font-variant-numeric:tabular-nums;font-weight:500}
+.next{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.date{width:52px;flex:none;text-align:center;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 0 7px}
+.date i{display:block;font:700 10px Inter;letter-spacing:.08em;color:var(--mut);font-style:normal}
+.date b{display:block;font:600 20px Inter;line-height:1.1}
+.soon{color:var(--amber)}.mut{color:var(--mut)}
+.chip{font:500 11.5px Inter;padding:2px 8px;border-radius:99px;background:rgba(240,194,122,.13);color:var(--amber);margin-left:8px}
+.chip.n{background:rgba(255,255,255,.08);color:#bdbdbd}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.st i{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
+.st b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.st span{font-size:11.5px}
+.bars{display:flex;gap:10px;align-items:flex-end;height:84px;padding:14px 16px 4px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bars div i{display:block;height:56px;border-radius:8px;background:#2a2a2a;margin-bottom:6px}
+.bars div.on i{background:var(--blue)}
+.bars div.miss i{background:none;border:1.5px dashed #4a4a4a}
+.bars div.nx i{background:none;border:1.5px dashed #6a6a6a}
+.note{padding:4px 16px 12px;font-size:12.5px;color:var(--amber)}
+.tl{padding:6px 16px}
+.ti{display:flex;gap:12px;position:relative;padding:8px 0}
+.ti .dot{width:12px;height:12px;border-radius:99px;background:#3a3a3a;margin-top:4px;flex:none;position:relative;z-index:1}
+.ti .dot.up{background:none;border:2px solid var(--blue)}
+.ti .dot.ok{background:#4a4a4a}
+.ti:not(:last-child)::before{content:"";position:absolute;left:5.5px;top:20px;bottom:-6px;width:1px;background:var(--line)}
+.ti .g{flex:1;min-width:0}.ti .g small{display:block;color:var(--mut);font-size:12px}
+.ti .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+.b{height:36px;border-radius:99px;padding:0 16px;display:inline-flex;align-items:center;font:500 13.5px Inter}
+.b.p{background:var(--fg);color:#111}.b.t{color:var(--fg)}
+.x{text-decoration:line-through;color:var(--mut2)}
+</style></head><body>
+<h1>Assinaturas · melhorias da folha de detalhe</h1>
+<p class="lead">Exemplo: Jiu Jitsu, R$ 273/mês, no cartão Bradesco, com seis cobranças desde junho (subiu de R$ 270 para R$ 273 em julho). O que a folha de hoje faz mal:</p>
+<ul class="probs">
+<li><b>Tudo aparece duas vezes:</b> o interruptor "Ativa" e o botão Pausar; o Editar do ⋯ e o do rodapé; "cai no cartão Bradesco" e a linha "Forma de cobrança"; "/mês" e "Periodicidade: mensal, todo dia 2".</li>
+<li><b>As barras não dizem nada:</b> a assinatura cobra o mesmo valor todo mês, então as barras têm a mesma altura. A frase da mudança de preço fica encostada na borda do cartão.</li>
+<li><b>A faixa âmbar pesa:</b> "em 3 dias" é o normal, não um alerta, mas a faixa marrom ocupa a folha toda.</li>
+<li><b>Falta o que ajuda a decidir:</b> quanto custa por ano, e se a cobrança caiu de fato no mês (um mês sem cobrança passa despercebido).</li>
+</ul>
+<p class="lead" style="margin-top:10px">Nas três opções: as repetições somem (fica só o Pausar do rodapé; o ⋯ leva só o Excluir); a próxima cobrança vira uma faixa neutra, e só o "em 3 dias" ganha cor.</p>
+
+<div class="row">
+
+<!-- A -->
+<div class="col">
+<h2>A · Enxuta <small>lista de cobranças</small></h2>
+<p class="sub">As barras viram uma <b>lista de cobranças</b>, com data e valor. A linha onde o preço mudou leva o selo "subiu R$ 3". O "Já pago" vai para o rodapé da lista.</p>
+<p class="tr"><b>Ganha:</b> cada cobrança com valor exato, sem gráfico para decifrar. <b>Perde:</b> o desenho do tempo, e a lista cresce com o histórico (mostra só as 4 últimas).</p>
+<div class="sheet">
+<div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div>
+<div class="body">
+<div class="hero"><div class="tile">✦</div><div><div class="nm">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div></div></div>
+<div class="next"><div class="date"><i>DEZ</i><b>2</b></div><div><div style="font-weight:500">Próxima cobrança: quarta, 2 dez</div><div class="mut" style="font-size:13px"><span class="soon">em 3 dias</span> · cartão Bradesco •• 3063</div></div></div>
+<div class="sec"><h3>Cobranças <a href="#">Ver em Transações →</a></h3>
+<div class="card">
+<div class="li"><span class="g">2 nov</span><span class="mono">R$ 273,00</span></div>
+<div class="li"><span class="g">2 out</span><span class="mono">R$ 273,00</span></div>
+<div class="li"><span class="g">2 set</span><span class="mono">R$ 273,00</span></div>
+<div class="li"><span class="g">2 jul<span class="chip">subiu R$ 3</span></span><span class="mono">R$ 273,00</span></div>
+<div class="li"><span class="k g">Já pago desde jun</span><span class="mono">R$ 1.635,00 em 6</span></div>
+</div></div>
+<div class="sec"><h3>Detalhes</h3>
+<div class="card">
+<div class="li"><span class="k">Frequência</span><span class="v">Mensal, todo dia 2</span></div>
+<div class="li"><span class="k">Categoria</span><span class="v">Kauã</span></div>
+<div class="li"><span class="k">Cobrada no</span><span class="v">Crédito · Bradesco •• 3063</span></div>
+<div class="li"><span class="k">Desde</span><span class="v">junho de 2026</span></div>
+</div></div>
+</div>
+<div class="ft"><span class="b t">Pausar</span><span class="b p">Editar</span></div>
+</div>
+</div>
+
+<!-- B -->
+<div class="col">
+<h2>B · Números no topo <small>três cifras + barras</small></h2>
+<p class="sub">Abaixo do valor, <b>três números</b>: a próxima, <b>quanto custa por ano</b> e o já pago. As barras ficam, mas o mês sem cobrança aparece tracejado ("não cobrou").</p>
+<p class="tr"><b>Ganha:</b> o custo anual à vista, e o mês que falhou salta aos olhos. <b>Perde:</b> três cartõezinhos apertados no telefone.</p>
+<div class="sheet">
+<div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div>
+<div class="body">
+<div class="hero"><div class="tile">✦</div><div><div class="nm">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div></div></div>
+<div class="stats">
+<div class="st"><i>Próxima</i><b>2 dez</b><span class="soon">em 3 dias</span></div>
+<div class="st"><i>Por ano</i><b>R$ 3.276</b><span class="mut">12 cobranças</span></div>
+<div class="st"><i>Já pago</i><b>R$ 1.635</b><span class="mut">desde jun</span></div>
+</div>
+<div class="sec"><h3>Últimas cobranças <a href="#">Ver em Transações →</a></h3>
+<div class="card">
+<div class="bars"><div><i></i>jun</div><div><i></i>jul</div><div class="miss"><i></i>ago</div><div><i></i>set</div><div><i></i>out</div><div class="on"><i></i>nov</div><div class="nx"><i></i>dez</div></div>
+<div class="note">Agosto não teve cobrança · subiu de R$ 270 para R$ 273 em julho</div>
+</div></div>
+<div class="sec"><h3>Detalhes</h3>
+<div class="card">
+<div class="li"><span class="k">Frequência</span><span class="v">Mensal, todo dia 2</span></div>
+<div class="li"><span class="k">Categoria</span><span class="v">Kauã</span></div>
+<div class="li"><span class="k">Cobrada no</span><span class="v">Crédito · Bradesco •• 3063</span></div>
+<div class="li"><span class="k">Desde</span><span class="v">junho de 2026</span></div>
+</div></div>
+</div>
+<div class="ft"><span class="b t">Pausar</span><span class="b p">Editar</span></div>
+</div>
+</div>
+
+<!-- C -->
+<div class="col">
+<h2>C · Linha do tempo <small>recomendada</small></h2>
+<p class="sub">Abaixo do valor, uma linha com <b>o custo por ano e o já pago</b>. A próxima cobrança e as passadas formam <b>uma linha do tempo só</b>: a próxima em cima (aro azul), depois as que caíram, com a mudança de preço escrita no ponto em que aconteceu.</p>
+<p class="tr"><b>Ganha:</b> lê de cima para baixo como uma história: o que vem, o que já foi, quando mudou. Usa o <b>Timeline</b> do design system. <b>Perde:</b> o gráfico (que hoje não informa nada).</p>
+<div class="sheet">
+<div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div>
+<div class="body">
+<div class="hero"><div class="tile">✦</div><div><div class="nm">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="heroSub">R$ 3.276 por ano · R$ 1.635 pago desde junho</div></div></div>
+<div class="sec"><h3>Cobranças <a href="#">Ver em Transações →</a></h3>
+<div class="card tl">
+<div class="ti"><span class="dot up"></span><div class="g">Quarta, 2 dez<small><span class="soon">em 3 dias</span> · cartão Bradesco •• 3063</small></div><span class="v">R$ 273,00</span></div>
+<div class="ti"><span class="dot ok"></span><div class="g">2 nov</div><span class="v">R$ 273,00</span></div>
+<div class="ti"><span class="dot ok"></span><div class="g">2 out</div><span class="v">R$ 273,00</span></div>
+<div class="ti"><span class="dot ok"></span><div class="g">2 set</div><span class="v">R$ 273,00</span></div>
+<div class="ti"><span class="dot"></span><div class="g mut">agosto<small>não houve cobrança</small></div><span class="v mut">—</span></div>
+<div class="ti"><span class="dot ok"></span><div class="g">2 jul<small class="soon">subiu de R$ 270,00</small></div><span class="v">R$ 273,00</span></div>
+</div></div>
+<div class="sec"><h3>Detalhes</h3>
+<div class="card">
+<div class="li"><span class="k">Frequência</span><span class="v">Mensal, todo dia 2</span></div>
+<div class="li"><span class="k">Categoria</span><span class="v">Kauã</span></div>
+<div class="li"><span class="k">Desde</span><span class="v">junho de 2026</span></div>
+</div></div>
+</div>
+<div class="ft"><span class="b t">Pausar</span><span class="b p">Editar</span></div>
+</div>
+</div>
+
+</div>
+</body></html>

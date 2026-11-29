@@ -1,0 +1,92 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Assinaturas · topo do detalhe</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ledger&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#0a0a0a;--sheet:#141414;--card:#1b1b1b;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--mut2:#6b6b6b;--amber:#f0c27a;--red:#f28b82;--green:#7ad7a0;--blue:#3ab0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}
+.probs{max-width:1100px;margin:14px 0 0;padding-left:18px;color:#b5b5b5;font-size:13.5px}
+.probs li{margin:3px 0}.probs b{color:#e5e5e5;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:36px}
+.col{width:448px;flex:none}
+.col h2{font:600 17px Inter;margin:0 0 4px}
+.col h2 small{font:500 11px Inter;color:var(--mut);margin-left:6px;letter-spacing:.05em;text-transform:uppercase}
+.col .sub{color:#a3a3a3;font-size:13px;margin:0 0 6px;min-height:58px}
+.col .tr{font-size:12.5px;color:#9a9a9a;margin:0 0 14px;min-height:36px}.tr b{color:#cfcfcf;font-weight:600}
+.sheet{width:448px;background:var(--sheet);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:flex-end;gap:6px;padding:12px 14px 0}
+.ic{width:32px;height:32px;border-radius:99px;display:grid;place-items:center;color:#cfcfcf}
+.body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:22px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:#0b2233;font-size:18px}
+.tile.xs{width:24px;height:24px;border-radius:7px;font-size:11px}
+.nm{font:400 24px Ledger,Georgia,serif;line-height:1.1}
+.val{font:600 34px "Geist Mono",monospace;letter-spacing:-.02em}.val small{font:400 13px Inter;color:var(--mut);margin-left:4px;letter-spacing:0}
+.heroSub{color:var(--mut);font-size:13px;margin-top:2px}
+.sec h3{font:600 14px Inter;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h3 a{font:500 13px Inter;color:var(--fg);text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 16px;font-size:13.5px}
+.li+.li{border-top:1px solid var(--line)}
+.li .k{color:var(--mut)}.li .v{margin-left:auto;text-align:right}
+.li .g{flex:1;min-width:0}
+.mono{font-variant-numeric:tabular-nums;font-weight:500}
+.next{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.date{width:52px;flex:none;text-align:center;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 0 7px}
+.date i{display:block;font:700 10px Inter;letter-spacing:.08em;color:var(--mut);font-style:normal}
+.date b{display:block;font:600 20px Inter;line-height:1.1}
+.soon{color:var(--amber)}.mut{color:var(--mut)}
+.chip{font:500 11.5px Inter;padding:2px 8px;border-radius:99px;background:rgba(240,194,122,.13);color:var(--amber);margin-left:8px}
+.chip.n{background:rgba(255,255,255,.08);color:#bdbdbd}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.st i{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
+.st b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.st span{font-size:11.5px}
+.bars{display:flex;gap:10px;align-items:flex-end;height:84px;padding:14px 16px 4px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bars div i{display:block;height:56px;border-radius:8px;background:#2a2a2a;margin-bottom:6px}
+.bars div.on i{background:var(--blue)}
+.bars div.miss i{background:none;border:1.5px dashed #4a4a4a}
+.bars div.nx i{background:none;border:1.5px dashed #6a6a6a}
+.note{padding:4px 16px 12px;font-size:12.5px;color:var(--amber)}
+.tl{padding:6px 16px}
+.ti{display:flex;gap:12px;position:relative;padding:8px 0}
+.ti .dot{width:12px;height:12px;border-radius:99px;background:#3a3a3a;margin-top:4px;flex:none;position:relative;z-index:1}
+.ti .dot.up{background:none;border:2px solid var(--blue)}
+.ti .dot.ok{background:#4a4a4a}
+.ti:not(:last-child)::before{content:"";position:absolute;left:5.5px;top:20px;bottom:-6px;width:1px;background:var(--line)}
+.ti .g{flex:1;min-width:0}.ti .g small{display:block;color:var(--mut);font-size:12px}
+.ti .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+.b{height:36px;border-radius:99px;padding:0 16px;display:inline-flex;align-items:center;font:500 13.5px Inter}
+.b.p{background:var(--fg);color:#111}.b.t{color:var(--fg)}
+.x{text-decoration:line-through;color:var(--mut2)}
+
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.bd{height:30px;border-radius:99px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;background:rgba(255,255,255,.07);color:#d4d4d4}
+.bd .pt{width:8px;height:8px;border-radius:99px;background:var(--blue)}
+.nmS{font:600 16px Inter}
+.cap{font-size:12.5px;color:var(--mut)}.cap b{color:var(--fg);font-weight:400}
+.col .sheet{min-height:0}
+.cur{opacity:.9}
+</style></head><body>
+<h1>Detalhe da assinatura · 1. O topo</h1>
+<p class="lead">Seção por seção, de cima para baixo. Esta é o topo: ladrilho, nome e valor. Hoje o topo só diz o nome e o valor; frequência, categoria, cartão e "desde" moram lá embaixo, em Detalhes. A folha do lançamento já resolve isso com uma legenda e chips embaixo do valor.</p>
+<div class="row">
+<div class="col cur"><h2>Hoje</h2><p class="sub">Nome na serifa, valor com "/mês". Nada mais: para saber a frequência, a categoria ou o cartão, é preciso descer até Detalhes.</p><p class="tr"></p>
+<div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body">
+<div class="hero"><div class="tile">✦</div><div><div class="nm">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div></div></div>
+</div></div></div>
+
+<div class="col"><h2>T1 · Como o lançamento <small>recomendada</small></h2><p class="sub">O mesmo topo da folha do lançamento: o nome sem serifa, o valor, uma legenda com <b>a frequência e o "desde"</b> e os chips do <b>cartão</b> e da <b>categoria</b> (com o ponto na cor dela).</p><p class="tr"><b>Ganha:</b> tudo que identifica a assinatura no primeiro olhar, e as duas folhas iguais. Detalhes perde quatro linhas.</p>
+<div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body">
+<div class="hero"><div class="tile">✦</div><div><div class="nmS">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="cap"><b>Todo dia 2</b> · desde junho de 2026</div></div>
+<div class="badges"><span class="bd">▭ Bradesco •• 3063</span><span class="bd"><span class="pt"></span>Kauã</span></div></div>
+</div></div></div>
+
+<div class="col"><h2>T2 · T1 com o custo do ano</h2><p class="sub">Igual à T1, mas a legenda diz <b>quanto a assinatura custa no ano</b>: "R$ 3.276 por ano · todo dia 2". O "desde" volta para Detalhes.</p><p class="tr"><b>Ganha:</b> o número que ajuda a decidir se vale manter. <b>Perde:</b> o "desde" no topo.</p>
+<div class="sheet"><div class="hd"><span class="ic">⋯</span><span class="ic">✕</span></div><div class="body">
+<div class="hero"><div class="tile">✦</div><div><div class="nmS">Jiu Jitsu</div><div class="val">R$ 273,00<small>/mês</small></div><div class="cap"><b>R$ 3.276 por ano</b> · todo dia 2</div></div>
+<div class="badges"><span class="bd">▭ Bradesco •• 3063</span><span class="bd"><span class="pt"></span>Kauã</span></div></div>
+</div></div></div>
+</div></body></html>
