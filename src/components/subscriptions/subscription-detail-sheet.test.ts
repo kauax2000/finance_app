@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { describe, expect, it } from "vitest"
 
 import { SubscriptionDetailBody } from "@/components/subscriptions/subscription-detail-body"
@@ -44,25 +45,31 @@ const TRES = [
 function render(
     over: Partial<WorkspaceSubscriptionListRow> = {},
     cobrancas: { amount: number; date: string }[] = [],
-    cards: CreditCard[] = [NUBANK]
+    cards: CreditCard[] = [NUBANK],
+    opts: { activeToggleSaving?: boolean } = {}
 ) {
     const subscription = { ...NETFLIX, ...over }
     // A raiz do Radix aberta dá o contexto ao título e ao ×; a casca do `Sheet` (portal, roteador) fica de fora.
     const html = renderToStaticMarkup(
         h(
-            DialogPrimitive.Root,
-            { open: true },
-            h(SubscriptionDetailBody, {
-                subscription,
-                cards,
-                hojeYmd: HOJE,
-                cobrancas,
-                ativa: subscription.is_active,
-                onAtivaChange: nada,
-                onEditar: nada,
-                onExcluir: nada,
-                creditCardsHref: "/credit-cards",
-            })
+            TooltipProvider,
+            null,
+            h(
+                DialogPrimitive.Root,
+                { open: true },
+                h(SubscriptionDetailBody, {
+                    subscription,
+                    cards,
+                    hojeYmd: HOJE,
+                    cobrancas,
+                    ativa: subscription.is_active,
+                    onAtivaChange: nada,
+                    onEditar: nada,
+                    onExcluir: nada,
+                    creditCardsHref: "/credit-cards",
+                    activeToggleSaving: opts.activeToggleSaving,
+                })
+            )
         )
     )
     // O texto à vista, sem as marcas.
@@ -120,6 +127,36 @@ describe("SubscriptionDetailBody — próxima cobrança (P3)", () => {
     it("ativa sem próxima data: avisa", () => {
         const { texto } = render({ next_billing_date: null as unknown as string, start_date: "" })
         expect(texto).toContain("Sem data da próxima cobrança")
+    })
+
+    // A tag do botão do cartão, pelo nome acessível.
+    const botao = (html: string, nome: string) =>
+        html.match(new RegExp(`<button[^>]*aria-label="${nome}"[^>]*>`))?.[0] ?? ""
+    // O atributo, e não a classe `disabled:` do Button.
+    const desabilitado = /\sdisabled(=""|\s|>)/
+
+    it("ativa: o botão pausa, secundário", () => {
+        const tag = botao(render().html, "Pausar assinatura")
+        expect(tag).toContain('data-variant="secondary"')
+        expect(tag).toContain('type="button"')
+        expect(tag).not.toMatch(desabilitado)
+    })
+
+    it("pausada: o botão reativa, primário", () => {
+        const { html } = render({ is_active: false })
+        expect(botao(html, "Reativar assinatura")).toContain('data-variant="primary"')
+        expect(html).not.toContain('aria-label="Pausar assinatura"')
+    })
+
+    it("ativa sem data: o botão aparece", () => {
+        const { html } = render({ next_billing_date: null as unknown as string, start_date: "" })
+        expect(botao(html, "Pausar assinatura")).not.toBe("")
+    })
+
+    it("salvando: o botão espera", () => {
+        const tag = botao(render({}, [], [NUBANK], { activeToggleSaving: true }).html, "Pausar assinatura")
+        expect(tag).toMatch(desabilitado)
+        expect(tag).toContain('aria-busy="true"')
     })
 
     it("pausada: sem data", () => {

@@ -2,7 +2,13 @@
 
 import Link from "next/link"
 import type { CSSProperties, ReactNode } from "react"
-import { BanknotesIcon, CreditCardIcon, EllipsisHorizontalIcon } from "@heroicons/react/16/solid"
+import {
+    BanknotesIcon,
+    CreditCardIcon,
+    EllipsisHorizontalIcon,
+    PauseIcon,
+    PlayIcon,
+} from "@heroicons/react/16/solid"
 
 import { CategoryIconPreview, normalizeCategoryIcon } from "@/components/categories/category-appearance-fields"
 import { acoesDaAssinatura } from "@/components/subscriptions/subscription-actions"
@@ -13,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardMessage } from "@/components/ui/card"
 import { ColorTile } from "@/components/ui/color-tile"
 import { DateTile } from "@/components/ui/date-tile"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
     DialogBody,
     DialogCloseButton,
@@ -239,7 +246,7 @@ export function SubscriptionDetailBody({
                         {data ? (
                             <DateTile date={data} tone={distancia.tom === "atrasada" ? "overdue" : "default"} />
                         ) : null}
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium">
                                 {data
                                     ? dataPorExtenso.charAt(0).toUpperCase() + dataPorExtenso.slice(1)
@@ -256,6 +263,24 @@ export function SubscriptionDetailBody({
                                 <Muted>Não há próxima cobrança</Muted>
                             ) : null}
                         </div>
+                        {/* Pausar é parar a próxima cobrança: o atalho mora no cartão dela (o ⋯ também tem). */}
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    type="button"
+                                    size="icon-md"
+                                    variant={ativa ? "secondary" : "primary"}
+                                    aria-label={ativa ? "Pausar assinatura" : "Reativar assinatura"}
+                                    disabled={activeToggleSaving}
+                                    aria-busy={activeToggleSaving || undefined}
+                                    className="ml-auto"
+                                    onClick={() => onAtivaChange(!ativa)}
+                                >
+                                    {ativa ? <PauseIcon /> : <PlayIcon />}
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{ativa ? "Pausar" : "Reativar"}</TooltipContent>
+                        </Tooltip>
                     </CardContent>
                 </Card>
 
