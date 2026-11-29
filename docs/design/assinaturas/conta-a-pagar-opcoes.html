@@ -1,0 +1,76 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Conta a pagar no formulário</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#070707;--modal:#141414;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--fill:rgba(255,255,255,.06);--info:oklch(0.72 0.12 240)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui;padding:28px 36px 100px}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1100px}.lead b{color:#e5e5e5;font-weight:500}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:28px}
+.col{width:448px;flex:none}
+.col>h2{font:600 17px Inter;margin:0 0 4px}
+.col>h2 small{font:500 11.5px Inter;color:var(--mut);margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.col>.sub{color:#a3a3a3;font-size:13px;margin:0 0 10px;min-height:76px}
+.dlg{background:var(--modal);border:1px solid var(--line);border-radius:28px;padding:18px 24px;display:flex;flex-direction:column;gap:14px}
+label{display:block;font:500 13px Inter;margin-bottom:6px}label em{font-style:normal;color:var(--mut);font-weight:400;margin-left:4px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{height:32px;border-radius:99px;background:var(--fill);display:grid;place-items:center;font:600 12px Inter;color:#9a9a9a}
+.coll{display:flex;justify-content:space-between;font:500 14px Inter}.coll i{font-style:normal;color:var(--mut);font-size:11px}
+.mut{color:var(--mut);font-size:13.5px}.mut a{color:var(--fg);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}
+.help{color:var(--mut);font-size:12.5px;margin-top:8px}.help a{color:var(--fg);font-weight:500}
+.ft{display:flex;justify-content:flex-end;gap:8px}
+.b0{height:36px;border-radius:99px;padding:0 16px;display:grid;place-items:center;font:500 13.5px Inter;color:#ddd}
+.b1{height:36px;border-radius:99px;padding:0 18px;display:grid;place-items:center;font:600 13.5px Inter;background:var(--fg);color:#111}
+.al{border-radius:22px;background:rgba(255,255,255,.04);padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.al .w{width:32px;height:32px;border-radius:99px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none;font-size:14px}
+.al b{display:block;font:500 13.5px Inter}.al span{color:var(--mut);font-size:13px}
+.al .act{margin-top:8px;display:inline-flex;height:30px;align-items:center;padding:0 12px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);font:500 12.5px Inter}
+.itm{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--fill)}
+.itm .w{width:32px;height:32px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.itm .g{flex:1}.itm b{display:block;font:500 13.5px Inter}.itm span{color:var(--mut);font-size:12.5px}.itm .ch{color:var(--mut)}
+</style></head><body>
+<h1>Conta a pagar, no formulário de assinatura</h1>
+<p class="lead">Hoje a frase fica <b>no fim do formulário</b>, depois da observação, e quem procura "Boleto" olha nas fichas de "Como é cobrada", lá em cima. O link é texto miúdo (sem área de toque de 44px no telefone) e "Paga você mesmo" não diz o que muda.</p>
+<div class="row">
+
+<div class="col"><h2>Atual <small>referência</small></h2><p class="sub">A frase no pé, depois de tudo.</p>
+<div class="dlg">
+<div><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Crédito</span><span class="chip">Débito</span><span class="chip">Débito em conta</span><span class="chip">Pix Automático</span></div></div>
+<div class="coll">Adicionar observação<i>⌄</i></div>
+<div class="mut">Paga você mesmo todo mês, por boleto ou Pix?<br><a>Cadastre como conta a pagar</a>.</div>
+<div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div>
+</div></div>
+
+<div class="col"><h2>N1 · No lugar onde se procura <small>minha recomendação</small></h2><p class="sub">A dica sai do pé e vai para <b>logo abaixo das fichas de "Como é cobrada"</b>, onde a pessoa procura "Boleto" e não acha. A frase explica a diferença em poucas palavras.</p>
+<div class="dlg">
+<div><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Crédito</span><span class="chip">Débito</span><span class="chip">Débito em conta</span><span class="chip">Pix Automático</span></div>
+<div class="help">Boleto ou Pix que você mesmo paga é uma conta a pagar. <a>Criar conta →</a></div></div>
+<div class="coll">Adicionar observação<i>⌄</i></div>
+<div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div>
+</div></div>
+
+<div class="col"><h2>N2 · Aviso com botão</h2><p class="sub">Um <b>Alert</b> neutro no pé, com título e um botão de verdade (44px no telefone). Mais visível; ocupa mais espaço.</p>
+<div class="dlg">
+<div><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Crédito</span><span class="chip">Débito</span><span class="chip">Débito em conta</span><span class="chip">Pix Automático</span></div></div>
+<div class="coll">Adicionar observação<i>⌄</i></div>
+<div class="al"><span class="w">🧾</span><div><b>Não é cobrada sozinha?</b><span>Boleto e Pix que você paga todo mês ficam em Contas a pagar, com lembrete do vencimento.</span><br><span class="act">Criar conta a pagar</span></div></div>
+<div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div>
+</div></div>
+
+<div class="col"><h2>N3 · Linha que leva à outra tela</h2><p class="sub">Uma linha tocável com ícone e seta (como as linhas da página Você): "É boleto ou Pix manual? Criar conta a pagar ›". Lê como navegação, não como texto solto.</p>
+<div class="dlg">
+<div><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Crédito</span><span class="chip">Débito</span><span class="chip">Débito em conta</span><span class="chip">Pix Automático</span></div></div>
+<div class="coll">Adicionar observação<i>⌄</i></div>
+<div class="itm"><span class="w">🧾</span><div class="g"><b>Paga por boleto ou Pix manual?</b><span>Crie como conta a pagar, com lembrete</span></div><span class="ch">›</span></div>
+<div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div>
+</div></div>
+
+<div class="col"><h2>N4 · Linha do N3 com a copy do N2 <small>novo</small></h2><p class="sub">A linha tocável com ícone e seta do N3, com o título e o texto do N2: o "não é cobrada sozinha?" diz quando usar, e a segunda linha diz o que se ganha (o lembrete do vencimento).</p>
+<div class="dlg">
+<div><label>Como é cobrada<em>(opcional)</em></label><div class="chips"><span class="chip">Crédito</span><span class="chip">Débito</span><span class="chip">Débito em conta</span><span class="chip">Pix Automático</span></div></div>
+<div class="coll">Adicionar observação<i>⌄</i></div>
+<div class="itm"><span class="w">🧾</span><div class="g"><b>Não é cobrada sozinha?</b><span>Boleto e Pix que você paga todo mês ficam em Contas a pagar, com lembrete do vencimento.</span></div><span class="ch">›</span></div>
+<div class="ft"><span class="b0">Cancelar</span><span class="b1">Salvar</span></div>
+</div></div>
+
+</div>
+<p class="lead" style="margin-top:24px">Em todas, o link continua levando a "Nova conta a pagar" e fecha o formulário antes. Na receita a dica não aparece (salário não é conta a pagar).</p>
+</body></html>
