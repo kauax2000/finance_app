@@ -96,7 +96,8 @@ export function expandSubscriptionChargesInYmdRange(
     const out: SubscriptionCharge[] = []
     let cur = new Date(anchor.getTime())
     let guard = 0
-    while (compareYmd(localYmdFromDate(cur), rangeEndYmd) > 0 && guard < 500) {
+    // Volta até antes do começo da faixa: parar no fim dela trazia só a última cobrança.
+    while (compareYmd(localYmdFromDate(cur), rangeStartYmd) >= 0 && guard < 500) {
         cur = rewindBilling(cur, sub.billing_interval, anchorDay)
         guard++
     }

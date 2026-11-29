@@ -114,11 +114,9 @@ describe("as versões do Sheet", () => {
 
   it("as outras folhas do app ficam encostadas por enquanto", () => {
     // As notificações saíram da lista: o painel é a placa flutuante (2026-10-17, pedido do dono).
+    // Os detalhes da conta, da assinatura e do evento do painel também flutuam (29/11/2026).
     for (const arquivo of [
-      "src/components/bills/bill-detail-sheet.tsx",
       "src/components/bills/bills-toolbar.tsx",
-      "src/components/subscriptions/subscription-detail-sheet.tsx",
-      "src/components/dashboard/dashboard-payment-event-preview-sheet.tsx",
       "src/components/pwa/install-pwa-sheet.tsx",
     ]) {
       expect(lerFonte(arquivo), arquivo).toContain('variant="flush"')

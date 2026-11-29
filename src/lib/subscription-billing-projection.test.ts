@@ -82,3 +82,32 @@ describe("expandSubscriptionChargesInYmdRange (bimonthly)", () => {
         expect(charges).toEqual([])
     })
 })
+
+describe("expandSubscriptionChargesInYmdRange (faixa antes da âncora)", () => {
+    // A âncora é `next_billing_date`: uma assinatura pausada deixa ela parada no passado,
+    // e uma faixa anterior a ela precisa trazer TODAS as cobranças da faixa, não só a última.
+    it("semanal: traz as quatro quartas de maio, com a âncora em junho", () => {
+        const sub = baseSubscription({
+            billing_interval: "weekly",
+            start_date: "2026-01-01",
+            next_billing_date: "2026-06-10",
+        })
+        const charges = expandSubscriptionChargesInYmdRange(sub, "2026-05-01", "2026-05-31")
+        expect(charges.map((c) => c.chargeYmd)).toEqual([
+            "2026-05-06",
+            "2026-05-13",
+            "2026-05-20",
+            "2026-05-27",
+        ])
+    })
+
+    it("mensal: traz as três cobranças da faixa, com a âncora em junho", () => {
+        const sub = baseSubscription({
+            billing_interval: "monthly",
+            start_date: "2026-01-10",
+            next_billing_date: "2026-06-10",
+        })
+        const charges = expandSubscriptionChargesInYmdRange(sub, "2026-01-01", "2026-03-31")
+        expect(charges.map((c) => c.chargeYmd)).toEqual(["2026-01-10", "2026-02-10", "2026-03-10"])
+    })
+})
