@@ -65,6 +65,14 @@ describe("cor com cartão inativo", () => {
   })
 })
 
+describe("como-foi-pago", () => {
+  it("só desenha o ladrilho com o cartão conhecido", () => {
+    const fonte = semComentarios(lerFonte("src/components/analise-do-mes/como-foi-pago.tsx"))
+    expect(fonte).toContain("cartoes.some((c) => c.id === formaUnica.cardId)")
+    expect(fonte).not.toContain('?? ""')
+  })
+})
+
 describe("os cinco lugares", () => {
   it.each([
     "src/components/transactions/transaction-form-fields.tsx",

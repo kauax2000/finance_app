@@ -17,4 +17,8 @@ describe("CartaoLadrilho", () => {
     const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-ladrilho.tsx"))
     expect(fonte).not.toContain("backgroundColor")
   })
+  it("usa só o ícone micro (16/solid), o corpo do ColorTile", () => {
+    const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-ladrilho.tsx"))
+    expect(fonte.match(/@heroicons\/react\/[^"]+/g)).toEqual(["@heroicons/react/16/solid"])
+  })
 })

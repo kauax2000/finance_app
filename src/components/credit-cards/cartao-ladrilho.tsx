@@ -1,5 +1,4 @@
-import { CreditCardIcon as CreditCardMini } from "@heroicons/react/20/solid"
-import { CreditCardIcon as CreditCardMicro } from "@heroicons/react/16/solid"
+import { CreditCardIcon } from "@heroicons/react/16/solid"
 
 import { ColorTile } from "@/components/ui/color-tile"
 import { corDoCartao } from "@/lib/cor-do-cartao"
@@ -17,10 +16,9 @@ export function CartaoLadrilho({
   size?: "xs" | "md"
   className?: string
 }) {
-  const Icone = size === "xs" ? CreditCardMicro : CreditCardMini
   return (
     <ColorTile aria-hidden size={size} color={corDoCartao(cartaoId, cartoes)} className={className}>
-      <Icone />
+      <CreditCardIcon />
     </ColorTile>
   )
 }

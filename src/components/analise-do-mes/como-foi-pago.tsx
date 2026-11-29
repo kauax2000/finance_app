@@ -96,8 +96,8 @@ export function ComoFoiPago({
                                 className="pointer-events-none absolute inset-0 grid place-items-center"
                                 style={{ color: configPagamento[formaUnica.chave].color }}
                             >
-                                {formaUnica.forma === "credit_card" ? (
-                                    <CartaoLadrilho cartaoId={formaUnica.cardId ?? ""} cartoes={cartoes} />
+                                {formaUnica.forma === "credit_card" && formaUnica.cardId && cartoes.some((c) => c.id === formaUnica.cardId) ? (
+                                    <CartaoLadrilho cartaoId={formaUnica.cardId} cartoes={cartoes} />
                                 ) : (
                                     // `createElement`: o ícone vem de uma tabela, e não é um componente criado aqui.
                                     createElement(paymentMethodIcon(formaUnica.forma, "lg"), { className: "size-6" })
