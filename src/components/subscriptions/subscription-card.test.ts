@@ -49,6 +49,10 @@ describe("SubscriptionCard", () => {
     expect(classeDe(html, "Jiu Jitsu")).toContain("truncate")
   })
 
+  it("o corpo usa o CardContent, que dá o recuo --card-px", () => {
+    expect(card(sub())).toContain('data-slot="card-content"')
+  })
+
   it("receita: selo e tom income", () => {
     const html = card(sub({ kind: "income" }))
     expect(html).toContain("Receita")

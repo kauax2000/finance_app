@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { PageHeaderSkeleton } from "@/components/ui/page-header"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
 
@@ -24,13 +24,15 @@ const NOMES = ["w-28", "w-36", "w-24"]
 /** A grade da lista: seis cartões, na forma do `SubscriptionCard` (ladrilho, nome, valor e pé). */
 function CartaoSkeleton({ i }: { i: number }) {
     return (
-        <Card className="gap-3">
-            <div className="flex items-center gap-3">
-                <Skeleton shape="tile" size="xl" />
-                <Skeleton shape="text" className={NOMES[i % NOMES.length]} />
-            </div>
-            <Skeleton shape="text" className="w-20" />
-            <Skeleton shape="text" size="xs" className="w-32" />
+        <Card>
+            <CardContent className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                    <Skeleton shape="tile" size="xl" />
+                    <Skeleton shape="text" className={NOMES[i % NOMES.length]} />
+                </div>
+                <Skeleton shape="text" className="w-20" />
+                <Skeleton shape="text" size="xs" className="w-32" />
+            </CardContent>
         </Card>
     )
 }
