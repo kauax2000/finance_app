@@ -35,6 +35,12 @@ describe("SubscriptionChargesChart", () => {
         expect(html).toContain("ago sem cobrança")
         expect(html).not.toMatch(/ago R\$/)
     })
+    it("a frase só cita a falta que tem barra (as últimas 6)", () => {
+        // A falta de maio sai da janela: as 5 cobranças e a falta de agosto ocupam as 6 barras.
+        const html = render(comMudancaEmJulho, ["2026-05-02", "2026-08-02"])
+        expect(html).toMatch(/>2 ago sem cobrança</)
+        expect(html).not.toContain("2 mai")
+    })
     it("fonte", () => {
         const src = readFileSync(new URL("./subscription-charges-chart.tsx", import.meta.url), "utf8")
         expect(src).toContain("tooltip={false}")

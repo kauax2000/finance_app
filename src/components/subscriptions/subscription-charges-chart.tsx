@@ -42,7 +42,8 @@ export function SubscriptionChargesChart({
     const ultimaPaga = entradas.findLastIndex((e) => !e.falta)
     const mostradas = ordenadas.filter((c) => entradas.some((e) => !e.falta && e.date === c.date))
 
-    const falta = fraseDaFalta(faltas)
+    // Só as faltas que ganharam barra: a frase nunca cita um mês fora do gráfico.
+    const falta = fraseDaFalta(entradas.filter((e) => e.falta).map((e) => e.date))
     const mudanca = mudancaDePreco(mostradas)
     const mudancaTexto = mudanca && falta ? mudanca.charAt(0).toLowerCase() + mudanca.slice(1) : mudanca
 

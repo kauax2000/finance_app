@@ -1,20 +1,22 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
-import { EllipsisHorizontalIcon, PencilIcon, TrashIcon } from "@heroicons/react/16/solid"
+import type { CSSProperties, ReactNode } from "react"
+import { BanknotesIcon, CreditCardIcon, EllipsisHorizontalIcon } from "@heroicons/react/16/solid"
 
 import { CategoryIconPreview, normalizeCategoryIcon } from "@/components/categories/category-appearance-fields"
+import { acoesDaAssinatura } from "@/components/subscriptions/subscription-actions"
 import { SubscriptionChargesChart } from "@/components/subscriptions/subscription-charges-chart"
+import { TOM_DA_DISTANCIA } from "@/components/subscriptions/subscription-row"
+import { Badge, BadgeDot } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardMessage } from "@/components/ui/card"
+import { Card, CardContent, CardFooter, CardMessage } from "@/components/ui/card"
 import { ColorTile } from "@/components/ui/color-tile"
 import { DateTile } from "@/components/ui/date-tile"
 import {
     DialogBody,
     DialogCloseButton,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogHeaderRow,
     DialogTitle,
@@ -26,48 +28,50 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup } from "@/components/ui/item"
+import { Item, ItemActions, ItemChevron, ItemContent, ItemDescription, ItemGroup } from "@/components/ui/item"
 import { MoneyDisplay } from "@/components/ui/money-display"
 import { PageSection, PageSectionHeader, PageSectionLink, PageSectionTitle } from "@/components/ui/page-section"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
-import { Muted } from "@/components/ui/typography"
+import { Caption, Muted } from "@/components/ui/typography"
+import { categoryDetailPath, creditCardDetailPath } from "@/config/navigation"
 import { currencyBRL } from "@/lib/formatters"
 import { paymentMethodLabel } from "@/lib/payment-methods"
 import {
     dataDaCobranca,
     distanciaDaCobranca,
+    faltasDaAssinatura,
     resumoDoPago,
     sufixoDaPeriodicidade,
     textoDaData,
     textoDaPeriodicidade,
 } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
-import { corDaCategoria } from "@/lib/tile-palette"
+import { corDaCategoria, tileColorFor } from "@/lib/tile-palette"
 import { compareYmd, formatTransactionMonthYearPtBr } from "@/lib/transaction-date"
-import { cn } from "@/lib/utils"
 
 type Cobranca = { amount: number; date: string }
 
-// Tabela por extenso: classe montada em tempo de execução não chega ao CSS.
-const TOM_DA_DISTANCIA = {
-    neutro: "text-muted-foreground",
-    perto: "text-warning-muted-foreground",
-    atrasada: "text-destructive",
-} as const
-
-/** Uma linha de "rótulo · valor" das listas do detalhe (Detalhes, Já pago). */
-function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
-    return (
-        <Item variant="flush" size="sm" className="px-4">
-            {/* O rótulo não encolhe ("Forma de cobrança" lê inteiro); quem quebra a
-                linha é o valor, encostado à direita. */}
+/** Uma linha de "rótulo · valor" de Detalhes; com `href`, a linha inteira é o link, com o ›. */
+function Linha({ rotulo, href, children }: { rotulo: string; href?: string; children: ReactNode }) {
+    // O rótulo não encolhe; quem quebra a linha é o valor, encostado à direita.
+    const corpo = (
+        <>
             <ItemContent className="flex-none">
                 <ItemDescription>{rotulo}</ItemDescription>
             </ItemContent>
             <ItemActions className="min-w-0 flex-1 justify-end text-end text-sm wrap-anywhere">
                 {children}
             </ItemActions>
+            {href ? <ItemChevron /> : null}
+        </>
+    )
+    return href ? (
+        <Item variant="flush" size="sm" interactive asChild className="px-4">
+            <Link href={href}>{corpo}</Link>
+        </Item>
+    ) : (
+        <Item variant="flush" size="sm" className="px-4">
+            {corpo}
         </Item>
     )
 }
@@ -88,9 +92,11 @@ export type SubscriptionDetailBodyProps = {
 }
 
 /**
- * A leitura do detalhe da assinatura (D2): identidade centrada, a próxima
- * cobrança, as últimas cobranças em barras, os detalhes em linhas e o rodapé
- * Editar · Pausar. Mora dentro do `SheetContent`; a edição é outro ramo da folha.
+ * A leitura do detalhe da assinatura, seção por seção (29/11/2026): o topo da
+ * folha do lançamento (T1), a próxima cobrança num cartão de contorno (P3), as
+ * últimas cobranças em barras com o "Já pago" no pé (B2), os detalhes que levam a
+ * algum lugar (D2) e as ações no ⋯, sem rodapé. Mora dentro do `SheetContent`; a
+ * edição é outro ramo da folha.
  */
 export function SubscriptionDetailBody({
     subscription: s,
@@ -112,19 +118,18 @@ export function SubscriptionDetailBody({
     const cartao = s.payment_credit_card_id ? cards.find((c) => c.id === s.payment_credit_card_id) : undefined
     const noCartao = s.payment_method === "credit_card"
     const cartaoSumiu = noCartao && Boolean(s.payment_credit_card_id) && !cartao
-    const ondeCai =
-        noCartao && cartao
-            ? `cai no cartão ${cartao.name} •• ${cartao.last_four}`
-            : paymentMethodLabel(s.payment_method)
-    const forma =
-        noCartao && cartao
-            ? `${paymentMethodLabel(s.payment_method)} · ${cartao.name} •• ${cartao.last_four}`
-            : cartaoSumiu
-              ? "Cartão não encontrado"
-              : paymentMethodLabel(s.payment_method) || "—"
+    const nomeDoCartao = cartao ? `${cartao.name} •• ${cartao.last_four}` : null
+    const pagamento = noCartao && nomeDoCartao ? nomeDoCartao : paymentMethodLabel(s.payment_method)
     // Só o que já caiu: um lançamento com data futura ainda não é cobrança.
     const ultimas = Array.isArray(cobrancas) ? cobrancas.filter((c) => compareYmd(c.date.slice(0, 10), hojeYmd) <= 0) : []
     const pago = resumoDoPago(ultimas)
+    const faltas = faltasDaAssinatura({ ...s, is_active: ativa }, ultimas, hojeYmd)
+    const acoes = acoesDaAssinatura(
+        { ...s, is_active: ativa },
+        { onEdit: onEditar, onToggleActive: (_, v) => onAtivaChange(v), onDelete: onExcluir }
+    )
+    const dataPorExtenso = data ? textoDaData(data) : ""
+    const temDetalhes = Boolean(s.category || (noCartao && (cartao || cartaoSumiu)) || s.notes)
     const tile = (size: "xs" | "2xl") => (
         <ColorTile size={size} color={cor}>
             {s.category ? (
@@ -155,14 +160,17 @@ export function SubscriptionDetailBody({
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" size="sm">
-                                    <DropdownMenuItem onClick={onEditar}>
-                                        <PencilIcon aria-hidden />
-                                        Editar
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem variant="destructive" onClick={onExcluir}>
-                                        <TrashIcon aria-hidden />
-                                        Excluir
-                                    </DropdownMenuItem>
+                                    {acoes.map((a) => (
+                                        <DropdownMenuItem
+                                            key={a.id}
+                                            variant={a.destrutiva ? "destructive" : undefined}
+                                            disabled={a.id === "alternar" && activeToggleSaving}
+                                            onSelect={a.onSelect}
+                                        >
+                                            {a.icone}
+                                            {a.rotulo}
+                                        </DropdownMenuItem>
+                                    ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                             <DialogCloseButton placement="inline" />
@@ -175,12 +183,15 @@ export function SubscriptionDetailBody({
             </DialogDescription>
 
             <DialogBody className="flex flex-col gap-6 max-md:[--dialog-body-pt:0px]">
+                {/* O topo (T1), o da folha do lançamento: ladrilho, nome, valor, a frequência e os chips. */}
                 <div className="flex flex-col items-center gap-3 text-center">
                     {tile("2xl")}
-                    <div ref={nomeRef} className="flex min-w-0 flex-col items-center">
-                        <DialogTitle tabIndex={-1} className="page-title text-2xl outline-none">
-                            {s.name}
-                        </DialogTitle>
+                    <div className="flex min-w-0 flex-col items-center gap-1">
+                        <div ref={nomeRef} className="flex min-w-0 items-center justify-center">
+                            <DialogTitle tabIndex={-1} className="outline-none">
+                                {s.name}
+                            </DialogTitle>
+                        </div>
                         <p className="flex items-baseline gap-1">
                             <MoneyDisplay
                                 size="3xl"
@@ -192,36 +203,61 @@ export function SubscriptionDetailBody({
                                 {sufixoDaPeriodicidade(s.billing_interval)}
                             </span>
                         </p>
+                        <Caption>
+                            {`${textoDaPeriodicidade(s)} · desde ${formatTransactionMonthYearPtBr(s.start_date)}`}
+                        </Caption>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-2">
+                        {pagamento ? (
+                            <Badge size="md" tone="neutral">
+                                {noCartao ? <CreditCardIcon /> : <BanknotesIcon />}
+                                {pagamento}
+                            </Badge>
+                        ) : null}
+                        {/* O ponto veste a cor da categoria pela mesma régua do ladrilho (`tile-vivid`), nunca crua. */}
+                        <Badge
+                            size="md"
+                            tone="neutral"
+                            className={s.category ? "tile-vivid [--badge-dot:var(--tile-surface)]" : undefined}
+                            style={
+                                s.category
+                                    ? ({
+                                          "--tile-color": tileColorFor(s.category.color) ?? "var(--muted-foreground)",
+                                      } as CSSProperties)
+                                    : undefined
+                            }
+                        >
+                            {s.category ? <BadgeDot /> : null}
+                            {s.category?.name ?? "Sem categoria"}
+                        </Badge>
                     </div>
                 </div>
 
-                {data ? (
-                    <div
-                        className={cn(
-                            "flex items-center gap-3 rounded-row-lg p-3",
-                            distancia.tom === "perto" ? "bg-warning-muted" : "bg-muted"
-                        )}
-                    >
-                        <DateTile
-                            date={data}
-                            tone={distancia.tom === "atrasada" ? "overdue" : "default"}
-                            className="bg-background"
-                        />
+                {/* A próxima cobrança (P3): contorno, sem fundo; só a distância leva cor. */}
+                <Card padding="sm">
+                    <CardContent className="flex items-center gap-3">
+                        {data ? (
+                            <DateTile date={data} tone={distancia.tom === "atrasada" ? "overdue" : "default"} />
+                        ) : null}
                         <div className="min-w-0">
-                            <p className="text-sm font-medium">Próxima cobrança: {textoDaData(data)}</p>
-                            <Muted>
-                                <span className={TOM_DA_DISTANCIA[distancia.tom]}>{distancia.texto}</span>
-                                {ondeCai ? ` · ${ondeCai}` : null}
-                            </Muted>
+                            <p className="text-sm font-medium">
+                                {data
+                                    ? dataPorExtenso.charAt(0).toUpperCase() + dataPorExtenso.slice(1)
+                                    : ativa
+                                      ? "Sem data da próxima cobrança"
+                                      : "Pausada"}
+                            </p>
+                            {data ? (
+                                <Muted>
+                                    <span className={TOM_DA_DISTANCIA[distancia.tom]}>{distancia.texto}</span>
+                                    {" · próxima cobrança"}
+                                </Muted>
+                            ) : !ativa ? (
+                                <Muted>Não há próxima cobrança</Muted>
+                            ) : null}
                         </div>
-                    </div>
-                ) : (
-                    <div className="rounded-row-lg bg-muted p-3">
-                        <Muted>
-                            {ativa ? "Sem data da próxima cobrança" : "Pausada — não há próxima cobrança"}
-                        </Muted>
-                    </div>
-                )}
+                    </CardContent>
+                </Card>
 
                 <PageSection size="sm">
                     <PageSectionHeader
@@ -240,75 +276,66 @@ export function SubscriptionDetailBody({
                     ) : ultimas.length === 0 ? (
                         <Muted>Nenhuma cobrança caiu ainda.</Muted>
                     ) : (
-                        <>
-                            <Card padding="sm">
-                                <SubscriptionChargesChart
-                                    cobrancas={ultimas}
-                                    faltas={[]}
-                                    valorEsperado={s.amount}
-                                    cor={cor ?? "var(--muted-foreground)"}
-                                />
-                            </Card>
+                        // As barras (B2) e, no pé do mesmo cartão, o que já foi pago.
+                        <Card padding="none">
+                            <SubscriptionChargesChart
+                                cobrancas={ultimas}
+                                faltas={faltas}
+                                valorEsperado={s.amount}
+                                cor={cor ?? "var(--muted-foreground)"}
+                            />
                             {pago ? (
-                                <Card padding="none">
-                                    <Linha rotulo={receita ? "Já recebido" : "Já pago"}>
-                                        {currencyBRL(pago.total)} em {pago.quantidade}{" "}
-                                        {pago.quantidade === 1 ? "cobrança" : "cobranças"}
-                                    </Linha>
-                                </Card>
+                                <CardFooter className="justify-between">
+                                    <span className="text-muted-foreground">
+                                        {`${receita ? "Já recebido" : "Já pago"} · ${pago.quantidade} ${
+                                            pago.quantidade === 1 ? "cobrança" : "cobranças"
+                                        }`}
+                                    </span>
+                                    <MoneyDisplay value={pago.total} className="font-semibold" />
+                                </CardFooter>
                             ) : null}
-                        </>
+                        </Card>
                     )}
                 </PageSection>
 
-                <PageSection size="sm">
-                    <PageSectionHeader>
-                        <PageSectionTitle>Detalhes</PageSectionTitle>
-                    </PageSectionHeader>
-                    <Card padding="none">
-                        <ItemGroup variant="divided">
-                            <Linha rotulo="Ativa">
-                                <Switch
-                                    checked={ativa}
-                                    pending={activeToggleSaving}
-                                    aria-label="Ativa"
-                                    onCheckedChange={onAtivaChange}
-                                />
-                            </Linha>
-                            <Linha rotulo="Periodicidade">{textoDaPeriodicidade(s)}</Linha>
-                            <Linha rotulo="Categoria">{s.category?.name ?? "Sem categoria"}</Linha>
-                            <Linha rotulo="Forma de cobrança">
-                                {cartaoSumiu ? (
-                                    <Button asChild variant="underline" className="h-auto px-0 text-sm">
-                                        <Link href={creditCardsHref}>{forma}</Link>
-                                    </Button>
-                                ) : (
-                                    forma
-                                )}
-                            </Linha>
-                            <Linha rotulo="Desde">{formatTransactionMonthYearPtBr(s.start_date)}</Linha>
-                        </ItemGroup>
-                    </Card>
-                </PageSection>
-
-                {s.notes ? (
+                {/* Detalhes (D2): só o que leva a algum lugar; sem nenhuma linha, a seção some. */}
+                {temDetalhes ? (
                     <PageSection size="sm">
                         <PageSectionHeader>
-                            <PageSectionTitle>Observações</PageSectionTitle>
+                            <PageSectionTitle>Detalhes</PageSectionTitle>
                         </PageSectionHeader>
-                        <Muted className="whitespace-pre-wrap">{s.notes}</Muted>
+                        <Card padding="none">
+                            <ItemGroup variant="divided">
+                                {s.category ? (
+                                    <Linha
+                                        rotulo="Categoria"
+                                        href={categoryDetailPath(s.category.id, receita ? { type: "income" } : undefined)}
+                                    >
+                                        <span className="flex min-w-0 items-center gap-2">
+                                            {tile("xs")}
+                                            <span className="truncate">{s.category.name}</span>
+                                        </span>
+                                    </Linha>
+                                ) : null}
+                                {noCartao && cartao ? (
+                                    <Linha rotulo="Cartão" href={creditCardDetailPath(cartao.id)}>
+                                        {nomeDoCartao}
+                                    </Linha>
+                                ) : cartaoSumiu ? (
+                                    <Linha rotulo="Cartão" href={creditCardsHref}>
+                                        Cartão não encontrado
+                                    </Linha>
+                                ) : null}
+                                {s.notes ? (
+                                    <Linha rotulo="Observação">
+                                        <span className="whitespace-pre-wrap">{s.notes}</span>
+                                    </Linha>
+                                ) : null}
+                            </ItemGroup>
+                        </Card>
                     </PageSection>
                 ) : null}
             </DialogBody>
-
-            <DialogFooter>
-                <Button type="button" variant="tertiary" onClick={() => onAtivaChange(!ativa)} disabled={activeToggleSaving}>
-                    {ativa ? "Pausar" : "Reativar"}
-                </Button>
-                <Button type="button" variant="primary" onClick={onEditar}>
-                    Editar
-                </Button>
-            </DialogFooter>
         </div>
     )
 }

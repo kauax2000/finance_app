@@ -1203,13 +1203,16 @@ flowchart TD
     form -->|"Salvar"| saved(["Assinatura cadastrada ou atualizada"]) --> list
     form -->|"Cancelar"| list
 
-    list -->|"linha: grava ?sub="| sheet(["Detalhe: próxima cobrança, barras das últimas cobranças, frase do reajuste, Já pago; folha (gaveta no telefone)"])
+    list -->|"linha: grava ?sub="| sheet(["Detalhe: topo com chips, próxima cobrança, barras das últimas cobranças com o mês que faltou, Já pago no pé, Detalhes; sem rodapé; folha (gaveta no telefone)"])
     txOrigin(("G5b Detalhe do lançamento: Ver origem, assinatura")) -->|"/subscriptions?sub=id"| sheet
     sheet -->|"Ver em Transações"| txList(("G5a /transactions?sub=id"))
     sheet -->|"cobrança em transações"| txDetail(("G5b Detalhe"))
-    sheet -->|"Editar"| editInline(["Edição dentro da folha"]) --> sheet
-    sheet -->|"Pausar ou Reativar"| toggle(["Assinatura pausada ou ativa"]) --> list
-    sheet -->|"Excluir"| del(["Excluir assinatura?"])
+    sheet -->|"Detalhes: Categoria"| catDetail(("G9 /categories/id"))
+    sheet -->|"Detalhes: Cartão"| cardDetail(("G6 /credit-cards/id"))
+    sheet -->|"Detalhes: Cartão não encontrado"| G6
+    sheet -->|"⋯ Editar"| editInline(["Edição dentro da folha"]) --> sheet
+    sheet -->|"⋯ Pausar ou Reativar"| toggle(["Assinatura pausada ou ativa"]) --> list
+    sheet -->|"⋯ Excluir"| del(["Excluir assinatura?"])
     list -.->|"botão direito ou toque longo"| rowMenu(["Menu da linha: Editar, Pausar ou Reativar, Excluir"])
     rowMenu -.-> editInline
     rowMenu -.-> toggle
@@ -1234,7 +1237,7 @@ flowchart TD
 | Filtro por assinatura | `/transactions?sub=id`, aberto por "Ver em Transações" do detalhe, pela paleta (⌘K) e pelo "Ver origem" do calendário do Painel | `src/lib/transactions-list-search-params.ts`, `src/components/subscriptions/subscription-detail-body.tsx` |
 | Lista | Sem tabela, seleção, exclusão em lote, colunas, densidade nem paginação. O padrão é a **ordem de criação** (`created_at`, a mais antiga primeiro; invertida, a mais nova): uma grade de cartões (`SubscriptionCard`, uma coluna no telefone, duas no `md`, três no `lg`), com as pausadas no fim. Com `ordem=proxima`, `agruparAssinaturas` monta os grupos: Próximos 7 dias, Próximos 30 dias, Mais tarde e Pausadas (a pausada não tem próxima cobrança). `ordem=nome` ou `valor` desfaz os grupos: a grade de cartões, com as ativas por nome ou por valor (o maior primeiro) e as pausadas no fim, por nome. Não há busca (saiu em 28/11/2026, a pedido do dono); o tipo filtra Despesa ou Receita | `src/lib/subscriptions/agenda.ts`, `src/components/subscriptions/subscription-agenda.tsx`, `src/components/subscriptions/subscription-card.tsx`, `src/components/subscriptions/subscription-row.tsx` |
 | Estado na URL | `tipo=despesa` ou `receita` (sem o parâmetro: todas), `ordem=proxima`, `nome` ou `valor` (sem o parâmetro: ordem de criação) e `sub=<id>` (o detalhe aberto), lidos ao abrir e gravados com `router.replace` a cada troca. **Trocar de carteira zera `tipo`, `ordem` e `sub`** (a chegada, de `null` para o id, não zera: um link com `?sub=` fica). Um `sub` que não acha a linha (apagada, de outra carteira) é removido depois do carregamento. `new=1` abre o formulário e sai da URL. `q`, `sort`, `page` e `status` não existem mais | `lerEstadoDaTela` e `escreverEstadoDaTela` em `src/lib/subscriptions/agenda.ts`; `src/app/(app)/subscriptions/page-client.tsx` |
-| Detalhe | Abre por `?sub=` numa folha (gaveta no telefone). Mostra a próxima cobrança, as barras das últimas cobranças, a frase de mudança de preço, o "Já pago" (ou "Já recebido") e "Ver em Transações". Editar, Pausar ou Reativar e Excluir ficam no corpo; a edição é outro ramo da mesma folha. O "Ver origem: assinatura" do detalhe do lançamento leva a `/subscriptions?sub=id` e **abre** esse detalhe | `src/components/subscriptions/subscription-detail-sheet.tsx`, `src/components/subscriptions/subscription-detail-body.tsx`, `src/components/transactions/transaction-detail-sheet.tsx` |
+| Detalhe | Abre por `?sub=` numa folha (gaveta no telefone). Desde 29/nov/2026, seção por seção: o topo da folha do lançamento (ladrilho, nome, valor, "Mensal, todo dia 2 · desde março de 2024" e os chips da forma de pagar e da categoria), a próxima cobrança num cartão de contorno (só a distância leva cor), as barras das últimas cobranças com o mês que faltou tracejado (`faltasDaAssinatura`), a frase da falta e da mudança de preço, o "Já pago" (ou "Já recebido") no pé do mesmo cartão e "Ver em Transações". Detalhes só tem o que leva a algum lugar: Categoria abre `/categories/<id>` (`?type=income` na receita), Cartão abre `/credit-cards/<id>` (apagado, "Cartão não encontrado" leva a `/credit-cards`) e a Observação; sem nenhuma, a seção some. **Não há rodapé nem interruptor**: Editar, Pausar ou Reativar e Excluir moram no ⋯ do cabeçalho, a mesma lista do cartão (`acoesDaAssinatura`), lida com o ativo otimista. Os links fecham a folha antes de abrir a tela (`useLinkQueFecha`). A edição é outro ramo da mesma folha. O "Ver origem: assinatura" do detalhe do lançamento leva a `/subscriptions?sub=id` e **abre** esse detalhe | `src/components/subscriptions/subscription-detail-sheet.tsx`, `src/components/subscriptions/subscription-detail-body.tsx`, `src/components/subscriptions/subscription-actions.tsx`, `src/components/transactions/transaction-detail-sheet.tsx` |
 | Menu e cabeçalho | Botão direito ou toque longo na linha: Editar, Pausar ou Reativar, Excluir. No desktop o cabeçalho tem só "Nova assinatura" (`secondary`; o ⋯ com Exportar CSV saiu em 28/nov/2026); no telefone não há cabeçalho, e "Nova assinatura" é o botão de ícone na barra da lista. No telefone o filtro do cabeçalho (`mobileHeaderFilterFor` inclui `/subscriptions`) abre uma folha com tipo, ordem e sentido | `src/app/(app)/subscriptions/page-client.tsx`, `src/components/subscriptions/subscriptions-toolbar.tsx`, `src/config/mobile-navigation.ts` |
 
 ---
