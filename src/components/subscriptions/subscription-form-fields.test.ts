@@ -52,8 +52,9 @@ describe("SubscriptionFormFields", () => {
       "Próxima cobrança",
       "Categoria",
       "Como é cobrada",
+      "Pix Automático",
+      "Boleto ou Pix que você mesmo paga é uma conta a pagar.",
       "Adicionar observação",
-      "Cadastre como conta a pagar",
     ]) {
       const i = html.indexOf(t, at + 1)
       expect(i, t).toBeGreaterThan(at)
@@ -92,7 +93,10 @@ describe("SubscriptionFormFields", () => {
     expect(inc).toContain("Como é recebida")
     expect(inc).toContain("Dinheiro")
     expect(inc).not.toContain("Pix Automático")
-    expect(exp).toContain("Paga você mesmo todo mês, por boleto ou Pix?")
+    expect(exp).toContain("Boleto ou Pix que você mesmo paga é uma conta a pagar.")
+    expect(exp).toContain("Criar conta")
+    expect(exp).not.toContain("Paga você mesmo todo mês")
+    expect(inc).not.toContain("Boleto ou Pix que você mesmo paga")
   })
 
   it("frequência em fichas e a data embaixo", () => {
@@ -111,7 +115,7 @@ describe("SubscriptionFormFields", () => {
   it("o link do fim fica na linha, sem a caixa do botão", () => {
     const html = render()
     expect(html).toMatch(/<a [^>]*class="[^"]*\bh-auto\b[^"]*\bpx-0\b[^"]*"[^>]*href="[^"]*new=1"|<a [^>]*href="[^"]*new=1"[^>]*class="[^"]*\bh-auto\b[^"]*\bpx-0\b/)
-    expect(html).toContain("Cadastre como conta a pagar</span></a>.")
+    expect(html).toContain("Criar conta")
   })
 
   it("a observação abre pelo texto, não só no primeiro render", () => {

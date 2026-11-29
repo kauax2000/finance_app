@@ -1,6 +1,6 @@
 "use client"
 
-import { CreditCardIcon } from "@heroicons/react/16/solid"
+import { ArrowRightIcon, CreditCardIcon } from "@heroicons/react/16/solid"
 import {
     EmptyState,
     EmptyStateActions,
@@ -41,7 +41,6 @@ import {
     CollapsibleContent,
     CollapsibleRow,
 } from "@/components/ui/collapsible"
-import { Muted } from "@/components/ui/typography"
 import { TransactionFormTypeSegment } from "@/components/transactions/transaction-type-segment"
 import { ROUTES } from "@/config/navigation"
 import { DatePicker } from "@/components/ui/date-picker"
@@ -200,22 +199,36 @@ export function SubscriptionFormFields({
             </Field>
             {/* Um toque escolhe e outro na escolhida desmarca: a forma é opcional.
                 Na despesa, só o que cobra sozinho; na receita, como entra. */}
-            <FormRadioGroup
-                fieldSize="sm"
-                label={kind === "income" ? "Como é recebida" : "Como é cobrada"}
-                optional
-                variant="chip"
-                deselectable
-                value={paymentMethod ?? ""}
-                onValueChange={(next) => {
-                    const forma = (next || null) as PaymentMethod | null
-                    setPaymentMethod(forma)
-                    if (forma !== "credit_card") setPaymentCreditCardId("")
-                }}
-                options={subscriptionPaymentChoices(kind, paymentMethod)}
-                disabled={saving}
-                className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-2 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
-            />
+            <div className="space-y-2">
+                <FormRadioGroup
+                    fieldSize="sm"
+                    label={kind === "income" ? "Como é recebida" : "Como é cobrada"}
+                    optional
+                    variant="chip"
+                    deselectable
+                    value={paymentMethod ?? ""}
+                    onValueChange={(next) => {
+                        const forma = (next || null) as PaymentMethod | null
+                        setPaymentMethod(forma)
+                        if (forma !== "credit_card") setPaymentCreditCardId("")
+                    }}
+                    options={subscriptionPaymentChoices(kind, paymentMethod)}
+                    disabled={saving}
+                    className="data-[variant=chip]:grid data-[variant=chip]:grid-cols-2 [&>[data-slot=radio-group-item]]:justify-center [&>[data-slot=radio-group-item]:not(:has([data-state=checked]))]:bg-input-fill/50"
+                />
+                {kind !== "income" ? (
+                    <p className="text-sm text-muted-foreground">
+                        Boleto ou Pix que você mesmo paga é uma conta a pagar.{" "}
+                        {/* O link de dentro do diálogo o fecha antes de abrir a outra tela. */}
+                        <Button asChild variant="underline" className="h-auto px-0 text-sm">
+                            <Link href={`${ROUTES.BILLS}?new=1`}>
+                                Criar conta
+                                <ArrowRightIcon aria-hidden="true" />
+                            </Link>
+                        </Button>
+                    </p>
+                ) : null}
+            </div>
             {paymentMethod === "credit_card" ? (
                 <Field size="sm">
                     {/* Sem cartões não há controle: o `for` apontava para nada, e
@@ -301,16 +314,6 @@ export function SubscriptionFormFields({
                     />
                 </CollapsibleContent>
             </Collapsible>
-            {/* O link de dentro do diálogo o fecha antes de abrir a outra tela. */}
-            <Muted>
-                Paga você mesmo todo mês, por boleto ou Pix?{" "}
-                <Button asChild variant="underline" className="h-auto px-0 text-sm">
-                    <Link href={`${ROUTES.BILLS}?new=1`}>
-                        Cadastre como conta a pagar
-                    </Link>
-                </Button>
-                .
-            </Muted>
         </div>
     )
 }
