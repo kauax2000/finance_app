@@ -4751,11 +4751,13 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   }
 }
 
-/* A gaveta abre na mola do iOS (`--ease-sheet`). Fora de camada de propósito: o vaul
-   injeta o CSS dele sem camada no `<head>`, e uma regra em `@layer` perderia para ele
-   qualquer que fosse a especificidade. Só a abertura: fechar segue a curva curta do
-   vaul. O movimento reduzido zera a duração pelo bloco de `@layer base` (`!important`). */
-[data-vaul-drawer][data-state="open"] {
+/* A gaveta abre e fecha na mola do iOS (`--ease-sheet`, 29/11/2026: o fechamento
+   seguia a curva curta do vaul). Fora de camada de propósito: o vaul injeta o CSS dele
+   sem camada no `<head>`, e uma regra em `@layer` perderia para ele qualquer que fosse
+   a especificidade; o `[data-state]` sobe a especificidade acima do `[data-vaul-drawer]`
+   dele. O arraste solto usa a `transition` do vaul, não esta animação. O movimento
+   reduzido zera a duração pelo bloco de `@layer base` (`!important`). */
+[data-vaul-drawer][data-state] {
   animation-duration: var(--duration-sheet);
   animation-timing-function: var(--ease-sheet);
 }

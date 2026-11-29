@@ -1370,7 +1370,7 @@ declaração de `background-color` no trilho).
   - `Dialog`, `Sheet` e o `vaul` são a mesma primitiva
     (`@radix-ui/react-dialog`), **numa instância só** em `node_modules`: olhe
     isso antes de mexer em dependência.
-- **`Drawer`** é a gaveta que não muda com a largura (o gesto é a afordância). **Abre na mola do iOS** (`--duration-sheet` 600ms, `--ease-sheet`: mola criticamente amortecida de resposta 0,5s, em `linear()`; regra fora de camada no fim do `globals.css`, porque o CSS do vaul não tem camada); fechar segue o vaul (27/11/2026).
+- **`Drawer`** é a gaveta que não muda com a largura (o gesto é a afordância). **Abre na mola do iOS** (`--duration-sheet` 600ms, `--ease-sheet`: mola criticamente amortecida de resposta 0,5s, em `linear()`; regra fora de camada no fim do `globals.css`, porque o CSS do vaul não tem camada; 27/11/2026), e **fecha na mesma mola** (29/11/2026).
   `direction` só `bottom` | `top`. A superfície é o vidro modal
   (`modalSurfaceClassName`) em `--z-sheet`.
   - **A alça é da superfície** (`DrawerPrimitive.Handle`, o `DragHandle`): uma
