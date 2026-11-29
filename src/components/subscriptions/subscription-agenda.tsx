@@ -1,8 +1,8 @@
 "use client"
 
-import type { ReactNode } from "react"
-import { PauseIcon, PencilIcon, PlayIcon, TrashIcon } from "@heroicons/react/16/solid"
+import { Fragment, type ReactNode } from "react"
 
+import { acoesDaAssinatura } from "@/components/subscriptions/subscription-actions"
 import { Card } from "@/components/ui/card"
 import {
   ContextMenu,
@@ -15,6 +15,7 @@ import {
 import { ItemGroup } from "@/components/ui/item"
 import { MoneyDisplay } from "@/components/ui/money-display"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { agruparAssinaturas, type Ordem } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { SubscriptionCard } from "./subscription-card"
@@ -48,24 +49,24 @@ export function SubscriptionAgenda({
   onToggleActive: (s: Row, ativa: boolean) => void
   onDelete: (s: Row) => void
 }) {
+  const telefone = useIsMobile()
+  const acoes = { onEdit, onToggleActive, onDelete }
   /** O menu de contexto de uma assinatura, em volta da linha ou do cartão. */
-  const comMenu = (s: Row, gatilho: ReactNode) => (
+  const comMenu = (s: Row, gatilho: ReactNode, desligado = false) => (
     <ContextMenu key={s.id}>
-      <ContextMenuTrigger asChild>{gatilho}</ContextMenuTrigger>
+      <ContextMenuTrigger asChild disabled={desligado}>
+        {gatilho}
+      </ContextMenuTrigger>
       <ContextMenuContent size="lg" header={<ContextMenuHeader title={s.name} />}>
-        <ContextMenuItem onSelect={() => onEdit(s)}>
-          <PencilIcon aria-hidden />
-          Editar
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={() => onToggleActive(s, !s.is_active)}>
-          {s.is_active ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
-          {s.is_active ? "Pausar" : "Reativar"}
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive" onSelect={() => onDelete(s)}>
-          <TrashIcon aria-hidden />
-          Excluir
-        </ContextMenuItem>
+        {acoesDaAssinatura(s, acoes).map((a) => (
+          <Fragment key={a.id}>
+            {a.id === "excluir" ? <ContextMenuSeparator /> : null}
+            <ContextMenuItem variant={a.destrutiva ? "destructive" : undefined} onSelect={a.onSelect}>
+              {a.icone}
+              {a.rotulo}
+            </ContextMenuItem>
+          </Fragment>
+        ))}
       </ContextMenuContent>
     </ContextMenu>
   )
@@ -83,7 +84,19 @@ export function SubscriptionAgenda({
   const grade = (itens: Row[]) => (
     <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
       {itens.map((s) =>
-        comMenu(s, <SubscriptionCard subscription={s} cards={cards} hojeYmd={hojeYmd} onOpen={onOpen} />)
+        comMenu(
+          s,
+          <SubscriptionCard
+            subscription={s}
+            cards={cards}
+            hojeYmd={hojeYmd}
+            onOpen={onOpen}
+            onEdit={onEdit}
+            onToggleActive={onToggleActive}
+            onDelete={onDelete}
+          />,
+          telefone
+        )
       )}
     </div>
   )

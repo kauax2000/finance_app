@@ -279,6 +279,12 @@ describe("grade de cartões", () => {
     expect(out).toContain('data-slot="item"')
     expect(out).toContain("Próximos 7 dias")
   })
+  it("o gatilho do menu de contexto do cartão se desliga no telefone", () => {
+    const a = semComentarios(lerFonte("src/components/subscriptions/subscription-agenda.tsx"))
+    expect(a).toContain("useIsMobile()")
+    expect(a).toContain("disabled={desligado}")
+    expect(a).toContain("telefone")
+  })
   it("o esqueleto mostra a grade", () => {
     expect(lerFonte("src/components/subscriptions/subscriptions-page-skeleton.tsx")).toContain("lg:grid-cols-3")
   })

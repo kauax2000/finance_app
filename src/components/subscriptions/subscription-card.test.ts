@@ -2,6 +2,8 @@ import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { lerFonte, semComentarios } from "@/test/fonte"
+import { acoesDaAssinatura } from "./subscription-actions"
 import type { WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { SubscriptionCard } from "./subscription-card"
 import { SubscriptionRow } from "./subscription-row"
@@ -32,7 +34,7 @@ function sub(over: Partial<WorkspaceSubscriptionListRow> = {}): WorkspaceSubscri
   } as WorkspaceSubscriptionListRow
 }
 
-const props = (s: WorkspaceSubscriptionListRow) => ({ subscription: s, cards: [], hojeYmd: HOJE, onOpen: () => {} })
+const props = (s: WorkspaceSubscriptionListRow) => ({ subscription: s, cards: [], hojeYmd: HOJE, onOpen: () => {}, onEdit: () => {}, onToggleActive: () => {}, onDelete: () => {} })
 const card = (s: WorkspaceSubscriptionListRow) => renderToStaticMarkup(h(SubscriptionCard, props(s)))
 const classeDe = (html: string, texto: string) =>
   new RegExp(`class="([^"]*)"[^>]*>${texto}<`).exec(html)?.[1] ?? ""
@@ -71,12 +73,41 @@ describe("SubscriptionCard", () => {
     expect(classeDe(html, "atrasada há 2 dias")).toContain("text-destructive")
   })
 
-  it("raiz é button com o mesmo aria-label da linha", () => {
+  it("sem botão aninhado: o nome é o CardLink e o ⋯ é outro botão", () => {
+    const html = card(sub())
+    expect(html).toContain('data-slot="card-link"')
+    expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>)[\s\S])*<button/)
+  })
+
+  it("o ⋯ só aparece no cursor, e sempre no toque", () => {
+    const html = card(sub())
+    const c = /<button[^>]*aria-label="Opções da assinatura Jiu Jitsu"[^>]*class="([^"]*)"|class="([^"]*)"[^>]*aria-label="Opções da assinatura Jiu Jitsu"/.exec(html)
+    const classes = c?.[1] ?? c?.[2] ?? ""
+    for (const k of ["opacity-0", "group-hover:opacity-100", "pointer-coarse:opacity-100"]) expect(classes).toContain(k)
+  })
+
+  it("realce no cursor e seta depois do nome", () => {
+    const html = card(sub())
+    expect(html).toContain("hover:bg-muted/40")
+    expect(html).toMatch(/Jiu Jitsu<\/button><svg[^>]*class="[^"]*group-hover:opacity-100/)
+  })
+
+  it("o botão do nome tem o mesmo aria-label da linha", () => {
     for (const s of [sub(), sub({ kind: "income" }), sub({ is_active: false })]) {
-      const html = card(s)
-      const rotulo = (x: string) => /aria-label="([^"]*)"/.exec(x)?.[1]
-      expect(html).toMatch(/<button type="button"/)
-      expect(rotulo(html)).toBe(rotulo(renderToStaticMarkup(h(SubscriptionRow, props(s)))))
+      const doCard = /<button type="button" aria-label="([^"]*)"/.exec(card(s))?.[1]
+      const daLinha = /aria-label="([^"]*)"/.exec(renderToStaticMarkup(h(SubscriptionRow, props(s))))?.[1]
+      expect(doCard).toBe(daLinha)
     }
+  })
+
+  it("o ⋯ para a propagação do ponteiro", () => {
+    const f = semComentarios(lerFonte("src/components/subscriptions/subscription-card.tsx"))
+    expect(f).toContain("onPointerDown={(e) => e.stopPropagation()}")
+  })
+
+  it("as ações: Pausar numa ativa, Reativar numa pausada", () => {
+    const a = { onEdit: () => {}, onToggleActive: () => {}, onDelete: () => {} }
+    expect(acoesDaAssinatura(sub(), a).map((x) => x.rotulo)).toEqual(["Editar", "Pausar", "Excluir"])
+    expect(acoesDaAssinatura(sub({ is_active: false }), a).map((x) => x.rotulo)).toContain("Reativar")
   })
 })
