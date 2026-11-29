@@ -217,7 +217,7 @@ export function mudancaDePreco(cobrancas: Cobranca[]): string | null {
   return null
 }
 
-/** Meio período em dias: a cobrança mais perto que isso da data esperada a cobre. */
+/** Meio período em dias: a cobrança a no máximo isso da data esperada a cobre. */
 const MEIO_PERIODO: Record<SubscriptionBillingInterval, number> = {
   weekly: 3,
   biweekly: 7,
@@ -234,7 +234,7 @@ const TOLERANCIA_DA_FALTA = 5
 /**
  * As datas em que a assinatura devia ter cobrado e não cobrou: as esperadas
  * (a âncora andando para trás) depois da primeira cobrança e até hoje − 5 dias,
- * sem nenhuma cobrança a menos de meio período.
+ * sem nenhuma cobrança a até meio período.
  */
 export function faltasDaAssinatura(s: Row, cobrancas: Cobranca[], hojeYmd: string): string[] {
   const datas = porData(cobrancas).map((c) => c.date)
@@ -243,9 +243,10 @@ export function faltasDaAssinatura(s: Row, cobrancas: Cobranca[], hojeYmd: strin
   if (!ancora) return []
   const dia = subscriptionAnchorDay(s)
   const limite = addDaysYmd(hojeYmd, -TOLERANCIA_DA_FALTA)
-  // Anda da âncora para trás, pulando o que passa do limite, até a primeira cobrança.
+  // A âncora é a próxima data AINDA não cobrada (contrato do cron): ela mesma não é falta,
+  // o passeio começa na data anterior a ela.
   const esperadas: string[] = []
-  let atual = ancora
+  let atual = rewindBilling(ancora, s.billing_interval, dia)
   for (let guard = 0; guard < 500; guard++) {
     const ymd = localYmdFromDate(atual)
     if (compareYmd(ymd, datas[0]) <= 0) break
@@ -253,7 +254,7 @@ export function faltasDaAssinatura(s: Row, cobrancas: Cobranca[], hojeYmd: strin
     atual = rewindBilling(atual, s.billing_interval, dia)
   }
   const meio = MEIO_PERIODO[s.billing_interval] ?? 15
-  return esperadas.filter((e) => !datas.some((d) => Math.abs(daysBetweenYmd(e, d) ?? Infinity) < meio))
+  return esperadas.filter((e) => !datas.some((d) => Math.abs(daysBetweenYmd(e, d) ?? Infinity) <= meio))
 }
 
 /** "2 ago sem cobrança" · "2 ago e 2 set sem cobrança" · "3 cobranças não caíram". */

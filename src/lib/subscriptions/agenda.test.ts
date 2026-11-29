@@ -300,6 +300,16 @@ describe("faltasDaAssinatura", () => {
     expect(faltasDaAssinatura(mensal, cobrancas, "2026-11-05")).toEqual([])
     expect(faltasDaAssinatura(mensal, cobrancas, "2026-11-08")).toEqual(["2026-11-02"])
   })
+  it("próxima vencida há mais de 5 dias, ainda não cobrada, não é falta", () =>
+    expect(faltasDaAssinatura(sub({ next_billing_date: "2026-11-02" }), c("2026-09-02", "2026-10-02"), "2026-11-28")).toEqual([]))
+  it("semanal: cobrança 3 dias fora cobre a data", () =>
+    expect(
+      faltasDaAssinatura(sub({ billing_interval: "weekly", next_billing_date: "2026-11-30" }), c("2026-11-02", "2026-11-12", "2026-11-16", "2026-11-23"), "2026-11-28")
+    ).toEqual([]))
+  it("quinzenal: cobrança 7 dias fora cobre a data", () =>
+    expect(
+      faltasDaAssinatura(sub({ billing_interval: "biweekly", next_billing_date: "2026-12-05" }), c("2026-10-10", "2026-10-31", "2026-11-14"), "2026-11-28")
+    ).toEqual([]))
   it("anual em dia", () =>
     expect(faltasDaAssinatura(sub({ billing_interval: "yearly", next_billing_date: "2027-03-02" }), c("2025-03-02", "2026-03-02"), HOJE)).toEqual([]))
 })

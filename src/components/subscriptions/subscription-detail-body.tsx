@@ -328,7 +328,7 @@ export function SubscriptionDetailBody({
                                 ) : null}
                                 {s.notes ? (
                                     <Linha rotulo="Observação">
-                                        <span className="whitespace-pre-wrap">{s.notes}</span>
+                                        <span className="text-start whitespace-pre-wrap">{s.notes}</span>
                                     </Linha>
                                 ) : null}
                             </ItemGroup>

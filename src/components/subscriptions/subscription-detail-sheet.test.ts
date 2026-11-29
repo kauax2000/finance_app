@@ -80,8 +80,25 @@ describe("SubscriptionDetailBody — topo", () => {
         expect(texto).toContain("/mês")
     })
 
-    it('sem categoria, o chip diz "Sem categoria"', () => {
-        expect(render().texto).toContain("Sem categoria")
+    // Os chips do topo são os `data-slot="badge"`; os mesmos textos também aparecem nas linhas de Detalhes.
+    const chips = (html: string) =>
+        [...html.matchAll(/<[^>]*data-slot="badge"[^>]*>([\s\S]*?)<\/(?:span|div)>(?=\s*(?:<[^>]*data-slot="badge"|<\/div>))/g)].map((m) => m[0])
+    const textoDe = (m: string) => m.replace(/<[^>]+>/g, "").trim()
+
+    it("os chips: cartão sem ponto, categoria com ponto", () => {
+        const todos = chips(render({ category_id: "k1", category: KAUA }).html)
+        const cartao = todos.find((m) => textoDe(m) === "Nubank •• 4321")
+        const categoria = todos.find((m) => textoDe(m) === "Kauã")
+        expect(cartao).toBeDefined()
+        expect(cartao).not.toContain('data-slot="badge-dot"')
+        expect(categoria).toBeDefined()
+        expect(categoria).toContain('data-slot="badge-dot"')
+    })
+
+    it('sem categoria, o chip diz "Sem categoria" e não leva ponto', () => {
+        const sem = chips(render().html).find((m) => textoDe(m) === "Sem categoria")
+        expect(sem).toBeDefined()
+        expect(sem).not.toContain('data-slot="badge-dot"')
     })
 })
 
@@ -93,6 +110,16 @@ describe("SubscriptionDetailBody — próxima cobrança (P3)", () => {
         expect(texto).toContain("próxima cobrança")
         expect(texto).not.toContain("cai no cartão")
         expect(html).not.toContain("bg-warning-muted")
+    })
+
+    it("vencida: a distância atrasada fica em text-destructive", () => {
+        const { html } = render({ next_billing_date: "2026-11-20" })
+        expect(html).toMatch(/text-destructive[^>]*>atrasada há 8 dias</)
+    })
+
+    it("ativa sem próxima data: avisa", () => {
+        const { texto } = render({ next_billing_date: null as unknown as string, start_date: "" })
+        expect(texto).toContain("Sem data da próxima cobrança")
     })
 
     it("pausada: sem data", () => {
