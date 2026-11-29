@@ -13,11 +13,22 @@ import { corDaCategoria } from "@/lib/tile-palette"
 import { cn } from "@/lib/utils"
 
 // Tabela por extenso: classe montada em tempo de execução não chega ao CSS.
-const TOM_DA_DISTANCIA = {
+export const TOM_DA_DISTANCIA = {
   neutro: "text-muted-foreground",
   perto: "text-warning-muted-foreground",
   atrasada: "text-destructive",
 } as const
+
+/** O nome acessível da assinatura (a linha e o cartão leem o mesmo). */
+export function nomeDaAssinatura(s: WorkspaceSubscriptionListRow, distanciaTexto?: string | null) {
+  return [
+    s.name,
+    `${s.kind === "income" ? "receita de " : ""}${currencyBRL(s.amount)}`,
+    distanciaTexto || (s.is_active ? null : "pausada"),
+  ]
+    .filter(Boolean)
+    .join(", ")
+}
 
 /**
  * A linha da agenda (L1c/L1). Do `md` para cima, uma linha em colunas fixas: data
@@ -44,13 +55,7 @@ export function SubscriptionRow({
   const distancia = s.is_active ? distanciaDaCobranca(data, hojeYmd) : null
   const atrasada = distancia?.tom === "atrasada"
   const receita = s.kind === "income"
-  const nome = [
-    s.name,
-    `${receita ? "receita de " : ""}${currencyBRL(s.amount)}`,
-    distancia?.texto || (s.is_active ? null : "pausada"),
-  ]
-    .filter(Boolean)
-    .join(", ")
+  const nome = nomeDaAssinatura(s, distancia?.texto)
 
   return (
     <Item variant="flush" size="md" interactive inactive={!s.is_active} asChild>
