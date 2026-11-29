@@ -271,10 +271,14 @@ export function SubscriptionDetailBody({
                                     size="icon-md"
                                     variant={ativa ? "secondary" : "primary"}
                                     aria-label={ativa ? "Pausar assinatura" : "Reativar assinatura"}
-                                    disabled={activeToggleSaving}
+                                    // `aria-disabled`, e não `disabled`: com `disabled` o Tooltip embrulha o
+                                    // botão num span, o React o remonta e o foco do teclado se perde.
+                                    aria-disabled={activeToggleSaving || undefined}
                                     aria-busy={activeToggleSaving || undefined}
                                     className="ml-auto"
-                                    onClick={() => onAtivaChange(!ativa)}
+                                    onClick={() => {
+                                        if (!activeToggleSaving) onAtivaChange(!ativa)
+                                    }}
                                 >
                                     {ativa ? <PauseIcon /> : <PlayIcon />}
                                 </Button>

@@ -153,10 +153,14 @@ describe("SubscriptionDetailBody — próxima cobrança (P3)", () => {
         expect(botao(html, "Pausar assinatura")).not.toBe("")
     })
 
-    it("salvando: o botão espera", () => {
-        const tag = botao(render({}, [], [NUBANK], { activeToggleSaving: true }).html, "Pausar assinatura")
-        expect(tag).toMatch(desabilitado)
+    it("salvando: o botão espera sem sair da árvore (o foco do teclado fica nele)", () => {
+        const { html } = render({}, [], [NUBANK], { activeToggleSaving: true })
+        const tag = botao(html, "Pausar assinatura")
+        expect(tag).toContain('aria-disabled="true"')
         expect(tag).toContain('aria-busy="true"')
+        // `disabled` faria o Tooltip embrulhar o botão num span e o React o remontaria.
+        expect(tag).not.toMatch(desabilitado)
+        expect(html).not.toContain("tooltip-disabled-trigger")
     })
 
     it("pausada: sem data", () => {
