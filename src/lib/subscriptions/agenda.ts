@@ -1,5 +1,10 @@
 import { subscriptionBillingIntervalLabel } from "@/components/subscriptions/subscription-form-shared"
-import { advanceBilling } from "@/lib/subscription-billing-projection"
+import {
+  advanceBilling,
+  rewindBilling,
+  subscriptionAnchor,
+  subscriptionAnchorDay,
+} from "@/lib/subscription-billing-projection"
 import { currencyBRL } from "@/lib/formatters"
 import { paymentMethodLabel } from "@/lib/payment-methods"
 import type {
@@ -204,11 +209,58 @@ export function mudancaDePreco(cobrancas: Cobranca[]): string | null {
   const c = porData(cobrancas)
   for (let i = c.length - 1; i > 0; i--) {
     if (c[i].amount === c[i - 1].amount) continue
-    const verbo = c[i].amount > c[i - 1].amount ? "Subiu" : "Caiu"
+    const subiu = c[i].amount > c[i - 1].amount
     const mes = formatMonthLongPtBr(parseYmdLocal(c[i].date) ?? new Date(NaN))
-    return `${verbo} de ${currencyBRL(c[i - 1].amount)} para ${currencyBRL(c[i].amount)} em ${mes}.`
+    const diferenca = currencyBRL(Math.abs(centavos(c[i].amount - c[i - 1].amount)))
+    return `${subiu ? "Subiu" : "Caiu"} ${diferenca} em ${mes}`
   }
   return null
+}
+
+/** Meio período em dias: a cobrança mais perto que isso da data esperada a cobre. */
+const MEIO_PERIODO: Record<SubscriptionBillingInterval, number> = {
+  weekly: 3,
+  biweekly: 7,
+  monthly: 15,
+  bimonthly: 30,
+  quarterly: 45,
+  semiannual: 90,
+  yearly: 180,
+}
+
+/** Dias de tolerância depois da data esperada, antes de contar como falta. */
+const TOLERANCIA_DA_FALTA = 5
+
+/**
+ * As datas em que a assinatura devia ter cobrado e não cobrou: as esperadas
+ * (a âncora andando para trás) depois da primeira cobrança e até hoje − 5 dias,
+ * sem nenhuma cobrança a menos de meio período.
+ */
+export function faltasDaAssinatura(s: Row, cobrancas: Cobranca[], hojeYmd: string): string[] {
+  const datas = porData(cobrancas).map((c) => c.date)
+  if (!s.is_active || !datas.length) return []
+  const ancora = subscriptionAnchor(s)
+  if (!ancora) return []
+  const dia = subscriptionAnchorDay(s)
+  const limite = addDaysYmd(hojeYmd, -TOLERANCIA_DA_FALTA)
+  // Anda da âncora para trás, pulando o que passa do limite, até a primeira cobrança.
+  const esperadas: string[] = []
+  let atual = ancora
+  for (let guard = 0; guard < 500; guard++) {
+    const ymd = localYmdFromDate(atual)
+    if (compareYmd(ymd, datas[0]) <= 0) break
+    if (compareYmd(ymd, limite) <= 0) esperadas.unshift(ymd)
+    atual = rewindBilling(atual, s.billing_interval, dia)
+  }
+  const meio = MEIO_PERIODO[s.billing_interval] ?? 15
+  return esperadas.filter((e) => !datas.some((d) => Math.abs(daysBetweenYmd(e, d) ?? Infinity) < meio))
+}
+
+/** "2 ago sem cobrança" · "2 ago e 2 set sem cobrança" · "3 cobranças não caíram". */
+export function fraseDaFalta(faltas: string[]): string | null {
+  if (!faltas.length) return null
+  if (faltas.length > 2) return `${faltas.length} cobranças não caíram`
+  return `${faltas.map(dataCurta).join(" e ")} sem cobrança`
 }
 
 export function resumoDoPago(

@@ -7,6 +7,8 @@ import {
   dataComDia,
   dataCurta,
   dataDaCobranca,
+  faltasDaAssinatura,
+  fraseDaFalta,
   distanciaDaCobranca,
   escreverEstadoDaTela,
   filtrarAssinaturas,
@@ -186,8 +188,8 @@ describe("agruparAssinaturas", () => {
 })
 
 describe("mudancaDePreco", () => {
-  const subiu = `Subiu de ${currencyBRL(49.9)} para ${currencyBRL(55.9)} em setembro.`
-  const caiu = `Caiu de ${currencyBRL(55.9)} para ${currencyBRL(49.9)} em setembro.`
+  const subiu = `Subiu ${currencyBRL(6)} em setembro`
+  const caiu = `Caiu ${currencyBRL(6)} em setembro`
   it("acha a mudança mais recente", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-09-02" }, { amount: 49.9, date: "2026-08-02" }])).toBe(subiu))
   it("preço sempre igual é null", () => expect(mudancaDePreco([{ amount: 55.9, date: "2026-11-02" }, { amount: 55.9, date: "2026-10-02" }])).toBeNull())
   it("subiu na última", () => expect(mudancaDePreco([{ amount: 49.9, date: "2026-08-02" }, { amount: 55.9, date: "2026-09-02" }])).toBe(subiu))
@@ -277,5 +279,36 @@ describe("resumoDaRecorrencia", () => {
   })
   it("sem data, nada", () => {
     expect(resumoDaRecorrencia("monthly", "", "expense")).toBeNull()
+  })
+})
+
+describe("faltasDaAssinatura", () => {
+  const c = (...d: string[]) => d.map((date) => ({ amount: 10, date }))
+  const mensal = sub({ next_billing_date: "2026-12-02" })
+  it("acha o mês que faltou", () =>
+    expect(faltasDaAssinatura(mensal, c("2026-06-02", "2026-07-02", "2026-09-02", "2026-10-02", "2026-11-02"), HOJE)).toEqual(["2026-08-02"]))
+  it("sem cobranças ou pausada é vazio", () => {
+    expect(faltasDaAssinatura(mensal, [], HOJE)).toEqual([])
+    expect(faltasDaAssinatura(sub({ is_active: false }), c("2026-06-02"), HOJE)).toEqual([])
+  })
+  it("nada antes da primeira cobrança", () =>
+    expect(faltasDaAssinatura(mensal, c("2026-10-02", "2026-11-02"), HOJE)).toEqual([]))
+  it("cobrança fora do dia cobre o mês", () =>
+    expect(faltasDaAssinatura(mensal, c("2026-07-02", "2026-08-05", "2026-09-02", "2026-10-02", "2026-11-02"), HOJE)).toEqual([]))
+  it("tolerância de 5 dias", () => {
+    const cobrancas = c("2026-09-02", "2026-10-02")
+    expect(faltasDaAssinatura(mensal, cobrancas, "2026-11-05")).toEqual([])
+    expect(faltasDaAssinatura(mensal, cobrancas, "2026-11-08")).toEqual(["2026-11-02"])
+  })
+  it("anual em dia", () =>
+    expect(faltasDaAssinatura(sub({ billing_interval: "yearly", next_billing_date: "2027-03-02" }), c("2025-03-02", "2026-03-02"), HOJE)).toEqual([]))
+})
+
+describe("fraseDaFalta", () => {
+  it("diz quantas", () => {
+    expect(fraseDaFalta([])).toBeNull()
+    expect(fraseDaFalta(["2026-08-02"])).toBe("2 ago sem cobrança")
+    expect(fraseDaFalta(["2026-08-02", "2026-09-02"])).toBe("2 ago e 2 set sem cobrança")
+    expect(fraseDaFalta(["2026-08-02", "2026-09-02", "2026-10-02"])).toBe("3 cobranças não caíram")
   })
 })

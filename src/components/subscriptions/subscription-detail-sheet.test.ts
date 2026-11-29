@@ -82,7 +82,7 @@ describe("SubscriptionDetailBody", () => {
             { amount: 55.9, date: "2026-09-02" },
             { amount: 55.9, date: "2026-10-02" },
         ])
-        expect(texto).toContain(`Subiu de ${currencyBRL(49.9)} para ${currencyBRL(55.9)} em setembro.`)
+        expect(texto).toContain(`Subiu ${currencyBRL(6)} em setembro`)
         expect(texto).toContain("Já pago")
         expect(texto).toContain(`${currencyBRL(161.7)} em 3 cobranças`)
         expect(texto).not.toContain("Nenhuma cobrança caiu ainda.")
