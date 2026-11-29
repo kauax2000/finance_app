@@ -16,12 +16,9 @@ import { FieldLegend, FieldSet } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-    Toolbar,
-    ToolbarActions,
-    ToolbarButton,
-    ToolbarFilters,
-} from "@/components/ui/toolbar"
+import { Toolbar, ToolbarActions } from "@/components/ui/toolbar"
+import { TopBarAction, TopBarActionGroup } from "@/components/ui/top-bar"
+import { cn } from "@/lib/utils"
 import type { Ordem, TipoFiltro } from "@/lib/subscriptions/agenda"
 
 const TIPOS: { value: TipoFiltro; label: string }[] = [
@@ -52,9 +49,9 @@ function AbasDeTipo({
         <Tabs
             value={tipo}
             onValueChange={(v) => onTipoChange(v as TipoFiltro)}
-            className={className}
+            className={cn("w-full md:w-auto", className)}
         >
-            <TabsList aria-label="Tipo">
+            <TabsList aria-label="Tipo" className="w-full md:w-auto">
                 {TIPOS.map((t) => (
                     <TabsTrigger key={t.value} value={t.value} disabled={disabled}>
                         {t.label}
@@ -101,14 +98,13 @@ export function SubscriptionsToolbar({
         <>
             {/* Rola com a lista, como em Transações e Categorias: não fica presa no topo. */}
             <Toolbar>
-                <ToolbarFilters>
-                    <AbasDeTipo
-                        tipo={tipo}
-                        onTipoChange={onTipoChange}
-                        disabled={disabled}
-                        className="shrink-0 max-md:hidden"
-                    />
-                </ToolbarFilters>
+                {/* No telefone as abas ocupam a linha e o "+" fica à direita, como em Categorias. */}
+                <AbasDeTipo
+                    tipo={tipo}
+                    onTipoChange={onTipoChange}
+                    disabled={disabled}
+                    className="min-w-0 flex-1 md:max-w-full md:flex-none"
+                />
 
                 <ToolbarActions>
                     <MenuDeOrdem
@@ -122,14 +118,11 @@ export function SubscriptionsToolbar({
                         className="max-md:hidden"
                     />
                     {/* No desktop "Nova assinatura" mora no cabeçalho da página. */}
-                    <ToolbarButton
-                        type="button"
-                        variant="secondary"
-                        className="md:hidden"
-                        icon={<PlusIcon aria-hidden />}
-                        label="Nova assinatura"
-                        onClick={onNewSubscription}
-                    />
+                    <TopBarActionGroup className="md:hidden">
+                        <TopBarAction type="button" label="Nova assinatura" plate tooltip={false} onClick={onNewSubscription}>
+                            <PlusIcon className="size-4" aria-hidden />
+                        </TopBarAction>
+                    </TopBarActionGroup>
                 </ToolbarActions>
             </Toolbar>
 
