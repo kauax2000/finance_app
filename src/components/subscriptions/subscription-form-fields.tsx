@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/form"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Popover } from "@/components/ui/popover"
-import { CreditCardBrandChip } from "@/components/credit-cards/credit-card-brand-chip"
+import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
 import { CreditCardRows } from "@/components/transactions/transaction-form-fields"
 import {
     Collapsible,
@@ -266,7 +266,7 @@ export function SubscriptionFormFields({
                             <FormPickerPopoverTrigger id="sub-form-card" disabled={saving}>
                                 {selectedCard ? (
                                     <span className="flex min-w-0 items-center gap-2">
-                                        <CreditCardBrandChip brand={selectedCard.brand} />
+                                        <CartaoLadrilho size="xs" cartaoId={selectedCard.id} cartoes={creditCards} />
                                         <span className="min-w-0 truncate">
                                             {selectedCard.name}
                                             <span className="nums text-muted-foreground">

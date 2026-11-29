@@ -1,7 +1,7 @@
 "use client"
 
 import { createElement, useMemo } from "react"
-import { CreditCardBrandChip } from "@/components/credit-cards/credit-card-brand-chip"
+import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
 import { ItemContent, ItemMedia } from "@/components/ui/item"
 import { ChartDonut, ChartSplit, ChartSwatch, splitPercents, type ChartConfig } from "@/components/ui/chart"
 import { Caption } from "@/components/ui/typography"
@@ -32,8 +32,8 @@ export function ComoFoiPago({
     porPagamento: FatiaDePagamento[]
     /** A mesma divisão no mês anterior, para a diferença de cada forma. */
     porPagamentoAnterior: FatiaDePagamento[]
-    /** Os cartões da carteira: a bandeira no miolo da rosca de uma forma só. */
-    cartoes: Pick<CreditCard, "id" | "brand">[]
+    /** Os cartões da carteira: o ladrilho do cartão no miolo da rosca de uma forma só. */
+    cartoes: Pick<CreditCard, "id" | "created_at">[]
     aberto: boolean
     yearMonth: string
     despesa: boolean
@@ -97,7 +97,7 @@ export function ComoFoiPago({
                                 style={{ color: configPagamento[formaUnica.chave].color }}
                             >
                                 {formaUnica.forma === "credit_card" ? (
-                                    <CreditCardBrandChip brand={cartoes.find((c) => c.id === formaUnica.cardId)?.brand ?? null} />
+                                    <CartaoLadrilho cartaoId={formaUnica.cardId ?? ""} cartoes={cartoes} />
                                 ) : (
                                     // `createElement`: o ícone vem de uma tabela, e não é um componente criado aqui.
                                     createElement(paymentMethodIcon(formaUnica.forma, "lg"), { className: "size-6" })

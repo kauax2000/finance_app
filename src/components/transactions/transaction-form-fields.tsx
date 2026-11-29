@@ -28,7 +28,7 @@ import { SelectItem } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ColorTile } from "@/components/ui/color-tile"
 import { Badge } from "@/components/ui/badge"
-import { CreditCardBrandChip } from "@/components/credit-cards/credit-card-brand-chip"
+import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
 import { cartaoPreEscolhido, gravarUltimoCartao } from "@/lib/ultimo-cartao"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -191,11 +191,11 @@ export function CreditCardRows({
                             selected={selected}
                             onClick={() => onPick(c.id)}
                         >
-                            <CreditCardBrandChip brand={c.brand} />
+                            <CartaoLadrilho cartaoId={c.id} cartoes={cards} />
                             <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="truncate">{c.name}</span>
                                 <span className="nums truncate text-xs text-muted-foreground">
-                                    •••• {c.last_four}
+                                    {c.brand?.trim() ? `${c.brand.trim()} · ` : ""}•••• {c.last_four}
                                     {fatura
                                         ? ` · vence ${formatTransactionDayMonthPtBr(localYmdFromDate(fatura.dueEstimate))}`
                                         : ""}
@@ -813,7 +813,7 @@ export function TransactionFormFields(props: TransactionFormFieldsProps) {
                                 <FormPickerPopoverTrigger id="tx-credit-card">
                                     {estornoCard ? (
                                         <span className="flex min-w-0 items-center gap-2">
-                                            <CreditCardBrandChip brand={estornoCard.brand} />
+                                            <CartaoLadrilho size="xs" cartaoId={estornoCard.id} cartoes={creditCards} />
                                             <span className="min-w-0 truncate">
                                                 {estornoCard.name}
                                                 <span className="nums text-muted-foreground">
@@ -902,7 +902,7 @@ export function TransactionFormFields(props: TransactionFormFieldsProps) {
                             <FormPickerPopoverTrigger id="tx-credit-card">
                                 {selectedCard ? (
                                     <span className="flex min-w-0 items-center gap-2">
-                                        <CreditCardBrandChip brand={selectedCard.brand} />
+                                        <CartaoLadrilho size="xs" cartaoId={selectedCard.id} cartoes={creditCards} />
                                         <span className="min-w-0 truncate">
                                             {selectedCard.name}
                                             <span className="nums text-muted-foreground">
