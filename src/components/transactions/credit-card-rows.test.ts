@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { CreditCard } from "@/lib/supabase"
 import { lerFonte, semComentarios } from "@/test/fonte"
+import { corDoCartao } from "@/lib/cor-do-cartao"
+import { TILE_PALETTE } from "@/lib/tile-palette"
 import { CreditCardRows } from "./transaction-form-fields"
 
 vi.mock("@/lib/supabase", () => ({ supabase: {} }))
@@ -45,6 +47,21 @@ describe("CreditCardRows", () => {
     expect(html).toContain("Visa · •••• 3063")
     expect(html).toContain("•••• 4410")
     expect(html).not.toContain("> · ")
+  })
+})
+
+describe("cor com cartão inativo", () => {
+  it("o ativo mantém a posição na lista completa", () => {
+    const todos = [
+      cartao({ id: "x", is_active: false }),
+      cartao({ id: "y", name: "Inter", created_at: "2026-02-01T00:00:00Z" }),
+    ]
+    const html = renderToStaticMarkup(
+      h(CreditCardRows, { cards: todos, value: "", onPick: () => {}, purchaseIso: null })
+    )
+    expect(html.match(/data-slot="color-tile"/g)).toHaveLength(1)
+    expect(corDoCartao("y", todos)).toBe(TILE_PALETTE[1].hex)
+    expect(html.toLowerCase()).toContain(TILE_PALETTE[1].hex.toLowerCase().slice(1))
   })
 })
 

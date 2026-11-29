@@ -284,7 +284,7 @@ export function SubscriptionFormFields({
                             <FormPickerPopoverContent>
                                 <FormPickerPopoverList>
                                     <CreditCardRows
-                                        cards={activeCards}
+                                        cards={creditCards}
                                         value={paymentCreditCardId}
                                         onPick={(id) => {
                                             setPaymentCreditCardId(id)
