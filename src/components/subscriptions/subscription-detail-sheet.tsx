@@ -159,7 +159,6 @@ export function SubscriptionDetailSheet({
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
                 side="right"
-                variant="flush"
                 size="md"
                 fillMobileViewport={isMobile}
                 onOpenAutoFocus={(e) => {
