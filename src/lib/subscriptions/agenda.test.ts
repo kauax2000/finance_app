@@ -167,6 +167,18 @@ describe("agruparAssinaturas", () => {
     expect(agruparAssinaturas(rows, HOJE, "nome", true)[0].itens.map((i) => i.name)).toEqual(["Zeta", "Água", "Beta"])
     expect(agruparAssinaturas(rows, HOJE, "valor", true)[0].itens.map((i) => i.name)).toEqual(["Água", "Zeta", "Beta"])
   })
+  it("criação: um grupo só, da mais antiga à mais nova, pausadas no fim", () => {
+    const rows = [
+      sub({ name: "b", created_at: "2026-03-01T00:00:00Z" }),
+      sub({ name: "p", created_at: "2026-01-01T00:00:00Z", is_active: false }),
+      sub({ name: "a", created_at: "2026-01-15T00:00:00Z" }),
+    ]
+    const g = agruparAssinaturas(rows, HOJE, "criacao")
+    expect(g).toHaveLength(1)
+    expect(g[0]).toMatchObject({ id: "todas", soma: null })
+    expect(g[0].itens.map((i) => i.name)).toEqual(["a", "b", "p"])
+    expect(agruparAssinaturas(rows, HOJE, "criacao", true)[0].itens.map((i) => i.name)).toEqual(["b", "a", "p"])
+  })
   it("sem data vai para 'depois'", () => {
     const g = agruparAssinaturas([sub({ name: "x", next_billing_date: null, start_date: "" })], HOJE, "proxima")
     expect(ids(g)).toEqual([["depois", ["x"]]])
@@ -192,9 +204,12 @@ describe("resumoDoPago", () => {
 })
 
 describe("estado da tela na URL", () => {
-  it("lê padrões", () => expect(lerEstadoDaTela(new URLSearchParams(""))).toEqual({ tipo: "todas", ordem: "proxima", sub: null }))
+  it("lê padrões: a ordem de criação", () => expect(lerEstadoDaTela(new URLSearchParams(""))).toEqual({ tipo: "todas", ordem: "criacao", sub: null }))
+  it("lê a próxima cobrança pela URL", () => expect(lerEstadoDaTela(new URLSearchParams("ordem=proxima")).ordem).toBe("proxima"))
+  it("escreve a próxima cobrança, que não é mais o padrão", () => expect(escreverEstadoDaTela(new URLSearchParams(""), { ordem: "proxima" }).toString()).toBe("ordem=proxima"))
+  it("criação é o padrão e sai da URL", () => expect(escreverEstadoDaTela(new URLSearchParams("ordem=nome"), { ordem: "criacao" }).toString()).toBe(""))
   it("lê valores", () => expect(lerEstadoDaTela(new URLSearchParams("tipo=receita&ordem=valor&sub=abc"))).toEqual({ tipo: "receita", ordem: "valor", sub: "abc" }))
-  it("valor inválido cai no padrão", () => expect(lerEstadoDaTela(new URLSearchParams("tipo=x&ordem=y"))).toMatchObject({ tipo: "todas", ordem: "proxima" }))
+  it("valor inválido cai no padrão", () => expect(lerEstadoDaTela(new URLSearchParams("tipo=x&ordem=y"))).toMatchObject({ tipo: "todas", ordem: "criacao" }))
   it("escreve e limpa padrão, mantém new", () => expect(escreverEstadoDaTela(new URLSearchParams("new=1&tipo=receita"), { tipo: "todas", ordem: "nome" }).toString()).toBe("new=1&ordem=nome"))
   it("sub inexistente é null", () => expect(subValido("zzz", [sub({ id: "a" })])).toBeNull())
   it("sub existente passa", () => expect(subValido("a", [sub({ id: "a" })])).toBe("a"))

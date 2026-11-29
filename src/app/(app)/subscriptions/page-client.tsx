@@ -187,7 +187,7 @@ export default function SubscriptionsPageClient() {
         if (anterior === currentWorkspaceId) return
         didConsumeNewQuery.current = false
         setUltimoDetalhe(null)
-        if (anterior !== null) setEstado({ tipo: "todas", ordem: "proxima", sub: null })
+        if (anterior !== null) setEstado({ tipo: "todas", ordem: "criacao", sub: null })
     }, [currentWorkspaceId, setEstado])
 
     // Um `?sub=` que não acha a linha (apagada, de outra carteira) sai, depois do carregamento.

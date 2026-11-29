@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { BanknotesIcon, CalendarIcon, LanguageIcon, PlusIcon } from "@heroicons/react/16/solid"
+import { BanknotesIcon, CalendarIcon, ClockIcon, LanguageIcon, PlusIcon } from "@heroicons/react/16/solid"
 
 import { MenuDeOrdem, type OpcaoDeOrdem } from "@/components/layout/menu-de-ordem"
 import { usePageChromeFilter } from "@/components/layout/page-chrome-provider"
@@ -31,6 +31,7 @@ const TIPOS: { value: TipoFiltro; label: string }[] = [
 ]
 
 const ORDENS: OpcaoDeOrdem<Ordem>[] = [
+    { value: "criacao", label: "Ordem de criação", icon: ClockIcon, sentidos: ["Mais antigas primeiro", "Mais novas primeiro"] },
     { value: "proxima", label: "Próxima cobrança", icon: CalendarIcon, sentidos: ["Mais perto primeiro", "Mais longe primeiro"] },
     { value: "nome", label: "Nome", icon: LanguageIcon, sentidos: ["A → Z", "Z → A"] },
     { value: "valor", label: "Valor", icon: BanknotesIcon, sentidos: ["Maior primeiro", "Menor primeiro"] },
@@ -85,7 +86,7 @@ export function SubscriptionsToolbar({
     disabled: boolean
 }) {
     const [folhaAberta, setFolhaAberta] = React.useState(false)
-    const ativo = tipo !== "todas" || ordem !== "proxima" || invertida
+    const ativo = tipo !== "todas" || ordem !== "criacao" || invertida
     const sentidos = (ORDENS.find((o) => o.value === ordem) ?? ORDENS[0]).sentidos
 
     // No telefone o tipo e a ordem moram na folha, aberta pelo filtro do cabeçalho.

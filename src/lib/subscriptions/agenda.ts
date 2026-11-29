@@ -19,7 +19,7 @@ import {
 } from "@/lib/transaction-date"
 
 export type GrupoId = "7dias" | "30dias" | "depois" | "pausadas"
-export type Ordem = "proxima" | "nome" | "valor"
+export type Ordem = "criacao" | "proxima" | "nome" | "valor"
 export type TipoFiltro = "todas" | "despesa" | "receita"
 
 type Row = WorkspaceSubscriptionListRow
@@ -153,7 +153,7 @@ export function agruparAssinaturas(
   rows: Row[],
   hojeYmd: string,
   ordem: Ordem,
-  /** O sentido contrário: mais longe, Z–A, menor primeiro. Pausadas e sem data seguem no fim. */
+  /** O sentido contrário: mais novas, mais longe, Z–A, menor primeiro. Pausadas e sem data seguem no fim. */
   invertida = false
 ): { id: GrupoId | "todas"; titulo: string; soma: number | null; itens: Row[] }[] {
   const sinal = invertida ? -1 : 1
@@ -162,9 +162,11 @@ export function agruparAssinaturas(
 
   if (ordem !== "proxima") {
     const ordenadas =
-      ordem === "nome"
-        ? [...ativas].sort((a, b) => sinal * porNome(a, b))
-        : [...ativas].sort((a, b) => sinal * (b.amount - a.amount) || porNome(a, b))
+      ordem === "criacao"
+        ? [...ativas].sort((a, b) => sinal * a.created_at.localeCompare(b.created_at) || porNome(a, b))
+        : ordem === "nome"
+          ? [...ativas].sort((a, b) => sinal * porNome(a, b))
+          : [...ativas].sort((a, b) => sinal * (b.amount - a.amount) || porNome(a, b))
     const itens = [...ordenadas, ...pausadas]
     return itens.length
       ? [{ id: "todas", titulo: TITULOS.todas, soma: null, itens }]
@@ -275,14 +277,14 @@ export function lerEstadoDaTela(params: URLSearchParams): EstadoDaTela {
   const ordem = params.get("ordem")
   return {
     tipo: tipo === "despesa" || tipo === "receita" ? tipo : "todas",
-    ordem: ordem === "nome" || ordem === "valor" ? ordem : "proxima",
+    ordem: ordem === "proxima" || ordem === "nome" || ordem === "valor" ? ordem : "criacao",
     sub: params.get("sub") || null,
   }
 }
 
 export function escreverEstadoDaTela(base: URLSearchParams, estado: Partial<EstadoDaTela>): URLSearchParams {
   const out = new URLSearchParams(base)
-  const padrao: EstadoDaTela = { tipo: "todas", ordem: "proxima", sub: null }
+  const padrao: EstadoDaTela = { tipo: "todas", ordem: "criacao", sub: null }
   for (const k of Object.keys(estado) as (keyof EstadoDaTela)[]) {
     const v = estado[k]
     if (v == null || v === padrao[k]) out.delete(k)
