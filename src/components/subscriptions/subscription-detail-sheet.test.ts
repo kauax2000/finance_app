@@ -256,14 +256,10 @@ describe("SubscriptionDetailBody — detalhes", () => {
         expect(texto).toContain("Cancelar até março")
         expect(texto).not.toContain("Adicionar observação")
     })
-    it("com onNotasChange, Adicionar observação é um botão que não chama o Editar", () => {
-        // estático: a linha existe como <button type="button"> com o texto
+    it("com onNotasChange, Adicionar observação é um <button>", () => {
+        // Sem `</button>` no meio: o texto é do botão, e não de um botão anterior qualquer.
         const { html } = render({}, [], [NUBANK], { onNotasChange: async () => true })
-        expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*?Adicionar observação/)
-    })
-    it("a nota existente vira botão quando dá para editar no lugar", () => {
-        const { html } = render({ notes: "Plano família" }, [], [NUBANK], { onNotasChange: async () => true })
-        expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*?Plano família/)
+        expect(html).toMatch(/<button[^>]*type="button"[^>]*>(?:(?!<\/button>)[\s\S])*Adicionar observação/)
     })
     it("a nota mora dentro do botão, e sem onNotasChange não é botão", () => {
         // Sem `</button>` no meio: o texto é do botão, e não de um botão anterior qualquer.

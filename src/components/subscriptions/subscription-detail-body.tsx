@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, type Ref } from "react"
 import { EllipsisHorizontalIcon, PauseIcon, PlayIcon } from "@heroicons/react/16/solid"
 import { ArrowPathIcon, BanknotesIcon, CreditCardIcon, PencilSquareIcon, PlusIcon } from "@heroicons/react/20/solid"
 
@@ -69,10 +69,18 @@ type Cobranca = { amount: number; date: string }
 const esperando = <Skeleton shape="text" className="w-24 text-xs" />
 
 /** Uma linha "Adicionar…" de Detalhes: o ladrilho tracejado com o +; abre o Editar ou o campo da nota. */
-function LinhaDeAdicionar({ children, onClick }: { children: string; onClick: () => void }) {
+function LinhaDeAdicionar({
+    children,
+    onClick,
+    ref,
+}: {
+    children: string
+    onClick: () => void
+    ref?: Ref<HTMLButtonElement>
+}) {
     return (
         <Item variant="flush" size="sm" interactive asChild className="px-4">
-            <button type="button" onClick={onClick}>
+            <button ref={ref} type="button" onClick={onClick}>
                 <ItemMedia variant="square" dashed>
                     <PlusIcon className="size-5" aria-hidden />
                 </ItemMedia>
@@ -173,6 +181,12 @@ export function SubscriptionDetailBody({
     }, [notaSuja, onRascunhoChange])
     // Saindo (o Editar troca o corpo), o rascunho não segura a folha.
     useEffect(() => () => onRascunhoChange?.(false), [onRascunhoChange])
+    // Fechado o campo, o textarea sai e o foco cairia no body: ele volta à linha da nota.
+    const linhaDaNotaRef = useRef<HTMLButtonElement>(null)
+    const fecharNota = () => {
+        setEditandoNota(false)
+        requestAnimationFrame(() => linhaDaNotaRef.current?.focus())
+    }
     const abrirNota = () => {
         setRascunho(s.notes ?? "")
         setEditandoNota(true)
@@ -184,13 +198,13 @@ export function SubscriptionDetailBody({
             </ItemMedia>
             <ItemContent>
                 <ItemDescription>Observação</ItemDescription>
-                <p className="text-sm whitespace-pre-wrap wrap-anywhere">{s.notes}</p>
+                <span className="block text-sm whitespace-pre-wrap wrap-anywhere">{s.notes}</span>
             </ItemContent>
         </>
     )
     const salvarNota = async () => {
         const nota = notaParaSalvar(rascunho)
-        if (nota === (s.notes ?? null) || (await onNotasChange?.(nota))) setEditandoNota(false)
+        if (nota === (s.notes ?? null) || (await onNotasChange?.(nota))) fecharNota()
     }
     const tile = (size: "xs" | "lg" | "2xl") => (
         <ColorTile size={size} color={cor}>
@@ -495,17 +509,17 @@ export function SubscriptionDetailBody({
                                         onChange={(e) => setRascunho(e.target.value)}
                                         onKeyDown={(e) => {
                                             // A folha deixa este Esc passar (`onEscapeKeyDown`): ele cancela o campo.
-                                            if (e.key === "Escape") setEditandoNota(false)
+                                            if (e.key === "Escape") fecharNota()
                                         }}
                                     />
                                     <FormActions>
-                                        <FormCancel onClick={() => setEditandoNota(false)}>Cancelar</FormCancel>
+                                        <FormCancel onClick={fecharNota}>Cancelar</FormCancel>
                                         <FormSubmit>Salvar</FormSubmit>
                                     </FormActions>
                                 </Form>
                             ) : s.notes && onNotasChange ? (
                                 <Item variant="flush" size="sm" interactive asChild className="px-4">
-                                    <button type="button" onClick={abrirNota}>
+                                    <button ref={linhaDaNotaRef} type="button" onClick={abrirNota}>
                                         {linhaDaNota}
                                     </button>
                                 </Item>
@@ -514,7 +528,7 @@ export function SubscriptionDetailBody({
                                     {linhaDaNota}
                                 </Item>
                             ) : (
-                                <LinhaDeAdicionar onClick={onNotasChange ? abrirNota : onEditar}>
+                                <LinhaDeAdicionar ref={linhaDaNotaRef} onClick={onNotasChange ? abrirNota : onEditar}>
                                     Adicionar observação
                                 </LinhaDeAdicionar>
                             )}
