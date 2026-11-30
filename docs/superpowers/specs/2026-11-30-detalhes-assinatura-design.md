@@ -31,7 +31,7 @@ responde passa a ser "quanto essa assinatura pesa no meu mês".
        (receita: "Recebe por"); não clicável. Ladrilho neutro com o ícone da forma.
   3. **Categoria**:
      - com categoria: o ladrilho da categoria, o nome, e a descrição com o gasto do mês
-       corrente: "R$ 412 de R$ 600" com limite, "R$ 412 no mês" sem limite, "R$ 1.800
+       corrente: "R$ 412,00 de R$ 600,00" com limite, "R$ 412,00 no mês" sem limite, "R$ 1.800
        recebido no mês" na receita. Com limite (só despesa), um `Progress size="sm"` com os
        cortes de orçamento (`lib/budget-bands`) embaixo. Leva ao detalhe da categoria, como hoje.
      - sem categoria: ladrilho tracejado com "+", "Adicionar categoria" em

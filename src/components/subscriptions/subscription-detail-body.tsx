@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { EllipsisHorizontalIcon, PauseIcon, PlayIcon } from "@heroicons/react/16/solid"
-import { ArrowPathIcon, BanknotesIcon, CreditCardIcon, PencilIcon, PlusIcon } from "@heroicons/react/20/solid"
+import { ArrowPathIcon, BanknotesIcon, CreditCardIcon, PencilSquareIcon, PlusIcon } from "@heroicons/react/20/solid"
 
 import { CategoryIconPreview, normalizeCategoryIcon } from "@/components/categories/category-appearance-fields"
 import { acoesDaAssinatura } from "@/components/subscriptions/subscription-actions"
@@ -428,7 +428,7 @@ export function SubscriptionDetailBody({
                             {s.notes ? (
                                 <Item variant="flush" size="sm" className="px-4">
                                     <ItemMedia variant="square">
-                                        <PencilIcon className="size-5" aria-hidden />
+                                        <PencilSquareIcon className="size-5" aria-hidden />
                                     </ItemMedia>
                                     <ItemContent>
                                         <ItemDescription>Observação</ItemDescription>
