@@ -92,6 +92,8 @@ export const subscriptionsKeys = {
 export const subscriptionsPageBundleKeys = {
     bundle: (workspaceId: string) =>
         [queryRoot.subscriptionsPageBundle, workspaceId] as const,
+    cobrancas: (workspaceId: string) =>
+        [queryRoot.subscriptionsPageBundle, workspaceId, "cobrancas"] as const,
 }
 
 export const billsPageBundleKeys = {

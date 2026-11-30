@@ -60,6 +60,7 @@ import {
 import { dispatchFinanceSubscriptionsMutated } from "@/lib/workspace-data-events"
 import { localYmdFromDate } from "@/lib/transaction-date"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
+import { useCobrancasDasAssinaturas } from "@/lib/queries/use-cobrancas-das-assinaturas"
 import { useSubscriptionsPageBundle } from "@/lib/queries/use-subscriptions-page-bundle"
 
 type Row = WorkspaceSubscriptionListRow
@@ -82,6 +83,12 @@ export default function SubscriptionsPageClient() {
             ? currentWorkspaceId
             : null,
         Boolean(user && !authLoading && !workspaceLoading),
+    )
+    // As cobranças de todas as assinaturas já vêm com a tela: a folha lê o mesmo cache e abre
+    // com o gráfico de "Últimas cobranças" pronto, em vez de esperar a consulta dela.
+    useCobrancasDasAssinaturas(
+        !authLoading && !workspaceLoading ? currentWorkspaceId : null,
+        Boolean(user),
     )
     const bundle = bundleQuery.data
     const rows = useMemo(() => bundle?.rows ?? [], [bundle?.rows])

@@ -9,41 +9,10 @@ import { SubscriptionFormSurface } from "@/components/subscriptions/subscription
 import { useSubscriptionForm } from "@/components/subscriptions/use-subscription-form"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useWorkspace } from "@/components/workspace-provider"
+import { useCobrancasDasAssinaturas } from "@/lib/queries/use-cobrancas-das-assinaturas"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
-import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
-
-type Cobranca = { amount: number; date: string }
-
-/**
- * Todas as cobranças vinculadas à assinatura (`transactions.subscription_id`),
- * lidas com a folha aberta: as barras mostram as últimas e o "Já pago" soma todas.
- */
-function useCobrancasDaAssinatura(id: string | null, open: boolean): Cobranca[] | "lendo" | "erro" {
-    const [estado, setEstado] = useState<{ id: string; valor: Cobranca[] | "erro" } | null>(null)
-    useEffect(() => {
-        if (!open || !id) return
-        let vivo = true
-        void supabase
-            .from("transactions")
-            .select("id, amount, date")
-            .eq("subscription_id", id)
-            .order("date", { ascending: false })
-            .then(({ data, error }) => {
-                if (!vivo) return
-                setEstado({
-                    id,
-                    valor: error || !data ? "erro" : data.map((t) => ({ amount: Number(t.amount), date: t.date.slice(0, 10) })),
-                })
-            })
-        return () => {
-            vivo = false
-        }
-    }, [open, id])
-    // A leitura de outra assinatura não vale: espera a nova. A da mesma fica à vista
-    // enquanto a folha fecha e, ao reabrir, enquanto relê (o valor velho até chegar o novo).
-    return estado && estado.id === id ? estado.valor : "lendo"
-}
 
 export type SubscriptionDetailSheetProps = {
     subscription: WorkspaceSubscriptionListRow | null
@@ -99,7 +68,14 @@ export function SubscriptionDetailSheet({
         () => subscription?.is_active ?? true
     )
     const s = subscription
-    const cobrancas = useCobrancasDaAssinatura(s?.id ?? null, open)
+    // O cache que a tela de Assinaturas já encheu ao montar: a folha abre com o gráfico pronto.
+    const { currentWorkspaceId } = useWorkspace()
+    const cobrancasQuery = useCobrancasDasAssinaturas(currentWorkspaceId)
+    const cobrancas = cobrancasQuery.data
+        ? (cobrancasQuery.data[s?.id ?? ""] ?? [])
+        : cobrancasQuery.isError
+          ? "erro"
+          : "lendo"
     const contexto = useContextoDaAssinatura(s, open, hojeYmd)
 
     useEffect(() => {
