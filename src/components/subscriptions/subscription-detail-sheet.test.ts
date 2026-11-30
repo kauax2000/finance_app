@@ -180,6 +180,20 @@ describe("SubscriptionDetailBody — cobranças", () => {
         expect(texto).not.toContain("Nenhuma cobrança caiu ainda.")
     })
 
+    it("o pé é o link para as cobranças, com o período", () => {
+        const { html, texto } = render({}, [TRES[2], TRES[0], TRES[1]])
+        expect(html).toMatch(/href="\/transactions\?sub=netflix"[^>]*>[\s\S]*?Já pago[\s\S]*?desde setembro de 2026[\s\S]*?167,70/)
+        expect(texto).not.toContain("Ver em Transações")
+    })
+    it("uma cobrança: singular, com o período", () => {
+        const { texto } = render({}, [TRES[0]])
+        expect(texto).toContain("· 1 cobrança ")
+        expect(texto).toContain("desde setembro de 2026")
+    })
+    it("sem cobranças, nenhum link para Transações", () => {
+        expect(render().html).not.toContain("/transactions?sub=")
+    })
+
     it("receita diz Já recebido", () => {
         expect(render({ kind: "income" }, TRES).texto).toContain("Já recebido")
     })

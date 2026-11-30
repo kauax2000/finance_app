@@ -16,7 +16,7 @@ import { SubscriptionChargesChart } from "@/components/subscriptions/subscriptio
 import { TOM_DA_DISTANCIA } from "@/components/subscriptions/subscription-row"
 import { Badge, BadgeDot } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardMessage } from "@/components/ui/card"
+import { Card, CardContent, CardMessage } from "@/components/ui/card"
 import { ColorTile } from "@/components/ui/color-tile"
 import { DateTile } from "@/components/ui/date-tile"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -35,9 +35,9 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Item, ItemActions, ItemChevron, ItemContent, ItemDescription, ItemGroup } from "@/components/ui/item"
+import { Item, ItemActions, ItemChevron, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
 import { MoneyDisplay } from "@/components/ui/money-display"
-import { PageSection, PageSectionHeader, PageSectionLink, PageSectionTitle } from "@/components/ui/page-section"
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Caption, Muted } from "@/components/ui/typography"
 import { categoryDetailPath, creditCardDetailPath } from "@/config/navigation"
@@ -289,13 +289,7 @@ export function SubscriptionDetailBody({
                 </Card>
 
                 <PageSection size="sm">
-                    <PageSectionHeader
-                        actions={
-                            <PageSectionLink href={`/transactions?sub=${encodeURIComponent(s.id)}`}>
-                                Ver em Transações
-                            </PageSectionLink>
-                        }
-                    >
+                    <PageSectionHeader>
                         <PageSectionTitle>Últimas cobranças</PageSectionTitle>
                     </PageSectionHeader>
                     {cobrancas === "lendo" ? (
@@ -314,14 +308,26 @@ export function SubscriptionDetailBody({
                                 cor={cor ?? "var(--muted-foreground)"}
                             />
                             {pago ? (
-                                <CardFooter className="justify-between">
-                                    <span className="text-muted-foreground">
-                                        {`${receita ? "Já recebido" : "Já pago"} · ${pago.quantidade} ${
-                                            pago.quantidade === 1 ? "cobrança" : "cobranças"
-                                        }`}
-                                    </span>
-                                    <MoneyDisplay value={pago.total} className="font-semibold" />
-                                </CardFooter>
+                                <Item variant="flush" size="sm" interactive asChild className="px-4">
+                                    <Link href={`/transactions?sub=${encodeURIComponent(s.id)}`}>
+                                        <ItemContent>
+                                            <ItemTitle>
+                                                {`${receita ? "Já recebido" : "Já pago"} · ${pago.quantidade} ${
+                                                    pago.quantidade === 1 ? "cobrança" : "cobranças"
+                                                }`}
+                                            </ItemTitle>
+                                            <ItemDescription>
+                                                {`desde ${formatTransactionMonthYearPtBr(
+                                                    ultimas.map((c) => c.date.slice(0, 10)).sort(compareYmd)[0]
+                                                )}`}
+                                            </ItemDescription>
+                                        </ItemContent>
+                                        <ItemActions>
+                                            <MoneyDisplay value={pago.total} className="font-semibold" />
+                                        </ItemActions>
+                                        <ItemChevron />
+                                    </Link>
+                                </Item>
                             ) : null}
                         </Card>
                     )}

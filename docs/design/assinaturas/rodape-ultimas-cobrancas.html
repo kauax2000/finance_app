@@ -1,0 +1,143 @@
+<title>Rodapé das cobranças</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: faixa de cenário e uma grade de folhas de telefone, uma por opção, com notas embaixo. */
+:root {
+  --bg: oklch(0.985 0 0); --card: oklch(1 0 0); --fg: oklch(0.18 0 0); --muted: oklch(0.52 0 0);
+  --line: oklch(0.9 0 0); --well: oklch(0.955 0 0); --cat: oklch(0.68 0.17 35); --cat-soft: color-mix(in oklab, var(--cat) 45%, var(--card));
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.15 0 0); --card: oklch(0.2 0 0); --fg: oklch(0.97 0 0); --muted: oklch(0.68 0 0);
+  --line: oklch(1 0 0 / 0.1); --well: oklch(0.25 0 0); --cat: oklch(0.72 0.17 35); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.15 0 0); --card: oklch(0.2 0 0); --fg: oklch(0.97 0 0); --muted: oklch(0.68 0 0);
+  --line: oklch(1 0 0 / 0.1); --well: oklch(0.25 0 0); --cat: oklch(0.72 0.17 35); color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: var(--s6) 48px; max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s5); }
+h1 { font-size: 22px; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); margin: var(--s2) 0 0; max-width: 70ch; line-height: 1.5; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--well); border-radius: 999px; flex-wrap: wrap; align-self: flex-start; }
+.seg button { border: 0; background: transparent; color: var(--fg); font: inherit; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 2px oklch(0 0 0 / .2); font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: var(--s6) var(--s5); }
+.opt { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.opt h2 { font-size: 16px; margin: 0; }
+.phone { background: var(--bg); border: 1px solid var(--line); border-radius: 28px; padding: var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.sec { display: flex; justify-content: space-between; align-items: baseline; padding-inline: var(--s1); }
+.sec b { font-size: 15px; } .sec span { font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.chart { padding: var(--s4) var(--s4) var(--s1); }
+.bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: end; height: 84px; padding-inline: 12px; position: relative; }
+.bars i { display: block; height: 100%; border-radius: 6px 6px 0 0; background: var(--cat-soft); }
+.bars i.last { background: var(--cat); }
+.bars i.miss { background: transparent; outline: 1.5px dashed var(--muted); outline-offset: -1.5px; }
+.bars .lbl { position: absolute; right: 8px; top: -18px; font-size: 11px; font-weight: 600; }
+.months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; padding: 6px 12px 0; font-size: 11px; color: var(--muted); text-align: center; }
+.months b { color: var(--fg); font-weight: 500; }
+.note { color: var(--muted); line-height: 1.5; margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--s1); }
+.nums { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+/* rodapés */
+.f0 { display: flex; justify-content: space-between; align-items: center; padding: var(--s3) var(--s4); }
+.f0 b { font-weight: 600; }
+.fA { display: grid; grid-template-columns: 1fr 1fr; padding: var(--s3) var(--s4) var(--s4); gap: var(--s4); }
+.fA > div { display: flex; flex-direction: column; }
+.fA .t { font-size: 12px; color: var(--muted); }
+.fA .v { font-size: 17px; font-weight: 600; }
+.fA .h { font-size: 12px; color: var(--muted); }
+.fA > div + div { border-left: 1px solid var(--line); padding-left: var(--s4); }
+.fB { display: flex; flex-direction: column; padding: var(--s3) var(--s4) var(--s4); }
+.fB .t { font-size: 12px; color: var(--muted); }
+.fB .v { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.fB .h { font-size: 13px; color: var(--muted); }
+.fC { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: var(--s2) var(--s4); border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+.fC:hover { background: var(--well); }
+.fC .tx { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.fC .tx span:last-child { font-size: 12px; color: var(--muted); }
+.fC .v { font-weight: 600; }
+.fC .chev { color: var(--muted); font-size: 18px; line-height: 1; }
+.fD { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4) var(--s4); }
+.fD .row { display: flex; justify-content: space-between; align-items: baseline; }
+.fD .row b { font-weight: 600; }
+.fD .track { height: 8px; border-radius: 99px; background: var(--well); overflow: hidden; display: flex; gap: 2px; }
+.fD .track i { flex: 1; background: var(--cat); }
+.fD .track i.fut { background: transparent; }
+.fD .h { font-size: 12px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Rodapé de “Últimas cobranças”: quatro caminhos</h1>
+    <p class="lead">Folha da iCloud no telefone (R$ 66,90 por mês desde maio). Hoje o rodapé diz “7 cobranças” sob um gráfico de 6 barras, sem dizer de quando. Troque o cenário para ver com a assinatura antiga, a nova e uma receita.</p>
+  </header>
+  <div class="seg" role="group" aria-label="Cenário">
+    <button type="button" data-s="antiga" aria-pressed="true">Desde maio (7 &gt; 6 barras)</button>
+    <button type="button" data-s="nova" aria-pressed="false">Nova (3 cobranças)</button>
+    <button type="button" data-s="receita" aria-pressed="false">Receita</button>
+  </div>
+  <div class="grid">
+    <section class="opt"><div><span class="tag">Hoje</span><h2>Total numa linha</h2></div><div class="phone" id="o0"></div>
+      <p class="note">O 7 não bate com as 6 barras, e não diz desde quando. O número é miúdo para ser o fecho do cartão.</p></section>
+    <section class="opt"><div><span class="tag">Opção A</span><h2>Dois números lado a lado</h2></div><div class="phone" id="oA"></div>
+      <ul class="note"><li>À esquerda, o total desde o início, com a data.</li><li>À direita, quanto custa por ano no preço de hoje: a pergunta de quem pensa em cancelar.</li><li>Com menos de 6 cobranças, o total bate com as barras e a data explica.</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção B</span><h2>O total em destaque</h2></div><div class="phone" id="oB"></div>
+      <ul class="note"><li>Um número grande: “Desde maio de 2026, R$ 468,30”.</li><li>Embaixo, quantas cobranças e a média por mês.</li><li>Mais alto que hoje; a folha fica mais longa.</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção C</span><h2>Linha que leva às cobranças</h2></div><div class="phone" id="oC"></div>
+      <ul class="note"><li>O rodapé vira a linha tocável (48) que abre Transações filtrado.</li><li>“Ver em Transações” sai do título: uma porta só.</li><li>O período fica na segunda linha.</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção D</span><h2>O ano em andamento</h2></div><div class="phone" id="oD"></div>
+      <ul class="note"><li>Pago no ano e o que falta até dezembro, numa régua de 12 casas.</li><li>Responde “quanto isso pesa no meu ano”.</li><li>O total de sempre sai; numa assinatura de anos, ele some da folha.</li></ul></section>
+  </div>
+</div>
+
+<script>
+const brl = v => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const CEN = {
+  antiga: { meses: ["jun","jul","ago","set","out","nov"], cheias: 6, n: 7, desde: "maio de 2026", desdeCurto: "maio", valor: 66.9, rec: false, ano: 7 },
+  nova: { meses: ["jun","jul","ago","set","out","nov"], cheias: 3, n: 3, desde: "setembro de 2026", desdeCurto: "setembro", valor: 66.9, rec: false, ano: 3 },
+  receita: { meses: ["jun","jul","ago","set","out","nov"], cheias: 6, n: 11, desde: "janeiro de 2026", desdeCurto: "janeiro", valor: 450, rec: true, ano: 11 },
+};
+let cen = "antiga";
+
+function grafico(c) {
+  const bars = c.meses.map((m, i) => {
+    const vazio = i < 6 - c.cheias;
+    return `<i class="${vazio ? "" : i === 5 ? "last" : ""}" style="${vazio ? "visibility:hidden" : ""}"></i>`;
+  }).join("");
+  return `<div class="chart"><div class="bars"><span class="lbl nums">${brl(c.valor)}</span>${bars}</div>
+    <div class="months">${c.meses.map(m => `<span>${m}</span>`).join("")}</div></div>`;
+}
+function folha(c, rodape, link = true) {
+  return `<div class="sec"><b>${c.rec ? "Últimos recebimentos" : "Últimas cobranças"}</b>${link ? "<span>Ver em Transações ›</span>" : ""}</div>
+    <div class="card">${grafico(c)}${rodape}</div>`;
+}
+const verbo = c => c.rec ? "recebido" : "pago";
+const nCob = c => `${c.n} ${c.rec ? (c.n === 1 ? "recebimento" : "recebimentos") : (c.n === 1 ? "cobrança" : "cobranças")}`;
+
+const R = {
+  o0: c => folha(c, `<div class="f0"><span class="muted">Já ${verbo(c)} · ${nCob(c)}</span><b class="nums">${brl(c.valor * c.n)}</b></div>`),
+  oA: c => folha(c, `<div class="fA">
+      <div><span class="t">Já ${verbo(c)} desde ${c.desdeCurto}</span><span class="v nums">${brl(c.valor * c.n)}</span><span class="h">${nCob(c)}</span></div>
+      <div><span class="t">${c.rec ? "Entra" : "Custa"} por ano</span><span class="v nums">${brl(c.valor * 12)}</span><span class="h">no valor de hoje</span></div></div>`),
+  oB: c => folha(c, `<div class="fB"><span class="t">Já ${verbo(c)} desde ${c.desde}</span>
+      <span class="v nums">${brl(c.valor * c.n)}</span>
+      <span class="h">${nCob(c)} · média de ${brl(c.valor)} por mês</span></div>`),
+  oC: c => folha(c, `<a class="fC" href="#" onclick="return false"><span class="tx"><span>Já ${verbo(c)} · ${nCob(c)}</span><span>desde ${c.desde}</span></span>
+      <span class="v nums">${brl(c.valor * c.n)}</span><span class="chev">›</span></a>`, false),
+  oD: c => folha(c, `<div class="fD"><div class="row"><span class="muted">${c.rec ? "Recebido" : "Pago"} em 2026</span><b class="nums">${brl(c.valor * c.ano)}</b></div>
+      <div class="track">${Array.from({length: 12}, (_, i) => `<i class="${i >= 11 - c.ano && i < 11 ? "" : "fut"}"></i>`).join("")}</div>
+      <span class="h">${c.ano} de 12 meses · faltam ${brl(c.valor)} até dezembro</span></div>`),
+};
+function render() { for (const id in R) document.getElementById(id).innerHTML = R[id](CEN[cen]); }
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  cen = b.dataset.s;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+render();
+</script>
