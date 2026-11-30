@@ -289,6 +289,19 @@ describe("o desabilitado das teclas preenchidas é opaco", () => {
         expect(bloco).toContain("opacity: 1;")
         expect(bloco).toContain("color-mix(in oklab, var(--button-disabled-fill) 50%, var(--background))")
         expect(bloco).toContain('&:disabled:not([aria-busy="true"])')
+        // O secondary é translúcido: a página por baixo mantém o desabilitado opaco.
+        expect(bloco).toContain("background-color: var(--background);")
+        expect(bloco).toContain("background-image: linear-gradient(var(--button-disabled-surface), var(--button-disabled-surface));")
+    })
+    it("o secondary é o preenchimento translúcido do iOS nos dois temas, e o realce do botão é 60% do total", () => {
+        const css = semComentarios(lerFonte("src/app/globals.css"))
+        expect(css).toContain("--secondary: oklch(0 0 0 / 9%);")
+        expect(css).toContain("--secondary-hover: oklch(0 0 0 / 21%);")
+        expect(css).toContain("--secondary: oklch(1 0 0 / 12%);")
+        expect(css).toContain("--secondary-hover: oklch(1 0 0 / 18%);")
+        expect(buttonVariants({ variant: "secondary" })).toContain(
+            "[--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_60%,transparent)]"
+        )
     })
     it("primary e secondary a vestem com a própria cor", () => {
         expect(buttonVariants({ variant: "primary" })).toContain("[--button-disabled-fill:var(--primary)]")

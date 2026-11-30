@@ -578,11 +578,11 @@ describe("a superfície de vidro", () => {
             /if \(surface === "drawer"\) \{[\s\S]*?<DrawerContent\b/
         )
         const gaveta = semComentariosDe("src/components/ui/drawer.tsx")
-        expect(gaveta, "sem rodapé a superfície não guarda o respiro").toContain(
-            "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:pb-0"
-        )
-        expect(gaveta, "com rodapé a superfície guarda a área segura").toContain(
+        expect(gaveta, "a superfície não guarda o respiro").not.toContain(
             "data-[vaul-drawer-direction=bottom]:pb-(--drawer-safe)"
+        )
+        expect(gaveta, "com rodapé, quem guarda a área segura é ele (a placa a cobre)").toContain(
+            "data-[vaul-drawer-direction=bottom]:[&_[data-slot=dialog-footer]]:pb-(--drawer-safe)"
         )
         expect(gaveta, "sem rodapé o meio leva o respiro por dentro").toContain(
             "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]:not(:has([data-drawer-pe-proprio]))]:pb-(--drawer-pe)"

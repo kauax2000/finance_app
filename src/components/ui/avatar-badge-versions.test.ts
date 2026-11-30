@@ -51,8 +51,8 @@ describe("Avatar — o canto", () => {
     expect(html).toContain('data-slot="avatar-badge"')
     expect(html).toMatch(/avatar-badge[^>]*><svg/)
     const c = classeDo(html, "avatar-frame")
-    expect(c).toContain("hover:[&_[data-slot=avatar-badge]]:bg-secondary-hover")
-    expect(c).toContain("active:[&_[data-slot=avatar-badge]]:bg-secondary-hover")
+    expect(c).toContain("hover:[&_[data-slot=avatar-badge]]:[background-image:linear-gradient(var(--secondary-hover),var(--secondary-hover))]")
+    expect(c).toContain("active:[&_[data-slot=avatar-badge]]:[background-image:linear-gradient(var(--secondary-hover),var(--secondary-hover))]")
     expect(c).toContain("focus-visible:ring-3")
   })
 

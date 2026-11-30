@@ -295,12 +295,16 @@
      antigos 0,955 sobre 0,985 davam 1,09). É problema de token, não de componente:
      trilho de slider, de progress, toggle e kbd remendavam pulando esta camada.
      O bloco `.dark` não se mexe. */
-  --secondary: oklch(0.905 0 0);
+  /* Translúcido, como o preenchimento do iOS (30/11/2026): a tinta a 9% sobre o que estiver
+     atrás dá o mesmo degrau (~1,30:1) no cartão branco, na página (0,96) e no vidro da gaveta.
+     Sólido (0,905), medido contra a página antiga (0,985), caía a 1,10:1 na gaveta.
+     Quem precisa de opaco (o desabilitado, o selo do avatar) o põe sobre a superfície. */
+  --secondary: oklch(0 0 0 / 9%);
   --secondary-foreground: oklch(0.205 0 0);
   /* O hover do secundário puxa a base na direção do próprio texto (escurece no
-     claro, clareia no escuro): um alfa único não serve os dois temas
-     (`bg-secondary/80` dava 1,03:1). Acompanha `--secondary` para o passo valer 1,26. */
-  --secondary-hover: oklch(0.84 0 0);
+     claro, clareia no escuro). É o total (quem troca o fundo por ele, o `Toggle` e o
+     selo do avatar); o `Button`, que pinta o realce por cima do repouso, usa 60% dele. */
+  --secondary-hover: oklch(0 0 0 / 21%);
   --muted: oklch(0.92 0 0);
   --muted-foreground: oklch(0.5 0 0);
   --accent: oklch(0.91 0 0);
@@ -675,9 +679,10 @@
     transparent 40%,
     oklch(0 0 0 / 0.45) 100%
   );
-  --secondary: oklch(0.29 0 0);
+  /* A mesma régua do claro, em branco: 12% sobre o cartão dá ~0,32 (era 0,29 sólido). */
+  --secondary: oklch(1 0 0 / 12%);
   --secondary-foreground: oklch(0.985 0 0);
-  --secondary-hover: oklch(0.36 0 0);
+  --secondary-hover: oklch(1 0 0 / 18%);
   --muted: oklch(0.29 0 0);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.29 0 0);
@@ -1635,7 +1640,10 @@
   &:disabled:not([aria-busy="true"]) {
     --button-disabled-surface: color-mix(in oklab, var(--button-disabled-fill) 50%, var(--background));
     opacity: 1;
-    background-color: var(--button-disabled-surface);
+    /* O fundo da página por baixo mantém o opaco quando a cor do peso é translúcida (o
+       `secondary`, 30/11/2026); com a cor opaca (o `primary`) o resultado não muda. */
+    background-color: var(--background);
+    background-image: linear-gradient(var(--button-disabled-surface), var(--button-disabled-surface));
     color: color-mix(in oklab, var(--button-disabled-ink) 50%, var(--button-disabled-surface));
   }
 }
@@ -4711,17 +4719,6 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
         color-mix(in oklab, var(--dialog-footer-tint) 8%, transparent) 88%,
         transparent
       );
-    }
-
-    /* Na gaveta de baixo a superfície guarda embaixo a área segura (`--drawer-safe`): a placa
-       desce até a borda, como a do cabeçalho sobe sobre o puxador, e a barra de gestos não
-       vira uma faixa de outra cor sob o rodapé. */
-    [data-vaul-drawer-direction="bottom"] > &,
-    [data-vaul-drawer-direction="bottom"] > form > & {
-      &::before {
-        height: calc(100% + var(--drawer-safe, 0px) - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over));
-        bottom: calc(var(--drawer-safe, 0px) * -1);
-      }
     }
   }
 

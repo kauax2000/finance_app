@@ -218,7 +218,7 @@ export function AConferirNoDetalhe({ transaction: t, pagamento, onEditar, onFeit
                 )}
                 <span className="shrink-0">{quemLeu(t)}</span>
             </CardToolbar>
-            <CardContent className="grid gap-3 px-(--card-strip-px) pb-(--card-strip-py)">
+            <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-3 px-(--card-strip-px) pb-(--card-strip-py)">
                 {original ? (
                     <Muted asChild className="border-s-2 border-border ps-3 italic">
                         <blockquote>{original}</blockquote>
@@ -266,7 +266,7 @@ export function AConferirNoDetalhe({ transaction: t, pagamento, onEditar, onFeit
                     </div>
                 ) : null}
                 {mostraLembrar ? (
-                    <Button type="button" variant="link" className="self-center" disabled={pendente} onClick={() => void lembrar()}>
+                    <Button type="button" variant="link" className="h-auto max-w-full self-center py-2 text-center whitespace-normal" disabled={pendente} onClick={() => void lembrar()}>
                         {aliasAtual.data
                             ? `Trocar "${aliasAtual.data}" por "${walletCard}"`
                             : `Lembrar "${walletCard}" como este cartão`}

@@ -524,8 +524,14 @@ entre coisas **diferentes**: um bloco e o seguinte, um campo e o próximo.
   enxergada contra a página, é `--primary-accent`. **Traço com alfa é sempre
   acento.** **`text-primary` é proibido** (compila, e por isso a regra existe):
   use `text-primary-accent`.
-- **`--secondary-hover`** puxa a base na direção do próprio texto (escurece no
-  claro, clareia no escuro); não use `bg-secondary/80`. **`--primary-hover`**
+- **`--secondary` é translúcido** (30/11/2026), o preenchimento do iOS: preto a 9% no
+  claro e branco a 12% no escuro, sobre o que estiver atrás. Sólido, medido contra a página
+  antiga (0,985), caía a 1,10:1 no vidro da gaveta; translúcido, dá ~1,30:1 no cartão, na
+  página e na gaveta. Quem precisa de opaco pinta sobre a superfície: o desabilitado
+  (`button-disabled-solid`, com `--background` por baixo) e o selo do avatar.
+- **`--secondary-hover`** (21% / 18%) puxa a base na direção do próprio texto (escurece no
+  claro, clareia no escuro) e é o total, para quem troca o fundo por ele; o `Button`, que
+  pinta o realce por cima do repouso, usa 60% dele. Não use `bg-secondary/80`. **`--primary-hover`**
   clareia no claro e escurece no escuro.
 - **Identidade**: `--identity-1..6` distinguem pessoas — seis cores chapadas,
   uma família cada (ember, gold, grove, ocean, iris, bloom), em duas versões: a
@@ -1282,8 +1288,10 @@ declaração de `background-color` no trilho).
     texto quando ele desce mais que isso (`--dialog-header-solid`, 19/11/2026), e o degradê passa da borda. O vidro de
     24px em todas as folhas (12/11) foi recusado. **O `DialogFooter` é o espelho** (`translucent`,
     ligado; rodada 382, 17/11/2026): o corpo rola por trás do rodapé, a mesma placa a 95% e o
-    degradê de 56px subindo; na gaveta de baixo a placa
-    desce sobre a área segura (`@utility dialog-footer-translucent`, `--dialog-footer-h`). **A
+    degradê de 56px subindo; na gaveta de baixo a área segura (24px + a barra de
+    gestos) mora no próprio rodapé (`pb-(--drawer-safe)`, não na superfície), e a placa a
+    cobre até a borda (30/11/2026: com o rodapé dentro do meio, sobrava uma faixa de vidro
+    sob o Salvar) (`@utility dialog-footer-translucent`, `--dialog-footer-h`). **A
     regra geral**: o que fica preso na borda de uma área que rola (cabeçalho, rodapé) deixa o
     conteúdo passar por trás, com a placa a 95% e o degradê de 56px, sem desfoque. **Só
     existem quando o corpo rola** (rodada 386: numa gaveta curta não há placa) e, aí, **ficam
@@ -1394,11 +1402,16 @@ declaração de `background-color` no trilho).
     gaveta vira `NestedRoot` sozinha, e a de trás encolhe e sobe como no iOS
     (`pai.recuar`, o transform do vaul, porque o vaul não avisa a de trás com o
     `open` controlado); a de cima é 24px mais baixa (`--drawer-recuo`) e o véu dela é metade, sem desfoque. **Com o teclado do iOS aberto, a gaveta
-    não muda de tamanho nem de lugar** (`rolarSobOTeclado`): ela guarda embaixo
-    o lugar do teclado **com a barra de setas e ✓** (medido contra a janela de
-    antes do teclado, e remedido até 1s, porque o iOS desconta a barra depois),
-    o rodapé assenta logo acima dela e só o meio encolhe e rola, por trás do
-    cabeçalho parado. O foco não deixa o iOS rolar a página (o campo sobe
+    não muda de tamanho nem de lugar** (`rolarSobOTeclado`): o teclado **com a
+    barra de setas e ✓** (medido contra a janela de antes do teclado, e remedido
+    até 1s, porque o iOS desconta a barra depois) cobre o pé dela, **e o rodapé
+    fica lá, atrás do teclado** (30/11/2026: o Salvar subindo com o teclado comia
+    a pouca área livre, e a base da gaveta acabava acima dele, com o fundo
+    aparecendo). Quem envia é o Enter (o `Form` com rótulo à vista põe
+    `enterkeyhint="done"`, "OK") ou o ✓, que fecha o teclado e mostra o botão. O
+    corpo ganha embaixo o pedaço que o teclado cobre e o campo em foco sobe acima
+    dele, por trás do cabeçalho parado. A gaveta curta (o editor de um filtro)
+    cresce e guarda o lugar do teclado embaixo, com o rodapé acima dele. O foco não deixa o iOS rolar a página (o campo sobe
     2000px por um quadro, a manobra do vaul). O rodapé fica no pé da gaveta
     mesmo com conteúdo curto (o meio é `flex-1`, e um `form` que embrulha
     `DialogBody` e `DialogFooter` vira coluna). Encolher a gaveta até o teclado

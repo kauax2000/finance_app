@@ -248,9 +248,10 @@ const Form = React.forwardRef<HTMLFormElement, FormProps>(
       [formId, pendente, labels, nativos, registrar]
     )
 
-    // A tecla do teclado do telefone diz o que o Enter faz ("Seguinte" até o
-    // penúltimo campo, "Ir" no último); uma escrita por quem chama fica. O que
-    // este efeito escreveu sai antes de cada passada, e de vez fora do `hidden`.
+    // A tecla do teclado do telefone diz o que o Enter faz (no `hidden`,
+    // "Seguinte" até o penúltimo campo e "Ir" no último; com o rótulo à vista,
+    // "OK"); uma escrita por quem chama fica. O que este efeito escreveu sai
+    // antes de cada passada.
     // Um combobox não ganha tecla: ali o Enter não avança.
     React.useEffect(() => {
       const form = formRef.current
@@ -259,8 +260,19 @@ const Form = React.forwardRef<HTMLFormElement, FormProps>(
         el.removeAttribute("enterkeyhint")
         el.removeAttribute("data-form-enterkeyhint")
       }
-      if (labels !== "hidden") return
       const campos = camposQueAvancam(form)
+      // Com o rótulo à vista, o Enter envia de qualquer campo: a tecla diz "OK"
+      // ("done"), porque no telefone o botão de envio fica atrás do teclado.
+      if (labels !== "hidden") {
+        if (!botaoPadrao(form)) return
+        for (const el of campos) {
+          if (el.tagName !== "INPUT" || (el as HTMLInputElement).form !== form) continue
+          if (el.getAttribute("role") === "combobox" || el.hasAttribute("enterkeyhint")) continue
+          el.setAttribute("enterkeyhint", "done")
+          el.setAttribute("data-form-enterkeyhint", "")
+        }
+        return
+      }
       campos.forEach((el, i) => {
         if (!avancaComEnter(form, el)) return
         if (el.hasAttribute("enterkeyhint")) return

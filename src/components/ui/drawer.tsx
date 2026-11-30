@@ -144,12 +144,12 @@ const drawerContentVariants = cva(
     // A faixa do puxador, para o cabeçalho translúcido cobri-la: `!h-1.5` (6) mais o
     // `my-2.5` dos dois lados (20) do `dragHandleClassName`. Mudou um, muda o outro.
     "[--drawer-handle-h:calc(var(--spacing)*6.5)]",
-    // A área segura é da superfície, com a mesma conta da gaveta do `Sheet`:
-    // 24px de respiro mais a barra de gestos.
-    "data-[vaul-drawer-direction=bottom]:pb-(--drawer-safe)",
-    // Sem rodapé a lista ia até uma faixa vazia de vidro: agora passa por trás da barra de
-    // gestos, e o último item assenta acima dela.
-    "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:pb-0",
+    // A área segura (24px de respiro mais a barra de gestos, a conta da gaveta do `Sheet`)
+    // mora no rodapé, e não na superfície (30/11/2026): a placa translúcida dele a cobre até a
+    // borda, more o rodapé onde morar (o meio > form > rodapé; o `overflow` do meio recortava a
+    // placa que descia). Na superfície, sobrava uma faixa de vidro de outra cor sob o Salvar.
+    // Sem rodapé, a lista passa por trás da barra de gestos, e o último item assenta acima dela.
+    "data-[vaul-drawer-direction=bottom]:[&_[data-slot=dialog-footer]]:pb-(--drawer-safe)",
     // O meio leva o respiro do pé, menos quando o conteúdo o põe por conta própria
     // (`data-drawer-pe-proprio`, o do `FilterBar`): os dois somados deixavam um vão embaixo.
     "data-[vaul-drawer-direction=bottom]:not-has-[[data-slot=dialog-footer]]:[&_[data-drawer-meio]:not(:has([data-drawer-pe-proprio]))]:pb-(--drawer-pe)",
@@ -609,9 +609,17 @@ function rolarSobOTeclado(el: HTMLElement): (() => void) | undefined {
   // punha o rodapé atrás da barra. Enquanto o teclado está aberto, a área
   // coberta só cresce; zera quando ele fecha.
   let cobertoMax = 0
+  // O corpo que ganhou embaixo o pedaço que o teclado cobre dele, e o recuo de antes.
+  let corpo: HTMLElement | null = null
+  let recuoDoCorpo = 0
+  const soltarCorpo = () => {
+    corpo?.style.removeProperty("padding-bottom")
+    corpo = null
+  }
   const soltar = () => {
     // `--drawer-teclado` marca o estado para o `useAlturaQueAcompanha` não animar.
     for (const p of ["--drawer-teclado", "height", "padding-bottom"]) el.style.removeProperty(p)
+    soltarCorpo()
   }
   const medir = () => {
     const medido = Math.max(janelaInteira, janela.innerHeight) - vv.height
@@ -620,7 +628,9 @@ function rolarSobOTeclado(el: HTMLElement): (() => void) | undefined {
       soltar()
       janelaInteira = janela.innerHeight
       altura = el.getBoundingClientRect().height
-      recuo = parseFloat(janela.getComputedStyle(el).paddingBottom) || 0
+      // O respiro mora no rodapé, quando há um (sem ele, a gaveta não tem respiro embaixo).
+      const rodape = el.querySelector<HTMLElement>('[data-slot="dialog-footer"]')
+      recuo = rodape ? parseFloat(janela.getComputedStyle(rodape).paddingBottom) || 0 : 0
       return
     }
     cobertoMax = Math.max(cobertoMax, medido)
@@ -637,21 +647,43 @@ function rolarSobOTeclado(el: HTMLElement): (() => void) | undefined {
     // do teclado fica parada; crescida até o teto, o título ia para baixo da barra de status.
     const curta = altura - recuo - coberto < VISIVEL_MIN
     el.style.setProperty("height", `${curta ? Math.max(altura, Math.min(altura - recuo + coberto, teto)) : altura}px`)
-    // A gaveta guarda embaixo o lugar do teclado: o meio encolhe, o rodapé
-    // assenta logo acima dele, e o cabeçalho não sai do lugar.
-    el.style.setProperty("padding-bottom", `${coberto}px`)
+    const meio = el.querySelector<HTMLElement>(
+      ':scope > [data-slot="dialog-body"], :scope > * > [data-slot="dialog-body"], :scope > [data-drawer-meio]'
+    )
+    // Quem rola é o `DialogBody` de dentro do meio, quando há um (o meio > form > corpo).
+    const rolavel = meio?.querySelector<HTMLElement>('[data-slot="dialog-body"]') ?? meio
+    if (curta) {
+      // A curta guarda embaixo o lugar do teclado: o conteúdo e o rodapé assentam acima dele
+      // (o respiro do rodapé fica por conta do teclado, que o substitui).
+      el.style.setProperty("padding-bottom", `${Math.max(0, coberto - recuo)}px`)
+      soltarCorpo()
+    } else {
+      // A alta não muda (30/11/2026): o rodapé fica no pé dela, atrás do teclado
+      // (o Enter envia, e o ✓ fecha o teclado e o mostra), e o corpo ganha
+      // embaixo o pedaço que o teclado cobre, para o último campo subir acima dele.
+      el.style.removeProperty("padding-bottom")
+      if (rolavel !== corpo) {
+        soltarCorpo()
+        if (rolavel) recuoDoCorpo = parseFloat(janela.getComputedStyle(rolavel).paddingBottom) || 0
+        corpo = rolavel
+      }
+      if (corpo) {
+        const sob = corpo.getBoundingClientRect().bottom - (el.getBoundingClientRect().bottom - coberto)
+        // O recuo de antes já livra o rodapé; com o rodapé atrás do teclado, o fim do conteúdo assenta 16px acima dele.
+        corpo.style.setProperty("padding-bottom", `${Math.max(recuoDoCorpo, sob + 16)}px`)
+      }
+    }
     // O iOS rola a página para mostrar o campo, e a gaveta (`fixed`) sobe junto,
     // levando o cabeçalho para fora da tela: a página volta para onde estava.
     if (janela.scrollY !== rolagem) janela.scrollTo(0, rolagem)
     // O campo focado vai para cima do teclado rolando só quem o contém.
     const foco = el.ownerDocument.activeElement
     if (!foco || foco.nodeType !== 1 || !el.contains(foco)) return
-    const rolavel = el.querySelector<HTMLElement>(
-      ':scope > [data-slot="dialog-body"], :scope > * > [data-slot="dialog-body"], :scope > [data-drawer-meio]'
-    )
     if (!rolavel || !rolavel.contains(foco)) return
     const campo = (foco as HTMLElement).getBoundingClientRect()
     const caixa = rolavel.getBoundingClientRect()
+    // O que se vê do corpo acaba no teclado, se ele subir acima do fim da caixa.
+    const tecladoTopo = el.getBoundingClientRect().bottom - coberto
     const respiro = 16
     // Em cima, o corpo passa por trás do cabeçalho translúcido e do puxador: o
     // `scroll-padding` dele diz quanto fica coberto, e o campo assenta abaixo disso.
@@ -659,7 +691,8 @@ function rolarSobOTeclado(el: HTMLElement): (() => void) | undefined {
     const estilo = janela.getComputedStyle(rolavel)
     const topo = Math.max(respiro, parseFloat(estilo.scrollPaddingTop) || 0)
     const baixo = Math.max(respiro, parseFloat(estilo.scrollPaddingBottom) || 0)
-    if (campo.bottom > caixa.bottom - baixo) rolavel.scrollTop += campo.bottom - caixa.bottom + baixo
+    const fim = Math.min(caixa.bottom - baixo, tecladoTopo - respiro)
+    if (campo.bottom > fim) rolavel.scrollTop += campo.bottom - fim
     else if (campo.top < caixa.top + topo) rolavel.scrollTop -= caixa.top + topo - campo.top
   }
   // O iOS centraliza o campo focado rolando a página, e a gaveta inteira pularia

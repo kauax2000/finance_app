@@ -41,10 +41,13 @@ describe("DialogFooter translúcido (rodada 382, 17/11/2026)", () => {
     expect(u).toContain("bottom: calc(100% - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over))")
   })
 
-  it("na gaveta de baixo, a placa desce até a borda e cobre a área segura", () => {
+  it("na gaveta de baixo, a área segura mora no rodapé, e a placa a cobre até a borda", () => {
     const u = blocoCss(CSS, "@utility dialog-footer-translucent")
-    expect(u).toContain('[data-vaul-drawer-direction="bottom"] > form > &')
-    expect(u).toMatch(/&::before \{[^}]*var\(--drawer-safe, 0px\)/)
+    // A placa não desce além do rodapé: o `overflow` do meio a recortava.
+    expect(u).not.toContain("var(--drawer-safe, 0px)")
+    expect(lerFonte("src/components/ui/drawer.tsx")).toContain(
+      "data-[vaul-drawer-direction=bottom]:[&_[data-slot=dialog-footer]]:pb-(--drawer-safe)"
+    )
   })
 
   it("mora logo depois do cabeçalho translúcido", () => {

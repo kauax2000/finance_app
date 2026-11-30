@@ -182,8 +182,14 @@ describe("toda gaveta do telefone é a flush", () => {
     expect(fonte).toContain("Math.max(altura, Math.min(altura - recuo + coberto, teto))")
     // Só a curta cresce: a alta, que ainda mostra um campo acima do teclado, fica parada.
     expect(fonte).toContain("const curta = altura - recuo - coberto < VISIVEL_MIN")
-    // A gaveta guarda o lugar do teclado embaixo: o rodapé assenta logo acima dele.
-    expect(fonte).toContain('el.style.setProperty("padding-bottom", `${coberto}px`)')
+    // A curta guarda o lugar do teclado embaixo: o rodapé assenta logo acima dele.
+    expect(fonte).toContain('el.style.setProperty("padding-bottom", `${Math.max(0, coberto - recuo)}px`)')
+    // A alta não muda: o rodapé fica atrás do teclado, e o corpo ganha embaixo o que ele cobre.
+    expect(fonte).toContain('corpo.style.setProperty("padding-bottom", `${Math.max(recuoDoCorpo, sob + 16)}px`)')
+    // Quem ganha o recuo é o corpo que rola, não o invólucro do meio (o recuo nele subia o rodapé).
+    expect(fonte).toContain(`meio?.querySelector<HTMLElement>('[data-slot="dialog-body"]') ?? meio`)
+    // O campo focado assenta acima do teclado, mesmo com o rodapé atrás dele.
+    expect(fonte).toContain("const fim = Math.min(caixa.bottom - baixo, tecladoTopo - respiro)")
     // O teclado conta a barra de setas e ✓: mede contra a janela de antes dele.
     expect(fonte).toContain("const medido = Math.max(janelaInteira, janela.innerHeight) - vv.height")
     // O iOS volta a medir como se a barra tivesse sumido: com o teclado aberto, a área coberta só cresce.
@@ -199,7 +205,7 @@ describe("toda gaveta do telefone é a flush", () => {
     expect(fonte).toContain("parseFloat(estilo.scrollPaddingTop)")
     // E não atrás do rodapé translúcido: o fim lê o `scroll-padding` de baixo.
     expect(fonte).toContain("parseFloat(estilo.scrollPaddingBottom)")
-    expect(fonte).toContain("if (campo.bottom > caixa.bottom - baixo)")
+    expect(fonte).toContain("if (campo.bottom > fim)")
     expect(fonte).toContain("else if (campo.top < caixa.top + topo)")
   })
 

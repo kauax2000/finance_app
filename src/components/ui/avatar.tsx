@@ -43,10 +43,11 @@ const avatarVariants = cva(
  * O canto do avatar (rodada 362): um círculo no canto de baixo à direita, com
  * um anel na cor da superfície onde o avatar pousa (`--avatar-badge-ring`, senão
  * `--background`), para recortar a foto. O corpo acompanha a escala do avatar e
- * manda no do ícone (`16/solid`).
+ * manda no do ícone (`16/solid`). O fundo é o `--secondary` (translúcido) pintado
+ * sobre a cor da superfície, para o selo ficar opaco sobre a foto.
  */
 const avatarBadgeVariants = cva(
-  "pointer-events-none absolute -end-0.5 -bottom-0.5 grid place-items-center rounded-full bg-secondary text-secondary-foreground ring-2 ring-(--avatar-badge-ring,var(--background)) transition-colors duration-(--duration-fast)",
+  "pointer-events-none absolute -end-0.5 -bottom-0.5 grid place-items-center rounded-full bg-(--avatar-badge-ring,var(--background)) [background-image:linear-gradient(var(--secondary),var(--secondary))] text-secondary-foreground ring-2 ring-(--avatar-badge-ring,var(--background)) transition-colors duration-(--duration-fast)",
   {
     variants: {
       size: {
@@ -134,7 +135,7 @@ function Avatar({
       className={cn(
         "group/avatar relative inline-flex shrink-0 cursor-pointer rounded-full outline-none",
         "focus-visible:ring-3 focus-visible:ring-ring/45",
-        "hover:[&_[data-slot=avatar-badge]]:bg-secondary-hover active:[&_[data-slot=avatar-badge]]:bg-secondary-hover",
+        "hover:[&_[data-slot=avatar-badge]]:[background-image:linear-gradient(var(--secondary-hover),var(--secondary-hover))] active:[&_[data-slot=avatar-badge]]:[background-image:linear-gradient(var(--secondary-hover),var(--secondary-hover))]",
         className
       )}
     >

@@ -94,7 +94,7 @@ const buttonVariants = cva(
         // aresta (com `bg-clip-padding` o cinza pintava 30px dentro de 32).
         // Preferido a `border-0` porque a borda de 1px mantém a geometria igual
         // entre as variantes.
-        secondary: `bg-clip-border bg-secondary text-secondary-foreground button-disabled-solid [--button-disabled-fill:var(--secondary)] [--button-disabled-ink:var(--secondary-foreground)] [--button-hover-fill:var(--secondary-hover)] ${REALCE} aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
+        secondary: `bg-clip-border bg-secondary text-secondary-foreground button-disabled-solid [--button-disabled-fill:var(--secondary)] [--button-disabled-ink:var(--secondary-foreground)] [--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_60%,transparent)] ${REALCE} aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
         // O realce é chapado: a cor do peso (`--button-hover-fill`) pinta por
         // cima do repouso e esmaece em `--duration-fast`. `tertiary`, `outline`
         // e `floating` usam `--accent` a 50%, o realce das linhas da barra lateral
