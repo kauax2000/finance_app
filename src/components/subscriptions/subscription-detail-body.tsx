@@ -1,20 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import type { CSSProperties, ReactNode } from "react"
-import {
-    BanknotesIcon,
-    CreditCardIcon,
-    EllipsisHorizontalIcon,
-    PauseIcon,
-    PlayIcon,
-} from "@heroicons/react/16/solid"
+import { EllipsisHorizontalIcon, PauseIcon, PlayIcon } from "@heroicons/react/16/solid"
+import { ArrowPathIcon, BanknotesIcon, CreditCardIcon, PencilIcon, PlusIcon } from "@heroicons/react/20/solid"
 
 import { CategoryIconPreview, normalizeCategoryIcon } from "@/components/categories/category-appearance-fields"
 import { acoesDaAssinatura } from "@/components/subscriptions/subscription-actions"
 import { SubscriptionChargesChart } from "@/components/subscriptions/subscription-charges-chart"
 import { TOM_DA_DISTANCIA } from "@/components/subscriptions/subscription-row"
-import { Badge, BadgeDot } from "@/components/ui/badge"
+import type { FaturaDoCartao, GastoDaCategoria, Lendo } from "@/components/subscriptions/use-contexto-da-assinatura"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardMessage } from "@/components/ui/card"
 import { ColorTile } from "@/components/ui/color-tile"
@@ -35,12 +29,23 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Item, ItemActions, ItemChevron, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item"
+import {
+    Item,
+    ItemActions,
+    ItemChevron,
+    ItemContent,
+    ItemDescription,
+    ItemGroup,
+    ItemMedia,
+    ItemTitle,
+} from "@/components/ui/item"
 import { MoneyDisplay } from "@/components/ui/money-display"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
+import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Caption, Muted } from "@/components/ui/typography"
+import { Muted } from "@/components/ui/typography"
 import { categoryDetailPath, creditCardDetailPath } from "@/config/navigation"
+import { BUDGET_BANDS } from "@/lib/budget-bands"
 import { currencyBRL } from "@/lib/formatters"
 import { paymentMethodLabel } from "@/lib/payment-methods"
 import {
@@ -53,32 +58,27 @@ import {
     textoDaPeriodicidade,
 } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
-import { corDaCategoria, tileColorFor } from "@/lib/tile-palette"
+import { corDaCategoria } from "@/lib/tile-palette"
 import { compareYmd, formatTransactionMonthYearPtBr } from "@/lib/transaction-date"
 
 type Cobranca = { amount: number; date: string }
 
-/** Uma linha de "rótulo · valor" de Detalhes; com `href`, a linha inteira é o link, com o ›. */
-function Linha({ rotulo, href, children }: { rotulo: string; href?: string; children: ReactNode }) {
-    // O rótulo não encolhe; quem quebra a linha é o valor, encostado à direita.
-    const corpo = (
-        <>
-            <ItemContent className="flex-none">
-                <ItemDescription>{rotulo}</ItemDescription>
-            </ItemContent>
-            <ItemActions className="min-w-0 flex-1 justify-end text-end text-sm wrap-anywhere">
-                {children}
-            </ItemActions>
-            {href ? <ItemChevron /> : null}
-        </>
-    )
-    return href ? (
+/** A descrição que espera um dado: o esqueleto de texto, no corpo da descrição (`text-xs`), fora do `<p>`. */
+const esperando = <Skeleton shape="text" className="w-24 text-xs" />
+
+/** Uma linha "Adicionar…" de Detalhes: o ladrilho tracejado com o +, e abre o Editar. */
+function LinhaDeAdicionar({ children, onClick }: { children: string; onClick: () => void }) {
+    return (
         <Item variant="flush" size="sm" interactive asChild className="px-4">
-            <Link href={href}>{corpo}</Link>
-        </Item>
-    ) : (
-        <Item variant="flush" size="sm" className="px-4">
-            {corpo}
+            <button type="button" onClick={onClick}>
+                <ItemMedia variant="square" dashed>
+                    <PlusIcon className="size-5" aria-hidden />
+                </ItemMedia>
+                <ItemContent>
+                    <ItemTitle className="text-muted-foreground">{children}</ItemTitle>
+                </ItemContent>
+                <ItemChevron />
+            </button>
         </Item>
     )
 }
@@ -96,6 +96,10 @@ export type SubscriptionDetailBodyProps = {
     onEditar: () => void
     onExcluir: () => void
     creditCardsHref: string
+    /** O gasto do mês na categoria (com o limite, em despesa); ausente = `null`. */
+    gastoDaCategoria?: Lendo<GastoDaCategoria> | null
+    /** A fatura aberta do cartão que paga; ausente = `null`. */
+    faturaDoCartao?: Lendo<FaturaDoCartao> | null
 }
 
 /**
@@ -116,6 +120,8 @@ export function SubscriptionDetailBody({
     onEditar,
     onExcluir,
     creditCardsHref,
+    gastoDaCategoria = null,
+    faturaDoCartao = null,
 }: SubscriptionDetailBodyProps) {
     const [nomeRef, nomeSubiu] = useDialogHeaderDock<HTMLDivElement>()
     const receita = s.kind === "income"
@@ -126,7 +132,6 @@ export function SubscriptionDetailBody({
     const noCartao = s.payment_method === "credit_card"
     const cartaoSumiu = noCartao && Boolean(s.payment_credit_card_id) && !cartao
     const nomeDoCartao = cartao ? `${cartao.name} •• ${cartao.last_four}` : null
-    const pagamento = noCartao && nomeDoCartao ? nomeDoCartao : paymentMethodLabel(s.payment_method)
     // Só o que já caiu: um lançamento com data futura ainda não é cobrança.
     const ultimas = Array.isArray(cobrancas) ? cobrancas.filter((c) => compareYmd(c.date.slice(0, 10), hojeYmd) <= 0) : []
     const pago = resumoDoPago(ultimas)
@@ -136,8 +141,7 @@ export function SubscriptionDetailBody({
         { onEdit: onEditar, onToggleActive: (_, v) => onAtivaChange(v), onDelete: onExcluir }
     )
     const dataPorExtenso = data ? textoDaData(data) : ""
-    const temDetalhes = Boolean(s.category || (noCartao && (cartao || cartaoSumiu)) || s.notes)
-    const tile = (size: "xs" | "2xl") => (
+    const tile = (size: "xs" | "lg" | "2xl") => (
         <ColorTile size={size} color={cor}>
             {s.category ? (
                 <CategoryIconPreview name={normalizeCategoryIcon(s.category.icon)} />
@@ -190,7 +194,7 @@ export function SubscriptionDetailBody({
             </DialogDescription>
 
             <DialogBody className="flex flex-col gap-6 max-md:[--dialog-body-pt:0px]">
-                {/* O topo (T1), o da folha do lançamento: ladrilho, nome, valor, a frequência e os chips. */}
+                {/* O topo (T1), o da folha do lançamento: ladrilho, nome e valor; o resto mora em Detalhes. */}
                 <div className="flex flex-col items-center gap-3 text-center">
                     {tile("2xl")}
                     <div className="flex min-w-0 flex-col items-center gap-1">
@@ -210,33 +214,6 @@ export function SubscriptionDetailBody({
                                 {sufixoDaPeriodicidade(s.billing_interval)}
                             </span>
                         </p>
-                        <Caption>
-                            {`${textoDaPeriodicidade(s)} · desde ${formatTransactionMonthYearPtBr(s.start_date)}`}
-                        </Caption>
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-2">
-                        {pagamento ? (
-                            <Badge size="md" tone="neutral">
-                                {noCartao ? <CreditCardIcon /> : <BanknotesIcon />}
-                                {pagamento}
-                            </Badge>
-                        ) : null}
-                        {/* O ponto veste a cor da categoria pela mesma régua do ladrilho (`tile-vivid`), nunca crua. */}
-                        <Badge
-                            size="md"
-                            tone="neutral"
-                            className={s.category ? "tile-vivid [--badge-dot:var(--tile-surface)]" : undefined}
-                            style={
-                                s.category
-                                    ? ({
-                                          "--tile-color": tileColorFor(s.category.color) ?? "var(--muted-foreground)",
-                                      } as CSSProperties)
-                                    : undefined
-                            }
-                        >
-                            {s.category ? <BadgeDot /> : null}
-                            {s.category?.name ?? "Sem categoria"}
-                        </Badge>
                     </div>
                 </div>
 
@@ -333,43 +310,137 @@ export function SubscriptionDetailBody({
                     )}
                 </PageSection>
 
-                {/* Detalhes (D2): só o que leva a algum lugar; sem nenhuma linha, a seção some. */}
-                {temDetalhes ? (
-                    <PageSection size="sm">
-                        <PageSectionHeader>
-                            <PageSectionTitle>Detalhes</PageSectionTitle>
-                        </PageSectionHeader>
-                        <Card padding="none">
-                            <ItemGroup variant="divided">
-                                {s.category ? (
-                                    <Linha
-                                        rotulo="Categoria"
-                                        href={categoryDetailPath(s.category.id, receita ? { type: "income" } : undefined)}
+                {/* Detalhes (E): a ficha inteira, sempre, com o que cada campo pesa no mês. */}
+                <PageSection size="sm">
+                    <PageSectionHeader>
+                        <PageSectionTitle>Detalhes</PageSectionTitle>
+                    </PageSectionHeader>
+                    <Card padding="none">
+                        <ItemGroup variant="divided">
+                            <Item variant="flush" size="sm" className="px-4">
+                                <ItemMedia variant="square">
+                                    <ArrowPathIcon className="size-5" aria-hidden />
+                                </ItemMedia>
+                                <ItemContent>
+                                    <ItemTitle>{textoDaPeriodicidade(s)}</ItemTitle>
+                                    <ItemDescription>
+                                        {`Começou em ${formatTransactionMonthYearPtBr(s.start_date)}`}
+                                    </ItemDescription>
+                                </ItemContent>
+                            </Item>
+
+                            {noCartao && (cartao || cartaoSumiu) ? (
+                                <Item variant="flush" size="sm" interactive asChild className="px-4">
+                                    <Link href={cartao ? creditCardDetailPath(cartao.id) : creditCardsHref}>
+                                        <ItemMedia variant="square">
+                                            <CreditCardIcon className="size-5" aria-hidden />
+                                        </ItemMedia>
+                                        <ItemContent>
+                                            <ItemTitle>{nomeDoCartao ?? "Cartão não encontrado"}</ItemTitle>
+                                            {cartao && faturaDoCartao === "lendo" ? (
+                                                <div className="flex items-center gap-1">
+                                                    <ItemDescription>Crédito ·</ItemDescription>
+                                                    {esperando}
+                                                </div>
+                                            ) : (
+                                                <ItemDescription>
+                                                    {cartao && typeof faturaDoCartao === "object" && faturaDoCartao
+                                                        ? [
+                                                              "Crédito",
+                                                              "Fatura atual",
+                                                              cartao.closing_day
+                                                                  ? `Fecha dia ${cartao.closing_day}`
+                                                                  : null,
+                                                              currencyBRL(faturaDoCartao.total),
+                                                          ]
+                                                              .filter(Boolean)
+                                                              .join(" · ")
+                                                        : "Crédito"}
+                                                </ItemDescription>
+                                            )}
+                                        </ItemContent>
+                                        <ItemChevron />
+                                    </Link>
+                                </Item>
+                            ) : (
+                                <Item variant="flush" size="sm" className="px-4">
+                                    <ItemMedia variant="square">
+                                        {noCartao ? (
+                                            <CreditCardIcon className="size-5" aria-hidden />
+                                        ) : (
+                                            <BanknotesIcon className="size-5" aria-hidden />
+                                        )}
+                                    </ItemMedia>
+                                    <ItemContent>
+                                        <ItemTitle>
+                                            {paymentMethodLabel(s.payment_method) || "Sem forma de pagamento"}
+                                        </ItemTitle>
+                                        <ItemDescription>
+                                            {receita ? "Recebe por" : "Forma de pagamento"}
+                                        </ItemDescription>
+                                    </ItemContent>
+                                </Item>
+                            )}
+
+                            {s.category ? (
+                                <Item variant="flush" size="sm" interactive asChild className="px-4">
+                                    <Link
+                                        href={categoryDetailPath(
+                                            s.category.id,
+                                            receita ? { type: "income" } : undefined
+                                        )}
                                     >
-                                        <span className="flex min-w-0 items-center gap-2">
-                                            {tile("xs")}
-                                            <span className="truncate">{s.category.name}</span>
-                                        </span>
-                                    </Linha>
-                                ) : null}
-                                {noCartao && cartao ? (
-                                    <Linha rotulo="Cartão" href={creditCardDetailPath(cartao.id)}>
-                                        {nomeDoCartao}
-                                    </Linha>
-                                ) : cartaoSumiu ? (
-                                    <Linha rotulo="Cartão" href={creditCardsHref}>
-                                        Cartão não encontrado
-                                    </Linha>
-                                ) : null}
-                                {s.notes ? (
-                                    <Linha rotulo="Observação">
-                                        <span className="text-start whitespace-pre-wrap">{s.notes}</span>
-                                    </Linha>
-                                ) : null}
-                            </ItemGroup>
-                        </Card>
-                    </PageSection>
-                ) : null}
+                                        <ItemMedia>{tile("lg")}</ItemMedia>
+                                        <ItemContent>
+                                            <ItemTitle>{s.category.name}</ItemTitle>
+                                            {gastoDaCategoria === "lendo" ? (
+                                                esperando
+                                            ) : gastoDaCategoria && gastoDaCategoria !== "erro" ? (
+                                                <>
+                                                    <ItemDescription>
+                                                        {receita
+                                                            ? `${currencyBRL(gastoDaCategoria.lancado)} recebido no mês`
+                                                            : gastoDaCategoria.limite != null
+                                                              ? `${currencyBRL(gastoDaCategoria.lancado)} de ${currencyBRL(gastoDaCategoria.limite)}`
+                                                              : `${currencyBRL(gastoDaCategoria.lancado)} no mês`}
+                                                    </ItemDescription>
+                                                    {/* Sem limite não há barra: uma barra sem teto não diz nada. */}
+                                                    {!receita && gastoDaCategoria.limite != null ? (
+                                                        <Progress
+                                                            value={gastoDaCategoria.lancado}
+                                                            max={gastoDaCategoria.limite}
+                                                            bands={BUDGET_BANDS}
+                                                            size="sm"
+                                                            className="mt-1.5"
+                                                            aria-label={`Orçamento de ${s.category.name}`}
+                                                        />
+                                                    ) : null}
+                                                </>
+                                            ) : null}
+                                        </ItemContent>
+                                        <ItemChevron />
+                                    </Link>
+                                </Item>
+                            ) : (
+                                <LinhaDeAdicionar onClick={onEditar}>Adicionar categoria</LinhaDeAdicionar>
+                            )}
+
+                            {s.notes ? (
+                                <Item variant="flush" size="sm" className="px-4">
+                                    <ItemMedia variant="square">
+                                        <PencilIcon className="size-5" aria-hidden />
+                                    </ItemMedia>
+                                    <ItemContent>
+                                        <ItemDescription>Observação</ItemDescription>
+                                        <p className="text-sm whitespace-pre-wrap wrap-anywhere">{s.notes}</p>
+                                    </ItemContent>
+                                </Item>
+                            ) : (
+                                <LinhaDeAdicionar onClick={onEditar}>Adicionar observação</LinhaDeAdicionar>
+                            )}
+                        </ItemGroup>
+                    </Card>
+                </PageSection>
             </DialogBody>
         </div>
     )

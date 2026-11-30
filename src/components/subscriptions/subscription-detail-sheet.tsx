@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 
 import type { ExpenseCategoryOption, SubscriptionFormPayload } from "@/components/subscriptions/subscription-form-shared"
 import { SubscriptionDetailBody } from "@/components/subscriptions/subscription-detail-body"
+import { useContextoDaAssinatura } from "@/components/subscriptions/use-contexto-da-assinatura"
 import { SubscriptionFormSurface } from "@/components/subscriptions/subscription-form-surface"
 import { useSubscriptionForm } from "@/components/subscriptions/use-subscription-form"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
@@ -99,6 +100,7 @@ export function SubscriptionDetailSheet({
     )
     const s = subscription
     const cobrancas = useCobrancasDaAssinatura(s?.id ?? null, open)
+    const contexto = useContextoDaAssinatura(s, open, hojeYmd)
 
     useEffect(() => {
         if (!s) return
@@ -201,6 +203,8 @@ export function SubscriptionDetailSheet({
                         onEditar={() => setDetailMode("edit")}
                         onExcluir={() => onDelete(s)}
                         creditCardsHref={creditCardsHref}
+                        gastoDaCategoria={contexto.gasto}
+                        faturaDoCartao={contexto.fatura}
                     />
                 )}
             </SheetContent>

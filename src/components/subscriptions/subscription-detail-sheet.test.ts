@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest"
 
 import { SubscriptionDetailBody } from "@/components/subscriptions/subscription-detail-body"
 import { Dialog as DialogPrimitive } from "radix-ui"
+import type { FaturaDoCartao, GastoDaCategoria, Lendo } from "@/components/subscriptions/use-contexto-da-assinatura"
 import type { Category, CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 
 const HOJE = "2026-11-28"
@@ -46,7 +47,11 @@ function render(
     over: Partial<WorkspaceSubscriptionListRow> = {},
     cobrancas: { amount: number; date: string }[] = [],
     cards: CreditCard[] = [NUBANK],
-    opts: { activeToggleSaving?: boolean } = {}
+    opts: {
+        activeToggleSaving?: boolean
+        gasto?: Lendo<GastoDaCategoria> | null
+        fatura?: Lendo<FaturaDoCartao> | null
+    } = {}
 ) {
     const subscription = { ...NETFLIX, ...over }
     // A raiz do Radix aberta dá o contexto ao título e ao ×; a casca do `Sheet` (portal, roteador) fica de fora.
@@ -68,44 +73,24 @@ function render(
                     onExcluir: nada,
                     creditCardsHref: "/credit-cards",
                     activeToggleSaving: opts.activeToggleSaving,
+                    gastoDaCategoria: opts.gasto,
+                    faturaDoCartao: opts.fatura,
                 })
             )
         )
     )
     // O texto à vista, sem as marcas.
-    const texto = html.replace(/<[^>]+>/g, " ").replace(/[ \n\t]+/g, " ")
+    const texto = html.replace(/<[^>]+>/g, " ").replace(/[ \n\t\u00a0]+/g, " ")
     return { html, texto }
 }
 
 describe("SubscriptionDetailBody — topo", () => {
-    it("título sem serifa, legenda com a frequência e o desde, chips de cartão e categoria", () => {
+    it("título sem serifa, nome e valor", () => {
         const { html, texto } = render({ category_id: "k1", category: KAUA })
         expect(html).not.toContain("page-title")
-        expect(texto).toContain("Mensal, todo dia 2 · desde março de 2024")
-        expect(texto).toContain("Nubank •• 4321")
-        expect(texto).toContain("Kauã")
+        expect(texto).toContain("Netflix")
         expect(texto).toContain("/mês")
-    })
-
-    // Os chips do topo são os `data-slot="badge"`; os mesmos textos também aparecem nas linhas de Detalhes.
-    const chips = (html: string) =>
-        [...html.matchAll(/<[^>]*data-slot="badge"[^>]*>([\s\S]*?)<\/(?:span|div)>(?=\s*(?:<[^>]*data-slot="badge"|<\/div>))/g)].map((m) => m[0])
-    const textoDe = (m: string) => m.replace(/<[^>]+>/g, "").trim()
-
-    it("os chips: cartão sem ponto, categoria com ponto", () => {
-        const todos = chips(render({ category_id: "k1", category: KAUA }).html)
-        const cartao = todos.find((m) => textoDe(m) === "Nubank •• 4321")
-        const categoria = todos.find((m) => textoDe(m) === "Kauã")
-        expect(cartao).toBeDefined()
-        expect(cartao).not.toContain('data-slot="badge-dot"')
-        expect(categoria).toBeDefined()
-        expect(categoria).toContain('data-slot="badge-dot"')
-    })
-
-    it('sem categoria, o chip diz "Sem categoria" e não leva ponto', () => {
-        const sem = chips(render().html).find((m) => textoDe(m) === "Sem categoria")
-        expect(sem).toBeDefined()
-        expect(sem).not.toContain('data-slot="badge-dot"')
+        expect(html).not.toContain('data-slot="badge"')
     })
 })
 
@@ -205,23 +190,76 @@ describe("SubscriptionDetailBody — cobranças", () => {
     })
 })
 
-describe("SubscriptionDetailBody — Detalhes (D2)", () => {
-    it("categoria, cartão e observação levam a algum lugar", () => {
-        const { html, texto } = render({ category_id: "k1", category: KAUA, notes: "Cancelar até março" })
-        expect(html).toMatch(/href="\/categories\/k1"[^>]*>[\s\S]*?Categoria/)
-        expect(html).toMatch(/href="\/credit-cards\/c1"[^>]*>[\s\S]*?Cartão/)
-        expect(texto).toContain("Observação")
-        expect(texto).toContain("Cancelar até março")
+describe("SubscriptionDetailBody — detalhes", () => {
+    it("frequência e início", () => {
+        expect(render().texto).toContain("Começou em março de 2024")
     })
-
-    it("sem categoria, no pix e sem notas: a seção some", () => {
-        expect(render({ payment_method: "pix", payment_credit_card_id: null }).texto).not.toContain("Detalhes")
+    it("cartão com a fatura aberta, levando ao cartão", () => {
+        const { html, texto } = render({}, [], [{ ...NUBANK, closing_day: 3 } as CreditCard], { fatura: { total: 1840.22 } })
+        expect(texto).toContain("Crédito · Fatura atual · Fecha dia 3 · R$ 1.840,22")
+        expect(html).toMatch(/href="\/credit-cards\/c1"/)
     })
-
-    it("cartão apagado leva à lista de cartões", () => {
+    it("fatura com erro: só Crédito", () => {
+        expect(render({}, [], [NUBANK], { fatura: "erro" }).texto).not.toContain("Fatura atual")
+    })
+    it("fatura lendo: Crédito e o esqueleto", () => {
+        const { html, texto } = render({}, [], [NUBANK], { fatura: "lendo" })
+        expect(texto).toContain("Crédito ·")
+        expect(html).toContain('data-slot="skeleton"')
+    })
+    it("cartão que sumiu", () => {
         const { html, texto } = render({}, [], [])
         expect(texto).toContain("Cartão não encontrado")
-        expect(html).toMatch(/href="\/credit-cards"[^>]*>[\s\S]*?Cartão não encontrado/)
+        expect(html).toContain('href="/credit-cards"')
+    })
+    it("fora do cartão: a forma, sem link", () => {
+        const { html, texto } = render({ payment_method: "pix", payment_credit_card_id: null })
+        expect(texto).toContain("Forma de pagamento")
+        expect(html).not.toContain("/credit-cards")
+    })
+    it("categoria leva ao detalhe dela", () => {
+        const { html } = render({ category_id: "k1", category: KAUA }, [], [NUBANK], { gasto: { lancado: 412, limite: 600 } })
+        expect(html).toMatch(/href="\/categories\/k1"[^>]*>[\s\S]*?Kauã/)
+    })
+    it("despesa com limite: de, com barra", () => {
+        const { html, texto } = render({ category_id: "k1", category: KAUA }, [], [NUBANK], { gasto: { lancado: 412, limite: 600 } })
+        expect(texto).toContain("R$ 412,00 de R$ 600,00")
+        expect(html).toContain('role="progressbar"')
+    })
+    it("despesa sem limite: no mês, sem barra", () => {
+        const { html, texto } = render({ category_id: "k1", category: KAUA }, [], [NUBANK], { gasto: { lancado: 412, limite: null } })
+        expect(texto).toContain("R$ 412,00 no mês")
+        expect(html).not.toContain('role="progressbar"')
+    })
+    it("receita: recebido no mês, sem barra", () => {
+        const { html, texto } = render(
+            { kind: "income", category_id: "k1", category: KAUA, payment_method: "pix", payment_credit_card_id: null },
+            [],
+            [NUBANK],
+            { gasto: { lancado: 1800, limite: 600 } }
+        )
+        expect(texto).toContain("Recebe por")
+        expect(texto).toContain("R$ 1.800,00 recebido no mês")
+        expect(html).not.toContain('role="progressbar"')
+    })
+    it("sem categoria e sem nota: dois botões de adicionar", () => {
+        const { html } = render()
+        expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*?Adicionar categoria/)
+        expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*?Adicionar observação/)
+    })
+    it("com nota: Observação e o texto", () => {
+        const { texto } = render({ notes: "Cancelar até março" })
+        expect(texto).toContain("Observação")
+        expect(texto).toContain("Cancelar até março")
+        expect(texto).not.toContain("Adicionar observação")
+    })
+    it("lendo: esqueleto no lugar do gasto", () => {
+        const { html } = render({ category_id: "k1", category: KAUA }, [], [NUBANK], { gasto: "lendo" })
+        expect(html).toContain('data-slot="skeleton"')
+    })
+    it("o topo sem chips nem legenda", () => {
+        expect(render().texto).not.toContain(" · desde ")
+        expect(render().texto).not.toContain("Sem categoria")
     })
 })
 

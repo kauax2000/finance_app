@@ -1,0 +1,183 @@
+<title>Detalhes da assinatura</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: faixa de cenário e uma grade de folhas de telefone, uma por opção, com notas embaixo. */
+:root {
+  --bg: oklch(0.985 0 0); --card: oklch(1 0 0); --fg: oklch(0.18 0 0); --muted: oklch(0.52 0 0);
+  --line: oklch(0.9 0 0); --well: oklch(0.955 0 0); --cat: oklch(0.65 0.15 240); --card-brand: oklch(0.45 0.12 25);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.15 0 0); --card: oklch(0.2 0 0); --fg: oklch(0.97 0 0); --muted: oklch(0.68 0 0);
+  --line: oklch(1 0 0 / 0.1); --well: oklch(0.25 0 0); --cat: oklch(0.72 0.14 240); --card-brand: oklch(0.55 0.14 25); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.15 0 0); --card: oklch(0.2 0 0); --fg: oklch(0.97 0 0); --muted: oklch(0.68 0 0);
+  --line: oklch(1 0 0 / 0.1); --well: oklch(0.25 0 0); --cat: oklch(0.72 0.14 240); --card-brand: oklch(0.55 0.14 25); color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: var(--s6) 48px; max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s5); }
+h1 { font-size: 22px; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); margin: var(--s2) 0 0; max-width: 72ch; line-height: 1.5; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--well); border-radius: 999px; flex-wrap: wrap; align-self: flex-start; }
+.seg button { border: 0; background: transparent; color: var(--fg); font: inherit; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 2px oklch(0 0 0 / .2); font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: var(--s6) var(--s5); }
+.opt { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.opt h2 { font-size: 16px; margin: 0; }
+.phone { background: var(--bg); border: 1px solid var(--line); border-radius: 28px; padding: var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s5); }
+.note { color: var(--muted); line-height: 1.5; margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--s1); }
+.nums { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+/* topo resumido da folha, igual em todas */
+.top { display: flex; flex-direction: column; align-items: center; gap: var(--s2); text-align: center; }
+.tile { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; background: var(--cat); }
+.tile.xs { width: 24px; height: 24px; border-radius: 7px; font-size: 11px; flex: none; }
+.tile.md { width: 36px; height: 36px; border-radius: 10px; font-size: 14px; flex: none; }
+.tile.cardb { background: var(--card-brand); }
+.top b { font-size: 16px; font-weight: 500; }
+.top .v { font-size: 28px; font-weight: 700; }
+.chips { display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: center; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px; border-radius: 999px; background: var(--well); color: var(--fg); text-decoration: none; }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cat); }
+a.chip { box-shadow: inset 0 0 0 1px var(--line); }
+a.chip::after { content: "›"; color: var(--muted); margin-left: 2px; }
+.sec { display: flex; flex-direction: column; gap: var(--s3); }
+.sec > b { font-size: 14px; padding-inline: var(--s1); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: var(--s2) var(--s4); text-decoration: none; color: inherit; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .lbl { color: var(--muted); flex: none; }
+.row .val { margin-left: auto; display: flex; align-items: center; gap: var(--s2); min-width: 0; text-align: right; }
+.row .chev { color: var(--muted); font-size: 18px; line-height: 1; }
+.row .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.row .tx small { color: var(--muted); font-size: 12px; }
+.row .end { font-weight: 600; font-variant-numeric: tabular-nums; }
+.row.notes { align-items: flex-start; }
+.add { color: var(--muted); }
+.bar { height: 4px; border-radius: 99px; background: var(--well); margin-top: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--cat); border-radius: 99px; }
+.tile.ghost { background: var(--well); color: var(--muted); }
+.tile.ghost.dash { background: none; border: 1.5px dashed var(--line); }
+.tiles2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.mini { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); text-decoration: none; color: inherit; min-width: 0; }
+.mini small { color: var(--muted); font-size: 12px; }
+.mini b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini .h { display: flex; justify-content: space-between; align-items: center; }
+.memo { background: var(--well); border-radius: 16px; padding: var(--s3) var(--s4); line-height: 1.5; white-space: pre-wrap; }
+.memo small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>“Detalhes” da assinatura: quatro caminhos</h1>
+    <p class="lead">Folha da assinatura no telefone, do topo até Detalhes (o próximo pagamento e as cobranças ficam como estão). Hoje o topo já mostra o cartão e a categoria em chips, e Detalhes repete os dois como linhas. Troque o cenário: cartão com categoria, Pix com observação e sem categoria, e receita.</p>
+  </header>
+  <div class="seg" role="group" aria-label="Cenário">
+    <button type="button" data-s="cartao" aria-pressed="true">Cartão + categoria</button>
+    <button type="button" data-s="pix" aria-pressed="false">Pix + observação</button>
+    <button type="button" data-s="receita" aria-pressed="false">Receita</button>
+  </div>
+  <div class="grid">
+    <section class="opt"><div><span class="tag">Hoje</span><h2>Lista de links</h2></div><div class="phone" id="o0"></div>
+      <p class="note">Repete o que o topo já diz. Sem categoria nem cartão, a seção some, e a observação não tem como ser escrita aqui.</p></section>
+    <section class="opt"><div><span class="tag">Opção A</span><h2>Os chips viram os links</h2></div><div class="phone" id="oA"></div>
+      <ul class="note"><li>Os chips do topo levam à categoria e ao cartão (com ›).</li><li>Detalhes sai; a observação vira uma nota solta no fim.</li><li>A folha encurta uma seção inteira.</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção B</span><h2>Linhas que contam algo</h2></div><div class="phone" id="oB"></div>
+      <ul class="note"><li>Categoria: quanto ela já gastou no mês e o limite.</li><li>Cartão: quando a fatura fecha e o valor dela.</li><li>Sem observação: “Adicionar observação” abre o Editar.</li><li>Pede dados novos (gasto da categoria, fatura do cartão).</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção C</span><h2>Dois cartões lado a lado</h2></div><div class="phone" id="oC"></div>
+      <ul class="note"><li>Categoria e cartão em dois blocos tocáveis, com o ladrilho de cada.</li><li>A observação fica num bloco de nota embaixo.</li><li>Os chips do topo saem: a informação mora num lugar só.</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção D</span><h2>Ficha completa</h2></div><div class="phone" id="oD"></div>
+      <ul class="note"><li>Todos os campos da assinatura, sempre: frequência, começou em, forma, cartão, categoria, observação.</li><li>Os vazios mostram “Adicionar” e abrem o Editar.</li><li>Os chips do topo saem.</li></ul></section>
+    <section class="opt"><div><span class="tag">Opção E</span><h2>Ficha completa com contexto</h2></div><div class="phone" id="oE"></div>
+      <ul class="note"><li>Os campos da D, no desenho da B: ladrilho, o valor em cima e o contexto embaixo.</li><li>Frequência e início numa linha; forma e cartão noutra, com a fatura atual.</li><li>Categoria com o gasto do mês e a barra do limite.</li><li>Vazios: ladrilho tracejado e “Adicionar…”, que abre o Editar. Chips do topo saem.</li></ul></section>
+  </div>
+</div>
+
+<script>
+const CEN = {
+  cartao: { nome: "Jiu Jitsu", ini: "J", valor: "R$ 273,00", rec: false, cat: "Kauã", forma: "Crédito", cartao: "Bradesco Visa Infinity •• 3063", nota: "", catMes: "R$ 412 de R$ 600", catPct: 69, fatura: "Fecha dia 3 · R$ 1.840,22", freq: "Mensal, todo dia 2", desde: "junho de 2026" },
+  pix: { nome: "Academia", ini: "A", valor: "R$ 129,90", rec: false, cat: "", forma: "Pix Automático", cartao: "", nota: "Cancelar até março.\nPlano anual vence em abril.", catMes: "", catPct: 0, fatura: "", freq: "Mensal, todo dia 10", desde: "janeiro de 2026" },
+  receita: { nome: "Aluguel do apê", ini: "A", valor: "+R$ 1.800,00", rec: true, cat: "Aluguel", forma: "Pix", cartao: "", nota: "", catMes: "R$ 1.800 recebido no mês", catPct: 100, fatura: "", freq: "Mensal, todo dia 5", desde: "março de 2025" },
+};
+let cen = "cartao";
+
+function topo(c, chips = "plain") {
+  let ch = "";
+  if (chips !== "none") {
+    const link = chips === "link";
+    const t = link ? "a" : "span";
+    ch = `<div class="chips">
+      <${t} class="chip" ${link ? 'href="#" onclick="return false"' : ""}>${c.cartao ? "▭ " + c.cartao : "◈ " + c.forma}</${t}>
+      ${c.cat ? `<${t} class="chip" ${link ? 'href="#" onclick="return false"' : ""}><i class="dot"></i>${c.cat}</${t}>` : `<span class="chip muted">Sem categoria</span>`}</div>`;
+  }
+  return `<div class="top"><div class="tile">${c.ini}</div><b>${c.nome}</b><span class="v nums">${c.valor}<small class="muted" style="font-size:13px;font-weight:400">/mês</small></span><small class="muted">${c.freq} · desde ${c.desde}</small>${ch}</div>`;
+}
+const linha = (lbl, val, link = true) => `<a class="row" href="#" onclick="return false"><span class="lbl">${lbl}</span><span class="val">${val}</span>${link ? '<span class="chev">›</span>' : ""}</a>`;
+const sec = (titulo, corpo) => `<div class="sec"><b>${titulo}</b><div class="card">${corpo}</div></div>`;
+
+const R = {
+  o0: c => {
+    const rows = [c.cat && linha("Categoria", `<i class="tile xs">${c.cat[0]}</i>${c.cat}`), c.cartao && linha("Cartão", c.cartao), c.nota && `<div class="row notes"><span class="lbl">Observação</span><span class="val" style="white-space:pre-wrap;text-align:left">${c.nota}</span></div>`].filter(Boolean);
+    return topo(c) + (rows.length ? sec("Detalhes", rows.join("")) : "");
+  },
+  oA: c => topo(c, "link") + (c.nota ? `<div class="memo"><small>Observação</small>${c.nota}</div>` : ""),
+  oB: c => {
+    const rows = [
+      c.cat ? `<a class="row" href="#" onclick="return false"><i class="tile md">${c.cat[0]}</i><span class="tx"><span>${c.cat}</span><small>${c.catMes}</small>${c.rec ? "" : `<span class="bar"><i style="width:${c.catPct}%"></i></span>`}</span><span class="chev">›</span></a>`
+            : `<a class="row" href="#" onclick="return false"><span class="tx"><span class="add">Escolher categoria</span></span><span class="chev">›</span></a>`,
+      c.cartao ? `<a class="row" href="#" onclick="return false"><i class="tile md cardb">B</i><span class="tx"><span>${c.cartao}</span><small>Fatura atual · ${c.fatura}</small></span><span class="chev">›</span></a>` : "",
+      c.nota ? `<div class="row notes"><span class="tx"><small>Observação</small><span style="white-space:pre-wrap">${c.nota}</span></span></div>`
+             : `<a class="row" href="#" onclick="return false"><span class="tx"><span class="add">Adicionar observação</span></span><span class="chev">›</span></a>`,
+    ].filter(Boolean);
+    return topo(c) + sec("Detalhes", rows.join(""));
+  },
+  oC: c => {
+    const cat = c.cat ? `<a class="mini" href="#" onclick="return false"><span class="h"><i class="tile md">${c.cat[0]}</i><span class="muted">›</span></span><small>Categoria</small><b>${c.cat}</b></a>`
+                      : `<a class="mini" href="#" onclick="return false"><span class="h"><i class="tile md" style="background:var(--well);color:var(--muted)">?</i><span class="muted">›</span></span><small>Categoria</small><b class="muted">Escolher</b></a>`;
+    const pg = c.cartao ? `<a class="mini" href="#" onclick="return false"><span class="h"><i class="tile md cardb">B</i><span class="muted">›</span></span><small>Cartão</small><b>${c.cartao}</b></a>`
+                        : `<div class="mini"><span class="h"><i class="tile md" style="background:var(--well);color:var(--fg)">◈</i></span><small>Forma</small><b>${c.forma}</b></div>`;
+    return topo(c, "none") + `<div class="sec"><b>Detalhes</b><div class="tiles2">${cat}${pg}</div>${c.nota ? `<div class="memo"><small>Observação</small>${c.nota}</div>` : ""}</div>`;
+  },
+  oD: c => {
+    const add = t => `<span class="add">${t}</span>`;
+    const rows = [
+      linha("Frequência", c.freq, false),
+      linha("Começou em", c.desde, false),
+      linha(c.rec ? "Recebe por" : "Forma", c.forma, false),
+      c.rec ? "" : linha("Cartão", c.cartao || add("—"), Boolean(c.cartao)),
+      linha("Categoria", c.cat ? `<i class="tile xs">${c.cat[0]}</i>${c.cat}` : add("Adicionar")),
+      c.nota ? `<div class="row notes"><span class="lbl">Observação</span><span class="val" style="white-space:pre-wrap;text-align:left">${c.nota}</span></div>` : linha("Observação", add("Adicionar")),
+    ].filter(Boolean);
+    return topo(c, "none") + sec("Detalhes", rows.join(""));
+  },
+  oE: c => {
+    const chev = '<span class="chev">›</span>';
+    const lin = (tile, titulo, sub, link = true, extra = "") => `<${link ? 'a href="#" onclick="return false"' : "div"} class="row"${link ? "" : ""}>${tile}<span class="tx"><span>${titulo}</span>${sub ? `<small>${sub}</small>` : ""}${extra}</span>${link ? chev : ""}</${link ? "a" : "div"}>`;
+    const vazio = t => lin('<i class="tile md ghost dash">+</i>', `<span class="add">${t}</span>`, "");
+    const rows = [
+      lin('<i class="tile md ghost">↻</i>', c.freq, `Começou em ${c.desde}`, false),
+      c.cartao
+        ? lin('<i class="tile md cardb">B</i>', c.cartao, `${c.forma} · Fatura atual · ${c.fatura}`)
+        : lin('<i class="tile md ghost">◈</i>', c.forma, c.rec ? "Recebe por" : "Forma de pagamento", false),
+      c.cat
+        ? lin(`<i class="tile md">${c.cat[0]}</i>`, c.cat, c.catMes, true, c.rec ? "" : `<span class="bar"><i style="width:${c.catPct}%"></i></span>`)
+        : vazio("Adicionar categoria"),
+      c.nota
+        ? `<div class="row notes"><i class="tile md ghost">✎</i><span class="tx"><small>Observação</small><span style="white-space:pre-wrap">${c.nota}</span></span></div>`
+        : vazio("Adicionar observação"),
+    ];
+    return topo(c, "none") + sec("Detalhes", rows.join(""));
+  },
+};
+function render() { for (const id in R) document.getElementById(id).innerHTML = R[id](CEN[cen]); }
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  cen = b.dataset.s;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+render();
+</script>
