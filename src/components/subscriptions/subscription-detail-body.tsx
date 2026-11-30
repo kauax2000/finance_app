@@ -390,7 +390,7 @@ export function SubscriptionDetailBody({
                                             receita ? { type: "income" } : undefined
                                         )}
                                     >
-                                        <ItemMedia>{tile("lg")}</ItemMedia>
+                                        <ItemMedia variant="square">{tile("lg")}</ItemMedia>
                                         <ItemContent>
                                             <ItemTitle>{s.category.name}</ItemTitle>
                                             {gastoDaCategoria === "lendo" ? (

@@ -128,8 +128,17 @@ const itemGroupVariants = cva("group/item-group flex w-full flex-col", {
       // cravar `first:rounded-t-lg` copiaria para dentro um número do
       // contêiner. Com `interactive`, o realce vira uma faixa de largura
       // inteira.
-      divided:
+      //
+      // O fio é só o de entre as linhas: a borda transparente de cima e dos lados sai, e a
+      // última não tem fio. Com ela, o fio de baixo entrava na caixa e o de cima não, e o
+      // ladrilho centrado ficava 1px mais perto do de baixo. O realce para no fio
+      // (`bg-clip-padding`): pintando por baixo, o fio da própria linha seguia à vista e o da
+      // linha de cima sumia no cinza. A linha `selected` guarda o contorno inteiro.
+      divided: [
         "gap-0 [&>[data-slot=item]]:rounded-none [&>[data-slot=item]:not(:last-child)]:border-b-border",
+        "[&>[data-slot=item]:not([aria-current=true])]:border-x-0 [&>[data-slot=item]:not([aria-current=true])]:border-t-0",
+        "[&>[data-slot=item]:last-child:not([aria-current=true])]:border-b-0 [&>[data-slot=item]]:bg-clip-padding",
+      ].join(" "),
     },
   },
   defaultVariants: {
@@ -217,7 +226,10 @@ const itemMediaVariants = cva(
           "size-8 rounded-full group-data-[size=sm]/item:size-7 group-data-[size=lg]/item:size-10 [&_svg]:size-4",
         // O ladrilho quadrado de 36 (a linha de uma lista de detalhe): não encolhe com o
         // degrau do `Item`, ao contrário do `tile`. Com `dashed`, sem fundo e com o fio tracejado.
-        square: "size-9 rounded-row text-muted-foreground [&_svg]:size-5",
+        // Com título e descrição ele fica no meio da linha, como o texto e o ›: o pendurado na
+        // primeira linha (`self-start` + 2px) é do ícone pequeno, e no de 36 sobravam 3px embaixo.
+        square:
+          "size-9 rounded-row text-muted-foreground [&_svg]:size-5 group-has-data-[slot=item-description]/item:self-center group-has-data-[slot=item-description]/item:translate-y-0",
       },
       // Só vale com `square` (as combinações abaixo): o "ainda não" da lista, sem fundo.
       dashed: {

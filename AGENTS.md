@@ -1677,7 +1677,7 @@ declaração de `background-color` no trilho).
   `info`, `warning` e `destructive`) e `ItemGroupLabel sticky` (grudado é vidro:
   transparente com o `glass-surface`, tingido por `--item-group-label-surface`
   quando quem chama precisa; sem transparência, `--background`). **Nenhuma tela
-  escreve `flex-nowrap` nem `text-left` num `Item`.** `ItemMedia variant="square"` é o ladrilho quadrado de 36 (`rounded-row`, ícone de 20, não muda com o degrau) e `dashed` o tira do fundo para o fio tracejado (30/11/2026).
+  escreve `flex-nowrap` nem `text-left` num `Item`.** `ItemMedia variant="square"` é o ladrilho quadrado de 36 (`rounded-row`, ícone de 20, não muda com o degrau) e `dashed` o tira do fundo para o fio tracejado (30/11/2026); com título e descrição ele fica no meio da linha, sem o pendurado de 2px do ícone pequeno. **No `ItemGroup divided` o fio é só o de entre as linhas** (sem borda transparente em cima e dos lados, a última sem fio) **e o realce para no fio** (`bg-clip-padding`): a mídia fica à mesma distância dos dois fios, e a linha acesa mostra os dois; a `selected` guarda o contorno (30/11/2026).
 - **`DescriptionList`**: `term="eyebrow"` (**nenhum `DescriptionTerm` escreve
   `uppercase` à mão**), `DescriptionDetails size="xl"`, `DescriptionHint`,
   `columns` (nenhuma lista sobrescreve `grid-cols-*`), `align="end"` —

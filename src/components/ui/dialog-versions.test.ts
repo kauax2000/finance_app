@@ -249,3 +249,11 @@ describe("na gaveta, o cabeçalho é a barra das folhas do iOS", () => {
     expect(fonte).not.toContain("bg-secondary")
   })
 })
+
+describe("o corpo que rola não esmaga os filhos", () => {
+  it("o DialogBody segura a altura de cada filho (*:shrink-0), mesmo quando quem chama o faz coluna flex", () => {
+    // Coluna flex dentro de um rolável: sem isso, um filho com `overflow: hidden` (o `Card`)
+    // encolhia até cortar o conteúdo quando a folha era mais baixa que ele (30/11/2026).
+    expect(semComentarios(CODIGO)).toMatch(/"min-h-0 flex-1 overflow-y-auto[^"]*\*:shrink-0/)
+  })
+})

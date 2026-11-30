@@ -6,7 +6,7 @@ import { arquivosTsx, lerFonte, semComentarios } from "@/test/fonte"
 import { esperarSemClasseMontada } from "@/test/regras"
 
 import { cn } from "@/lib/utils"
-import { Item, ItemGroupLabel, ItemLink, ItemMedia, ItemTitle, itemVariants } from "./item"
+import { Item, ItemGroup, ItemGroupLabel, ItemLink, ItemMedia, ItemTitle, itemVariants } from "./item"
 
 /** As versões do `Item`. */
 
@@ -207,9 +207,33 @@ describe("ItemMedia square", () => {
     expect(tracejado).not.toContain("bg-(--item-tile-surface")
   })
 
+  it("o quadrado fica no meio da linha de duas linhas de texto, sem o pendurado do ícone pequeno", () => {
+    const html = renderToStaticMarkup(h(ItemMedia, { variant: "square" }))
+    expect(html).toContain("group-has-data-[slot=item-description]/item:self-center")
+    expect(html).toContain("group-has-data-[slot=item-description]/item:translate-y-0")
+    expect(html).not.toContain("group-has-data-[slot=item-description]/item:self-start")
+    expect(html).not.toContain("group-has-data-[slot=item-description]/item:translate-y-0.5")
+  })
+
   it("dashed não faz nada fora do square", () => {
     const html = renderToStaticMarkup(h(ItemMedia, { variant: "tile", dashed: true }))
     expect(html).not.toContain("border-dashed")
     expect(html).not.toContain("data-dashed")
+  })
+})
+
+describe("ItemGroup divided: o fio é só o de entre as linhas", () => {
+  const html = renderToStaticMarkup(h(ItemGroup, { variant: "divided" })).replaceAll("&amp;", "&").replaceAll("&gt;", ">")
+  it("a linha não guarda borda transparente em cima nem dos lados, e a última não tem fio", () => {
+    // Com a borda de 1px nos quatro lados, o fio de baixo entrava na caixa e o de cima não:
+    // o ladrilho centrado na caixa ficava 1px mais perto do fio de baixo (30/11/2026).
+    expect(html).toContain("[&>[data-slot=item]:not([aria-current=true])]:border-x-0")
+    expect(html).toContain("[&>[data-slot=item]:not([aria-current=true])]:border-t-0")
+    expect(html).toContain("[&>[data-slot=item]:last-child:not([aria-current=true])]:border-b-0")
+  })
+  it("o realce para antes do fio: os dois fios da linha acesa ficam sobre o cartão", () => {
+    // O fundo pintava por baixo do próprio fio (que seguia à vista) e encostava no da linha de
+    // cima (que sumia no cinza).
+    expect(html).toContain("[&>[data-slot=item]]:bg-clip-padding")
   })
 })

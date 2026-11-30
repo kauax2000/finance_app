@@ -855,7 +855,10 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
       ref={useScrollFade()}
       data-slot="dialog-body"
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--dialog-px) py-4",
+        // `*:shrink-0`: quem rola é o corpo, e nenhum filho encolhe. Com o corpo em coluna
+        // flex (quase toda folha o faz) e mais conteúdo que altura, um filho com
+        // `overflow: hidden` (o `Card`) encolhia até cortar o que tem dentro.
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--dialog-px) py-4 *:shrink-0",
         // No `layout="auto"` a placa já recua `--dialog-px`: o corpo sangra até
         // ela, senão o conteúdo recuaria em dobro (48px) e ficaria mais estreito
         // que o cabeçalho. O recuo dele continua, para o anel de foco não ser
