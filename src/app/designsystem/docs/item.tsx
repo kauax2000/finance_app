@@ -128,6 +128,37 @@ export default function ItemDoc() {
       </DocSection>
 
       <DocSection
+        title="Ladrilho quadrado"
+        description="ItemMedia variant=&quot;square&quot; é o ladrilho quadrado de 36 (rounded-row, ícone de 20 na tinta apagada), a mídia da linha de uma lista de detalhe; não encolhe nem cresce com o degrau do Item. Com dashed perde o fundo e ganha o fio tracejado, para o que ainda não existe."
+        code={`<ItemMedia variant="square"><CreditCardIcon /></ItemMedia>
+<ItemMedia variant="square" dashed><CreditCardIcon /></ItemMedia>`}
+        previewClassName="items-stretch"
+      >
+        <Card padding="none" className="w-full">
+          <ItemGroup variant="divided">
+            <Item variant="flush">
+              <ItemMedia variant="square">
+                <CreditCardIcon aria-hidden />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>Cartão Nubank</ItemTitle>
+                <ItemDescription>Cobrada todo dia 10</ItemDescription>
+              </ItemContent>
+            </Item>
+            <Item variant="flush">
+              <ItemMedia variant="square" dashed>
+                <CreditCardIcon aria-hidden />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>Sem cartão</ItemTitle>
+                <ItemDescription>Escolha onde ela é cobrada</ItemDescription>
+              </ItemContent>
+            </Item>
+          </ItemGroup>
+        </Card>
+      </DocSection>
+
+      <DocSection
         title="Lista de avisos"
         description="As três peças do painel de notificações. ItemMedia variant=&quot;tile&quot; é o círculo na superfície -muted do tom (neutral, success, info, warning, destructive), com o ícone de 16 na tinta dele: 32 no md, 28 no sm, 40 no lg. ItemLink é o alvo da linha: um botão (ou, com asChild, o link) cuja película cobre o Item, e as ItemActions sobem acima dela — a linha inteira abre, e o botão de dentro continua sendo outro alvo, sem botão dentro de botão. ItemGroupLabel é o rótulo do grupo em sobrancelha; com sticky ele gruda no topo do rolável, no fundo de --item-group-label-surface (a placa flutuante por padrão; aqui, o cartão)."
         code={`<ItemGroupLabel sticky>Hoje</ItemGroupLabel>
@@ -438,9 +469,16 @@ export default function ItemDoc() {
           },
           {
             prop: "ItemMedia",
-            type: 'variant: "plain" | "icon" | "image" | "tile"',
+            type: 'variant: "plain" | "icon" | "image" | "tile" | "square"',
             default: '"plain"',
-            description: "image acompanha a escada em medida e em raio; tile é o círculo de tom (28 · 32 · 40).",
+            description:
+              "image acompanha a escada em medida e em raio; tile é o círculo de tom (28 · 32 · 40); square é o ladrilho quadrado de 36 (rounded-row, ícone de 20), que não muda com o degrau.",
+          },
+          {
+            prop: "ItemMedia dashed",
+            type: "boolean",
+            default: "false",
+            description: "Só com square: tira o fundo e desenha o fio tracejado, o item que ainda não existe.",
           },
           {
             prop: "ItemMedia tone",

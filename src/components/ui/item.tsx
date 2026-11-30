@@ -215,6 +215,14 @@ const itemMediaVariants = cva(
         // dele. A cor vem do `tone` e a força do `tint`, nunca do ícone.
         tile:
           "size-8 rounded-full group-data-[size=sm]/item:size-7 group-data-[size=lg]/item:size-10 [&_svg]:size-4",
+        // O ladrilho quadrado de 36 (a linha de uma lista de detalhe): não encolhe com o
+        // degrau do `Item`, ao contrário do `tile`. Com `dashed`, sem fundo e com o fio tracejado.
+        square: "size-9 rounded-row text-muted-foreground [&_svg]:size-5",
+      },
+      // Só vale com `square` (as combinações abaixo): o "ainda não" da lista, sem fundo.
+      dashed: {
+        true: "",
+        false: "",
       },
       // Só o `tile` pinta o tom (as combinações abaixo); nas outras mídias ele não faz nada.
       tone: {
@@ -236,6 +244,8 @@ const itemMediaVariants = cva(
       },
     },
     compoundVariants: [
+      { variant: "square", dashed: false, className: "bg-muted" },
+      { variant: "square", dashed: true, className: "border border-dashed border-border" },
       { variant: "tile", tint: "soft", tone: "neutral", className: "bg-(--item-tile-surface,var(--color-muted)) text-muted-foreground" },
       { variant: "tile", tint: "soft", tone: "success", className: "bg-success-muted text-success-muted-foreground" },
       { variant: "tile", tint: "soft", tone: "info", className: "bg-info-muted text-info-muted-foreground" },
@@ -251,6 +261,7 @@ const itemMediaVariants = cva(
       variant: "plain",
       tone: "neutral",
       tint: "soft",
+      dashed: false,
     },
   }
 )
@@ -260,6 +271,7 @@ function ItemMedia({
   variant = "plain",
   tone = "neutral",
   tint = "soft",
+  dashed = false,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>) {
   return (
@@ -268,7 +280,8 @@ function ItemMedia({
       data-variant={variant}
       data-tone={variant === "tile" ? tone : undefined}
       data-tint={variant === "tile" ? tint : undefined}
-      className={cn(itemMediaVariants({ variant, tone, tint, className }))}
+      data-dashed={variant === "square" && dashed ? true : undefined}
+      className={cn(itemMediaVariants({ variant, tone, tint, dashed, className }))}
       {...props}
     />
   )

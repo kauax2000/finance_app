@@ -193,3 +193,23 @@ describe("ItemMedia tile success", () => {
     expect(vivid).toContain("text-success-foreground")
   })
 })
+
+describe("ItemMedia square", () => {
+  it("o quadrado tem 36, rounded-row e bg-muted; o tracejado troca o fundo pelo fio", () => {
+    const cheio = renderToStaticMarkup(h(ItemMedia, { variant: "square" }))
+    expect(cheio).toContain("size-9")
+    expect(cheio).toContain("rounded-row")
+    expect(cheio).toContain("bg-muted")
+    expect(cheio).not.toContain("data-dashed")
+    const tracejado = renderToStaticMarkup(h(ItemMedia, { variant: "square", dashed: true }))
+    expect(tracejado).toContain("border-dashed")
+    expect(tracejado).toContain('data-dashed="true"')
+    expect(tracejado).not.toContain("bg-muted")
+  })
+
+  it("dashed não faz nada fora do square", () => {
+    const html = renderToStaticMarkup(h(ItemMedia, { variant: "tile", dashed: true }))
+    expect(html).not.toContain("border-dashed")
+    expect(html).not.toContain("data-dashed")
+  })
+})

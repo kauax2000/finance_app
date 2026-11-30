@@ -29625,3 +29625,12 @@ mudanças no `Item`:
   notificação (`notification-row.tsx`, realce próprio em `bg-foreground/9`) usa só `vivid`, e o
   neutro dela segue `bg-muted-foreground`. `item-versions.test.ts` e `date-tile-versions.test.ts`
   trancam.
+
+## Rodada 418 — `ItemMedia variant="square"` e `dashed` (30/11/2026)
+
+Da folha de detalhes da assinatura (`docs/superpowers/specs/2026-11-30-detalhes-assinatura-design.md`):
+a lista de detalhe pede uma mídia quadrada, que o `ItemMedia` não tinha (`tile` é o círculo e encolhe
+com o degrau). `variant="square"`: 36 (`size-9`) em todo degrau do `Item`, `rounded-row`, `bg-muted`,
+`text-muted-foreground` e ícone de 20. `dashed` (boolean, só vale com `square`, `data-dashed`) tira o
+`bg-muted` e desenha `border border-dashed border-border`, a mesma caixa, para o que ainda não existe.
+Página `/designsystem/item` ("Ladrilho quadrado") e `item-versions.test.ts` trancam.
