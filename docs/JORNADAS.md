@@ -1297,7 +1297,7 @@ flowchart TD
     recDialog -->|"Criar"| recRpc[("RPC virar_assinatura ou virar_conta: marca o insight acted")]
     analysis -->|"insight Atualizar para R$ X, adulto"| precoRpc[("updateSubscription, depois marcar_insight acted")]
     phoneTabs -->|"linha"| txDetail
-    phoneTabs -->|"linha Já pago, no pé das Últimas cobranças"| G5(("G5 /transactions?type=&f=periodo:is:…,categoria:is:id,descrição do Ver grupo"))
+    phoneTabs -->|"Ver em Transações"| G5(("G5 /transactions?type=&f=periodo:is:…,categoria:is:id,descrição do Ver grupo"))
     phoneTabs -->|"vazio: Nova transação"| txForm(("G5b Formulário"))
 
     budget[("Edge evaluate-budgets")] -.->|"limite atingido, pelo mês do fechamento da fatura"| notifBudget(("G3 Notificação budget_threshold"))

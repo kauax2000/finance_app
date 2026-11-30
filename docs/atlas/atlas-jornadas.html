@@ -1809,7 +1809,7 @@ flowchart TD
     recDialog --&gt;|"Criar"| recRpc[("RPC virar_assinatura ou virar_conta: marca o insight acted")]
     analysis --&gt;|"insight Atualizar para R$ X, adulto"| precoRpc[("updateSubscription, depois marcar_insight acted")]
     phoneTabs --&gt;|"linha"| txDetail
-    phoneTabs --&gt;|"linha Já pago, no pé das Últimas cobranças"| G5(("G5 /transactions?type=&amp;f=periodo:is:…,categoria:is:id,descrição do Ver grupo"))
+    phoneTabs --&gt;|"Ver em Transações"| G5(("G5 /transactions?type=&amp;f=periodo:is:…,categoria:is:id,descrição do Ver grupo"))
     phoneTabs --&gt;|"vazio: Nova transação"| txForm(("G5b Formulário"))
 
     budget[("Edge evaluate-budgets")] -.-&gt;|"limite atingido, pelo mês do fechamento da fatura"| notifBudget(("G3 Notificação budget_threshold"))
