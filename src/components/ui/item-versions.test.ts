@@ -199,12 +199,12 @@ describe("ItemMedia square", () => {
     const cheio = renderToStaticMarkup(h(ItemMedia, { variant: "square" }))
     expect(cheio).toContain("size-9")
     expect(cheio).toContain("rounded-row")
-    expect(cheio).toContain("bg-muted")
+    expect(cheio).toContain("bg-(--item-tile-surface,var(--color-muted))")
     expect(cheio).not.toContain("data-dashed")
     const tracejado = renderToStaticMarkup(h(ItemMedia, { variant: "square", dashed: true }))
     expect(tracejado).toContain("border-dashed")
     expect(tracejado).toContain('data-dashed="true"')
-    expect(tracejado).not.toContain("bg-muted")
+    expect(tracejado).not.toContain("bg-(--item-tile-surface")
   })
 
   it("dashed não faz nada fora do square", () => {

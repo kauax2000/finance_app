@@ -244,7 +244,7 @@ const itemMediaVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "square", dashed: false, className: "bg-muted" },
+      { variant: "square", dashed: false, className: "bg-(--item-tile-surface,var(--color-muted))" },
       { variant: "square", dashed: true, className: "border border-dashed border-border" },
       { variant: "tile", tint: "soft", tone: "neutral", className: "bg-(--item-tile-surface,var(--color-muted)) text-muted-foreground" },
       { variant: "tile", tint: "soft", tone: "success", className: "bg-success-muted text-success-muted-foreground" },
