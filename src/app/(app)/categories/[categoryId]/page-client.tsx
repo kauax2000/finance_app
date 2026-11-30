@@ -70,8 +70,7 @@ import {
 } from "@/lib/insights-da-categoria"
 import { atualizarPrecoDaAssinatura, marcarInsight, statusAoTocarOLink, type Insight } from "@/lib/insights/acoes"
 import { useInsightsDaCaixa } from "@/lib/insights/use-insights-da-categoria"
-import { receitasDoMesPorCategoria } from "@/lib/categoria-receitas-do-mes"
-import { buildCategoryCommitmentsForMonth } from "@/lib/category-commitments"
+import { totalDaCategoriaNoMes } from "@/lib/category-month-total"
 import { buildCategoryEmbeddedExpenseRows } from "@/lib/category-expense-month-rows"
 import { buildCreditCardClosingLookup } from "@/lib/expense-month-attribution"
 import { localYmdFromDate } from "@/lib/transaction-date"
@@ -474,25 +473,20 @@ export default function CategoryDetailPageClient({ categoryId }: { categoryId: s
     const aberto = yearMonth === hojeYmd.slice(0, 7)
     const lookup = React.useMemo(() => buildCreditCardClosingLookup(creditCards), [creditCards])
 
-    // Despesa: o lançado e o previsto de `buildCategoryCommitmentsForMonth` (o mesmo
-    // do aviso de orçamento). Receita: a conta da lista de Categorias.
-    const mes = React.useMemo(() => {
-        if (tipo === "income") {
-            const r = receitasDoMesPorCategoria({ yearMonth, hojeYmd, transactions: txs, subscriptions })[categoryId]
-            return { lancado: r?.recebido ?? 0, previsto: r?.previsto ?? 0 }
-        }
-        const m = buildCategoryCommitmentsForMonth({
-            yearMonth,
-            transactions: txs,
-            installmentPlans,
-            subscriptions,
-            creditCards,
-        })[categoryId]
-        return {
-            lancado: m?.postedTotal ?? 0,
-            previsto: (m?.projectedInstallmentsTotal ?? 0) + (m?.projectedSubscriptionsTotal ?? 0),
-        }
-    }, [tipo, yearMonth, hojeYmd, txs, subscriptions, installmentPlans, creditCards, categoryId])
+    const mes = React.useMemo(
+        () =>
+            totalDaCategoriaNoMes({
+                tipo,
+                categoryId,
+                yearMonth,
+                hojeYmd,
+                transactions: txs,
+                installmentPlans,
+                subscriptions,
+                creditCards,
+            }),
+        [tipo, yearMonth, hojeYmd, txs, subscriptions, installmentPlans, creditCards, categoryId],
+    )
 
     const limite = tipo === "expense" && budget ? Number(budget.amount) : null
     const totalDaCarteira = tipo === "income" ? workspaceMonthSums.income : workspaceMonthSums.expense
