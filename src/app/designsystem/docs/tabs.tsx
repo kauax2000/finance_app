@@ -331,7 +331,7 @@ export default function TabsDoc() {
 
       <DocSection
         title="Arrastar no telefone"
-        description="swipe troca de aba arrastando o painel para os lados: 56px e bem mais horizontal que vertical, senão a rolagem da página trocaria de aba. O painel desliza do lado para onde a aba andou."
+        description="swipe (ligado) troca de aba arrastando o painel para os lados: 56px e bem mais horizontal que vertical, senão a rolagem da página trocaria de aba. O painel desliza do lado para onde a aba andou. O gesto é do componente sob o dedo (campo, slider, carrossel, linha que desliza, rolagem lateral), e nenhuma borda é reservada."
         code={`<Tabs swipe>…</Tabs>`}
         previewClassName="justify-center"
       >
@@ -367,7 +367,7 @@ export default function TabsDoc() {
         rows={[
           { prop: "value / defaultValue / onValueChange", type: "string", description: "A aba ativa, guardada na raiz e entregue controlada ao Radix." },
           { prop: "urlParam", type: "string", description: "A aba na URL, com replaceState." },
-          { prop: "swipe", type: "boolean", default: "false", description: "Arrastar o painel troca de aba, no toque." },
+          { prop: "swipe", type: "boolean", default: "true", description: "Arrastar o painel troca de aba, no toque; cede ao componente que está sob o dedo. `false` desliga." },
           { prop: "shortcuts", type: "boolean", default: "false", description: "⌥1…⌥9 vão para a aba N." },
           { prop: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "A fileira ou a coluna." },
         ]}

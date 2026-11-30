@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { lerFonte, semComentarios } from "@/test/fonte"
 
+import { SwipeRow } from "@/lib/swipe-row"
 import { DataTable, type DataTableColumnDef } from "./data-table"
 
 /** `mobileSwipe`: no telefone, deslizar a linha revela as ações dela (rodada 401). */
@@ -24,7 +25,8 @@ const conta = (html: string, s: string) => html.split(s).length - 1
 
 describe("DataTable mobileSwipe", () => {
   const fonte = semComentarios(lerFonte("src/components/ui/data-table.tsx"))
-  const ramo = fonte.slice(fonte.indexOf("function LinhaDeslizavel"), fonte.indexOf("function GemeoDoTelefone"))
+  // O gesto mora em `lib/swipe-row`, para as listas que não são `DataTable` o usarem sem puxar a tabela.
+  const ramo = semComentarios(lerFonte("src/lib/swipe-row.tsx"))
 
   it("declara a prop, desligada por padrão, e o gesto só do dedo com a trava de direção", () => {
     expect(fonte).toContain("mobileSwipe?: boolean")
@@ -42,7 +44,7 @@ describe("DataTable mobileSwipe", () => {
     expect(ramo).toContain('linha.toggleAttribute("data-solta", x < 0)')
     expect(ramo).toContain("data-solta:[&_[data-slot=item-content]]:after:opacity-0")
     expect(ramo).toContain("has-data-solta:after:start-(--fio-inicio,0px)")
-    expect(ramo).toContain('data-slot="data-table-mobile-swipe-actions"')
+    expect(ramo).toContain('data-slot="swipe-row-actions"')
     expect(ramo).toContain("tabIndex={aberta ? 0 : -1}")
   })
 
@@ -78,16 +80,16 @@ describe("DataTable mobileSwipe", () => {
 
   it("só a linha com ação visível desliza, e as ações ficam fora do Tab fechadas", () => {
     const html = renderToStaticMarkup(h(DataTable<L>, { ...base, rowActions: ACOES, mobileSwipe: true }))
-    expect(conta(html, 'data-slot="data-table-mobile-swipe"')).toBe(1)
-    expect(html).toMatch(/data-slot="data-table-mobile-swipe-actions" aria-hidden="true"/)
-    const acoes = html.slice(html.indexOf('data-slot="data-table-mobile-swipe-actions"'), html.indexOf('data-slot="data-table-mobile-swipe-row"'))
+    expect(conta(html, 'data-slot="swipe-row"')).toBe(1)
+    expect(html).toMatch(/data-slot="swipe-row-actions" aria-hidden="true"/)
+    const acoes = html.slice(html.indexOf('data-slot="swipe-row-actions"'), html.indexOf('data-slot="swipe-row-row"'))
     expect(conta(acoes, 'tabindex="-1"')).toBe(2)
     expect(html).toContain('aria-label="Excluir Mercado"')
   })
 
   it("desligado, nada muda", () => {
     const html = renderToStaticMarkup(h(DataTable<L>, { ...base, rowActions: ACOES }))
-    expect(html).not.toContain("data-table-mobile-swipe")
+    expect(html).not.toContain("swipe-row")
   })
 
   it("Transações liga", () => {
@@ -95,8 +97,30 @@ describe("DataTable mobileSwipe", () => {
   })
 
   it("em repouso a faixa das ações fica escondida, para o vermelho não vazar pelos cantos", () => {
-    const fonte = semComentarios(lerFonte("src/components/ui/data-table.tsx"))
+    const fonte = semComentarios(lerFonte("src/lib/swipe-row.tsx"))
     expect(fonte).toContain('className="invisible absolute inset-y-0 end-0 flex items-center gap-2 px-2"')
     expect(fonte).toContain('faixa.style.visibility = x < 0 ? "visible" : ""')
+  })
+})
+
+describe("SwipeRow nas listas fora do DataTable", () => {
+  const acao = { label: "Excluir", variant: "destructive" as const, onSelect: () => undefined }
+
+  it("com ações, a linha desliza; sem ações, são só os filhos", () => {
+    const com = renderToStaticMarkup(h(SwipeRow<number>, { row: 1, label: "x", actions: [acao], children: h("p", null, "linha") }))
+    const sem = renderToStaticMarkup(h(SwipeRow<number>, { row: 1, label: "x", actions: [], children: h("p", null, "linha") }))
+    expect(com).toContain('data-slot="swipe-row"')
+    expect(sem).toBe("<p>linha</p>")
+  })
+
+  it("as listas ligam o deslize e o Tabs nunca reserva a borda para o voltar do sistema", () => {
+    for (const f of [
+      "src/components/subscriptions/subscription-agenda.tsx",
+      "src/components/layout/notification-row.tsx",
+      "src/components/members/pessoas-secao.tsx",
+      "src/components/members/convites-pendentes-secao.tsx",
+    ]) {
+      expect(lerFonte(f)).toContain("<SwipeRow")
+    }
   })
 })

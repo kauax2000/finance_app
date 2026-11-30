@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
-import { QueryCache, QueryClient } from "@tanstack/react-query"
+import { useEffect, useState, type ReactNode } from "react"
+import { QueryCache, QueryClient, useQueryClient } from "@tanstack/react-query"
 import { toastError } from "@/lib/toast"
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
 import { createFinanceQueryPersister } from "@/lib/queries/idb-persister"
@@ -42,6 +42,23 @@ function createQueryClient() {
     })
 }
 
+/** O app volta ao primeiro plano depois de um tempo escondido: as consultas à vista se refazem, sem a pessoa pedir. */
+const ESCONDIDO_MINIMO_MS = 60_000
+
+function RevalidarAoVoltar() {
+    const qc = useQueryClient()
+    useEffect(() => {
+        let saiu = 0
+        const aoMudar = () => {
+            if (document.visibilityState === "hidden") saiu = Date.now()
+            else if (saiu && Date.now() - saiu > ESCONDIDO_MINIMO_MS && navigator.onLine) void qc.invalidateQueries()
+        }
+        document.addEventListener("visibilitychange", aoMudar)
+        return () => document.removeEventListener("visibilitychange", aoMudar)
+    }, [qc])
+    return null
+}
+
 export function QueryProvider({ children }: { children: ReactNode }) {
     const [queryClient] = useState(createQueryClient)
     const [persister] = useState(createFinanceQueryPersister)
@@ -58,6 +75,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
                 },
             }}
         >
+            <RevalidarAoVoltar />
             {children}
         </PersistQueryClientProvider>
     )

@@ -161,9 +161,18 @@ describe("o estado na raiz", () => {
     expect(TABS).toContain("if (!e.altKey || e.metaKey || e.ctrlKey || isEditableTarget(e.target)) return")
   })
 
-  it("arrastar troca de aba só de lado, e o painel deixa a rolagem vertical", () => {
+  it("arrastar troca de aba só de lado, ligado por padrão, e cede ao componente sob o dedo", () => {
     expect(TABS).toContain("Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.5")
-    expect(TABS).toContain('swipe && "touch-pan-y"')
+    expect(TABS).toContain("swipe = true,")
+    // O gesto é do componente (campo, slider, carrossel, linha que desliza, rolagem lateral): o painel não
+    // trava `touch-action`, que cortaria a rolagem lateral de dentro, e a troca nasce depois de perguntar.
+    expect(TABS).not.toContain('swipe && "touch-pan-y"')
+    expect(TABS).toContain("gestoEhDeComponente(e.target, e.currentTarget)")
+    const dono = lerFonte("src/lib/gesto-horizontal.ts")
+    expect(dono).toContain('[role="slider"]')
+    expect(dono).toContain('[data-slot="swipe-row"]')
+    // Nenhuma borda é reservada, nem a esquerda (decisão do dono, 30/11/2026): a aba troca em toda a largura.
+    expect(TABS).not.toMatch(/clientX\s*[<>]=?\s*\d/)
   })
 })
 

@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { glassControlSurfaceClassName } from "@/lib/glass-classes"
 import { limparExcesso, quemSai } from "@/lib/overflow"
+import { gestoEhDeComponente } from "@/lib/gesto-horizontal"
 import { OverflowMenu } from "@/lib/overflow-menu"
+import { tatil } from "@/lib/tatil"
 import {
   scrollFadeViewportClassName,
   scrollFadeViewportXClassName,
@@ -210,7 +212,7 @@ function Tabs({
   defaultValue,
   onValueChange,
   urlParam,
-  swipe = false,
+  swipe = true,
   shortcuts = false,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root> & {
@@ -221,7 +223,12 @@ function Tabs({
    * página estática).
    */
   urlParam?: string
-  /** Arrastar o painel para os lados troca de aba, no toque. */
+  /**
+   * Arrastar o painel para os lados troca de aba, no toque (ligado; `false` desliga). O gesto é do
+   * componente que está sob o dedo (campo, slider, carrossel, linha que desliza, rolagem lateral) e
+   * só vale no que sobra do painel. Nenhuma borda é reservada, nem a esquerda: o voltar do sistema
+   * fica com o que ele pega, e a aba troca em toda a largura.
+   */
   swipe?: boolean
   /**
    * ⌥1…⌥9 vão para a aba N. Não é ⌘ (⌘1–9 troca a aba do navegador e o Chrome não
@@ -1017,6 +1024,7 @@ function TabsContent({
 }) {
   const raiz = React.useContext(TabsRootContext)
   const swipe = React.useContext(TabsSwipeContext)
+  const orientacao = React.useContext(TabsOrientationContext)
   const inicio = React.useRef<{ x: number; y: number } | null>(null)
   const montar = keepMounted && raiz?.vistas.has(value) ? true : forceMount
   const sentido = raiz?.sentido ?? 0
@@ -1028,7 +1036,10 @@ function TabsContent({
       forceMount={montar || undefined}
       onPointerDown={(e) => {
         onPointerDown?.(e)
-        if (swipe && e.pointerType === "touch") inicio.current = { x: e.clientX, y: e.clientY }
+        inicio.current =
+          swipe && e.pointerType === "touch" && orientacao !== "vertical" && !gestoEhDeComponente(e.target, e.currentTarget)
+            ? { x: e.clientX, y: e.clientY }
+            : null
       }}
       onPointerUp={(e) => {
         onPointerUp?.(e)
@@ -1039,11 +1050,13 @@ function TabsContent({
         const dy = e.clientY - de.y
         // Um arraste de verdade, e de lado: 56px e bem mais horizontal que vertical,
         // senão a rolagem da página trocaria de aba.
-        if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.5) raiz.andar(dx < 0 ? 1 : -1)
+        if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          tatil()
+          raiz.andar(dx < 0 ? 1 : -1)
+        }
       }}
       className={cn(
         "min-w-0 flex-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/45",
-        swipe && "touch-pan-y",
         montar && "data-[state=inactive]:hidden",
         // O painel desliza do lado para onde a aba andou (12px, na mola), como o
         // `StepperContent`. Sem sentido (primeira pintura, troca programática), o fade

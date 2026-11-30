@@ -3,6 +3,11 @@
 import Link from "next/link"
 import { useRef } from "react"
 import { CheckIcon, EllipsisHorizontalIcon, EnvelopeIcon, TrashIcon } from "@heroicons/react/16/solid"
+import {
+    CheckIcon as CheckIcon20,
+    EnvelopeIcon as EnvelopeIcon20,
+    TrashIcon as TrashIcon20,
+} from "@heroicons/react/20/solid"
 
 import { BadgeDot } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,6 +30,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { getNotificationAction } from "@/lib/notification-actions"
 import { getNotificationIcon, notificationTone } from "@/lib/notification-visuals"
 import { horaLocal, type AppNotification } from "@/lib/notifications"
+import { SwipeRow } from "@/lib/swipe-row"
 import { cn } from "@/lib/utils"
 
 type NotificationRowProps = {
@@ -83,14 +89,32 @@ export function NotificationRow({ notification: n, onToggleRead, onDelete }: Not
         </>
     )
 
+    // Lida e sem destino, o clique não tem o que fazer: a linha não acende.
+    // `items-start`: o ladrilho acompanha o título, e não o meio de um texto de duas linhas;
+    // o ícone centra na 1ª linha do título (o título com o recuo que a centra nos 32, e as
+    // ações nos 32, transbordando para baixo: a descrição vem logo depois do título, com 1 ou 2 linhas).
+    // Os tons da barra lateral, como o seletor de carteira: a passagem é o hover de
+    // uma linha dela (`--sidebar-accent` a 50%, ainda translúcido sobre o vidro) e o
+    // toque é o tom cheio dela, mais forte que a passagem.
+    // No telefone a linha desliza e mostra as mesmas duas ações do ⋯. O vidro da folha passa por trás
+    // (`bg-transparent`); a linha só fica opaca enquanto anda, para as ações não vazarem por ela.
     return (
-        // Lida e sem destino, o clique não tem o que fazer: a linha não acende.
-        // `items-start`: o ladrilho acompanha o título, e não o meio de um texto de duas linhas;
-        // o ícone centra na 1ª linha do título (o título com o recuo que a centra nos 32, e as
-        // ações nos 32, transbordando para baixo: a descrição vem logo depois do título, com 1 ou 2 linhas).
-        // Os tons da barra lateral, como o seletor de carteira: a passagem é o hover de
-        // uma linha dela (`--sidebar-accent` a 50%, ainda translúcido sobre o vidro) e o
-        // toque é o tom cheio dela, mais forte que a passagem.
+        <SwipeRow
+            row={n}
+            label={n.title}
+            inset
+            className="bg-transparent"
+            frenteClassName="bg-transparent data-solta:bg-popover"
+            actions={[
+                {
+                    label: rotuloLer,
+                    icon: <IconeLer />,
+                    swipeIcon: unread ? <CheckIcon20 /> : <EnvelopeIcon20 />,
+                    onSelect: onToggleRead,
+                },
+                { label: "Excluir", icon: <TrashIcon />, swipeIcon: <TrashIcon20 />, variant: "destructive", onSelect: onDelete },
+            ]}
+        >
         <Item
             size="md"
             interactive={action != null || unread}
@@ -210,5 +234,6 @@ export function NotificationRow({ notification: n, onToggleRead, onDelete }: Not
                 <ItemDescription>{n.body}</ItemDescription>
             </ItemContent>
         </Item>
+        </SwipeRow>
     )
 }

@@ -782,6 +782,28 @@ function DrawerContent({
   React.useEffect(() => {
     if (el && !degraus) return rolarSobOTeclado(el)
   }, [el, degraus])
+  // Arrastar o corpo com o dedo fecha o teclado, como a folha do iOS. Só o gesto da pessoa: a rolagem que o navegador
+  // faz para pôr o campo à vista não passa por `touchmove`, e o arraste que nasce no próprio campo (selecionar texto) fica dele.
+  React.useEffect(() => {
+    if (!el) return
+    let y0 = 0
+    let doCampo = false
+    const aoTocar = (e: TouchEvent) => {
+      y0 = e.touches[0]?.clientY ?? 0
+      doCampo = e.target instanceof Element && Boolean(e.target.closest("input, textarea"))
+    }
+    const aoMover = (e: TouchEvent) => {
+      const ativo = el.ownerDocument.activeElement
+      if (doCampo || !(ativo instanceof HTMLElement) || !ativo.matches("input, textarea") || !el.contains(ativo)) return
+      if (Math.abs((e.touches[0]?.clientY ?? y0) - y0) > 12) ativo.blur()
+    }
+    el.addEventListener("touchstart", aoTocar, { passive: true })
+    el.addEventListener("touchmove", aoMover, { passive: true })
+    return () => {
+      el.removeEventListener("touchstart", aoTocar)
+      el.removeEventListener("touchmove", aoMover)
+    }
+  }, [el])
   // A gaveta nunca rola, quem rola é o meio. O navegador rola a caixa mesmo com
   // `overflow: hidden` para pôr um campo focado à vista enquanto ela ainda anda até
   // a altura nova (o Continuar do Importar), e o puxador e o título sumiam por cima.

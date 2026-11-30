@@ -15,6 +15,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { SwipeRow } from "@/lib/swipe-row"
+import { PaperAirplaneIcon as PaperAirplaneIcon20, XMarkIcon as XMarkIcon20 } from "@heroicons/react/20/solid"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { Spinner } from "@/components/ui/spinner"
@@ -62,7 +64,21 @@ export function ConvitesPendentesSecao({
                         const expira = formatLinkInviteExpiresAt(convite.expires_at)
                         const ocupado = ocupadoId === convite.id
                         return (
-                            <Item key={convite.id} variant="flush" size="lg" className="px-4">
+                            // No telefone a linha desliza e mostra as mesmas duas ações do ⋯.
+                            <SwipeRow
+                                key={convite.id}
+                                row={convite}
+                                label={titulo}
+                                actions={
+                                    podeGerenciar && !ocupado
+                                        ? [
+                                              { label: "Reenviar", icon: <PaperAirplaneIcon aria-hidden />, swipeIcon: <PaperAirplaneIcon20 aria-hidden />, onSelect: onReenviar },
+                                              { label: "Revogar convite", icon: <XMarkIcon aria-hidden />, swipeIcon: <XMarkIcon20 aria-hidden />, variant: "destructive", onSelect: onCancelar },
+                                          ]
+                                        : []
+                                }
+                            >
+                            <Item variant="flush" size="lg" className="px-4">
                                 <ItemMedia variant="tile">
                                     <EnvelopeIcon aria-hidden />
                                 </ItemMedia>
@@ -101,6 +117,7 @@ export function ConvitesPendentesSecao({
                                     </ItemActions>
                                 ) : null}
                             </Item>
+                            </SwipeRow>
                         )
                     })}
                 </ItemGroup>

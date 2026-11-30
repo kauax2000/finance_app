@@ -16,6 +16,7 @@ import { ItemGroup } from "@/components/ui/item"
 import { MoneyDisplay } from "@/components/ui/money-display"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SwipeRow } from "@/lib/swipe-row"
 import { agruparAssinaturas, type Ordem } from "@/lib/subscriptions/agenda"
 import type { CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
 import { SubscriptionCard } from "./subscription-card"
@@ -74,9 +75,23 @@ export function SubscriptionAgenda({
   const linhas = (itens: Row[]) => (
     <Card padding="none" className="overflow-hidden">
       <ItemGroup variant="divided">
-        {itens.map((s) =>
-          comMenu(s, <SubscriptionRow subscription={s} cards={cards} hojeYmd={hojeYmd} onOpen={onOpen} />)
-        )}
+        {itens.map((s) => (
+          // No telefone a linha desliza e mostra Editar, Pausar e Excluir, as mesmas do menu de contexto.
+          <SwipeRow
+            key={s.id}
+            row={s}
+            label={s.name}
+            actions={acoesDaAssinatura(s, acoes).map((a) => ({
+              label: a.rotulo,
+              icon: a.icone,
+              swipeIcon: a.iconeDeslize,
+              variant: a.destrutiva ? ("destructive" as const) : undefined,
+              onSelect: a.onSelect,
+            }))}
+          >
+            {comMenu(s, <SubscriptionRow subscription={s} cards={cards} hojeYmd={hojeYmd} onOpen={onOpen} />)}
+          </SwipeRow>
+        ))}
       </ItemGroup>
     </Card>
   )

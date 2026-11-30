@@ -5,7 +5,9 @@ import { TopBarAction, TopBarActionGroup } from "@/components/ui/top-bar"
 import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "@heroicons/react/16/solid"
 import * as React from "react"
 import { useReducedMotion } from "motion/react"
+import { ehDeslizeLateral, gestoEhDeComponente } from "@/lib/gesto-horizontal"
 import { TRAJETO_MACIO } from "@/lib/liquid-move"
+import { tatil } from "@/lib/tatil"
 import { usePageChromeFilter } from "@/components/layout/page-chrome-provider"
 import { Button } from "@/components/ui/button"
 import { MonthGrid } from "@/components/ui/date-picker"
@@ -207,6 +209,42 @@ export function useMonthInHeader({
 }) {
     const jump =
         onJumpToCurrentMonth ?? (() => onBudgetMonthYmChange(formatYearMonth(new Date())))
+    // No telefone, arrastar a página para os lados troca o mês (esquerda: o próximo), como a agenda do iOS. O gesto é do
+    // componente sob o dedo (linha que desliza, carrossel, gráfico, slider, campo, rolagem lateral) e de qualquer camada
+    // aberta (gaveta, diálogo, menu); nenhuma borda é reservada. Ouvintes de `pointer` do dedo, passivos.
+    const mesRef = React.useRef({ ym: budgetMonthYm, mudar: onBudgetMonthYmChange })
+    React.useLayoutEffect(() => {
+        mesRef.current = { ym: budgetMonthYm, mudar: onBudgetMonthYmChange }
+    })
+    React.useEffect(() => {
+        if (!enabled) return
+        let de: { x: number; y: number } | null = null
+        const aoTocar = (e: PointerEvent) => {
+            de = null
+            if (e.pointerType !== "touch" || !window.matchMedia("(max-width: 767px)").matches) return
+            if (document.body.hasAttribute("data-scroll-locked") || gestoEhDeComponente(e.target)) return
+            if (e.target instanceof Element && e.target.closest('[role="dialog"], [role="menu"], [role="listbox"], [data-vaul-drawer], [data-slot="top-bar"], [data-slot="bottom-bar"]')) return
+            de = { x: e.clientX, y: e.clientY }
+        }
+        const aoSoltar = (e: PointerEvent) => {
+            const inicio = de
+            de = null
+            if (!inicio || !ehDeslizeLateral(e.clientX - inicio.x, e.clientY - inicio.y)) return
+            tatil()
+            mesRef.current.mudar(shiftYearMonth(mesRef.current.ym, e.clientX < inicio.x ? 1 : -1))
+        }
+        document.addEventListener("pointerdown", aoTocar, { passive: true })
+        document.addEventListener("pointerup", aoSoltar, { passive: true })
+        const aoCancelar = () => {
+            de = null
+        }
+        document.addEventListener("pointercancel", aoCancelar, { passive: true })
+        return () => {
+            document.removeEventListener("pointerdown", aoTocar)
+            document.removeEventListener("pointerup", aoSoltar)
+            document.removeEventListener("pointercancel", aoCancelar)
+        }
+    }, [enabled])
     usePageChromeFilter(
         {
             label: `Mês: ${labelYearMonthPt(budgetMonthYm)}`,

@@ -825,6 +825,21 @@
   html {
     @apply font-sans;
     overflow-anchor: none;
+    /* O toque do iPhone: sem o clarão cinza do WebKit sobre o que se toca, e sem o atraso nem o zoom do
+       duplo toque (`manipulation` mantém rolagem e pinça). Não reserva gesto nenhum: o `pan-x`/`pan-y` de um
+       componente continua valendo, porque o `touch-action` efetivo é o cruzamento com os ancestrais. */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Pressão longa em controle não abre a prévia de link do iOS (a imagem de um anexo segue salvável): o gesto é do app (o
+     toque longo das linhas, o menu de contexto). O texto corrido segue selecionável. */
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"] {
+    -webkit-touch-callout: none;
   }
 
   /* No app instalado do iOS 26/27 (WebKit 301994), com a página mais curta que a

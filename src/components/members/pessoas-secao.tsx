@@ -14,6 +14,12 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { SwipeRow } from "@/lib/swipe-row"
+import {
+    PencilSquareIcon as PencilSquareIcon20,
+    TrashIcon as TrashIcon20,
+    UserIcon as UserIcon20,
+} from "@heroicons/react/20/solid"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { Spinner } from "@/components/ui/spinner"
@@ -81,8 +87,23 @@ export function PessoasSecao({
                         const ocupado = ocupadoId === pessoa.user_id
                         const novoPapel = pessoa.role === "guest" ? "member" : "guest"
                         const minha = pessoa.user_id === meuUserId
+                        const acoes = minha
+                            ? [{ label: "Editar perfil", icon: <PencilSquareIcon aria-hidden />, swipeIcon: <PencilSquareIcon20 aria-hidden />, onSelect: () => setEditarAberto(true) }]
+                            : podeGerenciar && pessoa.role !== "owner" && !ocupado
+                              ? [
+                                    {
+                                        label: novoPapel === "guest" ? "Tornar convidado" : "Tornar membro",
+                                        icon: <UserIcon aria-hidden />,
+                                        swipeIcon: <UserIcon20 aria-hidden />,
+                                        onSelect: () => onTrocarPapel(pessoa, novoPapel),
+                                    },
+                                    { label: "Remover da carteira", icon: <TrashIcon aria-hidden />, swipeIcon: <TrashIcon20 aria-hidden />, variant: "destructive" as const, onSelect: () => onRemover(pessoa) },
+                                ]
+                              : []
                         return (
-                            <Item key={pessoa.user_id} variant="flush" size="lg" className="px-4">
+                            // No telefone a linha desliza e mostra as mesmas ações do ⋯.
+                            <SwipeRow key={pessoa.user_id} row={pessoa} label={nome} actions={acoes}>
+                            <Item variant="flush" size="lg" className="px-4">
                                 <ItemMedia>
                                     <AvatarDoMembro member={pessoa} />
                                 </ItemMedia>
@@ -144,6 +165,7 @@ export function PessoasSecao({
                                     )}
                                 </ItemActions>
                             </Item>
+                            </SwipeRow>
                         )
                     })}
                 </ItemGroup>

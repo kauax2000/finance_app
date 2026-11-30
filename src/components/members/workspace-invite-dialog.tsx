@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/item"
 import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { CheckIcon, DocumentDuplicateIcon, EnvelopeIcon, LinkIcon, PaperAirplaneIcon, TrashIcon } from "@heroicons/react/16/solid"
+import { CheckIcon, DocumentDuplicateIcon, EnvelopeIcon, LinkIcon, PaperAirplaneIcon, ShareIcon, TrashIcon } from "@heroicons/react/16/solid"
+import { compartilhar, podeCompartilhar } from "@/lib/compartilhar"
 import type { User } from "@supabase/supabase-js"
 import { Form, FormInput, FormSubmit } from "@/components/ui/form"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -88,6 +89,9 @@ export function WorkspaceInviteDialog({
         null,
     )
     const [linkCopied, setLinkCopied] = React.useState(false)
+    // A folha de compartilhar do iPhone: depois da hidratação, para o servidor e o cliente nascerem iguais.
+    const [comFolha, setComFolha] = React.useState(false)
+    React.useEffect(() => setComFolha(podeCompartilhar()), [])
 
     // Um link por papel, da consulta que a tela de Membros já aquece: o cartão abre pronto.
     const queryClient = useQueryClient()
@@ -376,7 +380,7 @@ export function WorkspaceInviteDialog({
                                                 <Input
                                                     readOnly
                                                     value={linkUrl}
-                                                    className="min-w-0 flex-1 font-mono text-xs"
+                                                    className="min-w-0 flex-1 font-mono text-base md:text-xs"
                                                 />
                                                 <div className="flex shrink-0 items-center gap-2">
                                                     <Tooltip confirmation={linkCopied ? "Link copiado" : null}>
@@ -413,6 +417,18 @@ export function WorkspaceInviteDialog({
                                                             Copiar link
                                                         </TooltipContent>
                                                     </Tooltip>
+                                                    {comFolha ? (
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="icon-lg"
+                                                            className="shrink-0"
+                                                            aria-label="Compartilhar link"
+                                                            onClick={() => void compartilhar({ url: linkUrl })}
+                                                        >
+                                                            <ShareIcon className="pointer-coarse:size-5" />
+                                                        </Button>
+                                                    ) : null}
                                                     {canManageMembers ? (
                                                         <Tooltip>
                                                             <TooltipTrigger asChild>
