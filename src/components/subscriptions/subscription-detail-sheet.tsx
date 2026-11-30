@@ -39,6 +39,8 @@ export type SubscriptionDetailSheetProps = {
         isActive: boolean
     ) => Promise<boolean>
     activeToggleSaving?: boolean
+    /** Grava só a nota, do campo que abre em Detalhes; `true` quando gravou. */
+    onNotesChange?: (subscriptionId: string, notes: string | null) => Promise<boolean>
     launchInEditMode?: boolean
     onLaunchEditConsumed?: () => void
 }
@@ -59,6 +61,7 @@ export function SubscriptionDetailSheet({
     onDelete,
     onActiveChange,
     activeToggleSaving = false,
+    onNotesChange,
     launchInEditMode = false,
     onLaunchEditConsumed,
 }: SubscriptionDetailSheetProps) {
@@ -67,6 +70,8 @@ export function SubscriptionDetailSheet({
     const [statusActive, setStatusActive] = useState(
         () => subscription?.is_active ?? true
     )
+    // O campo da nota aberto com texto não salvo: fechar a folha pergunta antes.
+    const [notaSuja, setNotaSuja] = useState(false)
     const s = subscription
     // O cache que a tela de Assinaturas já encheu ao montar: a folha abre com o gráfico pronto.
     const { currentWorkspaceId } = useWorkspace()
@@ -83,6 +88,11 @@ export function SubscriptionDetailSheet({
         // eslint-disable-next-line react-hooks/set-state-in-effect -- sync optimistic toggle when a different subscription is opened
         setStatusActive(s.is_active)
     }, [s])
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- outra assinatura ou a folha fechada: o rascunho da anterior não pergunta nada
+        setNotaSuja(false)
+    }, [s?.id, open])
 
     const {
         handleSubmit,
@@ -134,7 +144,7 @@ export function SubscriptionDetailSheet({
     }
 
     return (
-        <Sheet open={open} onOpenChange={onOpenChange}>
+        <Sheet open={open} onOpenChange={onOpenChange} dirty={notaSuja} confirmDiscard>
             <SheetContent
                 side="right"
                 size="md"
@@ -145,6 +155,10 @@ export function SubscriptionDetailSheet({
                     if (!titulo) return
                     e.preventDefault()
                     titulo.focus()
+                }}
+                onEscapeKeyDown={(e) => {
+                    // O Esc do campo da nota cancela o campo, e não fecha a folha.
+                    if ((e.target as Element | null)?.closest?.("[data-editor-da-nota]")) e.preventDefault()
                 }}
                 className={cn(
                     "flex w-full flex-col gap-0 overflow-hidden p-0",
@@ -181,6 +195,8 @@ export function SubscriptionDetailSheet({
                         creditCardsHref={creditCardsHref}
                         gastoDaCategoria={contexto.gasto}
                         faturaDoCartao={contexto.fatura}
+                        onNotasChange={onNotesChange ? (n) => onNotesChange(s.id, n) : undefined}
+                        onRascunhoChange={setNotaSuja}
                     />
                 )}
             </SheetContent>

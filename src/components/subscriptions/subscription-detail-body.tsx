@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { EllipsisHorizontalIcon, PauseIcon, PlayIcon } from "@heroicons/react/16/solid"
 import { ArrowPathIcon, BanknotesIcon, CreditCardIcon, PencilSquareIcon, PlusIcon } from "@heroicons/react/20/solid"
 
@@ -29,6 +30,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Form, FormActions, FormCancel, FormSubmit, FormTextarea } from "@/components/ui/form"
 import {
     Item,
     ItemActions,
@@ -66,7 +68,7 @@ type Cobranca = { amount: number; date: string }
 /** A descrição que espera um dado: o esqueleto de texto, no corpo da descrição (`text-xs`), fora do `<p>`. */
 const esperando = <Skeleton shape="text" className="w-24 text-xs" />
 
-/** Uma linha "Adicionar…" de Detalhes: o ladrilho tracejado com o +, e abre o Editar. */
+/** Uma linha "Adicionar…" de Detalhes: o ladrilho tracejado com o +; abre o Editar ou o campo da nota. */
 function LinhaDeAdicionar({ children, onClick }: { children: string; onClick: () => void }) {
     return (
         <Item variant="flush" size="sm" interactive asChild className="px-4">
@@ -81,6 +83,11 @@ function LinhaDeAdicionar({ children, onClick }: { children: string; onClick: ()
             </button>
         </Item>
     )
+}
+
+/** A nota que vai ao banco: só espaços é nota nenhuma; o resto fica como foi digitado. */
+export function notaParaSalvar(texto: string): string | null {
+    return texto.trim() ? texto : null
 }
 
 export type SubscriptionDetailBodyProps = {
@@ -100,6 +107,13 @@ export type SubscriptionDetailBodyProps = {
     gastoDaCategoria?: Lendo<GastoDaCategoria> | null
     /** A fatura aberta do cartão que paga; ausente = `null`. */
     faturaDoCartao?: Lendo<FaturaDoCartao> | null
+    /**
+     * Grava só a nota; `true` quando gravou. Com ele a Observação abre o campo no
+     * lugar da linha; sem ele, as duas linhas abrem o Editar.
+     */
+    onNotasChange?: (notas: string | null) => Promise<boolean>
+    /** O campo da nota aberto com texto diferente do salvo (o Descartar da folha). */
+    onRascunhoChange?: (sujo: boolean) => void
 }
 
 /**
@@ -122,6 +136,8 @@ export function SubscriptionDetailBody({
     creditCardsHref,
     gastoDaCategoria = null,
     faturaDoCartao = null,
+    onNotasChange,
+    onRascunhoChange,
 }: SubscriptionDetailBodyProps) {
     const [nomeRef, nomeSubiu] = useDialogHeaderDock<HTMLDivElement>()
     const receita = s.kind === "income"
@@ -141,6 +157,41 @@ export function SubscriptionDetailBody({
         { onEdit: onEditar, onToggleActive: (_, v) => onAtivaChange(v), onDelete: onExcluir }
     )
     const dataPorExtenso = data ? textoDaData(data) : ""
+
+    // A observação se escreve no lugar da linha (30/11/2026); o Editar fica para o resto.
+    const [editandoNota, setEditandoNota] = useState(false)
+    const [rascunho, setRascunho] = useState("")
+    const [notaDe, setNotaDe] = useState(s.id)
+    if (notaDe !== s.id) {
+        // Outra assinatura na folha: o campo da anterior fecha.
+        setNotaDe(s.id)
+        setEditandoNota(false)
+    }
+    const notaSuja = editandoNota && rascunho !== (s.notes ?? "")
+    useEffect(() => {
+        onRascunhoChange?.(notaSuja)
+    }, [notaSuja, onRascunhoChange])
+    // Saindo (o Editar troca o corpo), o rascunho não segura a folha.
+    useEffect(() => () => onRascunhoChange?.(false), [onRascunhoChange])
+    const abrirNota = () => {
+        setRascunho(s.notes ?? "")
+        setEditandoNota(true)
+    }
+    const linhaDaNota = (
+        <>
+            <ItemMedia variant="square">
+                <PencilSquareIcon className="size-5" aria-hidden />
+            </ItemMedia>
+            <ItemContent>
+                <ItemDescription>Observação</ItemDescription>
+                <p className="text-sm whitespace-pre-wrap wrap-anywhere">{s.notes}</p>
+            </ItemContent>
+        </>
+    )
+    const salvarNota = async () => {
+        const nota = notaParaSalvar(rascunho)
+        if (nota === (s.notes ?? null) || (await onNotasChange?.(nota))) setEditandoNota(false)
+    }
     const tile = (size: "xs" | "lg" | "2xl") => (
         <ColorTile size={size} color={cor}>
             {s.category ? (
@@ -425,18 +476,47 @@ export function SubscriptionDetailBody({
                                 <LinhaDeAdicionar onClick={onEditar}>Adicionar categoria</LinhaDeAdicionar>
                             )}
 
-                            {s.notes ? (
+                            {onNotasChange && editandoNota ? (
+                                <Form
+                                    labels="hidden"
+                                    data-editor-da-nota=""
+                                    className="px-4 py-3"
+                                    onSubmit={(e) => {
+                                        e.preventDefault()
+                                        return salvarNota()
+                                    }}
+                                >
+                                    <FormTextarea
+                                        label="Observação"
+                                        placeholder="Escreva uma observação…"
+                                        autoFocus
+                                        minRows={3}
+                                        value={rascunho}
+                                        onChange={(e) => setRascunho(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            // A folha deixa este Esc passar (`onEscapeKeyDown`): ele cancela o campo.
+                                            if (e.key === "Escape") setEditandoNota(false)
+                                        }}
+                                    />
+                                    <FormActions>
+                                        <FormCancel onClick={() => setEditandoNota(false)}>Cancelar</FormCancel>
+                                        <FormSubmit>Salvar</FormSubmit>
+                                    </FormActions>
+                                </Form>
+                            ) : s.notes && onNotasChange ? (
+                                <Item variant="flush" size="sm" interactive asChild className="px-4">
+                                    <button type="button" onClick={abrirNota}>
+                                        {linhaDaNota}
+                                    </button>
+                                </Item>
+                            ) : s.notes ? (
                                 <Item variant="flush" size="sm" className="px-4">
-                                    <ItemMedia variant="square">
-                                        <PencilSquareIcon className="size-5" aria-hidden />
-                                    </ItemMedia>
-                                    <ItemContent>
-                                        <ItemDescription>Observação</ItemDescription>
-                                        <p className="text-sm whitespace-pre-wrap wrap-anywhere">{s.notes}</p>
-                                    </ItemContent>
+                                    {linhaDaNota}
                                 </Item>
                             ) : (
-                                <LinhaDeAdicionar onClick={onEditar}>Adicionar observação</LinhaDeAdicionar>
+                                <LinhaDeAdicionar onClick={onNotasChange ? abrirNota : onEditar}>
+                                    Adicionar observação
+                                </LinhaDeAdicionar>
                             )}
                         </ItemGroup>
                     </Card>

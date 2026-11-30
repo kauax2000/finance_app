@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { describe, expect, it } from "vitest"
 
-import { SubscriptionDetailBody } from "@/components/subscriptions/subscription-detail-body"
+import { notaParaSalvar, SubscriptionDetailBody } from "@/components/subscriptions/subscription-detail-body"
+import { lerFonte } from "@/test/fonte"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import type { FaturaDoCartao, GastoDaCategoria, Lendo } from "@/components/subscriptions/use-contexto-da-assinatura"
 import type { Category, CreditCard, WorkspaceSubscriptionListRow } from "@/lib/supabase"
@@ -51,6 +52,7 @@ function render(
         activeToggleSaving?: boolean
         gasto?: Lendo<GastoDaCategoria> | null
         fatura?: Lendo<FaturaDoCartao> | null
+        onNotasChange?: (notas: string | null) => Promise<boolean>
     } = {}
 ) {
     const subscription = { ...NETFLIX, ...over }
@@ -75,6 +77,7 @@ function render(
                     activeToggleSaving: opts.activeToggleSaving,
                     gastoDaCategoria: opts.gasto,
                     faturaDoCartao: opts.fatura,
+                    onNotasChange: opts.onNotasChange,
                 })
             )
         )
@@ -252,6 +255,29 @@ describe("SubscriptionDetailBody — detalhes", () => {
         expect(texto).toContain("Observação")
         expect(texto).toContain("Cancelar até março")
         expect(texto).not.toContain("Adicionar observação")
+    })
+    it("com onNotasChange, Adicionar observação é um botão que não chama o Editar", () => {
+        // estático: a linha existe como <button type="button"> com o texto
+        const { html } = render({}, [], [NUBANK], { onNotasChange: async () => true })
+        expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*?Adicionar observação/)
+    })
+    it("a nota existente vira botão quando dá para editar no lugar", () => {
+        const { html } = render({ notes: "Plano família" }, [], [NUBANK], { onNotasChange: async () => true })
+        expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*?Plano família/)
+    })
+    it("a nota mora dentro do botão, e sem onNotasChange não é botão", () => {
+        // Sem `</button>` no meio: o texto é do botão, e não de um botão anterior qualquer.
+        const dentro = /<button[^>]*type="button"[^>]*>(?:(?!<\/button>)[\s\S])*Plano família/
+        expect(render({ notes: "Plano família" }, [], [NUBANK], { onNotasChange: async () => true }).html).toMatch(dentro)
+        expect(render({ notes: "Plano família" }).html).not.toMatch(dentro)
+    })
+    it("notaParaSalvar: só espaços vira null, o resto fica como foi digitado", () => {
+        expect(notaParaSalvar("   \n ")).toBeNull()
+        expect(notaParaSalvar("  Plano  família ")).toBe("  Plano  família ")
+    })
+    it("o rascunho da nota liga o Descartar da folha", () => {
+        const src = lerFonte("src/components/subscriptions/subscription-detail-sheet.tsx")
+        expect(src).toMatch(/dirty=\{[^}]+\}\s*confirmDiscard/)
     })
     it("lendo: esqueleto no lugar do gasto", () => {
         const { html } = render({ category_id: "k1", category: KAUA }, [], [NUBANK], { gasto: "lendo" })

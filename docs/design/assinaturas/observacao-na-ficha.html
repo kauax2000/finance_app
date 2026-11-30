@@ -1,0 +1,162 @@
+<title>Observação na ficha</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Três caminhos para escrever a observação sem sair da folha. Cada um em três quadros: fechado, escrevendo, salvo. */
+:root {
+  --bg: oklch(0.985 0 0); --card: oklch(1 0 0); --fg: oklch(0.18 0 0); --muted: oklch(0.52 0 0);
+  --line: oklch(0.9 0 0); --well: oklch(0.955 0 0); --cat: oklch(0.7 0.16 45); --card-brand: oklch(0.45 0.02 260);
+  --input: oklch(0.96 0 0); --ring: oklch(0.6 0 0); --primary: oklch(0.18 0 0); --on-primary: oklch(0.98 0 0);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.15 0 0); --card: oklch(0.2 0 0); --fg: oklch(0.97 0 0); --muted: oklch(0.68 0 0);
+  --line: oklch(1 0 0 / 0.1); --well: oklch(0.26 0 0); --cat: oklch(0.72 0.16 45); --card-brand: oklch(0.32 0 0);
+  --input: oklch(1 0 0 / 0.06); --ring: oklch(0.7 0 0); --primary: oklch(0.97 0 0); --on-primary: oklch(0.18 0 0); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.15 0 0); --card: oklch(0.2 0 0); --fg: oklch(0.97 0 0); --muted: oklch(0.68 0 0);
+  --line: oklch(1 0 0 / 0.1); --well: oklch(0.26 0 0); --cat: oklch(0.72 0.16 45); --card-brand: oklch(0.32 0 0);
+  --input: oklch(1 0 0 / 0.06); --ring: oklch(0.7 0 0); --primary: oklch(0.97 0 0); --on-primary: oklch(0.18 0 0); color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: var(--s6) 48px; max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s6); }
+h1 { font-size: 22px; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); margin: var(--s2) 0 0; max-width: 72ch; line-height: 1.5; }
+.opt { display: flex; flex-direction: column; gap: var(--s3); }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.opt h2 { font-size: 17px; margin: 0; }
+.frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s5); }
+.frame { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.frame > small { color: var(--muted); font-size: 12px; }
+.phone { background: var(--bg); border: 1px solid var(--line); border-radius: 28px; padding: var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.note { color: var(--muted); line-height: 1.5; margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--s1); max-width: 90ch; }
+.sec > b { display: block; font-size: 14px; padding: 0 var(--s1) var(--s3); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: var(--s3); min-height: 52px; padding: var(--s2) var(--s4); }
+.row + .row, .row + .edit, .edit + .row { border-top: 1px solid var(--line); }
+.tile { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--well); color: var(--muted); font-size: 16px; }
+.tile.cat { background: var(--cat); color: oklch(0.2 0 0); }
+.tile.dash { background: none; border: 1px dashed var(--line); }
+.tx { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tx span { font-weight: 500; }
+.tx small { color: var(--muted); font-size: 13px; }
+.tx.note-text span { font-weight: 400; white-space: pre-wrap; line-height: 1.45; }
+.add { color: var(--muted); font-weight: 400 !important; }
+.chev { color: var(--muted); font-size: 18px; }
+.field { width: 100%; box-sizing: border-box; min-height: 76px; border-radius: 16px; background: var(--input); border: 1px solid var(--ring); box-shadow: 0 0 0 3px oklch(from var(--ring) l c h / .3); padding: 10px 12px; color: var(--fg); line-height: 1.45; }
+.field.empty { color: var(--muted); }
+.caret { display: inline-block; width: 1.5px; height: 1.1em; background: var(--fg); vertical-align: -2px; margin-left: 1px; }
+.edit { padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.edit .head { display: flex; align-items: center; gap: var(--s3); }
+.acts { display: flex; justify-content: flex-end; gap: var(--s2); }
+.btn { border: 0; border-radius: 999px; height: 32px; padding: 0 14px; font: inherit; font-weight: 500; background: none; color: var(--fg); }
+.btn.p { background: var(--primary); color: var(--on-primary); }
+.btn.round { width: 32px; padding: 0; display: grid; place-items: center; }
+.hint { color: var(--muted); font-size: 12px; margin-right: auto; align-self: center; }
+.sep { height: 1px; background: var(--line); }
+.inrow { display: flex; align-items: flex-start; gap: var(--s3); }
+.inrow .field { min-height: 52px; }
+.toast { align-self: center; font-size: 12px; background: var(--well); padding: 6px 12px; border-radius: 999px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Observação sem sair da folha</h1>
+    <p class="lead">Hoje “Adicionar observação” troca a folha inteira pelo Editar. Aqui o campo abre no lugar da linha, em Detalhes da assinatura iCloud, e grava só a nota. Três caminhos, cada um em três momentos: fechado, escrevendo e salvo.</p>
+  </header>
+
+  <!-- A -->
+  <section class="opt">
+    <span class="tag">Opção A · recomendada</span>
+    <h2>A linha vira o campo, com Cancelar e Salvar embaixo</h2>
+    <div class="frames">
+      <div class="frame"><small>1 · fechado</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile">↻</div><div class="tx"><span>Mensal, todo dia 24</span><small>Começou em maio de 2026</small></div></div>
+          <div class="row"><div class="tile">▭</div><div class="tx"><span>Bradesco Visa Infinity •• 3063</span><small>Crédito · Fatura atual · R$ 5.934,40</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile dash">+</div><div class="tx"><span class="add">Adicionar observação</span></div><span class="chev">›</span></div>
+        </div></div></div>
+      </div>
+      <div class="frame"><small>2 · escrevendo (o cursor já está no campo)</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile">↻</div><div class="tx"><span>Mensal, todo dia 24</span><small>Começou em maio de 2026</small></div></div>
+          <div class="row"><div class="tile">▭</div><div class="tx"><span>Bradesco Visa Infinity •• 3063</span><small>Crédito · Fatura atual · R$ 5.934,40</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="edit">
+            <div class="field">Plano família, dividido com a Renata<span class="caret"></span></div>
+            <div class="acts"><button class="btn" type="button">Cancelar</button><button class="btn p" type="button">Salvar</button></div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="frame"><small>3 · salvo (tocar de novo reabre para editar)</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile">↻</div><div class="tx"><span>Mensal, todo dia 24</span><small>Começou em maio de 2026</small></div></div>
+          <div class="row"><div class="tile">▭</div><div class="tx"><span>Bradesco Visa Infinity •• 3063</span><small>Crédito · Fatura atual · R$ 5.934,40</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile">✎</div><div class="tx note-text"><small>Observação</small><span>Plano família, dividido com a Renata</span></div></div>
+        </div></div></div>
+      </div>
+    </div>
+    <ul class="note">
+      <li>O campo ocupa a linha inteira; os outros dados ficam onde estavam, e a pessoa não perde o lugar.</li>
+      <li>Salvar grava só a nota (o Pausar já salva um campo só). ⌘/Ctrl+Enter também salva; Esc cancela.</li>
+      <li>Campo vazio e salvo apaga a nota; fechar a folha com texto não salvo pergunta “Descartar alterações?”.</li>
+    </ul>
+  </section>
+
+  <!-- B -->
+  <section class="opt">
+    <span class="tag">Opção B</span>
+    <h2>O campo fica na linha, com ✓ na ponta</h2>
+    <div class="frames">
+      <div class="frame"><small>2 · escrevendo</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="edit"><div class="inrow">
+            <div class="field">Plano família, dividido com a Renata<span class="caret"></span></div>
+            <button class="btn p round" type="button" aria-label="Salvar">✓</button>
+          </div></div>
+        </div></div></div>
+      </div>
+      <div class="frame"><small>3 · salvo</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile">✎</div><div class="tx note-text"><small>Observação</small><span>Plano família, dividido com a Renata</span></div></div>
+        </div></div></div>
+      </div>
+    </div>
+    <ul class="note">
+      <li>Mais compacto, como uma resposta de mensagem. Sem Cancelar à vista: sair é só Esc ou apagar o texto.</li>
+      <li>No telefone sem Esc, desistir fica escondido; o ✓ de 32px também é alvo pequeno ao lado do campo.</li>
+    </ul>
+  </section>
+
+  <!-- C -->
+  <section class="opt">
+    <span class="tag">Opção C</span>
+    <h2>Salva sozinha ao sair do campo</h2>
+    <div class="frames">
+      <div class="frame"><small>2 · escrevendo</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="edit">
+            <div class="field">Plano família, dividido com a Renata<span class="caret"></span></div>
+            <div class="acts"><span class="hint">Salva quando você sair do campo</span></div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="frame"><small>3 · salvo</small>
+        <div class="phone"><div class="sec"><b>Detalhes</b><div class="card">
+          <div class="row"><div class="tile cat">•••</div><div class="tx"><span>Gastos Fixos</span><small>R$ 962,69 no mês</small></div><span class="chev">›</span></div>
+          <div class="row"><div class="tile">✎</div><div class="tx note-text"><small>Observação</small><span>Plano família, dividido com a Renata</span></div></div>
+        </div><span class="toast">Observação salva</span></div></div>
+      </div>
+    </div>
+    <ul class="note">
+      <li>Nenhum botão: como as Notas do iPhone. Menos passos.</li>
+      <li>Risco: tocar fora sem querer grava, e não há como desistir de um texto já escrito; um aviso confirma depois.</li>
+    </ul>
+  </section>
+</div>

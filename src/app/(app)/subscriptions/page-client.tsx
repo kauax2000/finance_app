@@ -320,6 +320,26 @@ export default function SubscriptionsPageClient() {
         [user, currentWorkspaceId, refreshBundle]
     )
 
+    // A nota escrita na própria folha: grava só `notes`, como o Pausar grava só o ativo.
+    const handleSaveSubscriptionNotes = useCallback(
+        async (id: string, notes: string | null): Promise<boolean> => {
+            if (!user || !currentWorkspaceId) return false
+            const result = await updateSubscription({
+                workspaceId: currentWorkspaceId,
+                subscriptionId: id,
+                payload: { notes },
+            })
+            if (!result.ok) {
+                toastError(result.errorMessage)
+                return false
+            }
+            dispatchFinanceSubscriptionsMutated()
+            await refreshBundle()
+            return true
+        },
+        [user, currentWorkspaceId, refreshBundle]
+    )
+
     const confirmDelete = async () => {
         if (!pendingDelete) return
 
@@ -523,6 +543,7 @@ export default function SubscriptionsPageClient() {
                     }}
                     onActiveChange={handleToggleSubscriptionActive}
                     activeToggleSaving={activeToggleSaving}
+                    onNotesChange={handleSaveSubscriptionNotes}
                 />
             ) : null}
 
