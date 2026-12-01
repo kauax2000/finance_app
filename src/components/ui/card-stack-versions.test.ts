@@ -26,7 +26,6 @@ describe("as versões do CardStack", () => {
     expect(out).not.toContain("rosto Nubank")
     expect(out).not.toContain("rosto Inter")
     expect(out).toContain("rosto C6")
-    expect(out).not.toContain("C6 Carbon")
     expect(out.match(/data-slot="card-stack-strip"/g)).toHaveLength(2)
     expect(out.match(/data-slot="card-stack-face"/g)).toHaveLength(1)
   })
@@ -42,6 +41,28 @@ describe("as versões do CardStack", () => {
       h(CardStack, { items: [{ ...ITENS[0], label: "Nubank Roxinho, A pagar" }], onSelect: () => {}, "aria-label": "Cartões" })
     )
     expect(comNome).toContain('aria-label="Nubank Roxinho, A pagar"')
+  })
+
+  it("o botão de baixo sempre tem nome: sem label, a faixa é lida (sr-only) com o rosto aria-hidden", () => {
+    const semLabel = renderToStaticMarkup(
+      h(CardStack, {
+        items: [
+          ITENS[0],
+          { id: "c6", strip: h("span", null, "C6 Carbon"), face: h("span", { "aria-hidden": true }, "rosto C6") },
+        ],
+        onSelect: () => {},
+        "aria-label": "Cartões",
+      })
+    )
+    const ultimo = semLabel.slice(semLabel.lastIndexOf('<button type="button"'))
+    expect(ultimo).toContain('data-slot="card-stack-face"')
+    expect(ultimo).toMatch(/<span data-slot="card-stack-name" class="sr-only"><span>C6 Carbon<\/span><\/span>/)
+    expect(ultimo).not.toContain("aria-label=")
+    // Com label, ele vence como aria-label.
+    const comLabel = renderToStaticMarkup(
+      h(CardStack, { items: [{ ...ITENS[2], label: "C6 Carbon, Aberta" }], onSelect: () => {}, "aria-label": "Cartões" })
+    )
+    expect(comLabel).toContain('aria-label="C6 Carbon, Aberta"')
   })
 
   it("o selecionado é dito, não só pintado", () => {

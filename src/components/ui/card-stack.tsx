@@ -64,9 +64,15 @@ function CardStackItem({ expanded = false, strip, face, selected = false, classN
       {...props}
     >
       {expanded ? (
-        <span data-slot="card-stack-face" className="block w-full *:w-full">
-          {face}
-        </span>
+        <>
+          {/* O nome do de baixo: o rosto costuma ser aria-hidden, e a faixa, lida e não vista, garante que o botão nunca fica sem nome. O `label` vence como aria-label. */}
+          <span data-slot="card-stack-name" className="sr-only">
+            {strip}
+          </span>
+          <span data-slot="card-stack-face" className="block w-full *:w-full">
+            {face}
+          </span>
+        </>
       ) : (
         <span data-slot="card-stack-strip" className="block size-full *:size-full">
           {strip}

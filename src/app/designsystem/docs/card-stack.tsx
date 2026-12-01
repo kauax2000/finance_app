@@ -127,7 +127,7 @@ export default function CardStackDoc() {
       </DocNote>
 
       <DocNote title="Cada cartão é um botão">
-        Um <code>button</code> por cartão, numa lista com nome (<code>aria-label</code>, obrigatório): Tab anda entre eles, Enter e espaço abrem, e o nome acessível é o texto da faixa ou, com <code>label</code>, ele — o rosto do cartão é <code>aria-hidden</code>, e o de baixo ficaria sem nome sem ele. O selecionado (<code>selectedId</code>) é dito por <code>aria-current</code> e desenhado por um contorno afastado 2px, que não disputa com o anel de foco.
+        Um <code>button</code> por cartão, numa lista com nome (<code>aria-label</code>, obrigatório): Tab anda entre eles, Enter e espaço abrem, e o nome acessível é o texto da faixa. O rosto do cartão é <code>aria-hidden</code>, então o de baixo lê a própria faixa, escondida da vista (<code>sr-only</code>): nenhum botão fica sem nome. <code>label</code>, quando passado, vence como <code>aria-label</code>. O selecionado (<code>selectedId</code>) é dito por <code>aria-current</code> e desenhado por um contorno afastado 2px, que não disputa com o anel de foco.
       </DocNote>
 
       <DocSection
