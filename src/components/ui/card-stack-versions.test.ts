@@ -115,6 +115,11 @@ describe("as versões do CardStack", () => {
     expect(FONTE).not.toMatch(/\b(bg|text)-(card|foreground|muted|primary|white|black)\b/)
   })
 
+  it("o cartão em foco sobe acima do seguinte, para o anel não ficar coberto", () => {
+    // Cada item é sobreposto 22px pelo de baixo; sem subir, o anel de foco some sob ele.
+    expect(FONTE).toMatch(/"focus-visible:ring-3 focus-visible:ring-ring\/45 focus-visible:z-10"/)
+  })
+
   it("a página de docs e o registry o citam", () => {
     expect(lerFonte("src/app/designsystem/docs/card-stack.tsx")).toContain("<CardStack")
     expect(lerFonte("src/app/designsystem/registry.ts")).toMatch(/entry\("card-stack", "Card Stack"/)

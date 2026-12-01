@@ -78,7 +78,7 @@ function CardStackItem({ expanded = false, strip, face, selected = false, classN
         "cursor-pointer outline-none",
         "transition-transform duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",
         "hover:-translate-y-1 active:-translate-y-0.5 motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0",
-        "focus-visible:ring-3 focus-visible:ring-ring/45",
+        "focus-visible:ring-3 focus-visible:ring-ring/45 focus-visible:z-10",
         "data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-foreground data-selected:outline-solid",
         !expanded && "h-21",
         className
