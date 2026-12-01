@@ -94,8 +94,11 @@ describe("CartoesPilha", () => {
         expect(render()).toContain('aria-label="Nubank, A pagar · vence 4 dez, R$ 2.184,30"')
     })
 
-    it("o convidado não vê link nem limite", () => {
+    it("o convidado não vê link, botão nem limite, e ainda lê cada cartão", () => {
         const html = render(true)
+        expect(html).not.toMatch(/<button[^>]*data-slot="card-stack-item"/)
+        expect(html.split('data-slot="collapsible"')[0]).not.toContain("<button")
+        expect(html).toContain('<span class="sr-only">Nubank, A pagar · vence 4 dez, R$ 2.184,30</span>')
         expect(html).not.toContain("<a ")
         expect(html).not.toContain("href=")
         expect(html).not.toMatch(/limite|dispon[ií]vel/i)

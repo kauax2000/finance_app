@@ -403,12 +403,15 @@ export default function CreditCardsPageClient() {
                             ))}
                         </div>
                     )}
-                    <CreditCardsHistoryChart
-                        cards={cards.filter((c) => c.is_active)}
-                        transactions={ccTransactions}
-                        installmentPlans={installmentPlans}
-                        monthsBack={12}
-                    />
+                    {/* O histórico soma só as compras do convidado: ele não vê totais. */}
+                    {podeEscrever ? (
+                        <CreditCardsHistoryChart
+                            cards={cards.filter((c) => c.is_active)}
+                            transactions={ccTransactions}
+                            installmentPlans={installmentPlans}
+                            monthsBack={12}
+                        />
+                    ) : null}
                 </>
             )}
 

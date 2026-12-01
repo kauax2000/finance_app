@@ -58,15 +58,14 @@ function entradas(lista: CartaoDaLista[]): CardStackEntry[] {
 /**
  * A lista de cartões do telefone: a pilha da Carteira com os ativos, na ordem
  * de `montarCartoesDaLista` (a urgência), e os inativos recolhidos embaixo.
- * O convidado (`somenteLeitura`) vê a pilha, mas o toque não abre o detalhe.
+ * O convidado (`somenteLeitura`) vê a pilha só para ler: os cartões não são botões.
  */
 export function CartoesPilha({ lista, somenteLeitura }: { lista: CartaoDaLista[]; somenteLeitura: boolean }) {
     const router = useRouter()
     const ativos = lista.filter((c) => !c.inativo)
     const inativos = lista.filter((c) => c.inativo)
-    const abrir = (id: string) => {
-        if (!somenteLeitura) router.push(creditCardDetailPath(id))
-    }
+    // O convidado não abre o detalhe: sem `onSelect`, a pilha só se lê (nenhum botão).
+    const abrir = somenteLeitura ? undefined : (id: string) => router.push(creditCardDetailPath(id))
 
     return (
         <div className="flex flex-col gap-4">

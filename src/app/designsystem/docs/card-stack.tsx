@@ -50,6 +50,7 @@ function DemoNaTela() {
   const [ordem, setOrdem] = React.useState<(typeof ORDENS)[number]>("urgência")
   const [selecionado, setSelecionado] = React.useState(false)
   const [tocado, setTocado] = React.useState<string | null>(null)
+  const [toque, setToque] = React.useState(true)
 
   const lista = React.useMemo(() => {
     const base = CARTOES.slice(0, Number(quantos))
@@ -65,6 +66,7 @@ function DemoNaTela() {
             <Eixo rotulo="ordem" valores={ORDENS} valor={ordem} onChange={setOrdem} />
             <Interruptores>
               <Interruptor id="cs-selected" rotulo="selectedId" valor={selecionado} onChange={setSelecionado} />
+              <Interruptor id="cs-onselect" rotulo="onSelect" valor={toque} onChange={setToque} />
             </Interruptores>
           </>
         }
@@ -74,10 +76,10 @@ function DemoNaTela() {
           aria-label="Cartões da carteira Casa"
           items={itens(lista)}
           selectedId={selecionado ? "itau" : undefined}
-          onSelect={(id) => setTocado(CARTOES.find((c) => c.id === id)?.name ?? id)}
+          onSelect={toque ? (id) => setTocado(CARTOES.find((c) => c.id === id)?.name ?? id) : undefined}
         />
       </div>
-      <Caption aria-live="polite">{tocado ? `Abrir o resumo do ${tocado}` : "Toque num cartão, ou troque a ordem."}</Caption>
+      <Caption aria-live="polite">{!toque ? "Só leitura: nenhum cartão é botão." : tocado ? `Abrir o resumo do ${tocado}` : "Toque num cartão, ou troque a ordem."}</Caption>
     </div>
   )
 }
@@ -97,7 +99,7 @@ export default function CardStackDoc() {
   return (
     <>
       <Usage>
-        A lista de cartões de crédito no telefone, como a Carteira do iOS: cada cartão mostra só a faixa de cima, com o nome e o que importa dele (a fatura a pagar ou a aberta, com a data), e o de baixo aparece inteiro. Tocar num cartão abre o resumo dele. Uma lista em que o cartão não é o objeto é o <code>Item</code>; cartões lado a lado, no desktop, são uma grade de <code>Card</code>. Nenhuma tela do app usa a pilha ainda: a lista de Cartões migra a seguir.
+        A lista de cartões de crédito no telefone, como a Carteira do iOS: cada cartão mostra só a faixa de cima, com o nome e o que importa dele (a fatura a pagar ou a aberta, com a data), e o de baixo aparece inteiro. Tocar num cartão abre o resumo dele. Uma lista em que o cartão não é o objeto é o <code>Item</code>; cartões lado a lado, no desktop, são uma grade de <code>Card</code>. A lista de Cartões do app a usa abaixo de 768px.
       </Usage>
 
       <DocSection
@@ -130,6 +132,10 @@ export default function CardStackDoc() {
         Um <code>button</code> por cartão, numa lista com nome (<code>aria-label</code>, obrigatório): Tab anda entre eles, Enter e espaço abrem, e o nome acessível é o texto da faixa. O rosto do cartão é <code>aria-hidden</code>, então o de baixo lê a própria faixa, escondida da vista (<code>sr-only</code>): nenhum botão fica sem nome. <code>label</code>, quando passado, vence como <code>aria-label</code>. O selecionado (<code>selectedId</code>) é dito por <code>aria-current</code> e desenhado por um contorno afastado 2px, que não disputa com o anel de foco.
       </DocNote>
 
+      <DocNote title="Sem onSelect, só leitura">
+        Sem <code>onSelect</code> nenhum cartão é botão: cada um é um bloco sem papel, sem parada de Tab, e o <code>label</code> vira o texto lido (<code>sr-only</code>), com a faixa e o rosto fora da leitura. É a pilha do convidado na lista de Cartões, que vê os cartões mas não abre o detalhe: um botão que não faz nada seria anunciado e ganharia uma parada de Tab por cartão.
+      </DocNote>
+
       <DocSection
         title="No telefone"
         description="O lugar dela: a lista de Cartões abaixo de 768px. No cursor o cartão sobe 4px; no toque, 2px."
@@ -151,8 +157,8 @@ export default function CardStackDoc() {
       <PropsTable
         title="Props de CardStack"
         rows={[
-          { prop: "items", type: "Array<{ id: string; strip: ReactNode; face: ReactNode; label?: string }>", description: "Os cartões, na ordem em que empilham. Todos menos o último mostram a strip (62 à vista); o último mostra a face inteira. label é o nome do botão quando o nó não tem texto lido." },
-          { prop: "onSelect", type: "(id: string) => void", description: "O toque num cartão. Obrigatório." },
+          { prop: "items", type: "Array<{ id: string; strip: ReactNode; face: ReactNode; label?: string }>", description: "Os cartões, na ordem em que empilham. Todos menos o último mostram a strip (62 à vista); o último mostra a face inteira. label é o nome do botão quando o nó não tem texto lido (sem onSelect, o texto lido do cartão)." },
+          { prop: "onSelect", type: "(id: string) => void", description: "O toque num cartão. Sem ele a pilha só se lê: nenhum cartão é botão, e o label vira texto lido." },
           { prop: "selectedId", type: "string", description: "O cartão escolhido: aria-current e o contorno." },
           { prop: "aria-label", type: "string", description: "O nome da lista. Obrigatório." },
         ]}

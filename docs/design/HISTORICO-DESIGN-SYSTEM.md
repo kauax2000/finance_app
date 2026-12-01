@@ -29674,3 +29674,18 @@ fecha em 61,3 + 32 + 6,7 = 100; 390px sem rolagem lateral; claro e escuro. **O q
 caminho**: o `currencyBRL` separa "R$" do número com espaço rígido, e o teste compara depois de trocá-lo
 pelo comum. `limit-bar-versions.test.ts` tranca; nenhuma tela migra nesta rodada (a grade e o detalhe
 de Cartões a consomem nas tarefas seguintes).
+
+## Rodada 421 — `CardStack` sem `onSelect`, a pilha que só se lê (01/12/2026)
+
+Da revisão da lista de Cartões no telefone (Task 8), sob a autorização permanente do dono. O convidado
+vê os cartões, mas não abre o detalhe; com o `onSelect` obrigatório, a pilha dele era uma fileira de
+`button` que não fazia nada: o leitor de tela anunciava "botão" e o teclado ganhava uma parada de Tab
+por cartão, sem ação. **Escolhido**: `onSelect` opcional. Sem ele cada cartão é um `div`
+(`data-slot="card-stack-item"`, `data-static`) dentro do `li`, sem papel, sem foco, sem cursor nem o
+sobe-e-desce do toque; a geometria (faixa de 84 com 62 à vista, o rosto no de baixo) é a mesma. O
+`label` vira texto lido (`sr-only`), e a faixa e o rosto saem da leitura (`aria-hidden` num invólucro
+`block`, não `contents`, que em navegador antigo some da árvore de acessibilidade com o atributo junto);
+sem `label`, a faixa é o texto lido, a do de baixo em `sr-only`. A lista de Cartões passa `onSelect` só
+a quem escreve. `card-stack-versions.test.ts` tranca (sem `onSelect`, nenhum `<button`, e o nome do
+cartão continua lido); a página de docs ganhou o interruptor `onSelect` e a nota, e deixou de dizer que
+nenhuma tela usa a pilha.

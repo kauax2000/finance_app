@@ -65,6 +65,23 @@ describe("as versões do CardStack", () => {
     expect(comLabel).toContain('aria-label="C6 Carbon, Aberta"')
   })
 
+  it("sem onSelect a pilha só se lê: nenhum botão, e o nome do cartão continua lido", () => {
+    const semToque = renderToStaticMarkup(h(CardStack, { items: ITENS, "aria-label": "Cartões" }))
+    expect(semToque).not.toContain("<button")
+    expect(semToque).not.toContain("tabindex")
+    expect(semToque.match(/data-slot="card-stack-item"/g)).toHaveLength(3)
+    expect(semToque).toContain('data-slot="card-stack-face"')
+    // Sem label, a faixa é o texto lido (a do de baixo em sr-only).
+    expect(semToque).toMatch(/<span data-slot="card-stack-name" class="sr-only"><span>C6 Carbon<\/span><\/span>/)
+    // Com label, ele é texto lido (não aria-label num elemento sem papel), e o visual sai da leitura.
+    const comLabel = renderToStaticMarkup(
+      h(CardStack, { items: [{ ...ITENS[0], label: "Nubank Roxinho, A pagar" }], "aria-label": "Cartões" })
+    )
+    expect(comLabel).toContain('<span class="sr-only">Nubank Roxinho, A pagar</span>')
+    expect(comLabel).not.toMatch(/aria-label="Nubank/)
+    expect(comLabel).toContain('aria-hidden="true"')
+  })
+
   it("o selecionado é dito, não só pintado", () => {
     const out = html("inter")
     expect(out.match(/aria-current="true"/g)).toHaveLength(1)
