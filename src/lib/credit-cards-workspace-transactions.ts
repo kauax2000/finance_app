@@ -237,6 +237,14 @@ export async function fetchCreditCardExpenseRowsForCard(
     return { rows: (data ?? []).map(normalizeCcTxAnalyticsRow), error: null }
 }
 
+/** Pagamentos de fatura da carteira inteira; quem chama trata o erro (o Contas a pagar e a lista de cartões têm mensagens próprias). */
+export function queryWorkspaceInvoicePayments(client: SupabaseBrowserClient, workspaceId: string) {
+    return client
+        .from("credit_card_invoice_payments")
+        .select("created_at, created_by, credit_card_id, id, paid_at, statement_close_date, status, updated_at, workspace_id")
+        .eq("workspace_id", workspaceId)
+}
+
 export async function fetchCreditCardInvoicePaymentsForCard(
     client: SupabaseBrowserClient,
     workspaceId: string,

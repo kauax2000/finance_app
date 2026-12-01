@@ -22,6 +22,8 @@ export function useCreditCardsPageBundle(
                       cards: [],
                       ccTransactions: [],
                       installmentPlans: [],
+                      invoicePayments: [],
+                      statementTotals: [],
                       creditCardsTableMissing: false,
                   }),
         enabled: Boolean(workspaceId) && enabled,

@@ -11,6 +11,7 @@ import {
 import {
     CREDIT_CARD_EXPENSE_SELECT,
     normalizeCcTxRow,
+    queryWorkspaceInvoicePayments,
     type CcTxRow,
 } from "@/lib/credit-cards-workspace-transactions"
 import { formatSupabasePostgrestError, isPostgrestRelationMissingError, throwIfQueryError } from "@/lib/supabase-errors"
@@ -162,10 +163,7 @@ async function fetchBillsPageBundleLegacy(
             .from("workspace_installment_plans")
             .select("billing_anchor_day, category_id, created_at, description, final_installment_amount, generated_count, id, installment_amount, is_active, next_billing_date, payment_credit_card_id, payment_method, total_installments, updated_at, user_id, workspace_id")
             .eq("workspace_id", workspaceId),
-        supabase
-            .from("credit_card_invoice_payments")
-            .select("created_at, created_by, credit_card_id, id, paid_at, statement_close_date, status, updated_at, workspace_id")
-            .eq("workspace_id", workspaceId),
+        queryWorkspaceInvoicePayments(supabase, workspaceId),
     ])
 
     throwIfQueryError(cats.error, "Não foi possível carregar as categorias.")
