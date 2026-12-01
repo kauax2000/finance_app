@@ -11,6 +11,7 @@ import {
 import {
     isPostgrestRelationMissingError,
 } from "@/lib/supabase-errors"
+import { fetchAllRows } from "@/lib/queries/fetch-all-rows"
 import { attachPaymentCards } from "@/lib/transactions-detail-sheet-query"
 import { localYmdFromDate } from "@/lib/transaction-date"
 
@@ -197,18 +198,27 @@ export async function fetchCreditCardExpenseRows(
     since.setMonth(since.getMonth() - 11)
     const sinceYmd = localYmdFromDate(since)
 
-    const { data, error } = await client
-        .from("transactions")
-        .select(CREDIT_CARD_EXPENSE_SELECT)
-        .eq("workspace_id", workspaceId)
-        .eq("payment_method", "credit_card")
-        .not("payment_credit_card_id", "is", null)
-        .gte("date", `${sinceYmd}T00:00:00.000Z`)
-
-    if (error) {
+    // Paginado: o PostgREST corta em 1000 linhas sem erro, e a fatura e o "disponível"
+    // contariam só essas. A ordem por `id` impede as páginas de se sobreporem.
+    let error: PostgrestError | null = null
+    try {
+        const data = await fetchAllRows<unknown>(async (from, to) => {
+            const page = await client
+                .from("transactions")
+                .select(CREDIT_CARD_EXPENSE_SELECT)
+                .eq("workspace_id", workspaceId)
+                .eq("payment_method", "credit_card")
+                .not("payment_credit_card_id", "is", null)
+                .gte("date", `${sinceYmd}T00:00:00.000Z`)
+                .order("id")
+                .range(from, to)
+            error = page.error
+            return page
+        })
+        return { rows: data.map(normalizeCcTxRow), error: null }
+    } catch {
         return { rows: [], error }
     }
-    return { rows: (data ?? []).map(normalizeCcTxRow), error: null }
 }
 
 /**
