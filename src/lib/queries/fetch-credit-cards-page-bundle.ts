@@ -38,7 +38,9 @@ export async function fetchCreditCardsPageBundle(
             .eq("workspace_id", workspaceId)
             .order("next_billing_date", { ascending: true }),
         queryWorkspaceInvoicePayments(supabase, workspaceId),
-        fetchStatementTotals(workspaceId),
+        // O total do banco que falha cai no calculado, como no Painel. Os pagamentos não:
+        // sem eles, uma fatura paga apareceria como não paga, então a falha deles é erro.
+        fetchStatementTotals(workspaceId).catch((): CreditCardStatementTotal[] => []),
     ])
 
     let creditCardsTableMissing = false

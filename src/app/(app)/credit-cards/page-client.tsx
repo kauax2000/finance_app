@@ -11,6 +11,7 @@ import { useWorkspace } from "@/components/workspace-provider"
 import { createCreditCard } from "@/lib/credit-cards/mutations"
 import { toastError, toastSuccess, toastWarning } from "@/lib/toast"
 import { creditCardDetailPath } from "@/config/navigation"
+import { Alert, AlertAction, AlertActions, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CustomForm, FormCancel, FormSubmit } from "@/components/ui/form"
 import {
     Card,
@@ -277,6 +278,19 @@ export default function CreditCardsPageClient() {
             <p className="text-sm text-muted-foreground">
                 Escolha uma carteira para gerenciar cartões.
             </p>
+        )
+    }
+
+    // Sem dado e com erro, a lista não mostra o vazio ("cadastrar"): diz que falhou.
+    if (bundleQuery.isError && !bundle) {
+        return (
+            <Alert tone="destructive">
+                <AlertTitle>Não foi possível carregar os cartões</AlertTitle>
+                <AlertDescription>{bundleQuery.error.message}</AlertDescription>
+                <AlertActions placement="inline">
+                    <AlertAction onClick={() => void bundleQuery.refetch()}>Tentar novamente</AlertAction>
+                </AlertActions>
+            </Alert>
         )
     }
 

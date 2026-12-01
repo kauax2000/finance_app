@@ -70,4 +70,10 @@ describe("fetchCreditCardsPageBundle: pagamentos e total do banco", () => {
         const b = await fetchCreditCardsPageBundle("w")
         expect(b.statementTotals).toEqual([])
     })
+
+    it("totais do banco que falham caem no calculado ([]), como no Painel", async () => {
+        respostas.credit_card_statement_totals = { data: null, error: { code: "XX000", message: "boom" } }
+        const b = await fetchCreditCardsPageBundle("w")
+        expect(b.statementTotals).toEqual([])
+    })
 })
