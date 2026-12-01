@@ -42,7 +42,7 @@ describe("usePrevisao", () => {
 
     it("só os cartões ativos e as faturas pagas pela chave do total do banco", () => {
         expect(previsao).toContain(".filter((c) => c.is_active)")
-        expect(previsao).toContain("chavesDeFaturasPagas(aux.data.invoicePayments)")
+        expect(previsao).toContain("chavesDeFaturasPagas(aux.data.invoicePayments ?? [])")
         expect(painel).toContain("chavesDeFaturasPagas(invoicePaymentsFromQuery)")
     })
 

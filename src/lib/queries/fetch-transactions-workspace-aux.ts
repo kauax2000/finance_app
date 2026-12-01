@@ -12,10 +12,14 @@ export type TransactionsWorkspaceAux = {
     workspaceHasTransactions: boolean
     installmentPlans: { id: string; description: string | null }[]
     subscriptions: { id: string; name: string }[]
+    /**
+     * `null` quando a consulta falhou: não se sabe o que está pago, e quem mostra
+     * fatura a pagar (o Painel) espera em vez de dar tudo como não pago.
+     */
     invoicePayments: Pick<
         CreditCardInvoicePayment,
         "credit_card_id" | "statement_close_date" | "status"
-    >[]
+    >[] | null
 }
 
 type SupabaseResult<T> = {
@@ -115,18 +119,18 @@ export async function fetchTransactionsWorkspaceAux(
         subscriptions = (subsRes.data as { id: string; name: string }[]) ?? []
     }
 
-    let invoicePayments: Pick<
-        CreditCardInvoicePayment,
-        "credit_card_id" | "statement_close_date" | "status"
-    >[] = []
+    let invoicePayments: TransactionsWorkspaceAux["invoicePayments"] = []
     if (invoicePayRes.error) {
-        if (!isPostgrestRelationMissingError(invoicePayRes.error)) {
+        // Antes da migração a tabela não existe: não há pagamento nenhum. Outro erro é "não sei".
+        if (isPostgrestRelationMissingError(invoicePayRes.error)) {
+            invoicePayments = []
+        } else {
             maybeToastAuxError(
                 invoicePayRes.error,
                 "Não foi possível carregar pagamentos de fatura",
             )
+            invoicePayments = null
         }
-        invoicePayments = []
     } else {
         invoicePayments =
             (invoicePayRes.data as Pick<

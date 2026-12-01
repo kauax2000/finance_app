@@ -93,7 +93,8 @@ export function usePrevisao(workspaceId: string | null): {
             planos: planos.data,
             cartoes: cartoes.data.filter((c) => c.is_active),
             totaisDoBanco: totais.data,
-            faturasPagas: chavesDeFaturasPagas(aux.data.invoicePayments),
+            // Consulta dos pagamentos falhada (null): a previsão segue como antes, sem pagas.
+            faturasPagas: chavesDeFaturasPagas(aux.data.invoicePayments ?? []),
             contas: contas.data,
             contasPendentes: pendentes.data,
             reserva,

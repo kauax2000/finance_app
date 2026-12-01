@@ -61,14 +61,14 @@ const NADA = { linhas: [] as FaturaAPagar[], resumo: null }
 /**
  * O bloco do Painel só depois de tudo carregado: sem os pagamentos, uma fatura paga
  * apareceria como não paga e o "Já paguei" gravaria um segundo pagamento.
- * `undefined` é "ainda não chegou" (ou falhou); quem chama decide o que conta como pronto.
+ * `undefined` é "ainda não chegou" e `null` é "a consulta falhou": nos dois, o bloco fica escondido.
  */
 export function faturasDoPainel(args: {
     workspaceId: string | null | undefined
     creditCards: CreditCard[] | undefined
     ccRows: CcTxRow[] | undefined
     installmentPlans: WorkspaceInstallmentPlan[] | undefined
-    invoicePayments: Pick<CreditCardInvoicePayment, "credit_card_id" | "statement_close_date">[] | undefined
+    invoicePayments: Pick<CreditCardInvoicePayment, "credit_card_id" | "statement_close_date">[] | null | undefined
     statementTotals: CreditCardStatementTotal[] | undefined
     today: Date
 }) {

@@ -603,8 +603,9 @@ export function useDashboardData() {
 
     // As faturas fechadas não pagas: sempre "hoje", fora do mês escolhido no Painel.
     // O total do banco chega filtrado pela RLS de `statementTotals`, como na lista e no detalhe.
-    // Nada aparece antes de os pagamentos chegarem (nem se a consulta deles falhar); o total
-    // do banco que falhou cai no calculado.
+    // Nada aparece antes de os pagamentos chegarem, nem se a consulta deles falhar (o aux
+    // devolve `invoicePayments: null`, e o bloco fica escondido); o total do banco que
+    // falhou cai no calculado.
     const pagamentosProntos = workspaceAuxQuery.isSuccess ? workspaceAuxQuery.data.invoicePayments : undefined
     const totaisProntos = statementTotalsQuery.isPending ? undefined : (statementTotalsQuery.data ?? [])
     const faturasAPagar = useMemo(

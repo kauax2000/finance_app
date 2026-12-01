@@ -101,8 +101,12 @@ describe("faturasDoPainel", () => {
         expect(faturasDoPainel(pronto).linhas).toHaveLength(1)
     })
 
-    it("sem os pagamentos ainda (carregando ou com erro), não mostra nada", () => {
+    it("sem os pagamentos ainda (carregando), não mostra nada", () => {
         expect(faturasDoPainel({ ...pronto, invoicePayments: undefined })).toEqual({ linhas: [], resumo: null })
+    })
+
+    it("com a consulta dos pagamentos falhada (null), não mostra nada", () => {
+        expect(faturasDoPainel({ ...pronto, invoicePayments: null })).toEqual({ linhas: [], resumo: null })
     })
 
     it.each(["workspaceId", "creditCards", "ccRows", "installmentPlans", "statementTotals"] as const)(
