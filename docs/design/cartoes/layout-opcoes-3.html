@@ -1,0 +1,146 @@
+<title>Cartões com fator uau</title><meta name="claude:viewport-fit-sides" content="cover"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+@property --amb{syntax:"<color>";inherits:true;initial-value:#2a2a2a}
+:root{--bg:#0b0b0c;--card:#17171a;--line:rgba(255,255,255,.09);--fg:#f0f0f2;--mut:#93939b;--amber:#f0c27a;--green:#7ad7a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding-block:28px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 22px Inter,sans-serif;margin:0 0 6px}
+.lead{color:#a0a0a8;margin:0 0 4px;max-width:980px}.lead b{color:#e8e8ec;font-weight:500}
+.opt{margin-top:56px}.opt h2{font:600 18px Inter,sans-serif;margin:0 0 4px}.opt h2 small{font:500 11.5px Inter,sans-serif;color:var(--mut);margin-left:8px;text-transform:uppercase;letter-spacing:.04em}
+.sub{color:#a6a6ae;font-size:13px;margin:0 0 14px;max-width:980px}.sub b{color:#e8e8ec;font-weight:500}
+.pair{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.desk{width:880px;max-width:100%;background:#0f0f11;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.phone{width:360px;max-width:100%;background:#0f0f11;border:1px solid var(--line);border-radius:40px;padding:14px 12px 18px;overflow:hidden}
+.phone .notch{height:18px;margin-bottom:8px;color:var(--mut);font-size:11px;display:flex;justify-content:space-between;padding:0 12px}
+.proto{container-type:inline-size;position:relative;padding:18px}.phone .proto{padding:4px}
+.nums{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}
+/* resumo */
+.rib{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;position:relative;z-index:1}
+.rib span{font-size:12px;color:#d6d6dc;background:rgba(255,255,255,.07);border-radius:99px;padding:5px 12px}.rib b{font-weight:600;color:#fff}.rib .hot{background:rgba(240,194,122,.16);color:var(--amber)}.rib .hot b{color:var(--amber)}
+/* cartão */
+.cc{--rx:0deg;--ry:0deg;--gx:50%;--gy:30%;aspect-ratio:1.586;width:100%;border-radius:22px;position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 0% 0%,var(--a),transparent 70%),linear-gradient(135deg,var(--a),var(--b));box-shadow:0 26px 50px -18px color-mix(in oklab,var(--b) 80%,#000),0 0 0 1px rgba(255,255,255,.16) inset;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;touch-action:pan-y;user-select:none}
+.cc::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.34),transparent 46%);mix-blend-mode:soft-light;pointer-events:none;z-index:3}
+.cc::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px);opacity:.5;pointer-events:none;z-index:3}
+.cc-in{position:absolute;inset:0;padding:5.2cqw 6cqw;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
+.cc{container-type:inline-size}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.cc-name{font:600 clamp(12px,4.4cqw,17px) Inter,sans-serif;letter-spacing:.01em}.cc-name small{display:block;font-weight:400;opacity:.78;font-size:.72em}
+.cc-chip{width:11cqw;height:8cqw;border-radius:1.6cqw;background:linear-gradient(135deg,#f3dba0,#b99647);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cc-num{font:500 clamp(12px,5cqw,19px) Inter,sans-serif;letter-spacing:.14em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.cc-bot{display:flex;justify-content:space-between;font-size:clamp(9px,3cqw,12px);opacity:.82;letter-spacing:.06em}
+.logo{font:italic 800 clamp(14px,5.6cqw,22px) Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mc{display:inline-flex}.mc i{width:7cqw;height:7cqw;border-radius:99px;background:#eb3b3b;opacity:.92}.mc i+i{background:#f6a21e;margin-left:-2.6cqw;mix-blend-mode:screen}
+/* chips, botões, barra */
+.chip{font:500 11.5px Inter,sans-serif;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:#e2e2e8;white-space:nowrap}.chip.s{background:rgba(240,194,122,.18);color:var(--amber)}.chip.ok{background:rgba(122,215,160,.16);color:var(--green)}
+.btn{font:500 12.5px Inter,sans-serif;padding:8px 15px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--fg);border:0;cursor:pointer}.btn:hover{background:rgba(255,255,255,.16)}.btn.t{background:transparent;color:var(--mut)}
+.stack{height:8px;border-radius:99px;background:rgba(255,255,255,.08);display:flex;overflow:hidden;gap:2px}.stack i{display:block;height:100%}
+.s1{background:var(--amber)}.s2{background:rgba(255,255,255,.6)}.s3{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 3px,transparent 3px 6px)}
+.lim{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px}
+.leg{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.hero .k{font-size:12px;color:var(--mut)}.hero .v{font:600 30px Inter,sans-serif;line-height:1.15}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rows>div{display:flex;justify-content:space-between;padding:9px 0;font-size:13.5px}.rows>div+div{border-top:1px solid var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.tip{font-size:12px;color:var(--mut)}
+/* H */
+.h-amb{position:absolute;inset:0 0 auto 0;height:70%;background:radial-gradient(70% 60% at 50% 22%,color-mix(in oklab,var(--amb) 60%,transparent),transparent 70%);transition:--amb .7s ease;pointer-events:none}
+.h-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - min(190px,39cqw)) 18px;margin:0 -18px;scrollbar-width:none;position:relative;z-index:1}
+.phone .h-rail{margin:0 -4px;padding-inline:calc(50% - 39cqw)}
+.h-rail::-webkit-scrollbar{display:none}
+.h-slot{flex:none;width:min(380px,78cqw);scroll-snap-align:center;perspective:1200px;opacity:.55;transform:scale(.92);transition:opacity .4s,transform .4s;cursor:pointer}
+.h-slot.on{opacity:1;transform:none}
+.flip{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.9,.2,1)}.flip.fl{transform:rotateY(180deg)}
+.flip .front{backface-visibility:hidden}
+.flip .back{position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);border-radius:22px;background:linear-gradient(135deg,color-mix(in oklab,var(--b) 70%,#000),#0c0c0e);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;padding:5cqw 6cqw;display:flex;flex-direction:column;justify-content:space-between;container-type:inline-size}
+.back .bk{display:flex;justify-content:space-between;font-size:clamp(11px,3.7cqw,14px);padding:2px 0}.back .bk span:first-child{opacity:.7}
+.back .cyc{height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.back .cyc i{display:block;height:100%;background:#fff;border-radius:99px}
+.hint{text-align:center;color:var(--mut);font-size:12px;margin:-2px 0 12px;position:relative;z-index:1}
+.dots{display:flex;gap:6px;justify-content:center;margin:0 0 12px;position:relative;z-index:1}.dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.25);transition:all .3s}.dots i.on{width:20px;background:#fff}
+/* I */
+.i-grid{display:grid;gap:16px;grid-template-columns:1fr}@container (min-width:640px){.i-grid{grid-template-columns:repeat(3,1fr)}}
+.i-card .cc{box-shadow:0 22px 44px -18px color-mix(in oklab,var(--b) 80%,#000),0 0 0 1px rgba(255,255,255,.16) inset}
+.liq{position:absolute;left:0;right:0;bottom:0;height:var(--lvl,0%);z-index:1;transition:height 1.6s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1))}
+.liq::before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V12 H0Z' fill='white' fill-opacity='.2'/%3E%3C/svg%3E") repeat-x;background-size:120px 12px;animation:drift 5s linear infinite}
+.liq.b2::before{animation-duration:8s;animation-direction:reverse;top:-9px;opacity:.7}
+@keyframes drift{to{background-position-x:120px}}
+.i-mid .k{font-size:clamp(10px,3.3cqw,13px);opacity:.85}.i-mid .v{font:600 clamp(20px,9cqw,34px) Inter,sans-serif;line-height:1.1}
+.lvl-tag{position:absolute;right:6cqw;bottom:5cqw;z-index:3;font-size:clamp(10px,3.4cqw,13px);text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.i-foot{padding:12px 4px 0;display:flex;flex-direction:column;gap:8px}.i-foot .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* J */
+.j-wrap{display:grid;gap:18px;grid-template-columns:1fr}@container (min-width:640px){.j-wrap{grid-template-columns:340px 1fr;align-items:start}}
+.j-stack{position:relative}
+.j-stack .cc{position:absolute;left:0;top:0;transition:top .55s cubic-bezier(.2,.9,.2,1.05),clip-path .55s ease,transform .25s ease-out;cursor:pointer}
+.j-stack .cc .cc-in{transition:opacity .3s}.j-stack .cc.peek .cc-name small{display:none}.j-stack .cc.peek .cc-in .cc-chip,.j-stack .cc.peek .cc-num,.j-stack .cc.peek .cc-bot{opacity:0}
+.cmp{margin-top:40px;border-collapse:collapse;width:100%;font-size:13px;min-width:640px}.cmp th,.cmp td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.cmp th{color:var(--mut);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+
+<h1>Cartões · o cartão como estrela</h1>
+<p class="lead">Agora o <b>cartão aparece de verdade</b> (o mesmo rosto que o app já desenha: bandeira, chip, número, brilho que acompanha o mouse) e cada tela tem <b>um momento de surpresa</b>. As três abaixo são <b>interativas</b>: passe o mouse sobre os cartões (inclinam e brilham), clique, arraste de lado. Dados de exemplo; hoje é 1 dez.</p>
+
+<div class="opt"><h2>H · Carteira viva <small>vira, desliza e muda a luz da tela</small></h2>
+<p class="sub">Um <b>cartão grande no centro</b>, os outros espiando dos lados. Arrastar troca de cartão e a <b>luz de fundo muda para a cor dele</b>, enquanto o valor sobe contando. <b>Clique no cartão para virá-lo</b>: o verso mostra o ciclo (fechamento, vencimento e o <b>melhor dia de compra</b>). Embaixo, o painel do cartão com o limite disponível e "Marcar como paga". <b>Uau:</b> o giro 3D e a cor ambiente. <b>Custo:</b> um cartão por vez em foco; os outros se veem em segundo plano.</p>
+<div class="pair"><div class="desk"><div class="proto" data-c="H"></div></div><div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div><div class="proto" data-c="H"></div></div></div></div>
+
+<div class="opt"><h2>I · Cartão com nível <small>o próprio cartão mostra quanto sobra</small></h2>
+<p class="sub">Os cartões <b>enchem como um tanque</b>: o líquido dentro do cartão sobe até a parte do limite que ainda está disponível (cartão cheio = muito limite). Sobre ele, o número principal e a data. Todos aparecem juntos e se comparam num olhar, sem ler nada. <b>Uau:</b> a ondulação animada que enche ao abrir a tela. <b>Custo:</b> a barra com a composição do limite (fechada, aberta, parcelas) sai da vista e vai para o detalhe; e é um desenho novo no design system.</p>
+<div class="pair"><div class="desk"><div class="proto" data-c="I"></div></div><div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div><div class="proto" data-c="I"></div></div></div></div>
+
+<div class="opt"><h2>J · Pilha da Carteira <small>cartões empilhados, o escolhido sobe</small></h2>
+<p class="sub">O mesmo gesto do <a style="color:#c4c4cc" href="https://mobbin.com/screens/46812e0f-4c8d-40ce-8ad3-356b009761e0">Apple Wallet</a>: os cartões <b>empilhados</b>, cada um mostrando só a faixa de cima (nome e bandeira). <b>Clique num cartão e ele sobe</b> para a frente, e a pilha se reorganiza na mola. O painel ao lado (embaixo, no telefone) troca para o cartão escolhido. <b>Uau:</b> a pilha que se rearranja. <b>Custo:</b> igual à H, um cartão por vez em detalhe; e a pilha só mostra o essencial de quem fica atrás.</p>
+<div class="pair"><div class="desk"><div class="proto" data-c="J"></div></div><div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div><div class="proto" data-c="J"></div></div></div></div>
+
+<div style="overflow-x:auto"><table class="cmp"><tr><th></th><th>H · Carteira viva</th><th>I · Cartão com nível</th><th>J · Pilha</th></tr>
+<tr><th>O cartão aparece</th><td>Grande, um por vez</td><td>Todos, grandes</td><td>Todos, em pilha; um grande</td></tr>
+<tr><th>Fator uau</th><td>Giro 3D, luz que muda de cor, valor que sobe</td><td>Líquido que enche e ondula</td><td>Pilha que se rearranja na mola</td></tr>
+<tr><th>Comparar cartões</th><td>Passando de um a outro</td><td>Tudo à vista</td><td>Só o essencial dos de trás</td></tr>
+<tr><th>Quanto sobra no limite</th><td>No painel, com a composição</td><td>No próprio cartão (nível)</td><td>No painel, com a composição</td></tr>
+<tr><th>Funciona com 1 cartão</th><td>Sim</td><td>Sim</td><td>Sim, mas sem pilha</td></tr>
+<tr><th>Peça nova no DS</th><td>Carrossel de cartões, verso do cartão</td><td>Cartão com nível (líquido)</td><td>Pilha de cartões</td></tr></table></div>
+
+<script>
+const fmt=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CARDS=[
+{name:'Nubank Roxinho',last:'4821',brand:'visa',a:'#a366ff',b:'#3b1182',lab:'A pagar · vence 4 dez',val:2184.30,chip:'vence em 3 dias',tone:'s',limit:8000,disp:3905.70,fech:2184.30,aberta:1150,parc:760,fecha:'dia 27',venc:'dia 4',best:'28 de cada mês',cyc:13,cycTxt:'28 nov – 27 dez',hint:'Comprando hoje, vence 4 jan',pay:true},
+{name:'Itaú Azul',last:'0912',brand:'mc',a:'#ffa24d',b:'#a13506',lab:'Aberta · fecha 20 dez',val:1240,chip:'anterior paga',tone:'ok',limit:5000,disp:3280,fech:0,aberta:1240,parc:480,fecha:'dia 20',venc:'dia 28',best:'21 de cada mês',cyc:37,cycTxt:'21 nov – 20 dez',hint:'Comprando hoje, vence 28 dez',pay:false},
+{name:'Inter Gold',last:'7733',brand:'visa',a:'#5f93ff',b:'#11245f',lab:'A pagar · vence 9 dez',val:640,chip:'vence em 8 dias',tone:'',limit:3000,disp:2048,fech:640,aberta:312,parc:0,fecha:'dia 1',venc:'dia 9',best:'2 de cada mês',cyc:0,cycTxt:'2 dez – 1 jan',hint:'Comprando hoje, vence 9 jan',pay:true}
+];
+const TOT={pagar:2824.30,disp:9233.70,lim:16000};
+const logo=b=>b==='mc'?'<span class="mc"><i></i><i></i></span>':'<span class="logo">VISA</span>';
+const rib=()=>`<div class="rib"><span class="hot">A pagar nos próximos dias <b class="nums">${fmt(TOT.pagar)}</b></span><span>Disponível <b class="nums">${fmt(TOT.disp)}</b> de ${fmt(TOT.lim)}</span></div>`;
+const seg=c=>[c.fech,c.aberta,c.parc].map((v,i)=>`<i class="s${i+1}" style="width:${(v/c.limit*100).toFixed(1)}%"></i>`).join('');
+const face=(c,extra='',inner)=>`<div class="cc" style="--a:${c.a};--b:${c.b}">${extra}<div class="cc-in">${inner||`<div class="cc-top"><span class="cc-name">${c.name}<small>Crédito</small></span>${logo(c.brand)}</div><div><div class="cc-chip"></div></div><div class="cc-num">•••• •••• •••• ${c.last}</div><div class="cc-bot"><span>NOME SOBRENOME</span><span>08/29</span></div>`}</div></div>`;
+const detail=c=>`<div class="hero"><div><div class="k">${c.name} · ${c.lab}</div><div class="v nums" data-count="${c.val}">${fmt(c.val)}</div></div><span class="chip ${c.tone}">${c.chip}</span></div>
+<div><div class="stack">${seg(c)}</div><div class="lim"><span class="nums">${fmt(c.disp)} disponível</span><span class="mut nums">de ${fmt(c.limit)}</span></div><div class="leg"><span><b class="s1"></b>fechada a pagar</span><span><b class="s2"></b>aberta</span><span><b style="background:rgba(255,255,255,.3)"></b>parcelas futuras</span></div></div>
+<div class="rows"><div><span class="mut">Fatura aberta</span><span class="nums">${fmt(c.aberta)}</span></div><div><span class="mut">Parcelas futuras</span><span class="nums">${fmt(c.parc)}</span></div></div>
+<div class="tip">${c.hint}</div>
+<div class="acts">${c.pay?'<button class="btn" type="button">Marcar como paga</button>':''}<button class="btn t" type="button">Ver fatura</button></div>`;
+function countTo(el,to){const from=parseFloat(el.dataset.v||'0');el.dataset.v=to;if(RM){el.textContent=fmt(to);return}const t0=performance.now(),D=550;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function tilt(root){root.querySelectorAll('.cc').forEach(cc=>{cc.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||RM)return;const r=cc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cc.style.setProperty('--ry',((x-.5)*16)+'deg');cc.style.setProperty('--rx',((.5-y)*14)+'deg');cc.style.setProperty('--gx',x*100+'%');cc.style.setProperty('--gy',y*100+'%')});cc.addEventListener('pointerleave',()=>{cc.style.setProperty('--rx','0deg');cc.style.setProperty('--ry','0deg')})})}
+
+function H(root){
+ root.innerHTML=`<div class="h-amb"></div>${rib()}<div class="h-rail">${CARDS.map((c,i)=>`<div class="h-slot" data-i="${i}"><div class="flip" style="--b:${c.b}"><div class="front">${face(c)}</div><div class="back"><div class="cc-top"><span class="cc-name">${c.name}</span>${logo(c.brand)}</div><div><div class="bk"><span>Fechamento</span><span>${c.fecha}</span></div><div class="bk"><span>Vencimento</span><span>${c.venc}</span></div><div class="bk"><span>Melhor dia de compra</span><span>${c.best}</span></div></div><div><div class="bk"><span>Ciclo atual</span><span>${c.cycTxt}</span></div><div class="cyc"><i style="width:${c.cyc}%"></i></div></div></div></div></div>`).join('')}</div><div class="dots">${CARDS.map(()=>'<i></i>').join('')}</div><div class="hint">Clique no cartão para virar · arraste para trocar</div><div class="panel"></div>`;
+ const rail=root.querySelector('.h-rail'),slots=[...root.querySelectorAll('.h-slot')],dots=[...root.querySelectorAll('.dots i')],panel=root.querySelector('.panel');let cur=-1;
+ function set(i){if(i===cur)return;slots.forEach((s,k)=>{s.classList.toggle('on',k===i);if(k!==i)s.querySelector('.flip').classList.remove('fl')});dots.forEach((d,k)=>d.classList.toggle('on',k===i));root.style.setProperty('--amb',CARDS[i].a);const first=cur<0;cur=i;panel.innerHTML=detail(CARDS[i]);const el=panel.querySelector('[data-count]');if(!first){el.dataset.v=CARDS[(i+1)%3].val;countTo(el,CARDS[i].val)}}
+ function nearest(){const c=rail.scrollLeft+rail.clientWidth/2;let b=0,d=1e9;slots.forEach((s,k)=>{const m=Math.abs(s.offsetLeft+s.offsetWidth/2-c);if(m<d){d=m;b=k}});return b}
+ let raf;rail.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>set(nearest()))});
+ slots.forEach((s,k)=>s.addEventListener('click',()=>{if(k!==cur){s.scrollIntoView({behavior:RM?'auto':'smooth',inline:'center',block:'nearest'});return}s.querySelector('.flip').classList.toggle('fl')}));
+ tilt(root);requestAnimationFrame(()=>{rail.scrollLeft=slots[0].offsetLeft+slots[0].offsetWidth/2-rail.clientWidth/2;set(0)});
+}
+function I(root){
+ root.innerHTML=`${rib()}<div class="i-grid">${CARDS.map((c,i)=>{const lvl=c.disp/c.limit*100;return `<div class="i-card">${face(c,`<div class="liq" data-lvl="${lvl.toFixed(0)}"></div><div class="liq b2" data-lvl="${(lvl-2).toFixed(0)}" style="opacity:.6"></div><div class="lvl-tag"><b class="nums">${fmt(c.disp)}</b><br>disponível</div>`,`<div class="cc-top"><span class="cc-name">${c.name}<small>•••• ${c.last}</small></span>${logo(c.brand)}</div><div class="i-mid"><div class="k">${c.lab}</div><div class="v nums">${fmt(c.val)}</div></div><div class="cc-bot" style="opacity:1"><span class="chip ${c.tone}" style="background:rgba(0,0,0,.28);color:#fff">${c.chip}</span><span></span></div>`)}<div class="i-foot"><div class="row"><span class="mut nums" style="font-size:12.5px">limite ${fmt(c.limit)} · aberta ${fmt(c.aberta)}</span></div><div class="acts">${c.pay?'<button class="btn" type="button">Marcar como paga</button>':''}<button class="btn t" type="button">Ver fatura</button></div></div></div>`}).join('')}</div>`;
+ tilt(root);const go=()=>root.querySelectorAll('.liq').forEach(l=>l.style.setProperty('--lvl',l.dataset.lvl+'%'));
+ const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(go,RM?0:250);io.disconnect()}},{threshold:.3});io.observe(root);
+}
+function J(root){
+ root.innerHTML=`${rib()}<div class="j-wrap"><div class="j-stack"></div><div class="panel"></div></div>`;
+ const st=root.querySelector('.j-stack'),panel=root.querySelector('.panel');
+ st.innerHTML=CARDS.map((c,i)=>face(c).replace('class="cc"',`class="cc" data-i="${i}"`)).join('');
+ const cards=[...st.querySelectorAll('.cc')];let cur=-1;
+ function layout(){const w=st.clientWidth,h=w/1.586,gap=Math.max(46,h*.2),n=cards.length-1;cards.forEach((cc,k)=>{const rank=k===cur?-1:[...cards.keys()].filter(j=>j!==cur&&j<k).length;cc.style.width=w+'px';cc.style.top=(k===cur?0:h+14+rank*gap)+'px';cc.style.zIndex=k===cur?5:1+k;cc.classList.toggle('peek',k!==cur);cc.style.clipPath=k===cur?'inset(0 0 0 0 round 22px)':`inset(0 0 calc(100% - ${rank<n-1?gap+24:gap}px) 0 round 22px)`});st.style.height=(h+14+n*gap)+'px'}
+ function set(i){const first=cur<0;if(i===cur)return;cur=i;layout();panel.innerHTML=detail(CARDS[i]);const el=panel.querySelector('[data-count]');if(!first){el.dataset.v=0;countTo(el,CARDS[i].val)}}
+ cards.forEach((cc,k)=>cc.addEventListener('click',()=>set(k)));tilt(root);
+ new ResizeObserver(()=>layout()).observe(st);set(0);
+}
+document.querySelectorAll('.proto').forEach(r=>({H,I,J})[r.dataset.c](r));
+</script>

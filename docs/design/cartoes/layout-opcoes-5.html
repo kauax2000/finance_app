@@ -1,0 +1,162 @@
+<title>Cartões estilo Carteira</title><meta name="claude:viewport-fit-sides" content="cover"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#0b0b0c;--card:#1a1a1d;--card2:#232327;--line:rgba(255,255,255,.09);--fg:#f2f2f4;--mut:#93939b;--amber:#f0c27a;--green:#7ad7a0;--frame:#0a0a0c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding-block:28px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 22px Inter,sans-serif;margin:0 0 6px}
+.lead{color:#a0a0a8;margin:0 0 4px;max-width:980px}.lead b{color:#e8e8ec;font-weight:500}
+.opt{margin-top:52px}.opt h2{font:600 18px Inter,sans-serif;margin:0 0 4px}.opt h2 small{font:500 11.5px Inter,sans-serif;color:var(--mut);margin-left:8px;text-transform:uppercase;letter-spacing:.04em}
+.sub{color:#a6a6ae;font-size:13px;margin:0 0 14px;max-width:980px}.sub b{color:#e8e8ec;font-weight:500}.sub a{color:#c4c4cc}
+.pair{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.desk{width:900px;max-width:100%;background:var(--frame);border:1px solid var(--line);border-radius:24px;overflow:hidden;padding:20px}
+.phone{width:360px;max-width:100%;background:#000;border:1px solid var(--line);border-radius:40px;padding:12px 10px 16px;overflow:hidden}
+.phone .notch{height:20px;margin-bottom:6px;color:var(--fg);font-size:12px;font-weight:600;display:flex;justify-content:space-between;padding:0 18px}
+.proto{container-type:inline-size;position:relative}
+.nums{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}
+/* cartão estilo Carteira */
+.cc{--a:#555;--b:#222;--rx:0deg;--ry:0deg;--gx:50%;--gy:30%;aspect-ratio:1.586;border-radius:16px;position:absolute;overflow:hidden;color:#fff;background:linear-gradient(145deg,var(--a),var(--m,var(--a)) 48%,var(--b));box-shadow:0 -6px 18px -8px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14) inset;container-type:inline-size;cursor:pointer;transition:top .6s cubic-bezier(.2,.9,.2,1.02),left .6s cubic-bezier(.2,.9,.2,1.02),transform .35s ease,opacity .35s;user-select:none}
+.cc::before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.4) 42%,rgba(190,225,255,.34) 48%,rgba(255,205,235,.3) 54%,transparent 68%) var(--gx) 50%/260% 100% no-repeat,radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.2),transparent 55%);mix-blend-mode:soft-light;pointer-events:none;z-index:3}
+.cc::after{content:"";position:absolute;inset:0;z-index:1;opacity:.55;mix-blend-mode:soft-light;pointer-events:none;background:radial-gradient(circle at 50% 0,transparent 0 30%,rgba(255,255,255,.6) 31% 33%,transparent 34% 44%,rgba(255,255,255,.45) 45% 47%,transparent 48% 58%,rgba(255,255,255,.32) 59% 61%,transparent 62%) 0 0/30px 15px,radial-gradient(circle at 50% 0,transparent 0 30%,rgba(255,255,255,.6) 31% 33%,transparent 34% 44%,rgba(255,255,255,.45) 45% 47%,transparent 48% 58%,rgba(255,255,255,.32) 59% 61%,transparent 62%) 15px 7.5px/30px 15px}
+.ros{position:absolute;right:-5cqw;bottom:-5cqw;width:34cqw;height:34cqw;border-radius:99px;z-index:2;opacity:.65;pointer-events:none;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 1px,transparent 1px 4px),conic-gradient(from 0deg,rgba(150,210,255,.55),rgba(255,180,230,.55),rgba(255,235,160,.55),rgba(150,255,210,.55),rgba(150,210,255,.55));-webkit-mask:radial-gradient(circle,#000 32%,transparent 70%);mask:radial-gradient(circle,#000 32%,transparent 70%);mix-blend-mode:overlay}
+.cc.peek .ros{display:none}
+.cc-in{position:absolute;inset:0;padding:5.4cqw 6cqw;display:flex;flex-direction:column;justify-content:space-between;z-index:2;transition:opacity .25s}
+.cc.peek .cc-in{opacity:0}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.cc-name{font:400 clamp(17px,6.6cqw,27px)/1.1 'Instrument Serif',Georgia,serif}.cc-name small{display:block;font-weight:400;opacity:.78;font-size:.74em}
+.cc-chip{width:11cqw;height:8cqw;border-radius:1.6cqw;background:linear-gradient(135deg,#f3dba0,#b99647);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cc-num{font:400 clamp(12px,4.8cqw,18px) 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em}
+.cc-bot{font-family:'Geist Mono',ui-monospace,monospace;display:flex;justify-content:space-between;align-items:flex-end;font-size:clamp(9px,3cqw,12px);opacity:.88;letter-spacing:.06em}
+.logo{font:italic 800 clamp(14px,5.6cqw,22px) Inter,sans-serif;letter-spacing:-.02em}
+.mc{display:inline-flex}.mc i{width:7cqw;height:7cqw;border-radius:99px;background:#eb3b3b;opacity:.92}.mc i+i{background:#f6a21e;margin-left:-2.6cqw;mix-blend-mode:screen}
+.pk{position:absolute;left:0;right:0;top:0;z-index:4;display:none;align-items:center;justify-content:space-between;gap:10px;padding:0 5.4cqw}
+.cc.peek .pk{display:flex}
+.pk .l{min-width:0}.pk .l b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .l span{font-size:12px;opacity:.82}
+.pk .r{text-align:right;flex:none}.pk .r b{display:block;font:600 16px Inter,sans-serif;font-variant-numeric:tabular-nums}.pk .r span{font-size:12px;opacity:.82}
+.sel-ring{box-shadow:0 -6px 18px -8px rgba(0,0,0,.55),0 0 0 2px #fff inset!important}
+/* peças */
+.chip{font:500 11.5px Inter,sans-serif;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:#e8e8ee;white-space:nowrap}.chip.s{background:rgba(240,194,122,.18);color:var(--amber)}.chip.ok{background:rgba(122,215,160,.16);color:var(--green)}
+.btn{font:500 13px Inter,sans-serif;padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.12);color:var(--fg);border:0;cursor:pointer}.btn:hover{background:rgba(255,255,255,.2)}.btn.p{background:#fff;color:#111}.btn.p:hover{background:#e6e6e6}
+.rb{width:36px;height:36px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(10px)}
+.stackbar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);display:flex;overflow:hidden;gap:2px}.stackbar i{display:block;height:100%}
+.s1{background:var(--amber)}.s2{background:rgba(255,255,255,.62)}.s3{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 3px,transparent 3px 6px)}
+.lim{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px}
+.leg{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
+.grp{background:var(--card);border-radius:20px;overflow:hidden}.grp>div{padding:13px 16px}.grp>div+div{border-top:1px solid var(--line)}
+.gt{font:600 13px Inter,sans-serif;color:var(--mut);margin:20px 4px 8px;text-transform:none}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.row2 .mut{font-size:13px}
+.hero .k{font-size:12.5px;color:var(--mut)}.hero .v{font:600 30px Inter,sans-serif;line-height:1.15}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.tx{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.tx .t{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font:600 13px Inter,sans-serif;color:#101012}
+.tx .n{font-weight:500;font-size:14px}.tx .n small{display:block;color:var(--mut);font-weight:400;font-size:12px}.tx b{font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.stat small{display:block;color:var(--mut);font-size:12.5px}.stat b{display:block;font:600 24px Inter,sans-serif;margin:2px 0}.stat span{font-size:12.5px;color:var(--mut)}
+.dotc{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:8px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.in{animation:up .45s ease both}
+/* telefone */
+.ph-screen{position:relative;height:700px;overflow:hidden;border-radius:30px;background:var(--frame)}
+.ph-top{position:absolute;left:0;right:0;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;height:56px;background:linear-gradient(var(--frame) 40%,transparent)}
+.ph-top .ttl{font:600 15px Inter,sans-serif;opacity:0;transition:opacity .3s}.ph-top.det .ttl{opacity:1}
+.ph-top .back{opacity:0;pointer-events:none;transition:opacity .3s}.ph-top.det .back{opacity:1;pointer-events:auto}
+.ph-scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-top:56px;padding-bottom:40px}.ph-scroll::-webkit-scrollbar{display:none}
+.canvas{position:relative;transition:height .6s cubic-bezier(.2,.9,.2,1.02)}
+.blk{padding:0 14px}
+/* desktop */
+.d1{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.d1 .col{position:relative}
+.d1 .cc.sel{transform:translateX(14px)}
+.d1 .side{display:flex;flex-direction:column;gap:14px}
+.d1 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d2row{position:relative;display:flex;gap:18px;justify-content:center;align-items:flex-end;height:290px;margin-bottom:6px}
+.d2row .cc{position:relative;width:300px;transition:transform .5s cubic-bezier(.2,.9,.2,1.02),opacity .4s}
+.d2row .cc:not(.sel){transform:scale(.86) translateY(14px);opacity:.6}.d2row .cc.sel{transform:translateY(-10px) scale(1.02)}
+.d2cols{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+.cmp{margin-top:40px;border-collapse:collapse;width:100%;font-size:13px;min-width:640px}.cmp th,.cmp td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.cmp th{color:var(--mut);font-weight:500}
+@media (max-width:760px){.d1{grid-template-columns:1fr}.d2cols{grid-template-columns:1fr}.d2row{flex-direction:column;height:auto;align-items:center}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+
+<h1>Cartões · no estilo da Carteira</h1>
+<p class="lead">Direção nova: no telefone, <b>a Carteira da Apple</b> (cartões empilhados, uns sobre os outros, cada um mostrando só a faixa de cima; toque e ele sobe). No desktop, <b>o mesmo gesto num espaço maior</b>. Os dois são interativos. Dados de exemplo; hoje é 1 dez.</p>
+
+<div class="opt"><h2>Telefone · a pilha da Carteira <small>toque num cartão; o botão ‹ volta</small></h2>
+<p class="sub">Cada cartão mostra na faixa o <b>nome e o que importa dele</b> (a pagar ou aberta, com a data), como a Carteira mostra saldo e título; o de baixo aparece inteiro. Abaixo da pilha, o <b>resumo</b> (a pagar nos próximos dias, limite disponível) e os <b>próximos vencimentos</b>. <b>Tocar num cartão</b> o puxa para o alto e abre o detalhe: ações grandes, limite com a composição, fatura e últimos lançamentos. Os outros saem de cena e o ‹ no topo volta à pilha.</p>
+<div class="pair"><div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div><div class="proto" data-c="P"></div></div></div></div>
+
+<div class="opt"><h2>Desktop A · Pilha e detalhe lado a lado <small>como a Carteira no iPad e no Mac</small></h2>
+<p class="sub">A <b>mesma pilha</b> do telefone fixa na coluna da esquerda, e o detalhe do cartão escolhido sempre aberto à direita. Escolher um cartão o puxa um pouco para fora da pilha e troca o painel, sem mudar de tela. O resumo de todos os cartões fica no topo.</p>
+<div class="desk"><div class="proto" data-c="D1"></div></div></div>
+
+<div class="opt"><h2>Desktop B · Cartões em fileira <small>a pilha aberta em leque</small></h2>
+<p class="sub">A pilha "espalhada" na horizontal: os três cartões lado a lado, o escolhido levantado e os outros recuados e esmaecidos. Embaixo, o detalhe em três colunas (fatura e ações, limite, lançamentos). Aproveita a largura, mas perde a ideia de pilha.</p>
+<div class="desk"><div class="proto" data-c="D2"></div></div></div>
+
+<div style="overflow-x:auto"><table class="cmp"><tr><th></th><th>Telefone</th><th>Desktop A · Lado a lado</th><th>Desktop B · Fileira</th></tr>
+<tr><th>Gesto</th><td>Tocar puxa o cartão e abre o detalhe</td><td>Clicar troca o painel ao lado</td><td>Clicar levanta o cartão e troca o detalhe</td></tr>
+<tr><th>Conversa com o telefone</th><td>É a base</td><td>É a mesma pilha, com o detalhe sempre aberto</td><td>É a pilha aberta; o gesto continua</td></tr>
+<tr><th>Escala (6+ cartões)</th><td>A pilha rola</td><td>A pilha rola na coluna</td><td>A fileira exige rolagem lateral</td></tr>
+<tr><th>Peça nova no DS</th><td colspan="3">Cartão de pilha (faixa que mostra nome e valor) e a pilha em si, que serve aos três</td></tr></table></div>
+
+<script>
+const fmt=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CARDS=[
+{name:'Nubank Roxinho',last:'4821',brand:'visa',a:'#a366ff',b:'#3b1182',kind:'a pagar',short:'vence 4 dez',lab:'A pagar · vence 4 dez',val:2184.30,chip:'vence em 3 dias',tone:'s',limit:8000,disp:3905.70,fech:2184.30,aberta:1150,parc:760,m:'28',hint:'Comprando hoje, vence 4 jan',pay:true,
+ tx:[['Supermercado Dia','Mercado · 30 nov',184.20,'#8fd6a0','SD'],['Uber','Transporte · 29 nov',23.90,'#9ec5ff','U'],['Netflix','Assinatura · 28 nov',55.90,'#ffb48a','N'],['Smart TV','Parcela 3/10 · 27 nov',276.00,'#e9c46a','TV']]},
+{name:'Itaú Azul',last:'0912',brand:'mc',a:'#ffa24d',b:'#a13506',kind:'aberta',short:'fecha 20 dez',lab:'Aberta · fecha 20 dez',val:1240,chip:'anterior paga',tone:'ok',limit:5000,disp:3280,fech:0,aberta:1240,parc:480,m:'21',hint:'Comprando hoje, vence 28 dez',pay:false,
+ tx:[['Posto Shell','Transporte · 1 dez',210.00,'#9ec5ff','PS'],['iFood','Restaurante · 30 nov',78.50,'#f4a8c0','iF'],['Academia','Saúde · 28 nov',119.90,'#b9e3a2','A']]},
+{name:'Inter Gold',last:'7733',brand:'visa',a:'#5f93ff',b:'#11245f',kind:'a pagar',short:'vence 9 dez',lab:'A pagar · vence 9 dez',val:640,chip:'vence em 8 dias',tone:'',limit:3000,disp:2048,fech:640,aberta:312,parc:0,m:'2',hint:'Comprando hoje, vence 9 jan',pay:true,
+ tx:[['Amazon','Compras · 1 dez',129.90,'#e9c46a','Am'],['Spotify','Assinatura · 30 nov',21.90,'#ffb48a','S'],['Padaria Real','Mercado · 29 nov',34.20,'#8fd6a0','PR']]}
+];
+const TOT={pagar:2824.30,disp:9233.70,lim:16000};
+const logo=b=>b==='mc'?'<span class="mc"><i></i><i></i></span>':'<span class="logo">VISA</span>';
+const seg=c=>[c.fech,c.aberta,c.parc].map((v,i)=>`<i class="s${i+1}" style="width:${(v/c.limit*100).toFixed(1)}%"></i>`).join('');
+const FIN=[null,{n:'Prata',a:'#f4f6f9',b:'#aab4c4',ink:'#1d2433'},{n:'Aurora',a:'#ffb9a8',m:'#ffe08a',b:'#9fe3b4',ink:'#2b2430'},{n:'Coral',a:'#ff8fa3',b:'#ff9a5c',ink:'#2d1a1c'},{n:'Lilás',a:'#b7a2ff',m:'#6ccaff',b:'#7fe8c8',ink:'#14233a'}];
+const fin=CARDS.map(()=>0);
+const finLabel=i=>'Acabamento · '+(FIN[fin[i]]?FIN[fin[i]].n:'Original');
+function applyFin(el,i){const c=CARDS[i],f=FIN[fin[i]];el.style.setProperty('--a',f?f.a:c.a);el.style.setProperty('--b',f?f.b:c.b);if(f&&f.m)el.style.setProperty('--m',f.m);else el.style.removeProperty('--m');el.style.color=f?f.ink:'#fff'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fin]');if(!b)return;const i=+b.dataset.fin;fin[i]=(fin[i]+1)%FIN.length;document.querySelectorAll(`.cc[data-i="${i}"]`).forEach(el=>applyFin(el,i));document.querySelectorAll(`[data-fin="${i}"]`).forEach(x=>x.textContent=finLabel(i))});
+function cardEl(c,i){const d=document.createElement('div');d.className='cc';d.dataset.i=i;applyFin(d,i);d.innerHTML=`<div class="ros"></div><div class="pk"><div class="l"><b>${c.name}</b><span>${c.short}</span></div><div class="r"><b>${fmt(c.val)}</b><span>${c.kind}</span></div></div><div class="cc-in"><div class="cc-top"><span class="cc-name">${c.name}<small>Crédito</small></span>${logo(c.brand)}</div><div><div class="cc-chip"></div></div><div class="cc-num">•••• •••• •••• ${c.last}</div><div class="cc-bot"><span>NOME SOBRENOME</span><span>08/29</span></div></div>`;return d}
+function tiltOn(el){el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=el.getBoundingClientRect();el.style.setProperty('--gx',((e.clientX-r.left)/r.width*100)+'%');el.style.setProperty('--gy',((e.clientY-r.top)/r.height*100)+'%')})}
+/* blocos de detalhe */
+const heroB=c=>`<div class="hero"><div><div class="k">${c.lab}</div><div class="v nums">${fmt(c.val)}</div></div><span class="chip ${c.tone}">${c.chip}</span></div><div class="acts" style="margin-top:14px">${c.pay?'<button class="btn p" type="button">Marcar como paga</button>':''}<button class="btn" type="button">Ver fatura</button><button class="btn" type="button" data-fin="${CARDS.indexOf(c)}">${finLabel(CARDS.indexOf(c))}</button></div>`;
+const limB=c=>`<div class="gt">Limite</div><div class="grp"><div><div class="row2"><b class="nums" style="font-size:20px">${fmt(c.disp)}</b><span class="mut nums">de ${fmt(c.limit)}</span></div><div class="stackbar" style="margin-top:10px">${seg(c)}</div><div class="leg"><span><b class="s1"></b>fechada a pagar</span><span><b class="s2"></b>aberta</span><span><b style="background:rgba(255,255,255,.3)"></b>parcelas</span></div></div></div>`;
+const fatB=c=>`<div class="gt">Fatura</div><div class="grp"><div class="row2"><span class="mut">Aberta</span><span class="nums">${fmt(c.aberta)}</span></div><div class="row2"><span class="mut">Parcelas futuras</span><span class="nums">${fmt(c.parc)}</span></div><div class="row2"><span class="mut">Melhor dia de compra</span><span>dia ${c.m}</span></div><div class="row2"><span class="mut">Comprando hoje</span><span>${c.hint.replace('Comprando hoje, ','')}</span></div></div>`;
+const txB=c=>`<div class="gt">Últimos lançamentos</div><div class="grp">${c.tx.map(t=>`<div class="tx"><span class="t" style="background:${t[3]}">${t[4]}</span><span class="n">${t[0]}<small>${t[1]}</small></span><b>${fmt(t[2])}</b></div>`).join('')}<div class="row2" style="justify-content:center"><span class="mut">Ver todos neste cartão</span></div></div>`;
+const sumB=()=>`<div class="gt" style="margin-top:22px">Resumo</div><div class="grp"><div class="stat"><small>A pagar nos próximos dias</small><b class="nums">${fmt(TOT.pagar)}</b><span>2 faturas · a primeira vence 4 dez</span></div><div class="stat"><small>Limite disponível</small><b class="nums">${fmt(TOT.disp)}</b><span>de ${fmt(TOT.lim)} nos 3 cartões</span></div></div><div class="gt">Próximos vencimentos</div><div class="grp"><div class="row2"><span><i class="dotc" style="background:#a366ff"></i>Nubank · vence</span><span><b class="nums">${fmt(2184.30)}</b> <span class="mut">4 dez</span></span></div><div class="row2"><span><i class="dotc" style="background:#5f93ff"></i>Inter · vence</span><span><b class="nums">${fmt(640)}</b> <span class="mut">9 dez</span></span></div><div class="row2"><span><i class="dotc" style="background:#ffa24d"></i>Itaú · fecha</span><span><b class="nums">${fmt(1240)}</b> <span class="mut">20 dez</span></span></div></div>`;
+
+/* Telefone */
+function P(root){
+ root.innerHTML=`<div class="ph-screen"><div class="ph-top"><button class="rb back" type="button" aria-label="Voltar">‹</button><span class="ttl"></span><button class="rb" type="button" aria-label="Novo cartão">+</button></div><div class="ph-scroll"><div class="canvas"></div><div class="blk sumb"></div><div class="blk detb" hidden></div></div></div>`;
+ const scroll=root.querySelector('.ph-scroll'),canvas=root.querySelector('.canvas'),top=root.querySelector('.ph-top'),ttl=root.querySelector('.ttl'),sumb=root.querySelector('.sumb'),detb=root.querySelector('.detb');
+ const els=CARDS.map((c,i)=>{const e=cardEl(c,i);canvas.appendChild(e);e.addEventListener('click',()=>open(i));tiltOn(e);return e});
+ sumb.innerHTML=sumB();let mode=null;const G=62;
+ function layout(){const W=scroll.clientWidth-28,h=W/1.586,n=els.length;els.forEach((e,k)=>{e.style.width=W+'px';e.style.left='14px';
+   if(mode===null){e.style.top=(8+k*G)+'px';e.style.zIndex=k;e.classList.toggle('peek',k!==n-1);e.style.opacity=1;e.style.pointerEvents='auto';e.style.transform='none'}
+   else if(k===mode){e.style.top='8px';e.style.zIndex=20;e.classList.remove('peek');e.style.opacity=1;e.style.pointerEvents='none'}
+   else{e.style.top='8px';e.style.zIndex=1;e.classList.add('peek');e.style.opacity=0;e.style.pointerEvents='none';e.style.transform='translateY(40px) scale(.96)'}});
+  canvas.style.height=(mode===null?8+(n-1)*G+h:8+h+4)+'px'}
+ function open(i){mode=i;const c=CARDS[i];ttl.textContent=c.name;top.classList.add('det');sumb.hidden=true;detb.hidden=false;detb.className='blk detb in';detb.innerHTML=`<div style="margin-top:18px">${heroB(c)}</div>${limB(c)}${fatB(c)}${txB(c)}`;scroll.scrollTop=0;layout()}
+ function close(){mode=null;top.classList.remove('det');detb.hidden=true;sumb.hidden=false;sumb.className='blk sumb in';scroll.scrollTop=0;layout()}
+ root.querySelector('.back').addEventListener('click',close);
+ layout();new ResizeObserver(layout).observe(scroll);
+}
+
+/* Desktop A */
+function D1(root){
+ root.innerHTML=`<div class="d1"><div class="col"></div><div class="side"></div></div>`;
+ const col=root.querySelector('.col'),side=root.querySelector('.side');let sel=0;const G=62;
+ const els=CARDS.map((c,i)=>{const e=cardEl(c,i);col.appendChild(e);e.addEventListener('click',()=>pick(i));tiltOn(e);return e});
+ function layout(){const W=col.clientWidth-16,h=W/1.586,n=els.length;els.forEach((e,k)=>{e.style.width=W+'px';e.style.left='0px';e.style.top=(k*G)+'px';e.style.zIndex=k;e.classList.toggle('peek',k!==n-1);e.classList.toggle('sel',k===sel);e.classList.toggle('sel-ring',k===sel)});col.style.height=((n-1)*G+h)+'px'}
+ function pick(i){sel=i;const c=CARDS[i];layout();side.innerHTML=`<div class="grp in" style="padding:18px 20px">${heroB(c)}</div><div class="two in"><div>${limB(c)}${fatB(c)}</div><div>${txB(c)}</div></div>`}
+ side.innerHTML='';layout();pick(0);new ResizeObserver(layout).observe(col);
+}
+
+/* Desktop B */
+function D2(root){
+ root.innerHTML=`<div class="d2row"></div><div class="d2cols"></div>`;
+ const row=root.querySelector('.d2row'),cols=root.querySelector('.d2cols');
+ const els=CARDS.map((c,i)=>{const e=cardEl(c,i);e.style.position='relative';e.classList.remove('peek');e.addEventListener('click',()=>pick(i));tiltOn(e);row.appendChild(e);return e});
+ function pick(i){els.forEach((e,k)=>e.classList.toggle('sel',k===i));const c=CARDS[i];cols.innerHTML=`<div class="in"><div class="grp" style="padding:16px 18px;margin-top:20px">${heroB(c)}</div>${fatB(c)}</div><div class="in">${limB(c)}<div class="gt">Atalhos</div><div class="grp"><div class="row2"><span class="mut">Dia de fechamento</span><span>dia ${c.m==='28'?27:c.m==='21'?20:1}</span></div><div class="row2"><span class="mut">Final do cartão</span><span>•••• ${c.last}</span></div></div></div><div class="in">${txB(c)}</div>`}
+ pick(0);
+}
+document.querySelectorAll('.proto').forEach(r=>({P,D1,D2})[r.dataset.c](r));
+</script>

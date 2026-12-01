@@ -1,0 +1,173 @@
+<title>Layouts de Cartões A–C</title><meta name="claude:viewport-fit-sides" content="cover"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#0b0b0b;--card:#181818;--card2:#1f1f1f;--line:rgba(255,255,255,.08);--fg:#ededed;--mut:#8f8f8f;--amber:#f0c27a;--green:#7ad7a0;--red:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding-block:28px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:640px){.sum,.grid,.bw{grid-template-columns:1fr!important}.desk{padding:12px}.phone{width:100%}}
+h1{font:600 22px Inter;margin:0 0 6px}
+.lead{color:#9a9a9a;margin:0 0 4px;max-width:1000px}.lead b{color:#e5e5e5;font-weight:500}
+.opt{margin-top:56px}
+.opt h2{font:600 18px Inter;margin:0 0 4px}.opt h2 small{font:500 11.5px Inter;color:var(--mut);margin-left:8px;text-transform:uppercase;letter-spacing:.04em}
+.sub{color:#a3a3a3;font-size:13px;margin:0 0 14px;max-width:1000px}.sub b{color:#e5e5e5;font-weight:500}
+.pair{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.desk{width:860px;max-width:100%;background:#101010;border:1px solid var(--line);border-radius:24px;padding:20px}
+.phone{width:350px;background:#101010;border:1px solid var(--line);border-radius:38px;padding:14px 14px 18px}
+.phone .notch{height:18px;margin-bottom:6px;color:var(--mut);font-size:11px;display:flex;justify-content:space-between;padding:0 10px}
+.lab{font:500 11px Inter;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.mut{color:var(--mut)}.amb{color:var(--amber)}.grn{color:var(--green)}
+.nums{font-variant-numeric:tabular-nums}
+/* resumo */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.phone .sum{grid-template-columns:1fr 1fr}.phone .sum .st:first-child{grid-column:1/3}
+.st{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px}
+.st .k{font-size:12px;color:var(--mut)}.st .v{font:600 22px Inter;margin:2px 0}.st .h{font-size:12px;color:var(--mut)}
+.st.hot{background:color-mix(in oklch,var(--amber) 9%,var(--card))}
+/* cartão (face) */
+.face{flex:none;width:56px;aspect-ratio:1.586;border-radius:9px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.face::after{content:"";position:absolute;left:7px;top:9px;width:11px;height:8px;border-radius:2px;background:rgba(255,255,255,.55)}
+.face i{position:absolute;right:6px;bottom:4px;font:600 7px Inter;font-style:normal;color:rgba(255,255,255,.85)}
+.f1{background:linear-gradient(135deg,#8a3df0,#4b1a9c)}.f2{background:linear-gradient(135deg,#ff8a3d,#c24a10)}.f3{background:linear-gradient(135deg,#3d7bff,#1a3f9c)}.f4{background:#3a3a3a}
+.face.xl{width:100%;border-radius:20px}.face.xl::after{left:20px;top:26px;width:34px;height:25px;border-radius:5px}.face.xl i{font-size:13px;right:18px;bottom:14px}
+.face.lg{width:72px;border-radius:11px}
+/* tile de cartão */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.phone .grid{grid-template-columns:1fr}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.gc.off{opacity:.55}
+.top{display:flex;align-items:center;gap:10px}.top .nm{font-weight:600;min-width:0;flex:1}.top .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.hero .k{font-size:12px;color:var(--mut)}.hero .v{font:600 26px Inter;line-height:1.15}.hero .d{font-size:12.5px;margin-top:2px}
+.chip{font:500 11.5px Inter;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:#cfcfcf;white-space:nowrap}
+.chip.s{background:rgba(240,194,122,.15);color:var(--amber)}.chip.ok{background:rgba(122,215,160,.13);color:var(--green)}
+.btn{font:500 12.5px Inter;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.09);color:var(--fg);border:0;white-space:nowrap}
+.btn.t{background:transparent;color:var(--mut)}
+.stack{height:8px;border-radius:99px;background:rgba(255,255,255,.07);display:flex;overflow:hidden;gap:2px}
+.stack i{display:block;height:100%}.s1{background:var(--amber)}.s2{background:rgba(255,255,255,.55)}.s3{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 3px,transparent 3px 6px)}
+.lim{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px}
+.leg{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:4px;flex-wrap:wrap}.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:baseline}
+.foot{font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.tip{font-size:12px;color:var(--mut);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px}
+/* histórico */
+.hist{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:10px}.bars i{flex:1;background:rgba(255,255,255,.18);border-radius:5px}.bars i.n{background:rgba(255,255,255,.55)}
+.inat{margin-top:14px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border:1px dashed var(--line);border-radius:18px}
+/* B */
+.bw{display:grid;grid-template-columns:300px 1fr;gap:20px}.phone .bw{grid-template-columns:1fr;gap:14px}
+.car{display:flex;gap:10px;align-items:center}.car .face.xl{flex:none;width:100%}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.2)}.dots i.on{width:18px;background:var(--fg)}
+.peek{display:flex;gap:8px;margin-top:10px}.peek .face{width:calc(50% - 4px);opacity:.5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.rows>div{display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px}.rows>div+div{border-top:1px solid var(--line)}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+/* C */
+.sec{font:600 12px Inter;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+.lst{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.ln{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;padding:14px 16px}.ln+.ln{border-top:1px solid var(--line)}
+.ln .nm{font-weight:600}.ln .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}
+.ln .rt{text-align:right}.ln .rt b{font:600 16px Inter;display:block}
+.ln .bar{grid-column:2/4;height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}.ln .bar i{display:block;height:100%;background:rgba(255,255,255,.45)}
+.cmp{margin-top:40px;max-width:1000px;border-collapse:collapse;width:100%;font-size:13px}.cmp th,.cmp td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.cmp th{color:var(--mut);font-weight:500}
+</style>
+
+<h1>Cartões · opções de layout da lista</h1>
+<p class="lead">Dados de exemplo, hoje é <b>1 dez</b>. Três cartões em três situações: <b>Nubank</b> com fatura fechada vencendo em 3 dias, <b>Itaú</b> com a anterior já paga, <b>Inter</b> com fatura fechada e prazo folgado. Em todas: o <b>número principal depende do estado</b>, o <b>limite disponível</b> desconta aberta + fechada não paga + parcelas futuras, e o <b>Histórico</b> deixa de ser aba.</p>
+
+<!-- ============ A ============ -->
+<div class="opt"><h2>A · Grade de fichas, com resumo no topo <small>minha recomendação</small></h2>
+<p class="sub">A mesma linguagem de Assinaturas: grade de cartões do DS, um por cartão. Cada ficha responde às duas perguntas de uma vez (<b>quanto pagar e quando</b> / <b>quanto de limite sobra</b>) e a barra do limite mostra de que ele é feito. Os três cartões se comparam sem tocar em nada. No telefone, uma coluna.</p>
+<div class="pair">
+<div class="desk">
+ <div class="sum">
+  <div class="st hot"><div class="k">A pagar nos próximos dias</div><div class="v nums">R$ 2.824,30</div><div class="h">2 faturas · a primeira vence 4 dez</div></div>
+  <div class="st"><div class="k">Aberto agora</div><div class="v nums">R$ 2.702,00</div><div class="h">nos 3 cartões</div></div>
+  <div class="st"><div class="k">Limite disponível</div><div class="v nums">R$ 9.233,70</div><div class="h">de R$ 16.000,00</div></div>
+ </div>
+ <div class="grid">
+  <div class="gc"><div class="top"><span class="face f1"><i>VISA</i></span><div class="nm">Nubank Roxinho<small>••4821</small></div><span class="chip s">vence em 3 dias</span></div>
+   <div class="hero"><div class="k">A pagar · vence 4 dez</div><div class="v nums">R$ 2.184,30</div><div class="d mut">Fechou em 27 nov · estimativa</div></div>
+   <div><div class="stack"><i class="s1" style="width:27%"></i><i class="s2" style="width:14%"></i><i class="s3" style="width:9.5%"></i></div><div class="lim"><span class="nums">R$ 3.905,70 disponível</span><span class="mut nums">de R$ 8.000</span></div></div>
+   <div class="foot"><span>Aberta R$ 1.150,00 · fecha 27 dez</span></div>
+   <div style="display:flex;gap:8px"><button class="btn">Marcar como paga</button><button class="btn t">Ver fatura</button></div></div>
+  <div class="gc"><div class="top"><span class="face f2"><i>MASTER</i></span><div class="nm">Itaú Azul<small>••0912</small></div><span class="chip ok">anterior paga</span></div>
+   <div class="hero"><div class="k">Aberta · fecha 20 dez</div><div class="v nums">R$ 1.240,00</div><div class="d mut">em 19 dias</div></div>
+   <div><div class="stack"><i class="s2" style="width:24.8%"></i><i class="s3" style="width:9.6%"></i></div><div class="lim"><span class="nums">R$ 3.280,00 disponível</span><span class="mut nums">de R$ 5.000</span></div></div>
+   <div class="foot"><span>Parcelas futuras R$ 480,00</span></div>
+   <div class="tip">Comprando hoje, cai na fatura que vence 28 dez.</div></div>
+  <div class="gc"><div class="top"><span class="face f3"><i>VISA</i></span><div class="nm">Inter Gold<small>••7733</small></div><span class="chip">vence em 8 dias</span></div>
+   <div class="hero"><div class="k">A pagar · vence 9 dez</div><div class="v nums">R$ 640,00</div><div class="d mut">Fechou em 1 dez</div></div>
+   <div><div class="stack"><i class="s1" style="width:21.3%"></i><i class="s2" style="width:10.4%"></i></div><div class="lim"><span class="nums">R$ 2.048,00 disponível</span><span class="mut nums">de R$ 3.000</span></div></div>
+   <div class="foot"><span>Aberta R$ 312,00 · fecha 1 jan</span></div>
+   <div style="display:flex;gap:8px"><button class="btn">Marcar como paga</button><button class="btn t">Ver fatura</button></div></div>
+ </div>
+ <div class="leg" style="margin-top:10px"><span><b class="s1"></b>fechada a pagar</span><span><b class="s2"></b>aberta</span><span><b style="background:rgba(255,255,255,.3)"></b>parcelas futuras</span></div>
+ <div class="hist"><div class="lab">Faturas dos últimos 12 meses</div><div class="bars"><i style="height:35%"></i><i style="height:48%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:80%"></i><i style="height:72%"></i><i class="n" style="height:90%"></i></div></div>
+ <div class="inat"><span>1 cartão inativo · C6 Carbon</span><span>Mostrar</span></div>
+</div>
+<div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div>
+ <div class="sum"><div class="st hot"><div class="k">A pagar nos próximos dias</div><div class="v nums">R$ 2.824,30</div><div class="h">2 faturas · a primeira vence 4 dez</div></div><div class="st"><div class="k">Aberto agora</div><div class="v nums" style="font-size:18px">R$ 2.702,00</div></div><div class="st"><div class="k">Disponível</div><div class="v nums" style="font-size:18px">R$ 9.233,70</div></div></div>
+ <div class="grid">
+  <div class="gc"><div class="top"><span class="face f1"><i>VISA</i></span><div class="nm">Nubank Roxinho<small>••4821</small></div><span class="chip s">em 3 dias</span></div>
+   <div class="hero"><div class="k">A pagar · vence 4 dez</div><div class="v nums">R$ 2.184,30</div></div>
+   <div><div class="stack"><i class="s1" style="width:27%"></i><i class="s2" style="width:14%"></i><i class="s3" style="width:9.5%"></i></div><div class="lim"><span class="nums">R$ 3.905,70 disponível</span><span class="mut nums">de R$ 8.000</span></div></div>
+   <button class="btn">Marcar como paga</button></div>
+  <div class="gc"><div class="top"><span class="face f2"><i>MASTER</i></span><div class="nm">Itaú Azul<small>••0912</small></div><span class="chip ok">paga</span></div>
+   <div class="hero"><div class="k">Aberta · fecha 20 dez</div><div class="v nums">R$ 1.240,00</div></div>
+   <div><div class="stack"><i class="s2" style="width:24.8%"></i><i class="s3" style="width:9.6%"></i></div><div class="lim"><span class="nums">R$ 3.280,00 disponível</span><span class="mut nums">de R$ 5.000</span></div></div></div>
+ </div>
+ <div class="hist" style="margin-top:12px"><div class="lab">Faturas dos últimos 12 meses</div><div class="bars" style="height:48px"><i style="height:35%"></i><i style="height:48%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:58%"></i><i style="height:80%"></i><i class="n" style="height:90%"></i></div></div>
+</div></div></div>
+
+<!-- ============ B ============ -->
+<div class="opt"><h2>B · Carteira: cartão grande e painel do cartão escolhido</h2>
+<p class="sub">Estilo Apple Wallet / CRED. Um <b>cartão grande</b> em foco (no telefone, desliza de lado) e, embaixo, o painel dele com tudo: o número principal, o limite, as datas, parcelas e os últimos lançamentos. <b>Ganha</b> em beleza e em profundidade por cartão. <b>Perde</b> a comparação: para ver o segundo cartão é preciso trocar, e o resumo de todos fica numa tira só.</p>
+<div class="pair">
+<div class="desk"><div class="bw">
+ <div><div class="face xl f1"><i>VISA ••4821</i></div><div class="peek"><span class="face f2"><i>••0912</i></span><span class="face f3"><i>••7733</i></span></div><div class="dots"><i class="on"></i><i></i><i></i></div>
+  <div class="tip" style="margin-top:14px">Todos os cartões · a pagar <b class="nums">R$ 2.824,30</b> · disponível <b class="nums">R$ 9.233,70</b></div></div>
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="hero"><div class="k">Nubank Roxinho · a pagar, vence 4 dez</div><div class="v nums">R$ 2.184,30</div></div><span class="chip s">em 3 dias</span></div>
+  <div><div class="stack"><i class="s1" style="width:27%"></i><i class="s2" style="width:14%"></i><i class="s3" style="width:9.5%"></i></div><div class="lim"><span class="nums">R$ 3.905,70 disponível</span><span class="mut nums">de R$ 8.000</span></div></div>
+  <div class="rows"><div><span class="mut">Fatura aberta · fecha 27 dez</span><span class="nums">R$ 1.150,00</span></div><div><span class="mut">Parcelas futuras</span><span class="nums">R$ 760,00</span></div><div><span class="mut">Comprando hoje vence em</span><span>4 jan</span></div></div>
+  <div class="row2"><button class="btn">Marcar como paga</button><button class="btn t">Ver fatura</button><button class="btn t">Conferir com o banco</button></div>
+ </div></div></div>
+<div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div>
+ <div class="face xl f1"><i>VISA ••4821</i></div><div class="dots"><i class="on"></i><i></i><i></i></div>
+ <div class="panel" style="margin-top:12px">
+  <div class="hero"><div class="k">A pagar · vence 4 dez</div><div class="v nums">R$ 2.184,30</div><div class="d amb">em 3 dias</div></div>
+  <div><div class="stack"><i class="s1" style="width:27%"></i><i class="s2" style="width:14%"></i><i class="s3" style="width:9.5%"></i></div><div class="lim"><span class="nums">R$ 3.905,70 disponível</span><span class="mut nums">de R$ 8.000</span></div></div>
+  <div class="rows"><div><span class="mut">Aberta · fecha 27 dez</span><span class="nums">R$ 1.150,00</span></div><div><span class="mut">Parcelas futuras</span><span class="nums">R$ 760,00</span></div></div>
+  <button class="btn">Marcar como paga</button></div>
+</div></div></div>
+
+<!-- ============ C ============ -->
+<div class="opt"><h2>C · Agenda por urgência (lista)</h2>
+<p class="sub">Sem grade: linhas agrupadas pelo que pede ação. <b>"Pedem atenção"</b> (fatura fechada a pagar, por vencimento), <b>"Em dia"</b> e <b>"Inativos"</b>. Cada linha é compacta: cartão pequeno, nome, estado em uma frase, valor e a barra fina do limite usado. <b>Ganha</b> em densidade e escala bem com 6 ou 8 cartões. <b>Perde</b> o impacto visual, e o limite fica só uma barra sem a composição.</p>
+<div class="pair">
+<div class="desk">
+ <div class="st hot" style="display:flex;justify-content:space-between;align-items:center"><div><div class="k">A pagar nos próximos dias</div><div class="v nums">R$ 2.824,30</div></div><div class="h" style="text-align:right">2 faturas · próxima 4 dez<br>Disponível R$ 9.233,70</div></div>
+ <div class="sec">Pedem atenção · 2</div>
+ <div class="lst">
+  <div class="ln"><span class="face lg f1"><i>VISA</i></span><div class="nm">Nubank Roxinho<small>Vence 4 dez · em 3 dias</small></div><div class="rt"><b class="nums">R$ 2.184,30</b><span class="chip s">a pagar</span></div><div class="bar"><i style="width:51%"></i></div></div>
+  <div class="ln"><span class="face lg f3"><i>VISA</i></span><div class="nm">Inter Gold<small>Vence 9 dez · em 8 dias</small></div><div class="rt"><b class="nums">R$ 640,00</b><span class="chip">a pagar</span></div><div class="bar"><i style="width:32%"></i></div></div>
+ </div>
+ <div class="sec">Em dia · 1</div>
+ <div class="lst"><div class="ln"><span class="face lg f2"><i>MASTER</i></span><div class="nm">Itaú Azul<small>Aberta · fecha 20 dez · anterior paga</small></div><div class="rt"><b class="nums">R$ 1.240,00</b><span class="chip ok">em dia</span></div><div class="bar"><i style="width:34%"></i></div></div></div>
+ <div class="sec">Inativos · 1</div>
+ <div class="lst"><div class="ln" style="opacity:.55"><span class="face lg f4"><i>MASTER</i></span><div class="nm">C6 Carbon<small>Inativo</small></div><div class="rt"><b class="nums">—</b></div></div></div>
+ <div class="hist"><div class="lab">Faturas dos últimos 12 meses</div><div class="bars" style="height:48px"><i style="height:35%"></i><i style="height:48%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:80%"></i><i style="height:72%"></i><i class="n" style="height:90%"></i></div></div>
+</div>
+<div class="phone"><div class="notch"><span>9:41</span><span>●●●</span></div>
+ <div class="st hot"><div class="k">A pagar nos próximos dias</div><div class="v nums">R$ 2.824,30</div><div class="h">próxima 4 dez · disponível R$ 9.233,70</div></div>
+ <div class="sec">Pedem atenção · 2</div>
+ <div class="lst">
+  <div class="ln"><span class="face f1"><i>VISA</i></span><div class="nm">Nubank<small>Vence 4 dez</small></div><div class="rt"><b class="nums">R$ 2.184,30</b></div><div class="bar"><i style="width:51%"></i></div></div>
+  <div class="ln"><span class="face f3"><i>VISA</i></span><div class="nm">Inter Gold<small>Vence 9 dez</small></div><div class="rt"><b class="nums">R$ 640,00</b></div><div class="bar"><i style="width:32%"></i></div></div>
+ </div>
+ <div class="sec">Em dia · 1</div>
+ <div class="lst"><div class="ln"><span class="face f2"><i>MASTER</i></span><div class="nm">Itaú Azul<small>Fecha 20 dez</small></div><div class="rt"><b class="nums">R$ 1.240,00</b></div><div class="bar"><i style="width:34%"></i></div></div></div>
+</div></div></div>
+
+<div style="overflow-x:auto"><table class="cmp"><tr><th></th><th>A · Grade de fichas</th><th>B · Carteira</th><th>C · Agenda</th></tr>
+<tr><th>Comparar cartões</th><td>Tudo à vista</td><td>Um por vez</td><td>Tudo à vista, mais denso</td></tr>
+<tr><th>Antes de comprar (limite)</th><td>Disponível + composição na ficha</td><td>Composição no painel</td><td>Só uma barra</td></tr>
+<tr><th>Perto do vencimento</th><td>Hero com data, ação "Marcar como paga"</td><td>Hero com data, ação no painel</td><td>Ordenado por urgência</td></tr>
+<tr><th>Escala (6+ cartões)</th><td>Rola, mas aguenta</td><td>Bem (carrossel)</td><td>Melhor</td></tr>
+<tr><th>Consistência com Assinaturas</th><td>Alta</td><td>Baixa (peça nova)</td><td>Média</td></tr>
+<tr><th>Peça nova no DS</th><td>Barra empilhada do limite</td><td>Carrossel de cartões + painel + barra empilhada</td><td>Barra empilhada (opcional)</td></tr></table></div>
