@@ -11,7 +11,7 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/u
 import type { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import { diaMesCurto } from "@/components/credit-cards/cartoes-proximos-vencimentos"
 
-/** O resumo da lista no telefone: o que pagar nos próximos dias e o limite disponível. Só para quem escreve. */
+/** O resumo da lista no telefone: o que pagar (todas as fechadas não pagas, vencidas inclusive) e o limite disponível. Só para quem escreve. */
 export function CartoesResumo({ resumo }: { resumo: ReturnType<typeof resumoDosCartoes> }) {
     const faturas =
         resumo.nFaturas === 0
@@ -27,7 +27,7 @@ export function CartoesResumo({ resumo }: { resumo: ReturnType<typeof resumoDosC
             <Card>
                 <DescriptionList>
                     <DescriptionListItem>
-                        <DescriptionTerm>A pagar nos próximos dias</DescriptionTerm>
+                        <DescriptionTerm>A pagar</DescriptionTerm>
                         <DescriptionDetails size="xl">
                             <MoneyDisplay value={resumo.aPagar} size="xl" />
                             <DescriptionHint>{faturas}</DescriptionHint>
