@@ -288,7 +288,7 @@ export async function fetchWorkspaceInstallmentPlansForCard(
     const { data, error } = await client
         .from("workspace_installment_plans")
         .select(
-            "id,workspace_id,user_id,category_id,description,payment_method,payment_credit_card_id,total_installments,generated_count,installment_amount,final_installment_amount,next_billing_date,is_active,created_at,updated_at"
+            "id,workspace_id,user_id,category_id,description,payment_method,payment_credit_card_id,total_installments,generated_count,installment_amount,final_installment_amount,next_billing_date,billing_anchor_day,is_active,created_at,updated_at"
         )
         .eq("workspace_id", workspaceId)
         // Back-compat: older installment plans may have NULL card id even when charges are posted to a card.

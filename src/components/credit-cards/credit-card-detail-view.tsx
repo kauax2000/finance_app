@@ -24,7 +24,7 @@ import {
     CreditCardResumo,
 } from "@/components/credit-cards/credit-card-resumo"
 import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
-import type { ResumoDoCartao } from "@/lib/credit-cards/resumo"
+import { usoDoLimiteNoPainel, type ResumoDoCartao } from "@/lib/credit-cards/resumo"
 import { ConferirFaturaWireframe } from "@/components/wireframe/conferir-fatura-wireframe"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -130,13 +130,6 @@ export function CreditCardDetailView({
 
     const limitNum =
         card.credit_limit != null ? Number(card.credit_limit) : null
-    const openLimitPct =
-        snapshot != null && limitNum != null && limitNum > 0
-            ? Math.min(
-                  100,
-                  (snapshot.committedOpenTotal / limitNum) * 100
-              )
-            : null
 
     const createdAt = parseIsoToLocalDate(card.created_at)
     const updatedAt = parseIsoToLocalDate(card.updated_at)
@@ -384,7 +377,7 @@ export function CreditCardDetailView({
                         <CreditCardInvoiceAnalyticsPanel
                             analytics={invoiceAnalytics}
                             snapshot={snapshot}
-                            openLimitPct={openLimitPct}
+                            openLimitPct={usoDoLimiteNoPainel(resumo, cycleOffset)}
                             workspaceId={workspaceId}
                             cardId={card.id}
                             userId={userId}

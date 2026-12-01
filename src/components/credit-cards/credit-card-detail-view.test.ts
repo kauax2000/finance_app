@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
-import { comprandoHojeVence, melhorDiaDeCompra, montarResumoDoCartao } from "@/lib/credit-cards/resumo"
+import { fetchWorkspaceInstallmentPlansForCard } from "@/lib/credit-cards-workspace-transactions"
+import { comprandoHojeVence, melhorDiaDeCompra, montarResumoDoCartao, usoDoLimiteNoPainel } from "@/lib/credit-cards/resumo"
 import type { CreditCard, CreditCardInvoicePayment, WorkspaceInstallmentPlan } from "@/lib/supabase"
 
 import { CreditCardResumo } from "./credit-card-resumo"
@@ -118,6 +119,51 @@ describe("montarResumoDoCartao", () => {
         const r = resumo({ card: { ...nubank, credit_limit: null } })
         expect(r.item.limite).toBeNull()
         expect(r.parcelasFuturas).toBe(760)
+    })
+})
+
+describe("parcelas ancoradas no fim do mês", () => {
+    it("a busca do detalhe traz o billing_anchor_day, que a projeção usa", async () => {
+        let colunas = ""
+        const q = {
+            select: (c: string) => ((colunas = c), q),
+            eq: () => q,
+            or: () => q,
+            order: () => Promise.resolve({ data: [], error: null }),
+        }
+        await fetchWorkspaceInstallmentPlansForCard({ from: () => q } as never, "ws-1", "nu")
+        expect(colunas.split(",").map((c) => c.trim())).toContain("billing_anchor_day")
+    })
+
+    it("âncora 31: o limite do detalhe é o da lista", () => {
+        const plano31 = { ...plano, next_billing_date: "2027-02-28", billing_anchor_day: 31 } as WorkspaceInstallmentPlan
+        const [daLista] = montarCartoesDaLista({
+            cards: [nubank],
+            ccRows,
+            installmentPlans: [plano31],
+            invoicePayments: [],
+            statementTotals: [],
+            today: hoje,
+            somenteLeitura: false,
+        })
+        const r = resumo({ installmentPlans: [plano31] })
+        expect(r.item.limite).toEqual(daLista.limite)
+        expect(r.parcelasFuturas).toBe(daLista.limite!.segmentos.parcelas)
+    })
+})
+
+describe("usoDoLimiteNoPainel", () => {
+    it("no ciclo de hoje, o uso real do limite (o mesmo da barra)", () => {
+        const r = resumo()
+        expect(usoDoLimiteNoPainel(r, 0)).toBe(r.item.limite!.usoPct)
+        expect(usoDoLimiteNoPainel(r, 0)).toBeCloseTo(51.18, 1)
+    })
+
+    it("em outro ciclo, ou sem limite, nada", () => {
+        expect(usoDoLimiteNoPainel(resumo(), -1)).toBeNull()
+        expect(usoDoLimiteNoPainel(resumo(), 1)).toBeNull()
+        expect(usoDoLimiteNoPainel(resumo({ card: { ...nubank, credit_limit: null } }), 0)).toBeNull()
+        expect(usoDoLimiteNoPainel(null, 0)).toBeNull()
     })
 })
 
