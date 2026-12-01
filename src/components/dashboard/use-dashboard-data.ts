@@ -21,6 +21,8 @@ import {
     transactionCountsInExpenseMonth,
 } from "@/lib/expense-month-attribution"
 import { findInstallmentPlansEndingSoon } from "@/lib/credit-card-invoice-analytics"
+import { projectVirtualCreditCardBills } from "@/lib/bills/credit-card-bill-projector"
+import { listarFaturasAPagar } from "@/components/dashboard/faturas-a-pagar"
 import {
     periodBoundsFromYearMonth,
     formatYearMonth,
@@ -600,6 +602,34 @@ export function useDashboardData() {
         [installmentPlans],
     )
 
+    // As faturas fechadas não pagas: sempre "hoje", fora do mês escolhido no Painel.
+    // O total do banco chega filtrado pela RLS de `statementTotals`, como na lista e no detalhe.
+    const faturasAPagar = useMemo(() => {
+        const today = new Date()
+        return listarFaturasAPagar({
+            bills: currentWorkspaceId
+                ? projectVirtualCreditCardBills({
+                      workspaceId: currentWorkspaceId,
+                      creditCards,
+                      ccRows,
+                      installmentPlans,
+                      invoicePayments: invoicePaymentsFromQuery,
+                      statementTotals: statementTotalsQuery.data ?? [],
+                      today,
+                  })
+                : [],
+            today,
+        })
+    }, [currentWorkspaceId, creditCards, ccRows, installmentPlans, invoicePaymentsFromQuery, statementTotalsQuery.data])
+
+    // O mesmo que Contas a pagar invalida depois de pagar uma fatura.
+    const refetchFaturasPagas = useCallback(async () => {
+        if (!currentWorkspaceId) return
+        await invalidateWorkspaceData(queryClient, currentWorkspaceId, {
+            domains: ["bills", "transactions", "credit_cards", "credit_card_expense_rows"],
+        })
+    }, [currentWorkspaceId, queryClient])
+
     return {
         todayYmd,
         user,
@@ -631,6 +661,8 @@ export function useDashboardData() {
         installmentsEndingSoon,
         memberDirectoryByUserId,
         invoicePaidByCardClose,
+        faturasAPagar,
+        refetchFaturasPagas,
         refetch: refetchDashboard,
     }
 }

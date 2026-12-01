@@ -1,0 +1,144 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import type { User } from "@supabase/supabase-js"
+
+import { useAuth } from "@/components/providers"
+import { useWorkspace } from "@/components/workspace-provider"
+import {
+    Alert,
+    AlertAction,
+    AlertActions,
+    AlertDescription,
+    AlertTitle,
+} from "@/components/ui/alert"
+import { MoneyDisplay } from "@/components/ui/money-display"
+import { ROUTES, creditCardDetailPath } from "@/config/navigation"
+import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
+import { executePayBillFlow } from "@/lib/bills/pay-bill-flow"
+import { diaMes } from "@/lib/credit-cards/lista"
+import { supabase } from "@/lib/supabase"
+import { toastError, toastInfo, toastSuccess } from "@/lib/toast"
+import { localYmdFromDate } from "@/lib/transaction-date"
+
+import type { FaturaAPagar } from "./faturas-a-pagar"
+
+const TOAST_ID = "pagamento-fatura"
+
+/** O "Já paguei" do Painel: o mesmo fluxo do detalhe do cartão. Offline o fluxo devolve o erro e nada muda. */
+export async function pagarFaturaDoPainel(args: {
+    bill: VirtualCreditCardBill
+    user: User
+    workspaceId: string
+    onPaid: () => Promise<void> | void
+}): Promise<boolean> {
+    const { bill, user, workspaceId, onPaid } = args
+    const res = await executePayBillFlow({
+        supabase,
+        user,
+        workspaceId,
+        input: { kind: "virtual_cc", virtual: bill },
+        payload: {
+            amount: bill.amount_estimated,
+            paidDateYmd: localYmdFromDate(new Date()),
+            categoryId: null,
+            paymentMethod: null,
+            paymentCreditCardId: null,
+            description: null,
+        },
+    })
+    if (!res.ok) {
+        toastError(res.error, { id: TOAST_ID })
+        return false
+    }
+    toastSuccess("Fatura marcada como paga", { id: TOAST_ID })
+    await onPaid()
+    return true
+}
+
+/** Não grava nada nem dispensa: a linha continua vermelha, e o servidor segue avisando. */
+export function aindaNaoPaguei() {
+    toastInfo("Sem problema. Avisamos de novo em alguns dias.", { id: TOAST_ID })
+}
+
+const verFaturaHref = (bill: VirtualCreditCardBill) =>
+    `${creditCardDetailPath(bill.credit_card_id)}?fatura=${bill.statement_close_date_ymd}`
+
+export function DashboardFaturasAPagar({
+    linhas,
+    resumo,
+    onPaid,
+}: {
+    linhas: FaturaAPagar[]
+    resumo: { total: number; n: number } | null
+    onPaid: () => Promise<void> | void
+}) {
+    const { user } = useAuth()
+    const { isAdulto, currentWorkspaceId } = useWorkspace()
+    const [pagando, setPagando] = useState<string | null>(null)
+
+    if (!isAdulto || linhas.length === 0) return null
+
+    const pagar = async (bill: VirtualCreditCardBill) => {
+        if (!user || !currentWorkspaceId || pagando) return
+        setPagando(bill.id)
+        try {
+            await pagarFaturaDoPainel({ bill, user, workspaceId: currentWorkspaceId, onPaid })
+        } finally {
+            setPagando(null)
+        }
+    }
+
+    return (
+        <section aria-label="Faturas a pagar" className="flex flex-col gap-(--space-inline)">
+            {linhas.map(({ bill, estagio, rotulo, tom }) => {
+                const vencida = estagio === "vencida"
+                const ocupado = pagando === bill.id
+                return (
+                    <Alert key={bill.id} tone={tom}>
+                        <AlertTitle>
+                            {bill.cardName} ·{" "}
+                            <MoneyDisplay value={bill.amount_estimated} className="text-current" /> · {rotulo}
+                        </AlertTitle>
+                        {vencida ? (
+                            <AlertDescription>
+                                Venceu em {diaMes(bill.due_date_ymd)}. Você já pagou?
+                            </AlertDescription>
+                        ) : null}
+                        <AlertActions>
+                            <AlertAction
+                                disabled={pagando !== null}
+                                aria-busy={ocupado || undefined}
+                                onClick={() => void pagar(bill)}
+                            >
+                                {vencida ? "Sim, já paguei" : "Já paguei"}
+                            </AlertAction>
+                            {vencida ? (
+                                <AlertAction outline={false} onClick={aindaNaoPaguei}>
+                                    Ainda não paguei
+                                </AlertAction>
+                            ) : null}
+                            <AlertAction outline={false} asChild>
+                                <Link href={verFaturaHref(bill)}>Ver fatura</Link>
+                            </AlertAction>
+                        </AlertActions>
+                    </Alert>
+                )
+            })}
+            {resumo ? (
+                <Alert>
+                    <AlertTitle>
+                        {resumo.n} faturas para pagar ·{" "}
+                        <MoneyDisplay value={resumo.total} className="text-current" />
+                    </AlertTitle>
+                    <AlertActions placement="inline">
+                        <AlertAction asChild>
+                            <Link href={ROUTES.BILLS}>Ver todas</Link>
+                        </AlertAction>
+                    </AlertActions>
+                </Alert>
+            ) : null}
+        </section>
+    )
+}

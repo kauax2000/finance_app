@@ -19,6 +19,7 @@ import { useDashboardData } from "@/components/dashboard/use-dashboard-data"
 import { DashboardToolbar } from "@/components/dashboard/dashboard-toolbar"
 import { useMonthInHeader } from "@/components/categories/categories-toolbar"
 import { DashboardKpiCards } from "@/components/dashboard/dashboard-kpi-cards"
+import { DashboardFaturasAPagar } from "@/components/dashboard/dashboard-faturas-a-pagar"
 import { JornadaCartaoWireframe } from "@/components/wireframe/jornada-cartao-wireframe"
 import { AConferirContagemWireframe } from "@/components/wireframe/a-conferir-contagem-wireframe"
 import { SeguroDoPainelWireframe } from "@/components/wireframe/seguro-para-gastar-wireframe"
@@ -293,6 +294,13 @@ export default function DashboardPageClient() {
 
     return (
         <div className="min-w-0 max-w-full space-y-5">
+            {/* A fatura fechada não paga, no topo e sempre "hoje"; o próprio bloco esconde do convidado. */}
+            <DashboardFaturasAPagar
+                linhas={d.faturasAPagar.linhas}
+                resumo={d.faturasAPagar.resumo}
+                onPaid={d.refetchFaturasPagas}
+            />
+
             <JornadaCartaoWireframe />
 
             <DashboardToolbar

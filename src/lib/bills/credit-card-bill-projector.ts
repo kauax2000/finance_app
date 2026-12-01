@@ -49,7 +49,8 @@ export function projectVirtualCreditCardBills(args: {
     creditCards: CreditCard[]
     ccRows: CcTxRow[]
     installmentPlans: WorkspaceInstallmentPlan[]
-    invoicePayments: CreditCardInvoicePayment[]
+    /** Só o cartão e o fechamento importam: o Painel tem as linhas enxutas do aux de transações. */
+    invoicePayments: Pick<CreditCardInvoicePayment, "credit_card_id" | "statement_close_date">[]
     /** Total do banco por fatura: numa fatura fechada, vale sobre o calculado. */
     statementTotals?: CreditCardStatementTotal[]
     today?: Date
@@ -58,7 +59,7 @@ export function projectVirtualCreditCardBills(args: {
 }): VirtualCreditCardBill[] {
     const today = args.today ?? new Date()
     const lookbackCycles = args.lookbackCycles ?? 3
-    const byCard = new Map<string, CreditCardInvoicePayment[]>()
+    const byCard = new Map<string, typeof args.invoicePayments>()
     for (const p of args.invoicePayments) {
         const list = byCard.get(p.credit_card_id) ?? []
         list.push(p)
