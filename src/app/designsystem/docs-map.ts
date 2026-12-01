@@ -51,6 +51,7 @@ import KbdDoc from "./docs/kbd"
 import KbdGroupDoc from "./docs/kbd-group"
 import LabelDoc from "./docs/label"
 import LayersDoc from "./docs/layers"
+import LimitBarDoc from "./docs/limit-bar"
 import MenubarDoc from "./docs/menubar"
 import MoneyDisplayDoc from "./docs/money-display"
 import MotionDoc from "./docs/motion"
@@ -146,6 +147,7 @@ export const DOCS: Record<string, ComponentType> = {
   "kbd-group": KbdGroupDoc,
   "label": LabelDoc,
   "layers": LayersDoc,
+  "limit-bar": LimitBarDoc,
   "menubar": MenubarDoc,
   "money-display": MoneyDisplayDoc,
   "motion": MotionDoc,

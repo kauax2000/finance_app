@@ -29652,3 +29652,25 @@ escolhido não acendia com `data-selected=""` (a variante `data-selected:` da ca
 `[data-selected="true"]`); e uma faixa com `backdrop-filter` escapa do recorte arredondado do botão no
 Chrome (cantos retos) — a faixa da página de docs usa véu sem borrão. `card-stack-versions.test.ts`
 tranca; nenhuma tela migra nesta rodada (a lista de Cartões migra na tarefa seguinte).
+
+## Rodada 420 — `LimitBar`, a barra do limite com a composição (01/12/2026)
+
+Do redesenho de Cartões (`docs/superpowers/specs/2026-12-01-cartoes-redesign-design.md`, "O limite
+disponível"; mockup `docs/design/cartoes/layout-opcoes-6.html`), um átomo novo em `ui/`, sob a
+autorização permanente do dono. **Levantamento**: no `ds:catalog`, o `ChartSplit` divide um total entre
+duas a quatro partes que somam 100% (não sobra trilho vazio para o disponível), pinta cada parte com uma
+cor chapada (o tracejado das parcelas pediria classe por fora) e escreve porcentagem, não "R$ X
+disponível de R$ Y"; o `Progress` desenha um preenchimento só (`segments` são casas iguais, `zones` são
+as faixas de risco, `projected` é um trecho tracejado só). **Escolhido**: `LimitBar` (`segments` com
+`fechada`, `aberta` e `parcelas`, `limite`, `disponivel`, `size` `sm` 6px | **`md`** 8px, `legend`,
+`aria-label`) e `LimitBarSkeleton`; `larguraDosTrechos` exportada. O trilho é o limite, no
+`--input-fill` do `Progress`; a fechada a pagar é `--warning`, a aberta a tinta do texto a 60% e as
+parcelas a tinta apagada tracejada a 135° (a receita do `ChartSplitCompare ghost`), 2px de vão. A barra
+é `role="img"` com o nome somando o disponível e os três valores; o texto e a legenda são
+`aria-hidden`. Acima do limite os trechos param no fim do trilho, na ordem fechada → aberta →
+parcelas, e o texto diz "R$ X acima do limite" em `--destructive`. **Medido no navegador**: o Nubank do
+mockup (limite 8.000; 2.184,30 / 1.150 / 760) dá 27,3% / 14,4% / 9,5% do trilho; o Inter acima do limite
+fecha em 61,3 + 32 + 6,7 = 100; 390px sem rolagem lateral; claro e escuro. **O que deu errado no
+caminho**: o `currencyBRL` separa "R$" do número com espaço rígido, e o teste compara depois de trocá-lo
+pelo comum. `limit-bar-versions.test.ts` tranca; nenhuma tela migra nesta rodada (a grade e o detalhe
+de Cartões a consomem nas tarefas seguintes).

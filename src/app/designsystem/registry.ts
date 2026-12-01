@@ -170,6 +170,8 @@ export const REGISTRY: RegistryEntry[] = [
     /** Uma tecla, ou o acorde inteiro numa pastilha só (as partes do acorde são anatomia). A sequência junta átomos, e é o `kbd-group`. */
     entry("kbd", "Kbd", "Uma tecla ou um atalho.", ui("kbd"), "Kbd"),
     entry("label", "Label", "Rótulo acessível ligado a um controle.", ui("label"), "Label"),
+    /** Os trechos, o texto e a legenda são anatomia de uma barra; o único import de `ui/` é o `Skeleton`, átomo. */
+    entry("limit-bar", "Limit Bar", "Do que o limite do cartão é feito — fechada a pagar, aberta, parcelas — e quanto sobra.", ui("limit-bar"), "LimitBar, LimitBarSkeleton"),
     entry("money-display", "Money Display", "Todo valor em reais que o app mostra.", ui("money-display"), "MoneyDisplay"),
     /** A seta desenhada e a pílula do nome são anatomia de um ponteiro só; nenhum import de `ui/`. */
     entry("presence-cursor", "Presence Cursor", "O ponteiro de outra pessoa: a seta e o nome na cor de identidade.", ui("presence-cursor"), "PresenceCursor"),
