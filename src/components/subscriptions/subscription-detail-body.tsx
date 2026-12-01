@@ -191,6 +191,19 @@ export function SubscriptionDetailBody({
         setRascunho(s.notes ?? "")
         setEditandoNota(true)
     }
+    // Aberto o campo, a folha rola o bastante para ele e os botões caberem à vista; já à vista,
+    // nada se mexe (`nearest`), e o `scroll-padding` do corpo segura a borda da dissolução.
+    const editorDaNotaRef = useRef<HTMLFormElement>(null)
+    useEffect(() => {
+        const el = editorDaNotaRef.current
+        if (!editandoNota || !el) return
+        const win = el.ownerDocument.defaultView ?? window
+        const reduzido = win.matchMedia("(prefers-reduced-motion: reduce)").matches
+        const quadro = win.requestAnimationFrame(() =>
+            el.scrollIntoView({ block: "nearest", behavior: reduzido ? "auto" : "smooth" })
+        )
+        return () => win.cancelAnimationFrame(quadro)
+    }, [editandoNota])
     const linhaDaNota = (
         <>
             <ItemMedia variant="square">
@@ -492,6 +505,7 @@ export function SubscriptionDetailBody({
 
                             {onNotasChange && editandoNota ? (
                                 <Form
+                                    ref={editorDaNotaRef}
                                     labels="hidden"
                                     data-editor-da-nota=""
                                     className="px-4 py-3"
