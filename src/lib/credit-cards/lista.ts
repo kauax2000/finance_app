@@ -25,7 +25,8 @@ export type CartaoDaLista = {
     /** Fechadas não pagas, por vencimento. */
     faturas: VirtualCreditCardBill[]
     estagio: EstagioDaFatura | null
-    principal: { rotulo: string; valor: number; selo: { texto: string; tom: TomDoSelo } | null }
+    /** `valor` é null para o convidado: ele não lê os pagamentos, então não há valor a afirmar. */
+    principal: { rotulo: string; valor: number | null; selo: { texto: string; tom: TomDoSelo } | null }
     limite: LimiteDoCartao | null
     /** O comprometido da fatura aberta (`committedOpenTotal`). */
     aberta: number
@@ -81,9 +82,23 @@ export function montarCartoesDaLista(args: {
         const snap = buildCardCycleSnapshot(card, cardTx, today, {
             installmentPlans: plansDoCartao(installmentPlans, card.id),
         })
+        const nextCloseYmd = localYmdFromDate(snap.nextClose)
+        // O convidado não lê `credit_card_invoice_payments` (RLS só de adulto): sem eles,
+        // toda fechada pareceria não paga. Ele vê só o ciclo, sem valor, selo nem faturas.
+        if (somenteLeitura) {
+            const item: CartaoDaLista = {
+                card,
+                faturas: [],
+                estagio: null,
+                principal: { rotulo: `Aberta · fecha ${diaMes(nextCloseYmd)}`, valor: null, selo: null },
+                limite: null,
+                aberta: 0,
+                inativo: !card.is_active,
+            }
+            return { item, nextCloseYmd }
+        }
         const doCartao = faturas.filter((f) => f.credit_card_id === card.id)
         const aberta = roundCents(snap.committedOpenTotal)
-        const nextCloseYmd = localYmdFromDate(snap.nextClose)
 
         let estagio: EstagioDaFatura | null = null
         let principal: CartaoDaLista["principal"]
@@ -110,19 +125,17 @@ export function montarCartoesDaLista(args: {
             }
         }
 
-        const limite = somenteLeitura
-            ? null
-            : limiteDisponivel({
-                  limite: card.credit_limit,
-                  fechadasNaoPagas: doCartao.map((f) => f.amount_estimated),
-                  abertaComprometida: aberta,
-                  parcelasFuturas: parcelasFuturasDoCartao({
-                      cardId: card.id,
-                      nextClose: snap.nextClose,
-                      plans: installmentPlans,
-                      transactions: cardTx,
-                  }),
-              })
+        const limite = limiteDisponivel({
+            limite: card.credit_limit,
+            fechadasNaoPagas: doCartao.map((f) => f.amount_estimated),
+            abertaComprometida: aberta,
+            parcelasFuturas: parcelasFuturasDoCartao({
+                cardId: card.id,
+                nextClose: snap.nextClose,
+                plans: installmentPlans,
+                transactions: cardTx,
+            }),
+        })
 
         const item: CartaoDaLista = { card, faturas: doCartao, estagio, principal, limite, aberta, inativo: !card.is_active }
         return { item, nextCloseYmd }

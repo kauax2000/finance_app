@@ -93,6 +93,21 @@ describe("CartaoDaGrade", () => {
         expect(html).toContain("R$ 2.184,30")
     })
 
+    it("o convidado sem valor (lista neutra) não mostra dinheiro nem selo", () => {
+        const neutro: CartaoDaLista = {
+            ...nubank,
+            faturas: [],
+            estagio: null,
+            principal: { rotulo: "Aberta · fecha 27 dez", valor: null, selo: null },
+            limite: null,
+            aberta: 0,
+        }
+        const html = grade(neutro, true)
+        expect(html).toContain("Aberta · fecha 27 dez")
+        expect(html).not.toContain("R$")
+        expect(html).not.toContain('data-slot="badge"')
+    })
+
     it("no hover sobe só o rosto: o cartão invisível não ganha sombra", () => {
         const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-da-grade.tsx"))
         expect(fonte).toMatch(/interactive asChild[^>]*className="group [^"]*hover:shadow-none/)

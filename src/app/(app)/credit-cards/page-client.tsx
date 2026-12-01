@@ -166,7 +166,8 @@ export default function CreditCardsPageClient() {
         return {
             lista,
             resumo: resumoDosCartoes(lista),
-            proximos: proximosVencimentos(lista, today),
+            // O convidado não tem vencimentos: a lista dele não traz faturas nem valores.
+            proximos: podeEscrever ? proximosVencimentos(lista, today) : [],
             nomes: new Map(cards.map((c) => [c.id, c.name])),
         }
     }, [cards, ccTransactions, installmentPlans, bundle?.invoicePayments, bundle?.statementTotals, podeEscrever])

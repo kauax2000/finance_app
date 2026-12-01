@@ -163,6 +163,33 @@ describe("montarCartoesDaLista", () => {
         expect(resumoDosCartoes(lista).disponivel).toBeNull()
     })
 
+    it("somenteLeitura: sem pagamentos (a RLS os esconde), nenhuma fatura vira 'a pagar'", () => {
+        // O convidado não lê `credit_card_invoice_payments`: as fechadas pagas pareceriam vencidas.
+        const lista = montar({ somenteLeitura: true, invoicePayments: [] })
+        for (const c of lista) {
+            expect(c.faturas).toEqual([])
+            expect(c.estagio).toBeNull()
+            expect(c.principal.valor).toBeNull()
+            expect(c.principal.selo).toBeNull()
+            expect(c.principal.rotulo).toMatch(/^Aberta · fecha \d+ \w+$/)
+            expect(c.aberta).toBe(0)
+        }
+        expect(lista.find((c) => c.card.id === "itau")!.principal.rotulo).toBe("Aberta · fecha 20 dez")
+        expect(resumoDosCartoes(lista)).toEqual({
+            aPagar: 0,
+            nFaturas: 0,
+            proximoVencimentoYmd: null,
+            disponivel: null,
+            abertas: 0,
+        })
+    })
+
+    it("o adulto sem pagamentos continua vendo as fechadas a pagar", () => {
+        const lista = montar({ invoicePayments: [] })
+        expect(lista.find((c) => c.card.id === "itau")!.estagio).toBe("vencida")
+        expect(lista.every((c) => c.principal.valor != null)).toBe(true)
+    })
+
     it("não usa Date.now", () => {
         const a = montar()
         const b = montar()

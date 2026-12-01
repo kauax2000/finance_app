@@ -37,7 +37,9 @@ function FaixaDoCartao({ item }: { item: CartaoDaLista }) {
                 <p className="truncate text-xs text-muted-foreground">{prazo}</p>
             </div>
             <div className="shrink-0 text-right">
-                <MoneyDisplay value={item.principal.valor} className="block font-semibold" />
+                {item.principal.valor != null ? (
+                    <MoneyDisplay value={item.principal.valor} className="block font-semibold" />
+                ) : null}
                 <p className="text-xs text-muted-foreground">{tipo.toLowerCase()}</p>
             </div>
         </div>
@@ -47,7 +49,12 @@ function FaixaDoCartao({ item }: { item: CartaoDaLista }) {
 function entradas(lista: CartaoDaLista[]): CardStackEntry[] {
     return lista.map((item) => ({
         id: item.card.id,
-        label: [item.card.name, item.principal.rotulo, currencyBRL(item.principal.valor), item.inativo ? "inativo" : null]
+        label: [
+            item.card.name,
+            item.principal.rotulo,
+            item.principal.valor != null ? currencyBRL(item.principal.valor) : null,
+            item.inativo ? "inativo" : null,
+        ]
             .filter(Boolean)
             .join(", "),
         strip: <FaixaDoCartao item={item} />,

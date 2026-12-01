@@ -22,7 +22,8 @@ export const TOM_DO_SELO: Record<TomDoSelo, "warning" | "destructive" | "success
 
 /** O nome do link: o texto alternativo da barra não sobe ao `aria-label`, então ele diz tudo. */
 function nomeDoLink({ card, principal, limite, inativo }: CartaoDaLista): string {
-    const estado = [principal.rotulo, principal.selo?.texto, currencyBRL(principal.valor)].filter(Boolean).join(", ")
+    const valor = principal.valor != null ? currencyBRL(principal.valor) : null
+    const estado = [principal.rotulo, principal.selo?.texto, valor].filter(Boolean).join(", ")
     const partes = [`Abrir cartão ${card.name}, final ${card.last_four}.`, `${estado}.`]
     if (limite) partes.push(`${currencyBRL(limite.disponivel)} disponível de ${currencyBRL(limite.limite)}.`)
     if (inativo) partes.push("Inativo.")
@@ -58,7 +59,10 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                         </Badge>
                     ) : null}
                 </div>
-                <MoneyDisplay value={principal.valor} size="xl" className="font-semibold" />
+                {/* O convidado não tem valor: sem os pagamentos, ele não sabe o que está pago. */}
+                {principal.valor != null ? (
+                    <MoneyDisplay value={principal.valor} size="xl" className="font-semibold" />
+                ) : null}
                 {limite && !somenteLeitura ? (
                     <LimitBar
                         size="sm"

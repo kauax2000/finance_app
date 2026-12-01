@@ -98,7 +98,10 @@ describe("CartoesPilha", () => {
         const html = render(true)
         expect(html).not.toMatch(/<button[^>]*data-slot="card-stack-item"/)
         expect(html.split('data-slot="collapsible"')[0]).not.toContain("<button")
-        expect(html).toContain('<span class="sr-only">Nubank, A pagar · vence 4 dez, R$ 2.184,30</span>')
+        // Sem os pagamentos (RLS de adulto), o convidado vê o ciclo, sem valor nem selo.
+        expect(html).toContain('<span class="sr-only">Nubank, Aberta · fecha 27 dez</span>')
+        expect(html).not.toContain("R$")
+        expect(html).not.toMatch(/a pagar|venceu|vence em/i)
         expect(html).not.toContain("<a ")
         expect(html).not.toContain("href=")
         expect(html).not.toMatch(/limite|dispon[ií]vel/i)
