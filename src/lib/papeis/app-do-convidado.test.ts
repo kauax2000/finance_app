@@ -82,8 +82,8 @@ describe("só leitura para quem não é adulto (Ruling 8)", () => {
         // O histórico de 12 meses soma só as compras dele: o convidado não o vê, no telefone nem no desktop.
         expect(f).toMatch(/\{podeEscrever \? \(\s*<CreditCardsHistoryChart/)
         expect(f.match(/<CreditCardsHistoryChart\b/g)).toHaveLength(1)
-        const tile = fonte("src/components/credit-cards/credit-card-tile.tsx")
-        expect(tile).toMatch(/somenteLeitura \? \(\s*<Card inactive=\{!card\.is_active\} className="group">/)
+        const grade = fonte("src/components/credit-cards/cartao-da-grade.tsx")
+        expect(grade).toMatch(/if \(somenteLeitura\) \{\s*return \(\s*<Card variant="plain" padding="none" inactive=\{inativo\}/)
     })
 
     it("o formulário de lançamento não cadastra categoria nem cartão", () => {

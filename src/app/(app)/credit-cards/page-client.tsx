@@ -19,7 +19,7 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { CreditCardsEmptyState } from "@/components/credit-cards/credit-cards-empty-state"
-import { CreditCardTile } from "@/components/credit-cards/credit-card-tile"
+import { CartoesGrade } from "@/components/credit-cards/cartao-da-grade"
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
@@ -45,7 +45,6 @@ import {
 import { CreditCardFormFields } from "@/components/credit-cards/credit-card-form-fields"
 import { parseExpiryFields } from "@/components/credit-cards/credit-card-form-shared"
 import { resolveCreditCardForSave } from "@/lib/credit-card-number"
-import { buildCardCycleSnapshot } from "@/lib/credit-card-billing"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { useCreditCardsPageBundle } from "@/lib/queries/use-credit-cards-page-bundle"
@@ -152,21 +151,7 @@ export default function CreditCardsPageClient() {
         searchParams,
     ])
 
-    const snapshots = useMemo(() => {
-        const today = new Date()
-        const map = new Map<string, ReturnType<typeof buildCardCycleSnapshot>>()
-        for (const c of cards) {
-            map.set(
-                c.id,
-                buildCardCycleSnapshot(c, ccTransactions, today, {
-                    installmentPlans,
-                })
-            )
-        }
-        return map
-    }, [cards, ccTransactions, installmentPlans])
-
-    // A lista do telefone: um `today` só por dado novo, passado às funções puras.
+    // A lista (pilha no telefone, grade no desktop): um `today` só por dado novo, passado às funções puras.
     const telefone = useMemo(() => {
         const today = new Date()
         const lista = montarCartoesDaLista({
@@ -392,16 +377,7 @@ export default function CreditCardsPageClient() {
                             ) : null}
                         </>
                     ) : (
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                            {cards.map((c) => (
-                                <CreditCardTile
-                                    key={c.id}
-                                    card={c}
-                                    snapshot={snapshots.get(c.id)}
-                                    somenteLeitura={!podeEscrever}
-                                />
-                            ))}
-                        </div>
+                        <CartoesGrade lista={telefone.lista} resumo={telefone.resumo} somenteLeitura={!podeEscrever} />
                     )}
                     {/* O histórico soma só as compras do convidado: ele não vê totais. */}
                     {podeEscrever ? (
