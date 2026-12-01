@@ -655,8 +655,11 @@ function BottomBarTab({
   }
 
   return (
+    // `replace`: trocar de aba não empilha histórico. Painel, Transações e Categorias são telas
+    // principais, não filhas uma da outra — o gesto de voltar da borda não pode levar à aba anterior.
     <Link
       href={href}
+      replace
       aria-current={naPropriaRota ? "page" : undefined}
       draggable={false}
       {...comum}

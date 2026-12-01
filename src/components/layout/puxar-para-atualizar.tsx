@@ -12,6 +12,7 @@ import {
   estaNoTopo,
   LIMITE_DO_PUXAR,
   resistencia,
+  telaAtualiza,
 } from "@/lib/puxar-para-atualizar"
 import { tatil } from "@/lib/tatil"
 
@@ -57,6 +58,7 @@ export function PuxarParaAtualizar() {
       if (
         !alvo ||
         !window.matchMedia("(max-width: 767px)").matches ||
+        !telaAtualiza(window.location.pathname) ||
         doc.body.hasAttribute("data-scroll-locked") ||
         alvo.closest(DONO_DO_PUXAR) ||
         !estaNoTopo(alvo)

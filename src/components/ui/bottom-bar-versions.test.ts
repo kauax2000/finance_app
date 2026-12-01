@@ -8,6 +8,12 @@ import { bottomBarVariants } from "./bottom-bar"
 const CODIGO = semComentarios(lerFonte("src/components/ui/bottom-bar.tsx"), "linha-inteira")
 const FRAME = lerFonte("src/app/designsystem/ds-frame.tsx")
 
+describe("trocar de aba", () => {
+  it("não empilha histórico: o voltar da borda não leva à aba anterior", () => {
+    expect(CODIGO).toMatch(/<Link\s+href=\{href\}\s+replace\b/)
+  })
+})
+
 describe("o desenho do Tabs", () => {
   it("a pílula tem tom próprio, fora do --card, com anel a 15% e shadow-lg", () => {
     expect(CODIGO).toContain('const PILULA_CLASSNAME = cn(bottomBarTintClassName, "ring-1 ring-foreground/15 shadow-lg")')

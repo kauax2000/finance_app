@@ -9,10 +9,12 @@ Legenda de status: **OK** já existe · **PARCIAL** existe em um lugar só · **
 
 Regra que vale para tudo: **gesto de sistema ou de página nunca atrapalha um componente.** O gesto cede a campo, slider, carrossel, gráfico, linha que desliza, gaveta, diálogo e rolagem lateral (`src/lib/gesto-horizontal.ts`, `DONO_DO_PUXAR`), e nenhuma borda é reservada.
 
+Segunda regra: **o gesto só existe onde faz sentido.** Telas principais (Painel, Transações, Categorias, Você) não são filhas umas das outras: trocar de aba é `replace` (`BottomBarTab`), e o voltar da borda não leva à aba anterior. Puxar para atualizar só vale em tela com dado do servidor (`telaAtualiza`); Você, Configurações e Planos não puxam. Mês, aba e linha só deslizam onde há mês, painel e ações.
+
 | Item | Estado | Onde |
 |---|---|---|
 | A3 Re-tocar a aba numa subpágina | **OK** (já era: o link da aba ativa leva à raiz da aba; só sobe ao topo na própria rota) | `bottom-bar.tsx` |
-| B1 Puxar para atualizar | **OK**, em toda tela do app, no telefone | `components/layout/puxar-para-atualizar.tsx`, `lib/puxar-para-atualizar.ts` |
+| B1 Puxar para atualizar | **OK**, nas telas com dado do servidor, no telefone | `components/layout/puxar-para-atualizar.tsx`, `lib/puxar-para-atualizar.ts` |
 | B3 Revalidar ao voltar ao app (escondido há mais de 60s) | **OK** | `components/query-provider.tsx` |
 | C1 Sem clarão de toque, sem atraso/zoom de duplo toque | **OK** | `globals.css` (`html`) |
 | C5 Pressão longa abre o menu da linha | **OK** onde há `ContextMenu` (o Radix trata o toque longo) | Lançamentos, Assinaturas |

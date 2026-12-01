@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { eixoDoPuxar, LIMITE_DO_PUXAR, resistencia, TETO_DO_PUXAR } from "./puxar-para-atualizar"
+import { eixoDoPuxar, LIMITE_DO_PUXAR, resistencia, telaAtualiza, TETO_DO_PUXAR } from "./puxar-para-atualizar"
 
 describe("puxar para atualizar", () => {
   it("o eixo só vale para baixo e bem vertical", () => {
@@ -8,6 +8,15 @@ describe("puxar para atualizar", () => {
     expect(eixoDoPuxar(0, 30)).toBe("puxar")
     expect(eixoDoPuxar(0, -30)).toBe("outro")
     expect(eixoDoPuxar(30, 30)).toBe("outro")
+  })
+
+  it("só telas com dado do servidor atualizam", () => {
+    for (const ok of ["/dashboard", "/transactions", "/categories", "/categories/abc", "/subscriptions", "/bills", "/credit-cards", "/members"]) {
+      expect(telaAtualiza(ok)).toBe(true)
+    }
+    for (const nao of ["/me", "/settings/ias", "/plans", "/account", "/comecar"]) {
+      expect(telaAtualiza(nao)).toBe(false)
+    }
   })
 
   it("a resistência anda metade e para no teto", () => {
