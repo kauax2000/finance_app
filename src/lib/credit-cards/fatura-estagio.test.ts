@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ATRASO_MAXIMO_DIAS, estagioDaFatura, rotuloDoPrazo } from "./fatura-estagio"
+import { estagioDaFatura, rotuloDoPrazo } from "./fatura-estagio"
 
 describe("estagioDaFatura", () => {
     it("vence em 5 dias é fechada", () => {
@@ -39,11 +39,5 @@ describe("rotuloDoPrazo", () => {
     it("fala do atraso", () => {
         expect(rotuloDoPrazo("vencida", -1)).toBe("venceu ontem")
         expect(rotuloDoPrazo("vencida", -2)).toBe("venceu há 2 dias")
-    })
-})
-
-describe("ATRASO_MAXIMO_DIAS", () => {
-    it("é 90", () => {
-        expect(ATRASO_MAXIMO_DIAS).toBe(90)
     })
 })

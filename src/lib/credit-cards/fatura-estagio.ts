@@ -1,8 +1,5 @@
 export type EstagioDaFatura = "fechada" | "vence_em_breve" | "vencida"
 
-/** Fatura vencida há mais que isso deixa de ser projetada. */
-export const ATRASO_MAXIMO_DIAS = 90
-
 /** Dias corridos até o vencimento em UTC, para não mudar com o fuso do navegador. */
 function diasAte(ymd: string, de: string): number {
     const [y, m, d] = ymd.slice(0, 10).split("-").map(Number)
