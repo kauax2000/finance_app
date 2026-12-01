@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 
 vi.mock("@/lib/supabase", () => ({ supabase: {} }))
 import { horaLocal, type AppNotification } from "@/lib/notifications"
-import { notificationTone } from "@/lib/notification-visuals"
+import { notificationTone, resolveAppNotificationKind } from "@/lib/notification-visuals"
 
 function notif(metadata: Record<string, unknown>, type: AppNotification["type"] = "system"): AppNotification {
     return {
@@ -36,6 +36,7 @@ describe("notificationTone", () => {
         [{ kind: "cc_invoice_trending_high" }, "warning"],
         [{ kind: "cc_payment_due_soon" }, "info"],
         [{ kind: "cc_payment_due_today" }, "warning"],
+        [{ kind: "cc_payment_overdue" }, "destructive"],
         [{ kind: "bill_reminder", offset_days: -1 }, "destructive"],
         [{ kind: "bill_reminder", offset_days: 0 }, "warning"],
         [{ kind: "bill_reminder", offset_days: 3 }, "info"],
@@ -46,6 +47,12 @@ describe("notificationTone", () => {
         [{ kind: "nao_existe" }, "neutral"],
     ])("%j → %s", (metadata, tom) => {
         expect(notificationTone(notif(metadata))).toBe(tom)
+    })
+})
+
+describe("cc_payment_overdue", () => {
+    it("é um kind reconhecido", () => {
+        expect(resolveAppNotificationKind(notif({ kind: "cc_payment_overdue" })).kind).toBe("cc_payment_overdue")
     })
 })
 

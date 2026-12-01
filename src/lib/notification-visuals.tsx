@@ -16,6 +16,7 @@ export type AppNotificationKind =
     | "cc_limit_warning"
     | "cc_payment_due_soon"
     | "cc_payment_due_today"
+    | "cc_payment_overdue"
     | "category_created"
     | "invite_accepted"
     | "invite_created"
@@ -44,6 +45,7 @@ const ALL_KINDS = new Set<string>([
     "cc_limit_warning",
     "cc_payment_due_soon",
     "cc_payment_due_today",
+    "cc_payment_overdue",
     "category_created",
     "invite_accepted",
     "invite_created",
@@ -125,6 +127,7 @@ export function notificationTone(n: AppNotification): NotificationTone {
                 : "warning"
         case "cc_limit_reached":
         case "cc_limit_exceeded":
+        case "cc_payment_overdue":
             return "destructive"
         case "cc_limit_warning":
         case "cc_category_limit_crossed":
@@ -169,6 +172,7 @@ export function getNotificationIcon(n: AppNotification): ReactNode {
         case "cc_invoice_trending_high":
             return <ArrowTrendingUpIcon className={iconClass()} />
         case "cc_limit_reached":
+        case "cc_payment_overdue":
             return <ExclamationCircleIcon className={iconClass()} />
         case "cc_limit_exceeded":
             return <ArrowTrendingDownIcon className={iconClass()} />
