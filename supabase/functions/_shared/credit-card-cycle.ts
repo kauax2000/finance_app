@@ -330,3 +330,22 @@ export function dueCyclesOnOrAfter(today: Ymd, closingDay: number, dueDay: numbe
   const due = estimatedDueYmdForClose(close, dueDay)
   return compareYmd(due, primeiro.due) === 0 ? [primeiro, { close, due }] : [primeiro]
 }
+
+/**
+ * As faturas fechadas cujo vencimento estimado já passou há 1 a `maxDiasDeAtraso`
+ * dias, da mais recente para a mais antiga. A que vence hoje não está atrasada.
+ */
+export function overdueCyclesBefore(
+  today: Ymd,
+  closingDay: number,
+  dueDay: number,
+  maxDiasDeAtraso = 90
+): Array<{ close: Ymd; due: Ymd; diasDeAtraso: number }> {
+  const out: Array<{ close: Ymd; due: Ymd; diasDeAtraso: number }> = []
+  for (let close = statementCloseOnOrBefore(today, closingDay); ; close = previousStatementCloseBefore(close, closingDay)) {
+    const due = estimatedDueYmdForClose(close, dueDay)
+    const diasDeAtraso = diffCalendarDays(due, today)
+    if (diasDeAtraso > maxDiasDeAtraso) return out
+    if (diasDeAtraso >= 1) out.push({ close, due, diasDeAtraso })
+  }
+}

@@ -79,6 +79,11 @@ Deno.test('invoiceCopy', () => {
     body: 'Parcial R$\u00a080,00, fecha em 03/11.',
   })
   assertEquals(invoiceCopy({ cartao: 'Nubank', evento: 'due_soon', valor: 0, data: '10/11', dias: 3 }), null)
+  assertEquals(invoiceCopy({ cartao: 'Nubank', evento: 'overdue', valor: 2184.3, data: '04/12', dias: 1 }), {
+    title: 'Fatura do Nubank venceu',
+    body: 'A fatura do Nubank venceu em 04/12 (R$\u00a02.184,30). Você já pagou? Marque como paga ou veja a fatura.',
+  })
+  assertEquals(invoiceCopy({ cartao: 'Nubank', evento: 'overdue', valor: 0, data: '04/12', dias: 1 }), null)
 })
 
 Deno.test('billCopy', () => {

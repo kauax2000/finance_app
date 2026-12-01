@@ -11,6 +11,7 @@ import { adultosDaCarteira, leitoresDoCartao } from '../_shared/destinatarios.ts
 import type { SupabaseAdminClient } from '../_shared/supabase-admin.ts'
 import { cardLabel, type Copy, ddmm, invoiceCopy, trendingHighCopy } from '../_shared/notification-copy.ts'
 import { withinReminderWindow } from '../_shared/notification-schedule.ts'
+import { overdueInvoiceEvents } from '../_shared/credit-card-overdue.ts'
 import {
   addCalendarDays,
   compareYmd,
@@ -98,7 +99,7 @@ type CardRow = {
   holder_user_id: string | null
 }
 
-type InvoiceEvent = 'closed' | 'closing_soon' | 'due_soon' | 'due_today'
+type InvoiceEvent = 'closed' | 'closing_soon' | 'due_soon' | 'due_today' | 'overdue'
 
 type CalEvent = {
   cardId: string
@@ -125,7 +126,7 @@ type TrendingEvent = Omit<CalEvent, 'evento'> & { evento: 'trending_high'; fecha
 type ReadyEvent = (CalEvent | TrendingEvent) & { title: string; body: string; holder?: string | null; usaBanco: boolean }
 
 /**
- * O aviso fala de uma fatura fechada (fechou, vence em breve, vence hoje): o
+ * O aviso fala de uma fatura fechada (fechou, vence em breve, vence hoje, venceu): o
  * total do banco, se gravado, vale sobre o calculado. A que ainda fecha não tem.
  */
 function isClosedCycle(ev: CalEvent): boolean {
@@ -173,6 +174,9 @@ function buildCardEvents(card: CardRow, today: Ymd): CalEvent[] {
       checkPaid: false,
     })
   }
+
+  // Venceu e não foi paga: no 1º dia de atraso e a cada 7, até 90 (o `checkPaid` silencia a paga).
+  events.push(...overdueInvoiceEvents(card.id, today, closingDay, dueDay))
 
   let dueCycles: { close: Ymd; due: Ymd }[]
   try {

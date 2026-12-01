@@ -16,6 +16,7 @@ import {
   isoPrefixYmd,
   dueCyclesOnOrAfter,
   nextPaymentDueCycleOnOrAfter,
+  overdueCyclesBefore,
   sumCardExpensesInWindow,
   statementCloseYmdForPurchaseYmd,
   statementTotalKey,
@@ -216,4 +217,38 @@ Deno.test('dueCyclesOnOrAfter devolve as duas faturas que vencem no mesmo dia (#
   const um = dueCyclesOnOrAfter(ymd('2026-11-01'), 28, 10)
   const antes = nextPaymentDueCycleOnOrAfter(ymd('2026-11-01'), 28, 10)
   assertEquals(um.map((c) => [formatYmd(c.close), formatYmd(c.due)]), [[formatYmd(antes.close), formatYmd(antes.due)]])
+})
+
+const atrasos = (today: string, closingDay: number, dueDay: number, max?: number) =>
+  overdueCyclesBefore(ymd(today), closingDay, dueDay, max).map((c) => [formatYmd(c.close), formatYmd(c.due), c.diasDeAtraso])
+
+Deno.test('overdueCyclesBefore: atrasada só depois do dia do vencimento', () => {
+  // Fecha 27, vence 4: a fatura de 27/11 vence em 04/12.
+  assertEquals(atrasos('2026-12-04', 27, 4), [['2026-10-27', '2026-11-04', 30], ['2026-09-27', '2026-10-04', 61]])
+  assertEquals(atrasos('2026-12-05', 27, 4)[0], ['2026-11-27', '2026-12-04', 1])
+})
+
+Deno.test('overdueCyclesBefore: para depois de 90 dias de atraso', () => {
+  // 04/12 + 90 = 04/03/2027; + 91 = 05/03/2027.
+  assertEquals(atrasos('2027-03-04', 27, 4).at(-1), ['2026-11-27', '2026-12-04', 90])
+  assertEquals(atrasos('2027-03-05', 27, 4).some((c) => c[0] === '2026-11-27'), false)
+})
+
+Deno.test('overdueCyclesBefore: fechamento 31 atravessa fevereiro', () => {
+  assertEquals(atrasos('2027-04-20', 31, 10), [
+    ['2027-03-31', '2027-04-10', 10],
+    ['2027-02-28', '2027-03-10', 41],
+    ['2027-01-31', '2027-02-10', 69],
+  ])
+  // Ano bissexto: fecha 29/02.
+  assertEquals(atrasos('2028-03-15', 31, 10)[0], ['2028-02-29', '2028-03-10', 5])
+})
+
+Deno.test('overdueCyclesBefore: duas vencidas seguidas dentro do corte', () => {
+  assertEquals(atrasos('2027-01-10', 27, 4), [
+    ['2026-12-27', '2027-01-04', 6],
+    ['2026-11-27', '2026-12-04', 37],
+    ['2026-10-27', '2026-11-04', 67],
+  ])
+  assertEquals(atrasos('2027-01-10', 27, 4, 40).length, 2)
 })

@@ -83,7 +83,7 @@ export function cardLimitCopy(a: { cartao: string; usado: number; limite: number
 /** `null`: não envia — fatura zerada não é aviso. */
 export function invoiceCopy(a: {
   cartao: string
-  evento: 'closed' | 'closing_soon' | 'due_soon' | 'due_today'
+  evento: 'closed' | 'closing_soon' | 'due_soon' | 'due_today' | 'overdue'
   valor: number
   data: string
   dias?: number
@@ -103,6 +103,11 @@ export function invoiceCopy(a: {
       return {
         title: `${fatura} vence ${emDias(a.evento === 'due_today' ? 0 : (a.dias ?? 0))}`,
         body: `${moneyBRL(a.valor)} — vencimento ${a.data}.`,
+      }
+    case 'overdue':
+      return {
+        title: `${fatura} venceu`,
+        body: `A fatura do ${a.cartao} venceu em ${a.data} (${moneyBRL(a.valor)}). Você já pagou? Marque como paga ou veja a fatura.`,
       }
   }
 }
