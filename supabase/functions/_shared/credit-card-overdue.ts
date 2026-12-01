@@ -39,3 +39,11 @@ export function overdueInvoiceEvents(cardId: string, today: Ymd, closingDay: num
       }
     })
 }
+
+/** Tira os avisos de vencimento (`checkPaid`) da fatura já paga; `paidCloses` é o fechamento em AAAA-MM-DD. */
+export function semFaturasPagas<T extends { checkPaid: boolean; win: { end: Ymd } }>(
+  events: T[],
+  paidCloses: ReadonlySet<string>
+): T[] {
+  return events.filter((ev) => !(ev.checkPaid && paidCloses.has(formatYmd(ev.win.end))))
+}

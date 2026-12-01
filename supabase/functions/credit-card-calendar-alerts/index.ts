@@ -11,7 +11,7 @@ import { adultosDaCarteira, leitoresDoCartao } from '../_shared/destinatarios.ts
 import type { SupabaseAdminClient } from '../_shared/supabase-admin.ts'
 import { cardLabel, type Copy, ddmm, invoiceCopy, trendingHighCopy } from '../_shared/notification-copy.ts'
 import { withinReminderWindow } from '../_shared/notification-schedule.ts'
-import { overdueInvoiceEvents } from '../_shared/credit-card-overdue.ts'
+import { overdueInvoiceEvents, semFaturasPagas } from '../_shared/credit-card-overdue.ts'
 import {
   addCalendarDays,
   compareYmd,
@@ -332,18 +332,21 @@ async function resolveCardEvents(
   const from = events.reduce((m, e) => (compareYmd(e.win.start, m) < 0 ? e.win.start : m), events[0].win.start)
   const to = events.reduce((m, e) => (compareYmd(e.win.end, m) > 0 ? e.win.end : m), events[0].win.end)
 
-  const { data: txRows, error: txErr } = await admin
-    .from('transactions')
-    .select('amount,type,date,payment_method,payment_credit_card_id,category_id')
-    .eq('workspace_id', workspaceId)
-    .eq('payment_credit_card_id', cardId)
-    // Receita no cartão é estorno: abate a fatura.
-    .in('type', ['expense', 'income'])
-    .eq('payment_method', 'credit_card')
-    .gte('date', filterRangeStartIso(from))
-    .lte('date', filterRangeEndIso(to))
-  if (txErr) throw new Error(txErr.message)
-  const rows = (txRows ?? []) as CardTxRow[]
+  // Paginada: a vencida estende o intervalo a meses, e o teto de linhas cortaria a soma.
+  const rows = await todasAsPaginas<CardTxRow>((a, b) =>
+    admin
+      .from('transactions')
+      .select('amount,type,date,payment_method,payment_credit_card_id,category_id')
+      .eq('workspace_id', workspaceId)
+      .eq('payment_credit_card_id', cardId)
+      // Receita no cartão é estorno: abate a fatura.
+      .in('type', ['expense', 'income'])
+      .eq('payment_method', 'credit_card')
+      .gte('date', filterRangeStartIso(from))
+      .lte('date', filterRangeEndIso(to))
+      .order('id', { ascending: true })
+      .range(a, b)
+  )
 
   const closes = [...new Set(events.filter((e) => e.checkPaid).map((e) => formatYmd(e.win.end)))]
   const paid = new Set<string>()
@@ -359,8 +362,7 @@ async function resolveCardEvents(
   }
 
   const ready: ReadyEvent[] = []
-  for (const ev of events) {
-    if (ev.checkPaid && paid.has(formatYmd(ev.win.end))) continue
+  for (const ev of semFaturasPagas(events, paid)) {
     const calculado = cardInvoiceNetInWindow(rows, cardId, ev.win)
     const banco = isClosedCycle(ev) ? bankTotals.get(statementTotalKey(cardId, formatYmd(ev.win.end))) : undefined
     const copy = invoiceCopy({

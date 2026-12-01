@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@1.0.19'
 import { formatYmd, type Ymd } from './credit-card-cycle.ts'
-import { overdueInvoiceEvents } from './credit-card-overdue.ts'
+import { overdueInvoiceEvents, semFaturasPagas } from './credit-card-overdue.ts'
 
 function ymd(s: string): Ymd {
   const [y, m, d] = s.split('-').map(Number)
@@ -42,4 +42,13 @@ Deno.test('overdueInvoiceEvents: duas faturas com o mesmo vencimento não divide
   // Fecha 30, vence 31: as faturas de 30/11 e 30/12 vencem em 31/12.
   const keys = overdueInvoiceEvents('c', ymd('2027-01-01'), 30, 31).map((e) => e.dedupeKey)
   assertEquals(keys, ['cal:overdue:2026-12-31:c:c:b:0', 'cal:overdue:2026-12-31:c:c:b:0:f:2026-11-30'])
+})
+
+Deno.test('semFaturasPagas: a fatura paga não avisa', () => {
+  const [vencida] = daFatura('2026-12-05')
+  assertEquals(semFaturasPagas([vencida], new Set(['2026-11-27'])), [])
+  assertEquals(semFaturasPagas([vencida], new Set()), [vencida])
+  // O aviso sem `checkPaid` (fechou, fecha em breve) nunca sai por pagamento.
+  const fechou = { ...vencida, checkPaid: false }
+  assertEquals(semFaturasPagas([fechou], new Set(['2026-11-27'])), [fechou])
 })
