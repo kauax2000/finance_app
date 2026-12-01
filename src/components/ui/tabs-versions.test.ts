@@ -177,9 +177,8 @@ describe("o estado na raiz", () => {
 })
 
 describe("o app", () => {
-  it("as cinco telas vestem o padrão, sem pintar a fileira à mão", () => {
+  it("as quatro telas vestem o padrão, sem pintar a fileira à mão", () => {
     for (const arquivo of [
-      "src/components/credit-cards/credit-cards-view-segment.tsx",
       "src/components/subscriptions/subscriptions-toolbar.tsx",
       "src/components/transactions/transaction-type-segment.tsx",
       "src/components/bills/bill-detail-history-list.tsx",

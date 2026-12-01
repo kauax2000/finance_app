@@ -178,7 +178,7 @@ export function CreditCardsHistoryChart({
     return (
         <PageSection>
             <PageSectionHeader>
-                <PageSectionTitle>Histórico de faturas</PageSectionTitle>
+                <PageSectionTitle>Faturas dos últimos 12 meses</PageSectionTitle>
             </PageSectionHeader>
 
             <Card padding="none" className="relative">

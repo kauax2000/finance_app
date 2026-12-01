@@ -1,5 +1,6 @@
 import { CreditCardTileSkeleton } from "@/components/credit-cards/credit-card-tile"
 import { Card } from "@/components/ui/card"
+import { CardStackSkeleton } from "@/components/ui/card-stack"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
 
 const DEFAULT_CARD_COUNT = 4
@@ -16,13 +17,8 @@ export function CreditCardsHistoryChartSkeleton() {
     )
 }
 
-export function CreditCardsPageSkeleton({
-    cardCount = DEFAULT_CARD_COUNT,
-    view = "cards",
-}: {
-    cardCount?: number
-    view?: "cards" | "history"
-}) {
+/** No telefone a pilha da Carteira; do `md` para cima, a grade de cartões. */
+export function CreditCardsPageSkeleton({ cardCount = DEFAULT_CARD_COUNT }: { cardCount?: number }) {
     const tiles = []
     for (let i = 0; i < cardCount; i++) {
         tiles.push(<CreditCardTileSkeleton key={`cc-tile-${i}`} />)
@@ -30,16 +26,12 @@ export function CreditCardsPageSkeleton({
 
     return (
         <SkeletonGroup className="space-y-4" label="Carregando cartões de crédito…" delay>
-            <div className="flex items-center gap-2 md:justify-between md:gap-3" aria-hidden>
-                <Skeleton shape="control" className="min-w-0 flex-1 md:w-44 md:flex-none" />
+            <div className="flex items-center justify-end" aria-hidden>
                 <Skeleton shape="control" className="aspect-square md:aspect-auto md:min-w-30" />
             </div>
 
-            {view === "history" ? (
-                <CreditCardsHistoryChartSkeleton />
-            ) : (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{tiles}</div>
-            )}
+            <CardStackSkeleton count={cardCount} group={false} className="md:hidden" />
+            <div className="hidden grid-cols-2 gap-3 md:grid">{tiles}</div>
         </SkeletonGroup>
     )
 }

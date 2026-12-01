@@ -22,10 +22,11 @@ import { CreditCardsEmptyState } from "@/components/credit-cards/credit-cards-em
 import { CreditCardTile } from "@/components/credit-cards/credit-card-tile"
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-    CreditCardsViewSegment,
-    type CreditCardsPageView,
-} from "@/components/credit-cards/credit-cards-view-segment"
+import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
+import { CartoesResumo } from "@/components/credit-cards/cartoes-resumo"
+import { CartoesProximosVencimentos } from "@/components/credit-cards/cartoes-proximos-vencimentos"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { montarCartoesDaLista, proximosVencimentos, resumoDosCartoes } from "@/lib/credit-cards/lista"
 import {
     Toolbar,
     ToolbarActions,
@@ -100,7 +101,7 @@ export default function CreditCardsPageClient() {
     const [createOpen, setCreateOpen] = useState(false)
     const [createFormKey, setCreateFormKey] = useState(0)
     const didConsumeNewQuery = useRef(false)
-    const [pageView, setPageView] = useState<CreditCardsPageView>("cards")
+    const isMobile = useIsMobile()
 
     const [name, setName] = useState("")
     const [cardNumber, setCardNumber] = useState("")
@@ -164,6 +165,26 @@ export default function CreditCardsPageClient() {
         }
         return map
     }, [cards, ccTransactions, installmentPlans])
+
+    // A lista do telefone: um `today` só por dado novo, passado às funções puras.
+    const telefone = useMemo(() => {
+        const today = new Date()
+        const lista = montarCartoesDaLista({
+            cards,
+            ccRows: ccTransactions,
+            installmentPlans,
+            invoicePayments: bundle?.invoicePayments ?? [],
+            statementTotals: bundle?.statementTotals ?? [],
+            today,
+            somenteLeitura: !podeEscrever,
+        })
+        return {
+            lista,
+            resumo: resumoDosCartoes(lista),
+            proximos: proximosVencimentos(lista, today),
+            nomes: new Map(cards.map((c) => [c.id, c.name])),
+        }
+    }, [cards, ccTransactions, installmentPlans, bundle?.invoicePayments, bundle?.statementTotals, podeEscrever])
 
     const resetCreateForm = () => {
         setName("")
@@ -339,13 +360,8 @@ export default function CreditCardsPageClient() {
 
     return (
         <div className="space-y-4">
-            <Toolbar>
-                <CreditCardsViewSegment
-                    value={pageView}
-                    onChange={setPageView}
-                    className="min-w-0 flex-1 md:max-w-full md:flex-none"
-                />
-                {podeEscrever ? (
+            {podeEscrever ? (
+                <Toolbar>
                     <ToolbarActions>
                         <ToolbarButton
                             type="button"
@@ -357,31 +373,43 @@ export default function CreditCardsPageClient() {
                             onClick={() => setCreateOpen(true)}
                         />
                     </ToolbarActions>
-                ) : null}
-            </Toolbar>
+                </Toolbar>
+            ) : null}
 
-            {pageView === "cards" ? (
-                cards.length === 0 ? (
-                    <CreditCardsEmptyState onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined} />
-                ) : (
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        {cards.map((c) => (
-                            <CreditCardTile
-                                key={c.id}
-                                card={c}
-                                snapshot={snapshots.get(c.id)}
-                                somenteLeitura={!podeEscrever}
-                            />
-                        ))}
-                    </div>
-                )
+            {cards.length === 0 ? (
+                <CreditCardsEmptyState onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined} />
             ) : (
-                <CreditCardsHistoryChart
-                    cards={cards.filter((c) => c.is_active)}
-                    transactions={ccTransactions}
-                    installmentPlans={installmentPlans}
-                    monthsBack={12}
-                />
+                <>
+                    {isMobile ? (
+                        <>
+                            <CartoesPilha lista={telefone.lista} somenteLeitura={!podeEscrever} />
+                            {/* O convidado não vê resumo nem vencimentos: a RLS só devolve as compras dele. */}
+                            {podeEscrever ? (
+                                <>
+                                    <CartoesResumo resumo={telefone.resumo} />
+                                    <CartoesProximosVencimentos itens={telefone.proximos} nomes={telefone.nomes} />
+                                </>
+                            ) : null}
+                        </>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {cards.map((c) => (
+                                <CreditCardTile
+                                    key={c.id}
+                                    card={c}
+                                    snapshot={snapshots.get(c.id)}
+                                    somenteLeitura={!podeEscrever}
+                                />
+                            ))}
+                        </div>
+                    )}
+                    <CreditCardsHistoryChart
+                        cards={cards.filter((c) => c.is_active)}
+                        transactions={ccTransactions}
+                        installmentPlans={installmentPlans}
+                        monthsBack={12}
+                    />
+                </>
             )}
 
             {/* Diálogo no desktop, gaveta alta no telefone (`surface="auto"`).

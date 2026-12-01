@@ -76,7 +76,7 @@ describe("só leitura para quem não é adulto (Ruling 8)", () => {
     it("Cartões: sem cadastrar, sem o ?new=1, e o ladrilho não é link (Ruling 9)", () => {
         const f = fonte("src/app/(app)/credit-cards/page-client.tsx")
         expect(f).toContain("if (!podeEscrever) return")
-        expect(f).toMatch(/\{podeEscrever \? \(\s*<ToolbarActions>/)
+        expect(f).toMatch(/\{podeEscrever \? \(\s*<Toolbar>\s*<ToolbarActions>/)
         expect(f).toContain("onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined}")
         expect(f).toContain("somenteLeitura={!podeEscrever}")
         const tile = fonte("src/components/credit-cards/credit-card-tile.tsx")
