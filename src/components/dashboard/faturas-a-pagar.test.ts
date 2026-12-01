@@ -7,7 +7,7 @@ import {
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import type { CreditCard, CreditCardInvoicePayment } from "@/lib/supabase"
 
-import { listarFaturasAPagar } from "./faturas-a-pagar"
+import { faturasDoPainel, listarFaturasAPagar } from "./faturas-a-pagar"
 
 const hoje = new Date(2026, 11, 1, 12)
 
@@ -81,4 +81,34 @@ describe("listarFaturasAPagar", () => {
         expect(voltou).toHaveLength(1)
         expect(voltou[0].bill).toMatchObject({ credit_card_id: "itau", statement_close_date_ymd: "2026-11-20", amount_estimated: 900 })
     })
+})
+
+describe("faturasDoPainel", () => {
+    const card = {
+        id: "itau", workspace_id: "ws-1", user_id: "u-1", name: "Itaú", last_four: "0000", brand: null,
+        closing_day: 20, due_day: 28, credit_limit: 5000, is_active: true, created_at: "", updated_at: "",
+    } as CreditCard
+    const ccRows = [{
+        type: "expense", amount: 900, date: "2026-11-05T12:00:00.000Z", payment_method: "credit_card",
+        payment_credit_card_id: "itau", installment_plan_id: null, installment_sequence: null,
+    } as CcTxRow]
+    const pronto = {
+        workspaceId: "ws-1", creditCards: [card], ccRows, installmentPlans: [],
+        invoicePayments: [] as CreditCardInvoicePayment[], statementTotals: [], today: hoje,
+    }
+
+    it("com tudo carregado, projeta a fatura não paga", () => {
+        expect(faturasDoPainel(pronto).linhas).toHaveLength(1)
+    })
+
+    it("sem os pagamentos ainda (carregando ou com erro), não mostra nada", () => {
+        expect(faturasDoPainel({ ...pronto, invoicePayments: undefined })).toEqual({ linhas: [], resumo: null })
+    })
+
+    it.each(["workspaceId", "creditCards", "ccRows", "installmentPlans", "statementTotals"] as const)(
+        "sem %s ainda, não mostra nada",
+        (campo) => {
+            expect(faturasDoPainel({ ...pronto, [campo]: undefined })).toEqual({ linhas: [], resumo: null })
+        },
+    )
 })

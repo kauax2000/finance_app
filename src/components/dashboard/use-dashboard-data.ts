@@ -21,8 +21,7 @@ import {
     transactionCountsInExpenseMonth,
 } from "@/lib/expense-month-attribution"
 import { findInstallmentPlansEndingSoon } from "@/lib/credit-card-invoice-analytics"
-import { projectVirtualCreditCardBills } from "@/lib/bills/credit-card-bill-projector"
-import { listarFaturasAPagar } from "@/components/dashboard/faturas-a-pagar"
+import { faturasDoPainel } from "@/components/dashboard/faturas-a-pagar"
 import {
     periodBoundsFromYearMonth,
     formatYearMonth,
@@ -604,23 +603,30 @@ export function useDashboardData() {
 
     // As faturas fechadas não pagas: sempre "hoje", fora do mês escolhido no Painel.
     // O total do banco chega filtrado pela RLS de `statementTotals`, como na lista e no detalhe.
-    const faturasAPagar = useMemo(() => {
-        const today = new Date()
-        return listarFaturasAPagar({
-            bills: currentWorkspaceId
-                ? projectVirtualCreditCardBills({
-                      workspaceId: currentWorkspaceId,
-                      creditCards,
-                      ccRows,
-                      installmentPlans,
-                      invoicePayments: invoicePaymentsFromQuery,
-                      statementTotals: statementTotalsQuery.data ?? [],
-                      today,
-                  })
-                : [],
-            today,
-        })
-    }, [currentWorkspaceId, creditCards, ccRows, installmentPlans, invoicePaymentsFromQuery, statementTotalsQuery.data])
+    // Nada aparece antes de os pagamentos chegarem (nem se a consulta deles falhar); o total
+    // do banco que falhou cai no calculado.
+    const pagamentosProntos = workspaceAuxQuery.isSuccess ? workspaceAuxQuery.data.invoicePayments : undefined
+    const totaisProntos = statementTotalsQuery.isPending ? undefined : (statementTotalsQuery.data ?? [])
+    const faturasAPagar = useMemo(
+        () =>
+            faturasDoPainel({
+                workspaceId: currentWorkspaceId,
+                creditCards: creditCardsQuery.data,
+                ccRows: ccRowsQuery.data,
+                installmentPlans: installmentPlansQuery.data,
+                invoicePayments: pagamentosProntos,
+                statementTotals: totaisProntos,
+                today: new Date(),
+            }),
+        [
+            currentWorkspaceId,
+            creditCardsQuery.data,
+            ccRowsQuery.data,
+            installmentPlansQuery.data,
+            pagamentosProntos,
+            totaisProntos,
+        ],
+    )
 
     // O mesmo que Contas a pagar invalida depois de pagar uma fatura.
     const refetchFaturasPagas = useCallback(async () => {

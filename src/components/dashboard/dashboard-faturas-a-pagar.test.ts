@@ -73,6 +73,11 @@ describe("DashboardFaturasAPagar", () => {
         expect(html).toContain("Venceu em 28 nov. Você já pagou?")
         expect(html).toContain("Sim, já paguei")
         expect(html).toContain("Ainda não paguei")
+        // Duas ações só; o Ver fatura é um link dentro da descrição.
+        expect(html.match(/data-slot="alert-action"/g)).toHaveLength(2)
+        const descricao = html.split('data-slot="alert-description"')[1].split('data-slot="alert-actions"')[0]
+        expect(descricao).toContain('href="/credit-cards/nu?fatura=2026-11-20"')
+        expect(descricao).toContain("Ver fatura")
         expect(html).not.toContain('data-slot="alert-dismiss"')
         expect(html).not.toContain("Agora não")
         expect(html).not.toContain("Dispensar aviso")
@@ -83,7 +88,7 @@ describe("DashboardFaturasAPagar", () => {
         expect(html.match(/data-slot="alert"/g)).toHaveLength(3)
         expect(html).toContain("3 faturas para pagar")
         expect(html).toContain("R$ 350,00")
-        expect(html).toContain('href="/bills"')
+        expect(html).toContain('href="/bills?modo=pendentes"')
     })
 })
 

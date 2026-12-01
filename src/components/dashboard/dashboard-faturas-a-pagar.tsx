@@ -13,7 +13,9 @@ import {
     AlertDescription,
     AlertTitle,
 } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { MoneyDisplay } from "@/components/ui/money-display"
+import { MODO_PARAM } from "@/components/bills/modo-inicial"
 import { ROUTES, creditCardDetailPath } from "@/config/navigation"
 import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
 import { executePayBillFlow } from "@/lib/bills/pay-bill-flow"
@@ -101,9 +103,13 @@ export function DashboardFaturasAPagar({
                             {bill.cardName} ·{" "}
                             <MoneyDisplay value={bill.amount_estimated} className="text-current" /> · {rotulo}
                         </AlertTitle>
+                        {/* Vencida: duas respostas só, e o Ver fatura desce à frase como link. */}
                         {vencida ? (
                             <AlertDescription>
-                                Venceu em {diaMes(bill.due_date_ymd)}. Você já pagou?
+                                Venceu em {diaMes(bill.due_date_ymd)}. Você já pagou?{" "}
+                                <Button asChild variant="underline" className="h-auto px-0 text-current">
+                                    <Link href={verFaturaHref(bill)}>Ver fatura</Link>
+                                </Button>
                             </AlertDescription>
                         ) : null}
                         <AlertActions>
@@ -118,10 +124,11 @@ export function DashboardFaturasAPagar({
                                 <AlertAction outline={false} onClick={aindaNaoPaguei}>
                                     Ainda não paguei
                                 </AlertAction>
-                            ) : null}
-                            <AlertAction outline={false} asChild>
-                                <Link href={verFaturaHref(bill)}>Ver fatura</Link>
-                            </AlertAction>
+                            ) : (
+                                <AlertAction outline={false} asChild>
+                                    <Link href={verFaturaHref(bill)}>Ver fatura</Link>
+                                </AlertAction>
+                            )}
                         </AlertActions>
                     </Alert>
                 )
@@ -134,7 +141,7 @@ export function DashboardFaturasAPagar({
                     </AlertTitle>
                     <AlertActions placement="inline">
                         <AlertAction asChild>
-                            <Link href={ROUTES.BILLS}>Ver todas</Link>
+                            <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>Ver todas</Link>
                         </AlertAction>
                     </AlertActions>
                 </Alert>

@@ -1,4 +1,14 @@
-import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
+import {
+    projectVirtualCreditCardBills,
+    type VirtualCreditCardBill,
+} from "@/lib/bills/credit-card-bill-projector"
+import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
+import type {
+    CreditCard,
+    CreditCardInvoicePayment,
+    CreditCardStatementTotal,
+    WorkspaceInstallmentPlan,
+} from "@/lib/supabase"
 import {
     estagioDaFatura,
     rotuloDoPrazo,
@@ -44,4 +54,30 @@ export function listarFaturasAPagar(args: {
             ? { total: todas.reduce((s, f) => s + f.bill.amount_estimated, 0), n: todas.length }
             : null
     return { linhas: todas.slice(0, MAX_LINHAS), resumo }
+}
+
+const NADA = { linhas: [] as FaturaAPagar[], resumo: null }
+
+/**
+ * O bloco do Painel só depois de tudo carregado: sem os pagamentos, uma fatura paga
+ * apareceria como não paga e o "Já paguei" gravaria um segundo pagamento.
+ * `undefined` é "ainda não chegou" (ou falhou); quem chama decide o que conta como pronto.
+ */
+export function faturasDoPainel(args: {
+    workspaceId: string | null | undefined
+    creditCards: CreditCard[] | undefined
+    ccRows: CcTxRow[] | undefined
+    installmentPlans: WorkspaceInstallmentPlan[] | undefined
+    invoicePayments: Pick<CreditCardInvoicePayment, "credit_card_id" | "statement_close_date">[] | undefined
+    statementTotals: CreditCardStatementTotal[] | undefined
+    today: Date
+}) {
+    const { workspaceId, creditCards, ccRows, installmentPlans, invoicePayments, statementTotals, today } = args
+    if (!workspaceId || !creditCards || !ccRows || !installmentPlans || !invoicePayments || !statementTotals) {
+        return NADA
+    }
+    const bills = projectVirtualCreditCardBills({
+        workspaceId, creditCards, ccRows, installmentPlans, invoicePayments, statementTotals, today,
+    })
+    return listarFaturasAPagar({ bills, today })
 }

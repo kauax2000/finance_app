@@ -37,6 +37,7 @@ import {
     type BillsSortDir,
     type BillsSortKey,
 } from "@/components/bills/bills-toolbar"
+import { MODO_PARAM, modoInicialDasContas } from "@/components/bills/modo-inicial"
 import { BillsPageSkeleton } from "@/components/bills/bills-page-skeleton"
 import { BillFormDialog } from "@/components/bills/bill-form-dialog"
 import { PayBillDialog, PAY_BILL_TOAST_ID } from "@/components/bills/pay-bill-dialog"
@@ -179,11 +180,17 @@ export default function BillsPageClient() {
     const bundleQ = useBillsPageBundleQuery(currentWorkspaceId)
     const statementTotalsQ = useStatementTotalsQuery(currentWorkspaceId)
 
-    const [mode, setMode] = useState<BillsPageMode>("bills")
+    // `?modo=pendentes` (o "Ver todas" do Painel) abre em Pendentes; lido uma vez, na montagem.
+    const [mode, setMode] = useState<BillsPageMode>(() =>
+        modoInicialDasContas(searchParams.get(MODO_PARAM))
+    )
     const [pendingFilter, setPendingFilter] =
         useState<BillsPendingFilter>("all")
     const [modelFilter, setModelFilter] = useState<BillsModelFilter>("all")
-    const [sortKey, setSortKey] = useState<BillsSortKey>("name")
+    // A mesma ordem que `handleModeChange` dá a Pendentes.
+    const [sortKey, setSortKey] = useState<BillsSortKey>(() =>
+        mode === "pending" ? "due_date" : "name"
+    )
     const [sortDir, setSortDir] = useState<BillsSortDir>("asc")
 
     const [formOpen, setFormOpen] = useState(false)
