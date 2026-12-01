@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import type { CreditCard } from "@/lib/supabase"
+import { lerFonte, semComentarios } from "@/test/fonte"
 
 import { CartaoDaGrade, CartoesGrade } from "./cartao-da-grade"
 
@@ -90,6 +91,18 @@ describe("CartaoDaGrade", () => {
         expect(html).not.toContain("href=")
         expect(html).not.toContain('data-slot="limit-bar"')
         expect(html).toContain("R$ 2.184,30")
+    })
+
+    it("no hover sobe só o rosto: o cartão invisível não ganha sombra", () => {
+        const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-da-grade.tsx"))
+        expect(fonte).toMatch(/interactive asChild[^>]*className="group [^"]*hover:shadow-none/)
+        expect(fonte).toMatch(/<div className="[^"]*group-hover:-translate-y-1[^"]*">\s*<CreditCardFaceTilt/)
+        expect(fonte).not.toContain("group-active:")
+        // O `cn` do Card tira a sombra do `interactive`; o anel de foco fica.
+        const link = grade(nubank).match(/<a [^>]*>/)![0]
+        expect(link).not.toContain("hover:shadow-md")
+        expect(link).toContain("hover:shadow-none")
+        expect(link).toContain("focus-visible:ring-3")
     })
 
     it("só o inativo tem selo de estado", () => {

@@ -38,9 +38,12 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
     const { card, principal, limite, inativo } = item
     const conteudo = (
         <>
-            <CreditCardFaceTilt className="w-full">
-                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
-            </CreditCardFaceTilt>
+            {/* Sobe só o rosto, num invólucro: o transform da inclinação fica no filho. */}
+            <div className="w-full transition-transform duration-(--duration-fast) ease-(--ease-out) group-hover:-translate-y-1">
+                <CreditCardFaceTilt className="w-full">
+                    <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
+                </CreditCardFaceTilt>
+            </div>
             <div className="flex flex-col gap-2 px-1">
                 <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm text-muted-foreground">{principal.rotulo}</span>
@@ -79,7 +82,7 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
         )
     }
     return (
-        <Card variant="plain" padding="none" interactive asChild inactive={inativo} className="gap-3 text-inherit no-underline">
+        <Card variant="plain" padding="none" interactive asChild inactive={inativo} className="group gap-3 text-inherit no-underline hover:shadow-none active:shadow-none">
             <Link href={creditCardDetailPath(card.id)} aria-label={nomeDoLink(item)}>
                 {conteudo}
             </Link>
