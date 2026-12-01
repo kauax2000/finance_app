@@ -18,6 +18,13 @@ import { DashboardRecentTransactions } from "@/components/dashboard/dashboard-re
 import { CreditCardInvoiceAnalyticsPanel } from "@/components/credit-cards/credit-card-invoice-analytics-panel"
 import { CreditCardFaceTilt } from "@/components/credit-cards/credit-card-face-tilt"
 import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
+import {
+    ANCORA_CONFERIR,
+    ANCORA_FATURA,
+    CreditCardResumo,
+} from "@/components/credit-cards/credit-card-resumo"
+import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
+import type { ResumoDoCartao } from "@/lib/credit-cards/resumo"
 import { ConferirFaturaWireframe } from "@/components/wireframe/conferir-fatura-wireframe"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -82,6 +89,9 @@ export type CreditCardDetailViewProps = {
     onDelete: () => void
     onSetActive?: (active: boolean) => void | Promise<void>
     onInstallmentPlanPress?: (planId: string) => void
+    /** O resumo de hoje (o que pagar, o limite, a fatura), da mesma conta da lista. */
+    resumo?: ResumoDoCartao | null
+    onMarcarPaga?: (fatura: VirtualCreditCardBill) => void | Promise<void>
 }
 
 export function CreditCardDetailView({
@@ -110,6 +120,8 @@ export function CreditCardDetailView({
     onDelete,
     onSetActive,
     onInstallmentPlanPress,
+    resumo,
+    onMarcarPaga,
 }: CreditCardDetailViewProps) {
     const [fichaExpanded, setFichaExpanded] = useState(false)
 
@@ -137,249 +149,266 @@ export function CreditCardDetailView({
                 {card.brand?.trim() ? ` Bandeira ${card.brand.trim()}.` : ""}
             </p>
 
-            <div className="flex flex-col items-center gap-3">
-                <div className="mx-auto w-full max-w-sm">
-                    <CreditCardFaceTilt className="w-full">
-                        <RegisteredCreditCardFace card={card} size="md" />
-                    </CreditCardFaceTilt>
-                </div>
-                <Button
-                    variant="outline"
-                    className="h-8 gap-2"
-                    asChild
-                >
-                    <Link href={transactionsHref}>
-                        <ArrowUpRightIcon className="size-3.5 shrink-0" aria-hidden />
-                        Ver transações neste cartão
-                    </Link>
-                </Button>
-            </div>
+            <div className="flex flex-col gap-6 md:flex-row md:items-start">
+                <div className="flex w-full min-w-0 flex-col gap-6 md:sticky md:top-(--top-bar-bottom) md:w-90 md:shrink-0">
+                    <div className="flex flex-col items-center gap-3">
+                        <div className="mx-auto w-full max-w-sm md:max-w-none">
+                            <CreditCardFaceTilt className="w-full">
+                                <RegisteredCreditCardFace card={card} size="md" />
+                            </CreditCardFaceTilt>
+                        </div>
+                        <Button
+                            variant="outline"
+                            className="h-8 gap-2"
+                            asChild
+                        >
+                            <Link href={transactionsHref}>
+                                <ArrowUpRightIcon className="size-3.5 shrink-0" aria-hidden />
+                                Ver transações neste cartão
+                            </Link>
+                        </Button>
+                    </div>
 
-            <Card padding="none">
-                <CardHeader className="pb-3 pt-4">
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                            <CardTitle className="truncate">
-                                {card.name}
-                            </CardTitle>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1.5 pl-1">
-                            <Badge
-                                size="sm"
-                                variant={card.is_active ? "soft" : "outline"}
-                                tone={card.is_active ? "success" : "neutral"}
-                                className="shrink-0"
-                            >
-                                {card.is_active ? "Ativo" : "Inativo"}
-                            </Badge>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        variant="tertiary"
-                                        size="icon-md"
+                    <Card padding="none">
+                        <CardHeader className="pb-3 pt-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="min-w-0 flex-1">
+                                    <CardTitle className="truncate">
+                                        {card.name}
+                                    </CardTitle>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1.5 pl-1">
+                                    <Badge
+                                        size="sm"
+                                        variant={card.is_active ? "soft" : "outline"}
+                                        tone={card.is_active ? "success" : "neutral"}
                                         className="shrink-0"
-                                        aria-label="Mais opções"
                                     >
-                                        <EllipsisHorizontalIcon
-                                            aria-hidden
-                                        />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    size="lg"
-                                >
-                                    <DropdownMenuItem onClick={() => onEdit()}>
-                                        <PencilIcon aria-hidden />
-                                        Editar
-                                    </DropdownMenuItem>
-                                    {onSetActive ? (
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                void onSetActive(!card.is_active)
-                                            }
+                                        {card.is_active ? "Ativo" : "Inativo"}
+                                    </Badge>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="tertiary"
+                                                size="icon-md"
+                                                className="shrink-0"
+                                                aria-label="Mais opções"
+                                            >
+                                                <EllipsisHorizontalIcon
+                                                    aria-hidden
+                                                />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            size="lg"
                                         >
-                                            <PowerIcon aria-hidden />
-                                            {card.is_active
-                                                ? "Desativar cartão"
-                                                : "Ativar cartão"}
-                                        </DropdownMenuItem>
-                                    ) : null}
-                                    <DropdownMenuItem variant="destructive"
-                                        onClick={() => onDelete()}
-                                    >
-                                        <TrashIcon aria-hidden />
-                                        Excluir
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="border-t border-border/50 px-4 py-3">
-                    <div id="cc-ficha-details" hidden={!fichaExpanded}>
-                        {fichaExpanded && (
-                            <>
-                                <p className="pb-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                    Ficha do cartão
-                                </p>
-                                <dl className="grid gap-2 text-sm">
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">Nome</dt>
-                                        <dd className="text-right font-medium text-foreground">
-                                            {card.name}
-                                        </dd>
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">Bandeira</dt>
-                                        <dd className="text-right font-medium text-foreground">
-                                            {card.brand?.trim() || "—"}
-                                        </dd>
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">Final</dt>
-                                        <dd className="tabular-nums font-medium text-foreground">
-                                            •••• {card.last_four}
-                                        </dd>
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">Validade</dt>
-                                        <dd className="tabular-nums font-medium text-foreground">
-                                            {expiryLine ?? "—"}
-                                        </dd>
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">
-                                            Fechamento / vencimento
-                                        </dt>
-                                        <dd className="text-right font-medium text-foreground">
-                                            Dia {card.closing_day} · Dia {card.due_day}
-                                        </dd>
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">Limite</dt>
-                                        <dd className="tabular-nums font-medium text-foreground">
-                                            {limitNum != null && !Number.isNaN(limitNum)
-                                                ? currencyBRL(limitNum)
-                                                : "—"}
-                                        </dd>
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                        <dt className="text-muted-foreground">Status</dt>
-                                        <dd className="text-right font-medium text-foreground">
-                                            {card.is_active ? "Ativo" : "Inativo"}
-                                        </dd>
-                                    </div>
-                                    {createdAt ? (
-                                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                            <dt className="text-muted-foreground">
-                                                Cadastrado em
-                                            </dt>
-                                            <dd className="tabular-nums text-foreground">
-                                                {formatDatePtBr(createdAt)}
-                                            </dd>
-                                        </div>
-                                    ) : null}
-                                    {updatedAt ? (
-                                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                            <dt className="text-muted-foreground">
-                                                Atualizado em
-                                            </dt>
-                                            <dd className="tabular-nums text-foreground">
-                                                {formatDatePtBr(updatedAt)}
-                                            </dd>
-                                        </div>
-                                    ) : null}
-                                </dl>
-                                {!card.is_active ? (
-                                    <p className="mt-2 text-xs text-warning-muted-foreground">
-                                        Cartão inativo — não aparece ao lançar despesas no
-                                        crédito.
-                                    </p>
-                                ) : null}
-                            </>
-                        )}
-                    </div>
-                    <Button
-                        type="button"
-                        variant="tertiary"
-                        className={cn(
-                            "h-8 min-h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium text-muted-foreground hover:text-foreground",
-                            fichaExpanded && "mt-3"
-                        )}
-                        onClick={() => setFichaExpanded((e) => !e)}
-                        aria-expanded={fichaExpanded}
-                        aria-controls="cc-ficha-details"
-                    >
-                        {fichaExpanded ? "Ver menos" : "Ver mais"}
-                        <ChevronDownIcon
-                            className={cn(
-                                "size-4 transition-transform duration-300",
-                                fichaExpanded && "rotate-180"
-                            )}
-                            aria-hidden
+                                            <DropdownMenuItem onClick={() => onEdit()}>
+                                                <PencilIcon aria-hidden />
+                                                Editar
+                                            </DropdownMenuItem>
+                                            {onSetActive ? (
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        void onSetActive(!card.is_active)
+                                                    }
+                                                >
+                                                    <PowerIcon aria-hidden />
+                                                    {card.is_active
+                                                        ? "Desativar cartão"
+                                                        : "Ativar cartão"}
+                                                </DropdownMenuItem>
+                                            ) : null}
+                                            <DropdownMenuItem variant="destructive"
+                                                onClick={() => onDelete()}
+                                            >
+                                                <TrashIcon aria-hidden />
+                                                Excluir
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="border-t border-border/50 px-4 py-3">
+                            <div id="cc-ficha-details" hidden={!fichaExpanded}>
+                                {fichaExpanded && (
+                                    <>
+                                        <p className="pb-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                            Ficha do cartão
+                                        </p>
+                                        <dl className="grid gap-2 text-sm">
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">Nome</dt>
+                                                <dd className="text-right font-medium text-foreground">
+                                                    {card.name}
+                                                </dd>
+                                            </div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">Bandeira</dt>
+                                                <dd className="text-right font-medium text-foreground">
+                                                    {card.brand?.trim() || "—"}
+                                                </dd>
+                                            </div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">Final</dt>
+                                                <dd className="tabular-nums font-medium text-foreground">
+                                                    •••• {card.last_four}
+                                                </dd>
+                                            </div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">Validade</dt>
+                                                <dd className="tabular-nums font-medium text-foreground">
+                                                    {expiryLine ?? "—"}
+                                                </dd>
+                                            </div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">
+                                                    Fechamento / vencimento
+                                                </dt>
+                                                <dd className="text-right font-medium text-foreground">
+                                                    Dia {card.closing_day} · Dia {card.due_day}
+                                                </dd>
+                                            </div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">Limite</dt>
+                                                <dd className="tabular-nums font-medium text-foreground">
+                                                    {limitNum != null && !Number.isNaN(limitNum)
+                                                        ? currencyBRL(limitNum)
+                                                        : "—"}
+                                                </dd>
+                                            </div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                <dt className="text-muted-foreground">Status</dt>
+                                                <dd className="text-right font-medium text-foreground">
+                                                    {card.is_active ? "Ativo" : "Inativo"}
+                                                </dd>
+                                            </div>
+                                            {createdAt ? (
+                                                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                    <dt className="text-muted-foreground">
+                                                        Cadastrado em
+                                                    </dt>
+                                                    <dd className="tabular-nums text-foreground">
+                                                        {formatDatePtBr(createdAt)}
+                                                    </dd>
+                                                </div>
+                                            ) : null}
+                                            {updatedAt ? (
+                                                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                                    <dt className="text-muted-foreground">
+                                                        Atualizado em
+                                                    </dt>
+                                                    <dd className="tabular-nums text-foreground">
+                                                        {formatDatePtBr(updatedAt)}
+                                                    </dd>
+                                                </div>
+                                            ) : null}
+                                        </dl>
+                                        {!card.is_active ? (
+                                            <p className="mt-2 text-xs text-warning-muted-foreground">
+                                                Cartão inativo — não aparece ao lançar despesas no
+                                                crédito.
+                                            </p>
+                                        ) : null}
+                                    </>
+                                )}
+                            </div>
+                            <Button
+                                type="button"
+                                variant="tertiary"
+                                className={cn(
+                                    "h-8 min-h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium text-muted-foreground hover:text-foreground",
+                                    fichaExpanded && "mt-3"
+                                )}
+                                onClick={() => setFichaExpanded((e) => !e)}
+                                aria-expanded={fichaExpanded}
+                                aria-controls="cc-ficha-details"
+                            >
+                                {fichaExpanded ? "Ver menos" : "Ver mais"}
+                                <ChevronDownIcon
+                                    className={cn(
+                                        "size-4 transition-transform duration-300",
+                                        fichaExpanded && "rotate-180"
+                                    )}
+                                    aria-hidden
+                                />
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col gap-6">
+                    {resumo && onMarcarPaga ? (
+                        <CreditCardResumo
+                            resumo={resumo}
+                            podeConferir={Boolean(workspaceId && userId)}
+                            onMarcarPaga={onMarcarPaga}
                         />
-                    </Button>
-                </CardContent>
-            </Card>
+                    ) : null}
+                    {invoicePeriodYm ? (
+                        <DashboardRecentTransactions
+                            transactions={invoiceTransactions}
+                            memberDirectoryByUserId={memberDirectoryByUserId}
+                            currentUserId={currentUserId}
+                            calendarYm={invoicePeriodYm}
+                            invoicePaidByCardClose={invoicePaidByCardClose}
+                            onTransactionClick={onTransactionClick}
+                            sectionTitle="Últimos lançamentos"
+                            viewAllHref={transactionsHref}
+                            emptyMessage={CC_DETAIL_INVOICE_POSTED_EMPTY_MESSAGE}
+                            truncationFooter={
+                                invoicePostedListTruncated
+                                    ? {
+                                          displayedCount: invoiceTransactions.length,
+                                          totalCount: invoicePostedTotalInPeriod,
+                                          message: formatCcDetailInvoicePostedShowingFooter(
+                                              invoiceTransactions.length,
+                                              invoicePostedTotalInPeriod
+                                          ),
+                                          href: transactionsHref,
+                                          linkLabel:
+                                              "Ver todas as transações neste cartão",
+                                      }
+                                    : undefined
+                            }
+                        />
+                    ) : null}
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {snapshot && invoiceAnalytics ? (
-                    <CreditCardInvoiceAnalyticsPanel
-                        analytics={invoiceAnalytics}
-                        snapshot={snapshot}
-                        openLimitPct={openLimitPct}
-                        workspaceId={workspaceId}
-                        cardId={card.id}
-                        userId={userId}
-                        invoicePayments={invoicePayments}
-                        onInvoicePaymentChanged={onInvoicePaymentChanged}
-                        invoiceDueDay={card.due_day}
-                        cycleOffset={cycleOffset}
-                        cycleOffsetBounds={cycleOffsetBounds}
-                        onCycleOffsetChange={onCycleOffsetChange}
-                        onInstallmentPlanPress={onInstallmentPlanPress}
-                    />
+                    <div id={ANCORA_FATURA} className="scroll-mt-(--top-bar-bottom)">
+                        <CreditCardInvoiceAnalyticsPanel
+                            analytics={invoiceAnalytics}
+                            snapshot={snapshot}
+                            openLimitPct={openLimitPct}
+                            workspaceId={workspaceId}
+                            cardId={card.id}
+                            userId={userId}
+                            invoicePayments={invoicePayments}
+                            onInvoicePaymentChanged={onInvoicePaymentChanged}
+                            invoiceDueDay={card.due_day}
+                            cycleOffset={cycleOffset}
+                            cycleOffsetBounds={cycleOffsetBounds}
+                            onCycleOffsetChange={onCycleOffsetChange}
+                            onInstallmentPlanPress={onInstallmentPlanPress}
+                        />
+                    </div>
                 ) : null}
 
                 {workspaceId && userId ? (
-                    <ConferirFaturaWireframe
-                        card={card}
-                        transactions={cardTransactions}
-                        workspaceId={workspaceId}
-                        userId={userId}
-                        onMudou={onCardTransactionsChanged}
-                    />
-                ) : null}
-
-                {invoicePeriodYm ? (
-                    <DashboardRecentTransactions
-                        transactions={invoiceTransactions}
-                        memberDirectoryByUserId={memberDirectoryByUserId}
-                        currentUserId={currentUserId}
-                        calendarYm={invoicePeriodYm}
-                        invoicePaidByCardClose={invoicePaidByCardClose}
-                        onTransactionClick={onTransactionClick}
-                        sectionTitle="Últimos lançamentos"
-                        viewAllHref={transactionsHref}
-                        emptyMessage={CC_DETAIL_INVOICE_POSTED_EMPTY_MESSAGE}
-                        truncationFooter={
-                            invoicePostedListTruncated
-                                ? {
-                                      displayedCount: invoiceTransactions.length,
-                                      totalCount: invoicePostedTotalInPeriod,
-                                      message: formatCcDetailInvoicePostedShowingFooter(
-                                          invoiceTransactions.length,
-                                          invoicePostedTotalInPeriod
-                                      ),
-                                      href: transactionsHref,
-                                      linkLabel:
-                                          "Ver todas as transações neste cartão",
-                                  }
-                                : undefined
-                        }
-                    />
+                    <div id={ANCORA_CONFERIR} className="scroll-mt-(--top-bar-bottom)">
+                        <ConferirFaturaWireframe
+                            card={card}
+                            transactions={cardTransactions}
+                            workspaceId={workspaceId}
+                            userId={userId}
+                            onMudou={onCardTransactionsChanged}
+                        />
+                    </div>
                 ) : null}
             </div>
         </div>

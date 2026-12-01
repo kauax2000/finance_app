@@ -35,7 +35,7 @@ export type CartaoDaLista = {
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 const TOM: Record<EstagioDaFatura, TomDoSelo> = { vencida: "vermelho", vence_em_breve: "ambar", fechada: "neutro" }
 
-function diaMes(ymd: string): string {
+export function diaMes(ymd: string): string {
     const [, m, d] = ymd.split("-").map(Number)
     return `${d} ${MESES[m - 1]}`
 }

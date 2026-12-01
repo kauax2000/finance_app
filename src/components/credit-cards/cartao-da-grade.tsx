@@ -13,7 +13,7 @@ import { MoneyDisplay } from "@/components/ui/money-display"
 import { currencyBRL } from "@/lib/formatters"
 import type { CartaoDaLista, TomDoSelo, resumoDosCartoes } from "@/lib/credit-cards/lista"
 
-const TOM: Record<TomDoSelo, "warning" | "destructive" | "success" | "neutral"> = {
+export const TOM_DO_SELO: Record<TomDoSelo, "warning" | "destructive" | "success" | "neutral"> = {
     ambar: "warning",
     vermelho: "destructive",
     verde: "success",
@@ -48,7 +48,7 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                 <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm text-muted-foreground">{principal.rotulo}</span>
                     {principal.selo ? (
-                        <Badge size="sm" variant="soft" tone={TOM[principal.selo.tom]}>
+                        <Badge size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
                             {principal.selo.texto}
                         </Badge>
                     ) : null}

@@ -3,9 +3,11 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
 import { TableSkeleton, type TableSkeletonColumn } from "@/components/ui/table"
 import { TablePanel } from "@/components/ui/data-table"
+import { LimitBarSkeleton } from "@/components/ui/limit-bar"
 
 const CATEGORY_ROW_KEYS = ["cat-1", "cat-2", "cat-3"] as const
 const INSTALLMENT_KEYS = ["plan-1", "plan-2", "plan-3"] as const
+const FATURA_ROW_KEYS = ["aberta", "parcelas", "melhor-dia", "comprando-hoje"] as const
 const RECENT_TX_KEYS = ["tx-1", "tx-2", "tx-3", "tx-4"] as const
 const RECENT_TX_COLUMNS: TableSkeletonColumn[] = [
     { label: "Data" },
@@ -249,38 +251,83 @@ function RecentTransactionsSkeleton() {
     )
 }
 
+/** A coluna da direita esperando: o que pagar com as ações, o limite e a fatura. */
+function ResumoSkeleton() {
+    return (
+        <div className="flex min-w-0 flex-col gap-6">
+            <Card padding="md" className="gap-3">
+                <div className="flex items-center justify-between gap-2">
+                    <Skeleton shape="text" className="w-40" />
+                    <Skeleton shape="pill" size="sm" />
+                </div>
+                <Skeleton className="h-9 w-48" />
+                <div className="flex flex-wrap gap-2">
+                    <Skeleton shape="control" className="w-40" />
+                    <Skeleton shape="control" className="w-28" />
+                    <Skeleton shape="control" className="w-24" />
+                </div>
+            </Card>
+            <div className="flex flex-col gap-3">
+                <SectionTitleRow titleClassName="h-4 w-16" />
+                <Card padding="md">
+                    <LimitBarSkeleton group={false} />
+                </Card>
+            </div>
+            <div className="flex flex-col gap-3">
+                <SectionTitleRow titleClassName="h-4 w-16" />
+                <Card padding="md" className="gap-3">
+                    {FATURA_ROW_KEYS.map((key) => (
+                        <div key={key} className="flex items-center justify-between gap-4">
+                            <Skeleton shape="text" className="w-36" />
+                            <Skeleton shape="text" className="w-20" />
+                        </div>
+                    ))}
+                </Card>
+            </div>
+        </div>
+    )
+}
+
 export function CreditCardDetailSkeleton() {
     return (
         <SkeletonGroup className="w-full min-w-0 space-y-6" label="Carregando detalhes do cartão…" delay>
-            <div className="flex flex-col items-center gap-3">
-                <div className="mx-auto w-full max-w-sm">
-                    <Skeleton className="aspect-[1.586] w-full rounded-2xl" />
-                </div>
-                <Skeleton shape="control" size="md" className="w-full max-w-64 pointer-coarse:h-8" />
-            </div>
-
-            <Card padding="none">
-                <CardHeader className="pb-3 pt-4">
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                            <Skeleton className="h-4 w-full max-w-48" />
+            <div className="flex flex-col gap-6 md:flex-row md:items-start">
+                <div className="flex w-full min-w-0 flex-col gap-6 md:w-90 md:shrink-0">
+                    <div className="flex flex-col items-center gap-3">
+                        <div className="mx-auto w-full max-w-sm md:max-w-none">
+                            <Skeleton shape="surface" className="aspect-[1.586] w-full" />
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5 pl-1">
-                            <Skeleton shape="pill" size="sm" />
-                            <Skeleton shape="control" size="md" className="aspect-square" />
-                        </div>
+                        <Skeleton shape="control" size="md" className="w-full max-w-64 pointer-coarse:h-8" />
                     </div>
-                </CardHeader>
-                <CardContent className="border-t border-border/50 px-4 py-3">
-                    <Skeleton shape="control" size="md" className="w-full pointer-coarse:h-8" />
-                </CardContent>
-            </Card>
+
+                    <Card padding="none">
+                        <CardHeader className="pb-3 pt-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="min-w-0 flex-1">
+                                    <Skeleton className="h-4 w-full max-w-48" />
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1.5 pl-1">
+                                    <Skeleton shape="pill" size="sm" />
+                                    <Skeleton shape="control" size="md" className="aspect-square" />
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="border-t border-border/50 px-4 py-3">
+                            <Skeleton shape="control" size="md" className="w-full pointer-coarse:h-8" />
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col gap-6">
+                    <ResumoSkeleton />
+                    <RecentTransactionsSkeleton />
+                </div>
+            </div>
 
             <div className="space-y-6">
                 <InvoicePanelSkeleton />
                 <MorePeriodSummarySkeleton />
                 <InstallmentsBlockSkeleton />
-                <RecentTransactionsSkeleton />
             </div>
         </SkeletonGroup>
     )

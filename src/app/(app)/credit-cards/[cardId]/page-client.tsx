@@ -101,6 +101,13 @@ import {
 import { fetchTransactionForDetailSheet } from "@/lib/transactions-detail-sheet-query"
 import { ROUTES, transactionsHrefForCreditCard } from "@/config/navigation"
 import { usePageChromeSlot } from "@/components/layout/page-chrome-provider"
+import { useQueryClient } from "@tanstack/react-query"
+import { executePayBillFlow } from "@/lib/bills/pay-bill-flow"
+import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
+import { montarResumoDoCartao } from "@/lib/credit-cards/resumo"
+import { useStatementTotalsQuery } from "@/lib/queries/use-statement-totals"
+import { creditCardsPageBundleKeys, transactionsWorkspaceAuxKeys } from "@/lib/queries/keys"
+import { localYmdFromDate } from "@/lib/transaction-date"
 
 export default function CreditCardDetailPageClient() {
     const router = useRouter()
@@ -554,6 +561,54 @@ export default function CreditCardDetailPageClient() {
         [snapshot]
     )
 
+    // O resumo de hoje sai da mesma conta da lista; o total do banco é a consulta que o painel e a conferência já usam.
+    const statementTotalsQuery = useStatementTotalsQuery(currentWorkspaceId)
+    const resumo = useMemo(
+        () =>
+            card
+                ? montarResumoDoCartao({
+                      card,
+                      ccRows: ccAnalyticsRows,
+                      installmentPlans,
+                      invoicePayments,
+                      statementTotals: statementTotalsQuery.data ?? [],
+                      today: todayAnchor,
+                  })
+                : null,
+        [card, ccAnalyticsRows, installmentPlans, invoicePayments, statementTotalsQuery.data, todayAnchor]
+    )
+
+    const queryClient = useQueryClient()
+    // O "Marcar como paga" de Contas a pagar: offline o fluxo devolve o erro, que vira aviso, e nada muda na tela.
+    const marcarFaturaPaga = useCallback(
+        async (virtual: VirtualCreditCardBill) => {
+            if (!user || !currentWorkspaceId) return
+            const res = await executePayBillFlow({
+                supabase,
+                user,
+                workspaceId: currentWorkspaceId,
+                input: { kind: "virtual_cc", virtual },
+                payload: {
+                    amount: virtual.amount_estimated,
+                    paidDateYmd: localYmdFromDate(new Date()),
+                    categoryId: null,
+                    paymentMethod: null,
+                    paymentCreditCardId: null,
+                    description: null,
+                },
+            })
+            if (!res.ok) {
+                toastError(res.error, { id: "pagamento-fatura" })
+                return
+            }
+            toastSuccess("Fatura marcada como paga", { id: "pagamento-fatura" })
+            void queryClient.invalidateQueries({ queryKey: transactionsWorkspaceAuxKeys.detail(currentWorkspaceId) })
+            void queryClient.invalidateQueries({ queryKey: creditCardsPageBundleKeys.bundle(currentWorkspaceId) })
+            await refreshInvoicePayments()
+        },
+        [user, currentWorkspaceId, queryClient, refreshInvoicePayments]
+    )
+
     const memberDirQuery = useMemberDirectoryQuery(currentWorkspaceId)
 
     const memberDirectoryByUserId = useMemo(() => {
@@ -873,6 +928,8 @@ export default function CreditCardDetailPageClient() {
                 onInstallmentPlanPress={(planId) => {
                     void openInstallmentPlanSheet(planId)
                 }}
+                resumo={resumo}
+                onMarcarPaga={marcarFaturaPaga}
             />
             {detailTransaction ? (
                 <TransactionDetailSheet
