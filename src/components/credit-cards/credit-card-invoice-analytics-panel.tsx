@@ -521,7 +521,7 @@ function InstallmentPlanRowProgressBlock({
 export type CreditCardInvoiceAnalyticsPanelProps = {
     analytics: CreditCardInvoiceAnalytics
     snapshot: CardCycleSnapshot
-    /** From detail view: usage of credit limit on open invoice (0–100). */
+    /** From detail view: share of the limit committed (closed unpaid, open, future installments; 0–100). */
     openLimitPct?: number | null
     workspaceId?: string
     cardId?: string
@@ -835,10 +835,10 @@ export function CreditCardInvoiceAnalyticsPanel({
                             <Progress
                                 value={openLimitPct}
                                 bands={CARD_LIMIT_BANDS}
-                                aria-label="Uso estimado do limite do cartão na fatura planejada"
+                                aria-label="Limite comprometido: faturas a pagar, a aberta e as parcelas futuras"
                                 header={
                                     <ProgressHeader>
-                                        <ProgressLabel>Uso do limite estimado</ProgressLabel>
+                                        <ProgressLabel>Limite comprometido</ProgressLabel>
                                         <ProgressValue>{percentPointsBR(openLimitPct)}%</ProgressValue>
                                     </ProgressHeader>
                                 }

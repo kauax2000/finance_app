@@ -240,3 +240,13 @@ describe("Marcar como paga offline", () => {
         expect(from).not.toHaveBeenCalled()
     })
 })
+
+describe("o medidor de limite do painel da fatura", () => {
+    it("diz 'Limite comprometido': ele soma fechadas, aberta e parcelas, não uma estimativa da fatura", async () => {
+        const { lerFonte } = await import("@/test/fonte")
+        const fonte = lerFonte("src/components/credit-cards/credit-card-invoice-analytics-panel.tsx")
+        expect(fonte).toContain("<ProgressLabel>Limite comprometido</ProgressLabel>")
+        expect(fonte).not.toContain("Uso do limite estimado")
+        expect(fonte).not.toContain("na fatura planejada")
+    })
+})
