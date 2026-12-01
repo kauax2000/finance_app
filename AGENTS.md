@@ -1222,6 +1222,18 @@ declaração de `background-color` no trilho).
   `footer`), `segments` (com `segmentShape` `pill` | `tile`: o ladrilho de cantos arredondados (`rounded-tile`, 4px), as parcelas do detalhe da categoria em `size="lg"`, 24/11/2026), `zones`, `ProgressRing`. `projected` é o trecho tracejado do previsto, depois do cheio, e o tom e a pastilha contam o total; `projected` não vale com `zones`, `segments` nem `variant="brand"`, e o `ProgressValue` lê só o lançado. `fillColor` é a cor da pessoa no preenchimento (as parcelas na cor da categoria), só no tom padrão. `brand` é para progresso sem
   limiar (o degradê é do trilho). Passos com data são `Timeline`; um total
   dividido, `ChartSplit`.
+- **`LimitBar`** (rodada 420, 01/12/2026): o limite do cartão e do que ele é
+  feito — `segments` (`fechada`, `aberta`, `parcelas`: o
+  `LimiteDoCartao['segmentos']` de `lib/credit-cards/limite`), `limite`,
+  `disponivel`. O trilho é o limite (`--input-fill`); a fechada a pagar em
+  `--warning`, a aberta na tinta do texto a 60%, as parcelas tracejadas a 135°
+  na tinta apagada; o vazio é o disponível, e o texto embaixo diz "R$ X
+  disponível de R$ Y" (negativo: "R$ X acima do limite" em `--destructive`, e
+  os trechos param no fim do trilho). `size` `sm` (6px, a legenda do cartão na
+  grade) | **`md`** (8px, o detalhe); `legend` (os três itens, ligada);
+  `aria-label` nomeia a barra (`role="img"`), e o nome soma o disponível e os
+  três valores. `LimitBarSkeleton`. Um total dividido sem sobra é `ChartSplit`;
+  um preenchimento só, `Progress`. `limit-bar-versions.test.ts`.
 - **`Timeline`**: o fim é CSS (`:last-child`; `isLast={false}` é a exceção),
   nada é clonado, **não há vidro**. `state` (`done`, `current`, `upcoming`,
   `skipped`), `layout="split"` + `opposite`, `density="compact"`, `reveal`,
@@ -1678,6 +1690,21 @@ declaração de `background-color` no trilho).
   transparente com o `glass-surface`, tingido por `--item-group-label-surface`
   quando quem chama precisa; sem transparência, `--background`). **Nenhuma tela
   escreve `flex-nowrap` nem `text-left` num `Item`.** `ItemMedia variant="square"` é o ladrilho quadrado de 36 (`rounded-row`, ícone de 20, não muda com o degrau) e `dashed` o tira do fundo para o fio tracejado (30/11/2026); com título e descrição ele fica no meio da linha, sem o pendurado de 2px do ícone pequeno. **No `ItemGroup divided` o fio é só o de entre as linhas** (sem borda transparente em cima e dos lados, a última sem fio) **e o realce para no fio** (`bg-clip-padding`): a mídia fica à mesma distância dos dois fios, e a linha acesa mostra os dois; a `selected` guarda o contorno (30/11/2026).
+- **`CardStack`** (rodada 419, 01/12/2026): a pilha da Carteira, a lista de
+  Cartões abaixo de 768px. `items` (`id`, `strip`, `face`, `label` opcional),
+  `onSelect`, `selectedId`, `aria-label` obrigatório. Todos menos o último
+  mostram a `strip` (caixa de 84, `h-21`, sobreposta 22 — o `rounded-surface`
+  — pelo seguinte: 62 à vista); o último mostra a `face` inteira, com a `strip`
+  em `sr-only` para o botão nunca ficar sem nome (o `label` vence). A ordem é
+  a de `items`, e trocar anda na `MOLA`; nada anda com movimento reduzido.
+  **A pilha não declara cor**: a faixa e o rosto trazem a do cartão, e a faixa
+  não usa `backdrop-filter` (os cantos saem retos no Chrome). **`onSelect` é
+  opcional**: com ele, cada cartão é um `button` (o `label` é o `aria-label`;
+  o escolhido, `aria-current` com o contorno em `--foreground`); sem ele, a
+  pilha só se lê (`CardStackStaticItem`) — cada cartão é um `div` sem papel
+  nem parada de Tab, o `label` vira texto `sr-only` e o visual sai da leitura;
+  é a pilha do convidado. **Nenhuma tela escreve a sobreposição de cartões à
+  mão.** `CardStackItem`, `CardStackSkeleton`. `card-stack-versions.test.ts`.
 - **`DescriptionList`**: `term="eyebrow"` (**nenhum `DescriptionTerm` escreve
   `uppercase` à mão**), `DescriptionDetails size="xl"`, `DescriptionHint`,
   `columns` (nenhuma lista sobrescreve `grid-cols-*`), `align="end"` —
