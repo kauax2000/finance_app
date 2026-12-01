@@ -16,6 +16,7 @@ import ButtonDoc from "./docs/button"
 import ButtonGroupDoc from "./docs/button-group"
 import CalendarDoc from "./docs/calendar"
 import CardDoc from "./docs/card"
+import CardStackDoc from "./docs/card-stack"
 import CarouselDoc from "./docs/carousel"
 import ChartDoc from "./docs/chart"
 import CheckboxDoc from "./docs/checkbox"
@@ -110,6 +111,7 @@ export const DOCS: Record<string, ComponentType> = {
   "button-group": ButtonGroupDoc,
   "calendar": CalendarDoc,
   "card": CardDoc,
+  "card-stack": CardStackDoc,
   "carousel": CarouselDoc,
   "chart": ChartDoc,
   "checkbox": CheckboxDoc,

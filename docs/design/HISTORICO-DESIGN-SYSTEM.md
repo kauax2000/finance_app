@@ -29634,3 +29634,21 @@ com o degrau). `variant="square"`: 36 (`size-9`) em todo degrau do `Item`, `roun
 `text-muted-foreground` e ícone de 20. `dashed` (boolean, só vale com `square`, `data-dashed`) tira o
 `bg-muted` e desenha `border border-dashed border-border`, a mesma caixa, para o que ainda não existe.
 Página `/designsystem/item` ("Ladrilho quadrado") e `item-versions.test.ts` trancam.
+
+## Rodada 419 — `CardStack`, a pilha da Carteira (01/12/2026)
+
+Do redesenho de Cartões (`docs/superpowers/specs/2026-12-01-cartoes-redesign-design.md`, "Telefone: a
+pilha"; mockup `docs/design/cartoes/layout-opcoes-6.html`), um organismo novo em `ui/`, sob a
+autorização permanente do dono. **Levantamento**: no `ds:catalog`, `Carousel` desliza um item por vez,
+`Item` é linha de lista e `Card interactive` é um cartão solto; nenhum sobrepõe cartões nem mostra só a
+faixa de cada um. **Escolhido**: `CardStack` (`items` com `id`, `strip`, `face` e um `label` opcional,
+`onSelect`, `selectedId`, `aria-label`), `CardStackItem` e `CardStackSkeleton`; o vazio é de quem chama.
+Cada item depois do primeiro sobe 22px (`-mt-5.5`, o `rounded-surface`) e a faixa mede 84 (`h-21`):
+62 à vista, a medida do mockup (conferido no navegador: os topos em 215, 277, 339, 401). Cada item é um
+`button` (alvo de 62 na faixa, o cartão inteiro no de baixo); o escolhido é `aria-current` com contorno
+em `--foreground` afastado 2px; trocar a ordem anda na `MOLA` (`motion.li layout="position"`), e com
+movimento reduzido nada anda. A pilha não declara cor. **O que deu errado no caminho**: o contorno do
+escolhido não acendia com `data-selected=""` (a variante `data-selected:` da casa casa
+`[data-selected="true"]`); e uma faixa com `backdrop-filter` escapa do recorte arredondado do botão no
+Chrome (cantos retos) — a faixa da página de docs usa véu sem borrão. `card-stack-versions.test.ts`
+tranca; nenhuma tela migra nesta rodada (a lista de Cartões migra na tarefa seguinte).

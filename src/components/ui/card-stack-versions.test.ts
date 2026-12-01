@@ -1,0 +1,84 @@
+import { createElement as h } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it } from "vitest"
+import { lerFonte, semComentarios } from "@/test/fonte"
+
+import { CardStack, CardStackSkeleton } from "./card-stack"
+
+/** A pilha da Carteira: a faixa de cada cartão, o de baixo inteiro. */
+
+const FONTE = semComentarios(lerFonte("src/components/ui/card-stack.tsx"))
+
+const ITENS = [
+  { id: "nubank", strip: h("span", null, "Nubank Roxinho"), face: h("span", null, "rosto Nubank") },
+  { id: "inter", strip: h("span", null, "Inter Black"), face: h("span", null, "rosto Inter") },
+  { id: "c6", strip: h("span", null, "C6 Carbon"), face: h("span", null, "rosto C6") },
+]
+
+const html = (selectedId?: string) =>
+  renderToStaticMarkup(h(CardStack, { items: ITENS, onSelect: () => {}, selectedId, "aria-label": "Cartões" }))
+
+describe("as versões do CardStack", () => {
+  it("todos menos o último mostram só a faixa; o último mostra o rosto inteiro", () => {
+    const out = html()
+    expect(out).toContain("Nubank Roxinho")
+    expect(out).toContain("Inter Black")
+    expect(out).not.toContain("rosto Nubank")
+    expect(out).not.toContain("rosto Inter")
+    expect(out).toContain("rosto C6")
+    expect(out).not.toContain("C6 Carbon")
+    expect(out.match(/data-slot="card-stack-strip"/g)).toHaveLength(2)
+    expect(out.match(/data-slot="card-stack-face"/g)).toHaveLength(1)
+  })
+
+  it("cada item é um botão de verdade, a lista tem nome", () => {
+    const out = html()
+    expect(out.match(/<button type="button"/g)).toHaveLength(3)
+    expect(out).toContain('aria-label="Cartões"')
+    expect(out).toContain('data-slot="card-stack"')
+    expect(out).toContain('data-slot="card-stack-item"')
+    // O rosto do cartão é aria-hidden: o label dá o nome ao botão.
+    const comNome = renderToStaticMarkup(
+      h(CardStack, { items: [{ ...ITENS[0], label: "Nubank Roxinho, A pagar" }], onSelect: () => {}, "aria-label": "Cartões" })
+    )
+    expect(comNome).toContain('aria-label="Nubank Roxinho, A pagar"')
+  })
+
+  it("o selecionado é dito, não só pintado", () => {
+    const out = html("inter")
+    expect(out.match(/aria-current="true"/g)).toHaveLength(1)
+    expect(out).toMatch(/data-selected[^>]*>[\s\S]*Inter Black/)
+  })
+
+  it("a faixa mede 62 à vista e o alvo passa de 44", () => {
+    // h-21 (84) menos a sobreposição de 22 (o rounded-surface) = 62 à vista.
+    expect(FONTE).toContain("h-21")
+    expect(FONTE).toContain("-mt-5.5")
+    expect(FONTE).toContain("rounded-surface")
+  })
+
+  it("a mola só no reordenar, e nada anda com movimento reduzido", () => {
+    expect(FONTE).toContain("MOLA")
+    expect(FONTE).toContain("useReducedMotion")
+    expect(FONTE).toContain("motion-reduce:transition-none")
+  })
+
+  it("o esqueleto anuncia e respeita o grupo de fora", () => {
+    expect(renderToStaticMarkup(h(CardStackSkeleton, { count: 3 }))).toContain('role="status"')
+    expect(renderToStaticMarkup(h(CardStackSkeleton, { count: 3, group: false }))).not.toContain('role="status"')
+  })
+
+  it("proibições: raio fora da escala, cor crua, cor declarada", () => {
+    expect(FONTE).not.toMatch(/rounded-(xl|2xl)\b/)
+    expect(FONTE).not.toMatch(/rounded-\[/)
+    expect(FONTE).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+    expect(FONTE).not.toMatch(/\b(rgb|rgba|hsl|oklch)\(/)
+    // A faixa e o rosto não declaram cor: vêm do cartão.
+    expect(FONTE).not.toMatch(/\b(bg|text)-(card|foreground|muted|primary|white|black)\b/)
+  })
+
+  it("a página de docs e o registry o citam", () => {
+    expect(lerFonte("src/app/designsystem/docs/card-stack.tsx")).toContain("<CardStack")
+    expect(lerFonte("src/app/designsystem/registry.ts")).toMatch(/entry\("card-stack", "Card Stack"/)
+  })
+})
