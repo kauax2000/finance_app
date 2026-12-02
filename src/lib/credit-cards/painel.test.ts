@@ -116,6 +116,18 @@ describe("gastoDosCartoes", () => {
         expect([g.atual, g.anterior, g.variacao]).toEqual([90, null, null])
     })
 
+    it("anterior no ponto <= 0 (estorno): mantém o anterior e a variação é null", () => {
+        const g = gastoDosCartoes({
+            cards: [cartao("a", 27, 4)],
+            transactions: [compra("a", "2026-10-29", 50, "income"), compra("a", "2026-11-20", 30), compra("a", "2026-12-01", 90)],
+            installmentPlans: semPlanos,
+            today: dia("2026-12-04"),
+        })
+        expect(g.anterior).not.toBeNull()
+        expect(g.anterior!).toBeLessThanOrEqual(0)
+        expect(g.variacao).toBeNull()
+    })
+
     it("ignora cartões inativos", () => {
         const off = { ...cartao("o", 27, 4), is_active: false } as CreditCard
         const g = gastoDosCartoes({ cards: [off], transactions: [compra("o", "2026-12-01", 90)], installmentPlans: semPlanos, today: dia("2026-12-04") })

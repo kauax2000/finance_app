@@ -28,7 +28,7 @@ describe("a lista de cartões em três painéis", () => {
     it("a frase: descrição do cabeçalho no desktop, parágrafo no topo do telefone; forte em font-semibold", () => {
         expect(lista).toContain("<PageHeaderDescription")
         expect(frase).toContain("font-semibold text-foreground")
-        expect(lista).toMatch(/<p className="text-muted-foreground">/)
+        expect(lista).toMatch(/<Muted>\s*<Frase partes=\{frase\} \/>/)
     })
 
     it("o convidado não vê frase nem painéis, e a grade não recebe onAdicionar", () => {

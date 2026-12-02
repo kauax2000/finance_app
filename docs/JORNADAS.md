@@ -94,6 +94,7 @@ flowchart LR
     G6 -->|"conferir fatura corrige e aprova"| G5
     G6 -->|"gasto por categoria"| G9
     G6 <-->|"fatura fechada em aberto, pelo total do banco"| G7
+    G6 -->|"lista de cartões: Ver todas, no Pagar, /bills?modo=pendentes"| G7
     G7 -->|"pagar conta cria despesa"| G5
     G8 -->|"cobrança vira lançamento"| G5
     G9 -->|"ver em transações"| G5
@@ -1008,7 +1009,7 @@ flowchart TD
     list --> situacao(["Frase de situação sob o título: faturas para pagar e a mais antiga vencida, ou a próxima a vencer, ou nada a pagar; sem frase para o convidado"])
     list --> paineis(["Só adulto, de todos os cartões ativos somados: três painéis, Pagar, Limite e Gasto; no telefone, um carrossel com pontos"])
     paineis -->|"Já paguei a de mês, um toque, o mesmo fluxo do Painel"| payRow
-    paineis -->|"Ver todas, no cabeçalho do Pagar, com 2 ou mais faturas"| G7(("G7 Pendentes"))
+    paineis -->|"Ver todas, no cabeçalho do Pagar, com 2 ou mais faturas"| G7(("G7 Contas a pagar"))
     paineis -->|"Cadastrar limite, sem nenhum limite; vários sem limite: menu com os nomes"| detail
     paineis --> gasto(["Gasto: as faturas abertas contra a fatura anterior no mesmo ponto do ciclo, e os últimos 8 meses em miniatura"])
     list --> largura{"Largura da tela"}

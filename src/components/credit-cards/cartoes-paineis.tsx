@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import type { User } from "@supabase/supabase-js"
 
 import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
 import { pagarFaturaDoPainel } from "@/components/dashboard/dashboard-faturas-a-pagar"
+import { CreditCardIcon, ChartBarIcon, ExclamationTriangleIcon } from "@heroicons/react/20/solid"
+
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@/components/ui/carousel"
@@ -14,6 +16,7 @@ import { ChartBars, type ChartConfig } from "@/components/ui/chart"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
+import { StatCardIcon } from "@/components/ui/stat-card"
 import { MODO_PARAM } from "@/components/bills/modo-inicial"
 import { ROUTES, creditCardDetailPath } from "@/config/navigation"
 import { estagioDaFatura } from "@/lib/credit-cards/fatura-estagio"
@@ -30,6 +33,21 @@ const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
 /** "2026-10-20" → "outubro" (dia 1 ao meio-dia local: não cai no mês vizinho por fuso). */
 const mesPorExtenso = (ymd: string) =>
     formatMonthLongPtBr(new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, 1, 12))
+
+/** O ladrilho do assunto no cabeçalho do painel: as variáveis do tom que o `StatCardIcon` lê. */
+const TOM_LADRILHO = {
+    neutro: "[--stat-tile:var(--muted)] [--stat-tile-ink:var(--muted-foreground)]",
+    aviso: "[--stat-tile:var(--warning-muted)] [--stat-tile-ink:var(--warning-muted-foreground)]",
+    perigo: "[--stat-tile:var(--destructive-muted)] [--stat-tile-ink:var(--destructive-muted-foreground)]",
+}
+
+function Ladrilho({ tom = "neutro", children }: { tom?: keyof typeof TOM_LADRILHO; children: ReactNode }) {
+    return (
+        <StatCardIcon size="lg" className={TOM_LADRILHO[tom]}>
+            {children}
+        </StatCardIcon>
+    )
+}
 
 const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
 
@@ -64,13 +82,20 @@ export function PainelPagar({
 
     let contexto = "Nada para pagar"
     let tom = "text-muted-foreground"
+    let tomLadrilho: keyof typeof TOM_LADRILHO = "neutro"
+    let vencida = false
     if (maisAntiga) {
         const { estagio } = estagioDaFatura(maisAntiga.bill.due_date_ymd, localYmdFromDate(new Date()))
-        const vencida = estagio === "vencida"
+        vencida = estagio === "vencida"
         const data = ddmm(maisAntiga.bill.due_date_ymd)
         contexto = `${nFaturas(resumo.nFaturas)} · ${vencida ? `a mais antiga venceu ${data}` : `a próxima vence ${data}`}`
-        if (vencida) tom = "text-destructive-muted-foreground"
-        else if (estagio === "vence_em_breve") tom = "text-warning-muted-foreground"
+        if (vencida) {
+            tom = "text-destructive-muted-foreground"
+            tomLadrilho = "perigo"
+        } else if (estagio === "vence_em_breve") {
+            tom = "text-warning-muted-foreground"
+            tomLadrilho = "aviso"
+        }
     }
 
     const pagar = async () => {
@@ -85,7 +110,13 @@ export function PainelPagar({
 
     return (
         <Card className="h-full">
-            <CardHeader>
+            <CardHeader
+                media={
+                    <Ladrilho tom={tomLadrilho}>
+                        <ExclamationTriangleIcon className="size-5" />
+                    </Ladrilho>
+                }
+            >
                 <CardTitle size="sm">Pagar</CardTitle>
                 {maisAntiga && resumo.nFaturas >= 2 ? (
                     <CardAction>
@@ -97,12 +128,12 @@ export function PainelPagar({
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-3">
                 <div className="flex flex-col">
-                    <MoneyDisplay value={resumo.aPagar} size="2xl" />
+                    <MoneyDisplay value={resumo.aPagar} size="2xl" className={vencida ? "text-destructive" : undefined} />
                     <span className={`text-sm ${tom}`}>{contexto}</span>
                 </div>
                 {maisAntiga ? (
                     <Button
-                        className="mt-auto h-auto min-h-9 w-full whitespace-normal text-wrap"
+                        className="mt-auto h-auto min-h-9 w-full pointer-coarse:min-h-11 whitespace-normal text-wrap"
                         disabled={pagando}
                         aria-busy={pagando || undefined}
                         onClick={() => void pagar()}
@@ -132,7 +163,13 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
 
     return (
         <Card className="h-full">
-            <CardHeader>
+            <CardHeader
+                media={
+                    <Ladrilho>
+                        <CreditCardIcon className="size-5" />
+                    </Ladrilho>
+                }
+            >
                 <CardTitle size="sm">Limite</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-3">
@@ -159,7 +196,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 ) : (
                     <>
                         <div className="flex flex-col">
-                            <span className="text-2xl font-semibold text-muted-foreground">—</span>
+                            <MoneyDisplay value={null} size="2xl" tone="muted" />
                             <span className="text-sm text-muted-foreground">Nenhum cartão com limite cadastrado</span>
                         </div>
                         {semLimite.length === 1 ? (
@@ -193,11 +230,16 @@ const CONFIG_GASTO = {
     valor: { label: "Fatura", color: "color-mix(in oklab, var(--foreground) 25%, transparent)" },
 } satisfies ChartConfig
 
-function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } {
-    if (gasto.anterior === null || gasto.variacao === null) {
-        return { texto: "Primeira fatura destes cartões", tom: "text-muted-foreground" }
-    }
+function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } | null {
+    if (gasto.anterior === null) return { texto: "Primeira fatura destes cartões", tom: "text-muted-foreground" }
     const mes = mesPorExtenso(`${gasto.ymAnterior}-01`)
+    if (gasto.variacao === null) {
+        // Fatura anterior sem base (estornos): sem percentual, só a diferença em reais.
+        const mais = Math.round(gasto.atual - gasto.anterior)
+        if (mais <= 0) return null
+        const reais = currencyBRL(mais, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+        return { texto: `${reais} a mais que ${mes} no mesmo ponto`, tom: "text-muted-foreground" }
+    }
     const pct = Math.round(Math.abs(gasto.variacao) * 100)
     if (Math.abs(gasto.variacao) <= 0.05) return { texto: `igual a ${mes} no mesmo ponto`, tom: "text-muted-foreground" }
     return gasto.variacao < 0
@@ -209,11 +251,17 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
     const meses = serie.slice(-8)
     const aberta = meses.find((m) => m.aberta)
     const ultimaFechada = meses.findLast((m) => !m.aberta)
-    const { texto, tom } = fraseDaComparacao(gasto)
+    const comparacao = fraseDaComparacao(gasto)
 
     return (
         <Card className="h-full">
-            <CardHeader>
+            <CardHeader
+                media={
+                    <Ladrilho>
+                        <ChartBarIcon className="size-5" />
+                    </Ladrilho>
+                }
+            >
                 <CardTitle size="sm">Gasto</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-3">
@@ -222,7 +270,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                     <span className="text-sm text-muted-foreground">
                         faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
                     </span>
-                    <span className={`text-sm ${tom}`}>{texto}</span>
+                    {comparacao ? <span className={`text-sm ${comparacao.tom}`}>{comparacao.texto}</span> : null}
                 </div>
                 {meses.length > 0 ? (
                     <ChartBars

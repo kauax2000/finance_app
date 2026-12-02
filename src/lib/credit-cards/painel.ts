@@ -153,7 +153,8 @@ export function gastoDosCartoes(args: {
     return {
         atual: roundCents(pontos.reduce((s, p) => s + p.atual, 0)),
         anterior,
-        variacao: anterior ? (atualComAnterior - anterior) / anterior : null,
+        // Anterior <= 0 (estornos no começo do ciclo): a razão inverteria o sinal; fica só o `anterior`.
+        variacao: anterior != null && anterior > 0 ? (atualComAnterior - anterior) / anterior : null,
         ymAnterior: pontos.map((p) => p.ymAnterior).sort().at(-1) ?? "",
         fechaAteYmd:
             ativos.map((c) => localYmdFromDate(janelas(c, today).nextClose)).sort().at(-1) ?? null,

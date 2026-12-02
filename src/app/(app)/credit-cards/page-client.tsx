@@ -21,6 +21,7 @@ import {
 import { CreditCardsEmptyState } from "@/components/credit-cards/credit-cards-empty-state"
 import { CartoesGrade } from "@/components/credit-cards/cartao-da-grade"
 import { Button } from "@/components/ui/button"
+import { Muted } from "@/components/ui/typography"
 import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
 import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
@@ -272,9 +273,7 @@ export default function CreditCardsPageClient() {
 
     if (!user || !currentWorkspaceId) {
         return (
-            <p className="text-sm text-muted-foreground">
-                Escolha uma carteira para gerenciar cartões.
-            </p>
+            <Muted>Escolha uma carteira para gerenciar cartões.</Muted>
         )
     }
 
@@ -362,9 +361,9 @@ export default function CreditCardsPageClient() {
             {isMobile ? (
                 <>
                     {podeEscrever && frase ? (
-                        <p className="text-muted-foreground">
+                        <Muted>
                             <Frase partes={frase} />
-                        </p>
+                        </Muted>
                     ) : null}
                     {podeEscrever ? (
                         <Toolbar>

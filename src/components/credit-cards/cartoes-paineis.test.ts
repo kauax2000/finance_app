@@ -77,6 +77,18 @@ describe("PainelPagar", () => {
         expect(html).toContain('href="/bills?modo=pendentes"')
     })
 
+    it("tem o ladrilho do assunto; vencida pinta número e ladrilho de perigo", () => {
+        const venc = pagar([{ ...base, faturas: [fatura("2020-01-01")] }])
+        expect(venc).toContain('data-slot="stat-card-icon"')
+        expect(venc).toContain("text-destructive")
+        expect(venc).toContain("--destructive-muted")
+        expect(venc).toContain("pointer-coarse:min-h-11")
+        const neutro = pagar([{ ...base, faturas: [fatura("2999-01-01")] }])
+        expect(neutro).toContain('data-slot="stat-card-icon"')
+        expect(neutro).not.toContain("--destructive-muted")
+        expect(neutro).not.toMatch(/money-display[^>]*text-destructive/)
+    })
+
     it("sem fatura: Nada para pagar e nenhum botão", () => {
         const html = pagar([base])
         expect(html).toContain("Nada para pagar")
@@ -117,6 +129,12 @@ describe("PainelLimite", () => {
         expect(html).not.toContain("?editar=1")
     })
 
+    it("sem limite: o traço sai pelo MoneyDisplay e há ladrilho", () => {
+        const html = limite([semLimite("itau", "Itaú")])
+        expect(html).toContain('data-slot="money-display"')
+        expect(html).toContain('data-slot="stat-card-icon"')
+    })
+
     it("com limite: disponível, livres de e cartões sem limite", () => {
         const html = limite([base, semLimite("itau", "Itaú")])
         expect(html).toContain("3.000,00")
@@ -134,6 +152,19 @@ describe("PainelGasto", () => {
 
     it("sem anterior: primeira fatura", () => {
         expect(gasto({ anterior: null, variacao: null })).toContain("Primeira fatura destes cartões")
+    })
+
+    it("anterior <= 0 sem percentual: diferença em reais e nunca 'Primeira fatura'", () => {
+        const html = gasto({ atual: 900, anterior: -50, variacao: null })
+        expect(html).toContain("R$ 950 a mais que novembro no mesmo ponto")
+        expect(html).not.toContain("Primeira fatura")
+        expect(html).not.toContain("%")
+    })
+
+    it("anterior <= 0 e atual não maior: sem linha de comparação", () => {
+        const html = gasto({ atual: 0, anterior: 0, variacao: null })
+        expect(html).not.toContain("Primeira fatura")
+        expect(html).not.toContain("a mais que")
     })
 })
 
