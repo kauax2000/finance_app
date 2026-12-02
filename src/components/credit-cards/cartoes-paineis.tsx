@@ -59,11 +59,11 @@ const ACAO_QUEBRA =
 
 /**
  * O próprio cabeçalho não consulta a si mesmo: quem o mede é o painel (`@container`), cuja largura é a
- * do cabeçalho mais o recuo de 1,5rem (`padding="sm"`, 0,75rem de cada lado). Nos mesmos 14rem do cabeçalho, a grade perde a coluna vazia da
+ * do cabeçalho mais o recuo de 2rem. Nos mesmos 14rem do cabeçalho, a grade perde a coluna vazia da
  * ação (e o `gap-x` dela) e o título fica com a largura toda.
  */
 const PAINEL = "@container h-full"
-const CABECALHO_QUEBRA = "@max-[15.5rem]:grid-cols-[auto_minmax(0,1fr)]!"
+const CABECALHO_QUEBRA = "@max-[16rem]:grid-cols-[auto_minmax(0,1fr)]!"
 
 const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
 
@@ -125,7 +125,7 @@ export function PainelPagar({
     }
 
     return (
-        <Card padding="sm" className={PAINEL}>
+        <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
@@ -152,7 +152,7 @@ export function PainelPagar({
                 ) : null}
             </CardHeader>
             <CardContent className="flex flex-col">
-                <MoneyDisplay value={resumo.aPagar} size="xl" className={vencida ? "text-destructive" : undefined} />
+                <MoneyDisplay value={resumo.aPagar} size="2xl" className={vencida ? "text-destructive" : undefined} />
                 <span className={`text-sm ${tom}`}>
                     {contexto}
                     {maisAntiga && resumo.nFaturas >= 2 ? (
@@ -185,7 +185,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
 
     return (
-        <Card padding="sm" className={PAINEL}>
+        <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
@@ -224,7 +224,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 {comLimite.length > 0 ? (
                     <>
                         <div className="flex flex-col">
-                            <MoneyDisplay value={resumo.disponivel} size="xl" />
+                            <MoneyDisplay value={resumo.disponivel} size="2xl" />
                             <span className="text-sm text-muted-foreground">
                                 livres de {currencyBRL(soma)}
                                 {semLimite.length > 0
@@ -243,7 +243,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                     </>
                 ) : (
                     <div className="flex flex-col">
-                        <MoneyDisplay value={null} size="xl" tone="muted" />
+                        <MoneyDisplay value={null} size="2xl" tone="muted" />
                         <span className="text-sm text-muted-foreground">Nenhum cartão com limite cadastrado</span>
                     </div>
                 )}
@@ -280,7 +280,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
     const comparacao = fraseDaComparacao(gasto)
 
     return (
-        <Card padding="sm" className={PAINEL}>
+        <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
@@ -313,7 +313,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                 ) : null}
             </CardHeader>
             <CardContent className="flex min-w-0 flex-col">
-                <MoneyDisplay value={gasto.atual} size="xl" />
+                <MoneyDisplay value={gasto.atual} size="2xl" />
                 <span className="text-sm text-muted-foreground">
                     faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
                 </span>
