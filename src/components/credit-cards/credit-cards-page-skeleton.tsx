@@ -5,14 +5,15 @@ import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
 
 const DEFAULT_CARD_COUNT = 4
 
-export function CreditCardsHistoryChartSkeleton() {
+/** Um painel esperando: o título, o número grande e uma linha de apoio. */
+function PainelSkeleton() {
     return (
-        <Card
-            padding="none"
-            className="aspect-video min-h-60 w-full items-center justify-center"
-            aria-hidden
-        >
-            <Skeleton shape="surface" className="h-40 w-full max-w-md" />
+        <Card aria-hidden>
+            <div className="flex flex-col gap-3">
+                <Skeleton shape="text" className="w-24" />
+                <Skeleton className="h-8 w-40" />
+                <Skeleton shape="text" className="w-48" />
+            </div>
         </Card>
     )
 }
@@ -34,7 +35,7 @@ function CartaoDaGradeSkeleton() {
     )
 }
 
-/** No telefone a pilha da Carteira; do `md` para cima, a linha de totais e a grade de cartões. */
+/** No telefone a frase, um painel e a pilha da Carteira; do `md` para cima, a frase, os três painéis e a grade. */
 export function CreditCardsPageSkeleton({ cardCount = DEFAULT_CARD_COUNT }: { cardCount?: number }) {
     const tiles = []
     for (let i = 0; i < cardCount; i++) {
@@ -43,16 +44,20 @@ export function CreditCardsPageSkeleton({ cardCount = DEFAULT_CARD_COUNT }: { ca
 
     return (
         <SkeletonGroup className="space-y-4" label="Carregando cartões de crédito…" delay>
-            <div className="flex items-center justify-end" aria-hidden>
-                <Skeleton shape="control" className="aspect-square md:aspect-auto md:min-w-30" />
+            <Skeleton shape="text" className="w-72 max-w-full" aria-hidden />
+            <div className="flex items-center justify-end md:hidden" aria-hidden>
+                <Skeleton shape="control" className="aspect-square" />
             </div>
 
+            <div className="md:hidden" aria-hidden>
+                <PainelSkeleton />
+            </div>
             <CardStackSkeleton count={cardCount} group={false} className="md:hidden" />
             <div className="hidden flex-col gap-6 md:flex" aria-hidden>
-                <div className="flex flex-wrap gap-2">
-                    <Skeleton shape="pill" size="md" className="w-40" />
-                    <Skeleton shape="pill" size="md" className="w-56" />
-                    <Skeleton shape="pill" size="md" className="w-36" />
+                <div className="grid grid-cols-3 gap-(--space-block)">
+                    <PainelSkeleton />
+                    <PainelSkeleton />
+                    <PainelSkeleton />
                 </div>
                 <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3">{tiles}</div>
             </div>

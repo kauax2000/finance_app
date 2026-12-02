@@ -76,15 +76,16 @@ describe("só leitura para quem não é adulto (Ruling 8)", () => {
     it("Cartões: sem cadastrar, sem o ?new=1, e o ladrilho não é link (Ruling 9)", () => {
         const f = fonte("src/app/(app)/credit-cards/page-client.tsx")
         expect(f).toContain("if (!podeEscrever) return")
-        // A ação de cadastrar (a barra do telefone, o botão do cabeçalho) e os totais só para quem escreve.
-        expect(f).toMatch(/podeEscrever \? \(\s*<Toolbar>\s*<ToolbarActions>/)
+        // A ação de cadastrar (a barra do telefone, o botão do cabeçalho), a frase e os painéis só para quem escreve.
+        expect(f).toMatch(/\{podeEscrever \? \(\s*<Toolbar>\s*<ToolbarActions>/)
         expect(f).toMatch(/\{podeEscrever \? \(\s*<PageHeaderActions>/)
-        expect(f).toMatch(/\{podeEscrever && cards\.length > 0 \? \(\s*<CartoesTotais/)
+        expect(f).toMatch(/\{podeEscrever && frase \? \(\s*<PageHeaderDescription>/)
         expect(f).toContain("onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined}")
         expect(f).toContain("somenteLeitura={!podeEscrever}")
-        // O histórico de 12 meses soma só as compras dele: o convidado não o vê, no telefone nem no desktop.
-        expect(f).toMatch(/\{podeEscrever \? \(\s*<CreditCardsHistoryChart/)
-        expect(f.match(/<CreditCardsHistoryChart\b/g)).toHaveLength(1)
+        // Os painéis somam só as compras dele: o convidado não os vê, no telefone nem no desktop, e a grade não ganha o tracejado.
+        expect(f).toMatch(/podeEscrever && gasto && serie \? \(\s*<CartoesPaineis/)
+        expect(f.match(/<CartoesPaineis\b/g)).toHaveLength(1)
+        expect(f).toContain("onAdicionar={podeEscrever ? () => setCreateOpen(true) : undefined}")
         const grade = fonte("src/components/credit-cards/cartao-da-grade.tsx")
         expect(grade).toMatch(/if \(somenteLeitura\) \{\s*return \(\s*<Card inactive=\{inativo\}/)
     })

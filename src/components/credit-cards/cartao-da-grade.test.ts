@@ -3,11 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
-import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import type { CreditCard } from "@/lib/supabase"
 import { lerFonte, semComentarios } from "@/test/fonte"
 
-import { CartaoDaGrade, CartoesGrade, CartoesTotais } from "./cartao-da-grade"
+import { CartaoDaGrade, CartoesGrade } from "./cartao-da-grade"
 
 /** Os cartões do protótipo (`docs/design/cartoes/layout-opcoes-6.html`), montados à mão. */
 function cartao(id: string, name: string, last_four: string, is_active = true) {
@@ -57,7 +56,6 @@ const grade = (item: CartaoDaLista, somenteLeitura = false) =>
     limpa(renderToStaticMarkup(h(CartaoDaGrade, { item, somenteLeitura })))
 const lista = [nubank, semLimite, inativo]
 const tela = (somenteLeitura = false) => limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura })))
-const totais = () => limpa(renderToStaticMarkup(h(CartoesTotais, { lista, resumo: resumoDosCartoes(lista) })))
 
 describe("CartaoDaGrade", () => {
     it("a ficha tem as três linhas: a pagar com selo, fatura aberta e limite", () => {
@@ -150,13 +148,9 @@ describe("CartoesGrade", () => {
         expect(html).toMatch(/<button[^>]*type="button"/)
     })
 
-    it("os totais moram na faixa do cabeçalho: a pagar, abertas, disponível de limite", () => {
-        const html = totais()
-        expect(html).toContain('data-slot="page-header-meta"')
-        expect(html).toContain("A pagar")
-        expect(html).toContain("Faturas abertas")
-        expect(html).toContain("Limite disponível de R$ 8.000,00")
-        expect(html).toContain("R$ 3.905,70")
+    it("o convidado nunca ganha o tracejado, mesmo com onAdicionar", () => {
+        const html = limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura: true, onAdicionar: () => {} })))
+        expect(html).not.toContain("Adicionar cartão")
     })
 
     it("a grade não repete os totais", () => {

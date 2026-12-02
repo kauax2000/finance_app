@@ -2,7 +2,7 @@
 
 import { formatMoneyBrlInput, parseMoneyBrl } from "@/lib/money-brl"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useParams, useRouter, useSearchParams } from "next/navigation"
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 
 import { useAuth } from "@/components/providers"
@@ -112,7 +112,9 @@ import { localYmdFromDate } from "@/lib/transaction-date"
 export default function CreditCardDetailPageClient() {
     const router = useRouter()
     const rawParams = useParams()
-    const faturaParam = useSearchParams().get("fatura")
+    const pathname = usePathname()
+    const searchParams = useSearchParams()
+    const faturaParam = searchParams.get("fatura")
     const cardIdParam = rawParams.cardId
     const cardId =
         typeof cardIdParam === "string"
@@ -122,7 +124,7 @@ export default function CreditCardDetailPageClient() {
               : ""
 
     const { user, loading: authLoading } = useAuth()
-    const { currentWorkspaceId, loading: workspaceLoading } = useWorkspace()
+    const { currentWorkspaceId, loading: workspaceLoading, isAdulto } = useWorkspace()
 
     const [card, setCard] = useState<CreditCard | null>(null)
     const [ccAnalyticsRows, setCcAnalyticsRows] = useState<CcTxAnalyticsRow[]>([])
@@ -502,6 +504,25 @@ export default function CreditCardDetailPageClient() {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- open the cycle named by ?fatura= once
         if (o != null) setCycleOffset(o)
     }, [loading, card, cardId, faturaParam, todayAnchor, cycleOffsetBounds])
+
+    // ?editar=1 (vindo do menu da lista) abre o Editar uma vez, com o cartão já carregado, e some da URL.
+    const didConsumeEditarQuery = useRef(false)
+    useEffect(() => {
+        didConsumeEditarQuery.current = false
+    }, [cardId])
+    useEffect(() => {
+        if (loading || !card || card.id !== cardId) return
+        if (!isAdulto) return
+        if (didConsumeEditarQuery.current) return
+        if (searchParams.get("editar") !== "1") return
+        didConsumeEditarQuery.current = true
+        const nextParams = new URLSearchParams(searchParams.toString())
+        nextParams.delete("editar")
+        const qs = nextParams.toString()
+        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- open the edit dialog named by ?editar=1 once
+        openEdit(card)
+    }, [loading, card, cardId, isAdulto, searchParams, pathname, router, openEdit])
 
     const refDate = useMemo(
         () =>

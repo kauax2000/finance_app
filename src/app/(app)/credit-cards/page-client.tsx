@@ -2,7 +2,6 @@
 
 import { parseMoneyBrl } from "@/lib/money-brl"
 import { PlusIcon } from "@heroicons/react/16/solid"
-import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -20,16 +19,16 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { CreditCardsEmptyState } from "@/components/credit-cards/credit-cards-empty-state"
-import { CartoesGrade, CartoesTotais } from "@/components/credit-cards/cartao-da-grade"
+import { CartoesGrade } from "@/components/credit-cards/cartao-da-grade"
 import { Button } from "@/components/ui/button"
-import { PageHeader, PageHeaderActions, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
-import { Skeleton } from "@/components/ui/skeleton"
 import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
-import { CartoesResumo } from "@/components/credit-cards/cartoes-resumo"
-import { CartoesProximosVencimentos } from "@/components/credit-cards/cartoes-proximos-vencimentos"
+import { FraseDaSituacao as Frase } from "@/components/credit-cards/frase-da-situacao"
+import { CartoesPaineis } from "@/components/credit-cards/cartoes-paineis"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { montarCartoesDaLista, proximosVencimentos, resumoDosCartoes } from "@/lib/credit-cards/lista"
+import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
+import { fraseDaSituacao, gastoDosCartoes, serieDasFaturas } from "@/lib/credit-cards/painel"
 import {
     Toolbar,
     ToolbarActions,
@@ -51,21 +50,6 @@ import { resolveCreditCardForSave } from "@/lib/credit-card-number"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { useCreditCardsPageBundle } from "@/lib/queries/use-credit-cards-page-bundle"
-const CreditCardsHistoryChart = dynamic(
-    () =>
-        import("@/components/credit-cards/credit-cards-history-chart").then(
-            (m) => ({ default: m.CreditCardsHistoryChart }),
-        ),
-    {
-        ssr: false,
-        loading: () => (
-            <div className="flex aspect-video w-full items-center justify-center rounded-md border border-border/60 p-4">
-                <Skeleton shape="surface" className="h-40 w-full max-w-md" />
-            </div>
-        ),
-    },
-)
-
 /** O assunto dos toasts do cadastro: o sucesso substitui o erro anterior. */
 const CREATE_TOAST_ID = "cadastrar-cartao"
 
@@ -154,7 +138,7 @@ export default function CreditCardsPageClient() {
         searchParams,
     ])
 
-    // A lista (pilha no telefone, grade no desktop): um `today` só por dado novo, passado às funções puras.
+    // A lista e os painéis: um `today` só por dado novo, passado às funções puras.
     const telefone = useMemo(() => {
         const today = new Date()
         const lista = montarCartoesDaLista({
@@ -166,14 +150,25 @@ export default function CreditCardsPageClient() {
             today,
             somenteLeitura: !podeEscrever,
         })
+        // O convidado só vê as compras dele: sem frase, sem painéis, sem números.
+        if (!podeEscrever) return { lista, frase: null, gasto: null, serie: null }
+        const ativos = cards.filter((c) => c.is_active)
         return {
             lista,
-            resumo: resumoDosCartoes(lista),
-            // O convidado não tem vencimentos: a lista dele não traz faturas nem valores.
-            proximos: podeEscrever ? proximosVencimentos(lista, today) : [],
-            nomes: new Map(cards.map((c) => [c.id, c.name])),
+            frase: fraseDaSituacao(lista, today),
+            gasto: gastoDosCartoes({ cards: ativos, transactions: ccTransactions, installmentPlans, today }),
+            serie: serieDasFaturas({ cards: ativos, transactions: ccTransactions, installmentPlans, today, meses: 8 }),
         }
     }, [cards, ccTransactions, installmentPlans, bundle?.invoicePayments, bundle?.statementTotals, podeEscrever])
+    const { frase, gasto, serie } = telefone
+
+    // Pagar a fatura refaz os cartões (a lista e os painéis), as contas e os lançamentos.
+    const aoPagar = async () => {
+        if (!currentWorkspaceId) return
+        await invalidateWorkspaceData(queryClient, currentWorkspaceId, {
+            domains: ["credit_cards", "credit_card_expense_rows", "installment_plans", "bills", "transactions"],
+        })
+    }
 
     const resetCreateForm = () => {
         setName("")
@@ -365,21 +360,28 @@ export default function CreditCardsPageClient() {
             {/* No telefone a tela de aba não tem título; "Novo cartão" mora na barra da lista. No
                 desktop, o cabeçalho de Assinaturas e Categorias, com os totais na faixa dele. */}
             {isMobile ? (
-                podeEscrever ? (
-                    <Toolbar>
-                        <ToolbarActions>
-                            <ToolbarButton
-                                type="button"
-                                variant="secondary"
-                                collapse
-                                icon={<PlusIcon aria-hidden />}
-                                label="Novo cartão"
-                                disabled={!canCreateCard}
-                                onClick={() => setCreateOpen(true)}
-                            />
-                        </ToolbarActions>
-                    </Toolbar>
-                ) : null
+                <>
+                    {podeEscrever && frase ? (
+                        <p className="text-muted-foreground">
+                            <Frase partes={frase} />
+                        </p>
+                    ) : null}
+                    {podeEscrever ? (
+                        <Toolbar>
+                            <ToolbarActions>
+                                <ToolbarButton
+                                    type="button"
+                                    variant="secondary"
+                                    collapse
+                                    icon={<PlusIcon aria-hidden />}
+                                    label="Novo cartão"
+                                    disabled={!canCreateCard}
+                                    onClick={() => setCreateOpen(true)}
+                                />
+                            </ToolbarActions>
+                        </Toolbar>
+                    ) : null}
+                </>
             ) : (
                 <PageHeader collapse>
                     <PageHeaderTitleRow>
@@ -402,8 +404,10 @@ export default function CreditCardsPageClient() {
                             </Button>
                         </PageHeaderActions>
                     ) : null}
-                    {podeEscrever && cards.length > 0 ? (
-                        <CartoesTotais lista={telefone.lista} resumo={telefone.resumo} />
+                    {podeEscrever && frase ? (
+                        <PageHeaderDescription>
+                            <Frase partes={frase} />
+                        </PageHeaderDescription>
                     ) : null}
                 </PageHeader>
             )}
@@ -412,29 +416,25 @@ export default function CreditCardsPageClient() {
                 <CreditCardsEmptyState onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined} />
             ) : (
                 <>
-                    {isMobile ? (
-                        <>
-                            <CartoesPilha lista={telefone.lista} somenteLeitura={!podeEscrever} />
-                            {/* O convidado não vê resumo nem vencimentos: a RLS só devolve as compras dele. */}
-                            {podeEscrever ? (
-                                <>
-                                    <CartoesResumo resumo={telefone.resumo} />
-                                    <CartoesProximosVencimentos itens={telefone.proximos} nomes={telefone.nomes} />
-                                </>
-                            ) : null}
-                        </>
-                    ) : (
-                        <CartoesGrade lista={telefone.lista} somenteLeitura={!podeEscrever} />
-                    )}
-                    {/* O histórico soma só as compras do convidado: ele não vê totais. */}
-                    {podeEscrever ? (
-                        <CreditCardsHistoryChart
-                            cards={cards.filter((c) => c.is_active)}
-                            transactions={ccTransactions}
-                            installmentPlans={installmentPlans}
-                            monthsBack={12}
+                    {/* O convidado não vê painéis: a RLS só devolve as compras dele. */}
+                    {podeEscrever && gasto && serie ? (
+                        <CartoesPaineis
+                            lista={telefone.lista}
+                            gasto={gasto}
+                            serie={serie}
+                            onPago={aoPagar}
+                            layout={isMobile ? "carrossel" : "grade"}
                         />
                     ) : null}
+                    {isMobile ? (
+                        <CartoesPilha lista={telefone.lista} somenteLeitura={!podeEscrever} />
+                    ) : (
+                        <CartoesGrade
+                            lista={telefone.lista}
+                            somenteLeitura={!podeEscrever}
+                            onAdicionar={podeEscrever ? () => setCreateOpen(true) : undefined}
+                        />
+                    )}
                 </>
             )}
 

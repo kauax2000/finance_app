@@ -17,11 +17,10 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
-import { PageHeaderMeta, PageHeaderStat } from "@/components/ui/page-header"
 import { buildCardCycleSnapshot } from "@/lib/credit-card-billing"
 import { currencyBRL } from "@/lib/formatters"
 import { localYmdFromDate } from "@/lib/transaction-date"
-import type { CartaoDaLista, TomDoSelo, resumoDosCartoes } from "@/lib/credit-cards/lista"
+import type { CartaoDaLista, TomDoSelo } from "@/lib/credit-cards/lista"
 
 export const TOM_DO_SELO: Record<TomDoSelo, "warning" | "destructive" | "success" | "neutral"> = {
     ambar: "warning",
@@ -192,39 +191,8 @@ function Grade({
 }
 
 /**
- * Os totais da lista, na faixa do cabeçalho (`PageHeaderMeta`): o que pagar, o
- * que está aberto e o limite livre. Só para quem escreve: a RLS do convidado só
- * devolve as compras dele.
- */
-export function CartoesTotais({
-    lista,
-    resumo,
-}: {
-    lista: CartaoDaLista[]
-    resumo: ReturnType<typeof resumoDosCartoes>
-}) {
-    const limiteTotal = lista.filter((c) => !c.inativo).reduce((s, c) => s + (c.limite?.limite ?? 0), 0)
-    return (
-        <PageHeaderMeta aria-label="Totais dos cartões">
-            <PageHeaderStat label="A pagar">
-                <MoneyDisplay value={resumo.aPagar} />
-            </PageHeaderStat>
-            <PageHeaderStat label="Faturas abertas">
-                <MoneyDisplay value={resumo.abertas} />
-            </PageHeaderStat>
-            {resumo.disponivel != null ? (
-                <PageHeaderStat label={`Limite disponível de ${currencyBRL(limiteTotal)}`}>
-                    <MoneyDisplay value={resumo.disponivel} />
-                </PageHeaderStat>
-            ) : null}
-        </PageHeaderMeta>
-    )
-}
-
-/**
  * A lista do desktop: a grade dos ativos na ordem de `montarCartoesDaLista` e os
- * inativos recolhidos, como na pilha do telefone. Os totais moram no cabeçalho
- * (`CartoesTotais`).
+ * inativos recolhidos, como na pilha do telefone.
  */
 export function CartoesGrade({
     lista,
@@ -237,11 +205,13 @@ export function CartoesGrade({
 }) {
     const ativos = lista.filter((c) => !c.inativo)
     const inativos = lista.filter((c) => c.inativo)
+    // O convidado não cadastra: o tracejado some mesmo que o pai passe a ação.
+    const adicionar = onAdicionar && !somenteLeitura ? onAdicionar : undefined
 
     return (
         <div className="flex flex-col gap-6">
-            {ativos.length > 0 || onAdicionar ? (
-                <Grade itens={ativos} somenteLeitura={somenteLeitura} onAdicionar={onAdicionar} />
+            {ativos.length > 0 || adicionar ? (
+                <Grade itens={ativos} somenteLeitura={somenteLeitura} onAdicionar={adicionar} />
             ) : null}
             {inativos.length > 0 ? (
                 <Collapsible>
