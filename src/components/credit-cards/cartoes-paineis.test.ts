@@ -1,0 +1,153 @@
+import { createElement as h } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
+import type { CartaoDaLista } from "@/lib/credit-cards/lista"
+import { resumoDosCartoes } from "@/lib/credit-cards/lista"
+import type { GastoDosCartoes } from "@/lib/credit-cards/painel"
+import type { CreditCard } from "@/lib/supabase"
+
+const pay = vi.hoisted(() => ({ executePayBillFlow: vi.fn() }))
+const toast = vi.hoisted(() => ({ toastError: vi.fn(), toastSuccess: vi.fn(), toastInfo: vi.fn() }))
+
+vi.mock("@/components/workspace-provider", () => ({ useWorkspace: () => ({ currentWorkspaceId: "ws-1" }) }))
+vi.mock("@/components/providers", () => ({ useAuth: () => ({ user: { id: "u-1" } }) }))
+vi.mock("@/lib/supabase", () => ({ supabase: {} }))
+vi.mock("@/lib/bills/pay-bill-flow", () => pay)
+vi.mock("@/lib/toast", () => toast)
+
+import { CartoesPaineis, PainelGasto, PainelLimite, PainelPagar, pagarMaisAntiga } from "./cartoes-paineis"
+
+function cartao(id: string, name: string, credit_limit: number | null) {
+    return { id, name, last_four: "0000", credit_limit, is_active: true } as CreditCard
+}
+
+function fatura(due: string): VirtualCreditCardBill {
+    return {
+        kind: "credit_card_invoice",
+        id: "virtual-cc:nu:2026-10-20",
+        workspace_id: "ws-1",
+        credit_card_id: "nu",
+        cardName: "Nubank",
+        last_four: "0000",
+        due_date_ymd: due,
+        statement_close_date_ymd: "2026-10-20",
+        amount_estimated: 1234.5,
+        alreadyPaid: false,
+    }
+}
+
+const base: CartaoDaLista = {
+    card: cartao("nu", "Nubank", 8000),
+    faturas: [],
+    estagio: null,
+    principal: { rotulo: "", valor: 0, selo: null },
+    limite: { limite: 8000, disponivel: 3000, segmentos: { fechada: 1000, aberta: 2000, parcelas: 2000 }, usoPct: 62 },
+    aberta: 0,
+    inativo: false,
+}
+const semLimite = (id: string, name: string): CartaoDaLista => ({ ...base, card: cartao(id, name, null), limite: null })
+
+const limpa = (html: string) => html.replace(/[  ]/g, " ")
+const pagar = (lista: CartaoDaLista[], onPago = async () => {}) =>
+    limpa(renderToStaticMarkup(h(PainelPagar, { lista, resumo: resumoDosCartoes(lista), onPago })))
+const limite = (lista: CartaoDaLista[]) =>
+    limpa(renderToStaticMarkup(h(PainelLimite, { lista, resumo: resumoDosCartoes(lista) })))
+const gasto = (g: Partial<GastoDosCartoes>, serie = []) =>
+    limpa(
+        renderToStaticMarkup(
+            h(PainelGasto, {
+                gasto: { atual: 900, anterior: 1000, variacao: -0.12, ymAnterior: "2026-11", fechaAteYmd: "2026-12-20", ...g },
+                serie,
+            }),
+        ),
+    )
+
+beforeEach(() => vi.clearAllMocks())
+
+describe("PainelPagar", () => {
+    it("vencida: valor, venceu, botão do mês do fechamento e Ver todas", () => {
+        const lista = [{ ...base, faturas: [fatura("2026-11-01"), { ...fatura("2026-12-10"), id: "x" }] }]
+        const html = pagar(lista)
+        expect(html).toContain("2.469,00")
+        expect(html).toContain("venceu 01/11")
+        expect(html).toContain("Já paguei a de outubro")
+        expect(html).toContain("Ver todas")
+        expect(html).toContain('href="/bills?modo=pendentes"')
+    })
+
+    it("sem fatura: Nada para pagar e nenhum botão", () => {
+        const html = pagar([base])
+        expect(html).toContain("Nada para pagar")
+        expect(html).not.toContain("<button")
+        expect(html).not.toContain("Ver todas")
+    })
+})
+
+describe("pagarMaisAntiga", () => {
+    const args = { item: { bill: fatura("2026-11-01"), card: base.card }, user: { id: "u" } as never, workspaceId: "ws-1" }
+
+    it("erro do fluxo não chama onPago", async () => {
+        pay.executePayBillFlow.mockResolvedValue({ ok: false, error: "offline" })
+        const onPago = vi.fn()
+        await pagarMaisAntiga({ ...args, onPago })
+        expect(onPago).not.toHaveBeenCalled()
+    })
+
+    it("sucesso chama onPago", async () => {
+        pay.executePayBillFlow.mockResolvedValue({ ok: true })
+        const onPago = vi.fn()
+        await pagarMaisAntiga({ ...args, onPago })
+        expect(onPago).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe("PainelLimite", () => {
+    it("sem limite com um cartão: link para editar", () => {
+        const html = limite([semLimite("itau", "Itaú")])
+        expect(html).toContain("Nenhum cartão com limite cadastrado")
+        expect(html).toContain('href="/credit-cards/itau?editar=1"')
+    })
+
+    it("sem limite com dois cartões: gatilho do menu", () => {
+        const html = limite([semLimite("itau", "Itaú"), semLimite("c6", "C6")])
+        expect(html).toContain("Cadastrar limite")
+        expect(html).toContain('aria-haspopup="menu"')
+        expect(html).not.toContain("?editar=1")
+    })
+
+    it("com limite: disponível, livres de e cartões sem limite", () => {
+        const html = limite([base, semLimite("itau", "Itaú")])
+        expect(html).toContain("3.000,00")
+        expect(html).toContain("livres de R$ 8.000,00")
+        expect(html).toContain("1 cartão sem limite")
+    })
+})
+
+describe("PainelGasto", () => {
+    it("compara com o mês anterior no mesmo ponto", () => {
+        const html = gasto({})
+        expect(html).toContain("12% abaixo de novembro no mesmo ponto")
+        expect(html).toContain("fecham até 20/12")
+    })
+
+    it("sem anterior: primeira fatura", () => {
+        expect(gasto({ anterior: null, variacao: null })).toContain("Primeira fatura destes cartões")
+    })
+})
+
+describe("CartoesPaineis", () => {
+    const props = {
+        lista: [base],
+        gasto: { atual: 1, anterior: null, variacao: null, ymAnterior: "2026-11", fechaAteYmd: null },
+        serie: [],
+        onPago: async () => {},
+    }
+    it("grade e carrossel trazem os três painéis", () => {
+        for (const layout of ["grade", "carrossel"] as const) {
+            const html = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout }))
+            for (const t of ["Pagar", "Limite", "Gasto"]) expect(html).toContain(`>${t}<`)
+        }
+    })
+})

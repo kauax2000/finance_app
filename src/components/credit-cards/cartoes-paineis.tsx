@@ -1,0 +1,279 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import type { User } from "@supabase/supabase-js"
+
+import { useAuth } from "@/components/providers"
+import { useWorkspace } from "@/components/workspace-provider"
+import { pagarFaturaDoPainel } from "@/components/dashboard/dashboard-faturas-a-pagar"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@/components/ui/carousel"
+import { ChartBars, type ChartConfig } from "@/components/ui/chart"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { LimitBar } from "@/components/ui/limit-bar"
+import { MoneyDisplay } from "@/components/ui/money-display"
+import { MODO_PARAM } from "@/components/bills/modo-inicial"
+import { ROUTES, creditCardDetailPath } from "@/config/navigation"
+import { estagioDaFatura } from "@/lib/credit-cards/fatura-estagio"
+import type { CartaoDaLista } from "@/lib/credit-cards/lista"
+import { resumoDosCartoes } from "@/lib/credit-cards/lista"
+import { faturaMaisAntiga, type GastoDosCartoes, type MesDaSerie } from "@/lib/credit-cards/painel"
+import { currencyBRL } from "@/lib/formatters"
+import { formatMonthLongPtBr, localYmdFromDate } from "@/lib/transaction-date"
+
+type Resumo = ReturnType<typeof resumoDosCartoes>
+
+const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
+
+/** "2026-10-20" → "outubro" (dia 1 ao meio-dia local: não cai no mês vizinho por fuso). */
+const mesPorExtenso = (ymd: string) =>
+    formatMonthLongPtBr(new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, 1, 12))
+
+const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
+
+/** O "Já paguei" do painel: o fluxo do Painel; `onPago` só roda se o pagamento deu certo. */
+export async function pagarMaisAntiga(args: {
+    item: NonNullable<ReturnType<typeof faturaMaisAntiga>>
+    user: User
+    workspaceId: string
+    onPago: () => void | Promise<void>
+}) {
+    await pagarFaturaDoPainel({
+        bill: args.item.bill,
+        user: args.user,
+        workspaceId: args.workspaceId,
+        onPaid: args.onPago,
+    })
+}
+
+export function PainelPagar({
+    lista,
+    resumo,
+    onPago,
+}: {
+    lista: CartaoDaLista[]
+    resumo: Resumo
+    onPago: () => void | Promise<void>
+}) {
+    const { user } = useAuth()
+    const { currentWorkspaceId } = useWorkspace()
+    const [pagando, setPagando] = useState(false)
+    const maisAntiga = faturaMaisAntiga(lista)
+
+    let contexto = "Nada para pagar"
+    let tom = "text-muted-foreground"
+    if (maisAntiga) {
+        const { estagio } = estagioDaFatura(maisAntiga.bill.due_date_ymd, localYmdFromDate(new Date()))
+        const vencida = estagio === "vencida"
+        const data = ddmm(maisAntiga.bill.due_date_ymd)
+        contexto = `${nFaturas(resumo.nFaturas)} · ${vencida ? `a mais antiga venceu ${data}` : `a próxima vence ${data}`}`
+        if (vencida) tom = "text-destructive-muted-foreground"
+        else if (estagio === "vence_em_breve") tom = "text-warning-muted-foreground"
+    }
+
+    const pagar = async () => {
+        if (!maisAntiga || !user || !currentWorkspaceId || pagando) return
+        setPagando(true)
+        try {
+            await pagarMaisAntiga({ item: maisAntiga, user, workspaceId: currentWorkspaceId, onPago })
+        } finally {
+            setPagando(false)
+        }
+    }
+
+    return (
+        <Card className="h-full">
+            <CardHeader>
+                <CardTitle size="sm">Pagar</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-3">
+                <div className="flex flex-col">
+                    <MoneyDisplay value={resumo.aPagar} size="2xl" />
+                    <span className={`text-sm ${tom}`}>{contexto}</span>
+                </div>
+                {maisAntiga ? (
+                    <div className="mt-auto flex items-center gap-2">
+                        <Button disabled={pagando} aria-busy={pagando || undefined} onClick={() => void pagar()}>
+                            {`Já paguei a de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}`}
+                        </Button>
+                        {resumo.nFaturas >= 2 ? (
+                            <Button asChild variant="tertiary">
+                                <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>Ver todas</Link>
+                            </Button>
+                        ) : null}
+                    </div>
+                ) : null}
+            </CardContent>
+        </Card>
+    )
+}
+
+export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo: Resumo }) {
+    const ativos = lista.filter((c) => !c.inativo)
+    const comLimite = ativos.filter((c) => c.limite)
+    const semLimite = ativos.filter((c) => !c.limite)
+    const soma = comLimite.reduce((s, c) => s + c.limite!.limite, 0)
+    const segmentos = comLimite.reduce(
+        (s, c) => ({
+            fechada: s.fechada + c.limite!.segmentos.fechada,
+            aberta: s.aberta + c.limite!.segmentos.aberta,
+            parcelas: s.parcelas + c.limite!.segmentos.parcelas,
+        }),
+        { fechada: 0, aberta: 0, parcelas: 0 },
+    )
+    const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
+
+    return (
+        <Card className="h-full">
+            <CardHeader>
+                <CardTitle size="sm">Limite</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-3">
+                {comLimite.length > 0 ? (
+                    <>
+                        <div className="flex flex-col">
+                            <MoneyDisplay value={resumo.disponivel} size="2xl" />
+                            <span className="text-sm text-muted-foreground">livres de {currencyBRL(soma)}</span>
+                        </div>
+                        <LimitBar
+                            size="sm"
+                            legend={false}
+                            segments={segmentos}
+                            limite={soma}
+                            disponivel={resumo.disponivel ?? 0}
+                            aria-label="Limite dos cartões"
+                        />
+                        {semLimite.length > 0 ? (
+                            <span className="text-sm text-muted-foreground">
+                                {semLimite.length} {semLimite.length === 1 ? "cartão sem limite" : "cartões sem limite"}
+                            </span>
+                        ) : null}
+                    </>
+                ) : (
+                    <>
+                        <div className="flex flex-col">
+                            <span className="text-2xl font-semibold text-muted-foreground">—</span>
+                            <span className="text-sm text-muted-foreground">Nenhum cartão com limite cadastrado</span>
+                        </div>
+                        {semLimite.length === 1 ? (
+                            <Button asChild variant="secondary" className="mt-auto self-start">
+                                <Link href={editar(semLimite[0].card.id)}>Cadastrar limite</Link>
+                            </Button>
+                        ) : semLimite.length > 1 ? (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="secondary" className="mt-auto self-start">
+                                        Cadastrar limite
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start">
+                                    {semLimite.map((c) => (
+                                        <DropdownMenuItem key={c.card.id} asChild>
+                                            <Link href={editar(c.card.id)}>{c.card.name}</Link>
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        ) : null}
+                    </>
+                )}
+            </CardContent>
+        </Card>
+    )
+}
+
+const CONFIG_GASTO = {
+    valor: { label: "Fatura", color: "color-mix(in oklab, var(--foreground) 25%, transparent)" },
+} satisfies ChartConfig
+
+function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } {
+    if (gasto.anterior === null || gasto.variacao === null) {
+        return { texto: "Primeira fatura destes cartões", tom: "text-muted-foreground" }
+    }
+    const mes = mesPorExtenso(`${gasto.ymAnterior}-01`)
+    const pct = Math.round(Math.abs(gasto.variacao) * 100)
+    if (Math.abs(gasto.variacao) <= 0.05) return { texto: `igual a ${mes} no mesmo ponto`, tom: "text-muted-foreground" }
+    return gasto.variacao < 0
+        ? { texto: `${pct}% abaixo de ${mes} no mesmo ponto`, tom: "text-success-muted-foreground" }
+        : { texto: `${pct}% acima de ${mes} no mesmo ponto`, tom: "text-warning-muted-foreground" }
+}
+
+export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: MesDaSerie[] }) {
+    const meses = serie.slice(-8)
+    const aberta = meses.find((m) => m.aberta)
+    const ultimaFechada = meses.findLast((m) => !m.aberta)
+    const { texto, tom } = fraseDaComparacao(gasto)
+
+    return (
+        <Card className="h-full">
+            <CardHeader>
+                <CardTitle size="sm">Gasto</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-3">
+                <div className="flex flex-col">
+                    <MoneyDisplay value={gasto.atual} size="2xl" />
+                    <span className="text-sm text-muted-foreground">
+                        faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
+                    </span>
+                    <span className={`text-sm ${tom}`}>{texto}</span>
+                </div>
+                {meses.length > 0 ? (
+                    <ChartBars
+                        config={CONFIG_GASTO}
+                        data={meses.map((m) => ({ x: m.rotulo, valor: m.valor }))}
+                        x="x"
+                        format="currency"
+                        selected={ultimaFechada?.rotulo ?? null}
+                        selectedColor="var(--foreground)"
+                        partial={aberta ? [aberta.rotulo] : undefined}
+                        yAxis={false}
+                        grid={false}
+                        tooltip={false}
+                        aspect="auto"
+                        label={`Faturas dos últimos meses: ${meses.map((m) => `${m.rotulo} ${currencyBRL(m.valor)}`).join(", ")}`}
+                        className="mt-auto h-24 w-full"
+                    />
+                ) : null}
+            </CardContent>
+        </Card>
+    )
+}
+
+export function CartoesPaineis({
+    lista,
+    gasto,
+    serie,
+    onPago,
+    layout,
+}: {
+    lista: CartaoDaLista[]
+    gasto: GastoDosCartoes
+    serie: MesDaSerie[]
+    onPago: () => void | Promise<void>
+    layout: "grade" | "carrossel"
+}) {
+    const resumo = resumoDosCartoes(lista)
+    const paineis = [
+        <PainelPagar key="pagar" lista={lista} resumo={resumo} onPago={onPago} />,
+        <PainelLimite key="limite" lista={lista} resumo={resumo} />,
+        <PainelGasto key="gasto" gasto={gasto} serie={serie} />,
+    ]
+
+    if (layout === "grade") {
+        return <div className="grid gap-(--space-block) md:grid-cols-3">{paineis}</div>
+    }
+    return (
+        <Carousel aria-label="Painéis dos cartões" controls="none" fade={false} className="flex flex-col gap-(--space-inline)">
+            <CarouselContent className="items-stretch">
+                {paineis.map((p) => (
+                    <CarouselItem key={p.key} className="basis-[85%]">
+                        {p}
+                    </CarouselItem>
+                ))}
+            </CarouselContent>
+            <CarouselDots variant="pill" />
+        </Carousel>
+    )
+}
