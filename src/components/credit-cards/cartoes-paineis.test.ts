@@ -174,6 +174,9 @@ describe("PainelGasto", () => {
         expect(html).not.toContain("mt-auto")
         expect(html).toContain("h-8")
         expect(html).toContain("out R$ 800,00, nov R$ 900,00")
+        // A miniatura mora no cabeçalho, no lugar da ação dos outros painéis: os três têm as mesmas três linhas.
+        expect(header(html)).toContain('data-slot="card-action"')
+        expect(header(html)).toContain("h-8")
     })
 
     it("compara com o mês anterior no mesmo ponto", () => {
@@ -212,5 +215,11 @@ describe("CartoesPaineis", () => {
             const html = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout }))
             for (const t of ["Pagar", "Limite", "Gasto"]) expect(html).toContain(`>${t}<`)
         }
+    })
+
+    it("os três painéis têm a mesma altura: a linha estica e cada painel ocupa a célula", () => {
+        const html = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "grade" }))
+        expect(html.match(/^<div class="([^"]*)"/)?.[1]).toBe("grid gap-(--space-block) md:grid-cols-3")
+        expect(html.match(/data-slot="card"[^>]*class="[^"]*\bh-full\b/g)).toHaveLength(3)
     })
 })

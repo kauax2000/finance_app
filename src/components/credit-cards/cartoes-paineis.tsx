@@ -62,7 +62,7 @@ const ACAO_QUEBRA =
  * do cabeçalho mais o recuo de 2rem. Nos mesmos 14rem do cabeçalho, a grade perde a coluna vazia da
  * ação (e o `gap-x` dela) e o título fica com a largura toda.
  */
-const PAINEL = "@container"
+const PAINEL = "@container h-full"
 const CABECALHO_QUEBRA = "@max-[16rem]:grid-cols-[auto_minmax(0,1fr)]!"
 
 const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
@@ -288,16 +288,9 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                 }
             >
                 <CardTitle size="sm">Gasto</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2 @min-[20rem]:flex-row @min-[20rem]:items-start @min-[20rem]:justify-between @min-[20rem]:gap-3">
-                <div className="flex min-w-0 flex-col">
-                    <MoneyDisplay value={gasto.atual} size="2xl" />
-                    <span className="text-sm text-muted-foreground">
-                        faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
-                    </span>
-                    {comparacao ? <span className={`text-sm ${comparacao.tom}`}>{comparacao.texto}</span> : null}
-                </div>
+                {/* A miniatura mora no lugar da ação dos outros painéis: os três têm as mesmas três linhas. */}
                 {meses.length > 0 ? (
+                    <CardAction className={ACAO_QUEBRA}>
                     <ChartBars
                         config={CONFIG_GASTO}
                         data={meses.map((m) => ({ x: m.rotulo, valor: m.valor }))}
@@ -312,9 +305,17 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                         tooltip={false}
                         aspect="auto"
                         label={`Faturas dos últimos meses: ${meses.map((m) => `${m.rotulo} ${currencyBRL(m.valor)}`).join(", ")}`}
-                        className="h-8 w-full min-w-22 @min-[20rem]:w-22 @min-[20rem]:shrink-0"
+                        className="h-8 w-22 shrink-0"
                     />
+                    </CardAction>
                 ) : null}
+            </CardHeader>
+            <CardContent className="flex min-w-0 flex-col">
+                <MoneyDisplay value={gasto.atual} size="2xl" />
+                <span className="text-sm text-muted-foreground">
+                    faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
+                </span>
+                {comparacao ? <span className={`text-sm ${comparacao.tom}`}>{comparacao.texto}</span> : null}
             </CardContent>
         </Card>
     )
@@ -341,11 +342,12 @@ export function CartoesPaineis({
     ]
 
     if (layout === "grade") {
-        return <div className="grid gap-(--space-block) md:grid-cols-3 md:items-start">{paineis}</div>
+        // Os três da mesma altura: a linha da grade estica, e cada painel ocupa a célula (`h-full`).
+        return <div className="grid gap-(--space-block) md:grid-cols-3">{paineis}</div>
     }
     return (
         <Carousel aria-label="Painéis dos cartões" controls="none" fade={false} className="flex flex-col gap-(--space-inline)">
-            <CarouselContent className="items-start">
+            <CarouselContent>
                 {paineis.map((p) => (
                     <CarouselItem key={p.key} className="basis-[85%]">
                         {p}
