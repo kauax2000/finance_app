@@ -258,19 +258,20 @@ const CONFIG_GASTO = {
 
 function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } | null {
     if (gasto.anterior === null) return { texto: "Primeira fatura destes cartões", tom: "text-muted-foreground" }
-    const mes = mesPorExtenso(`${gasto.ymAnterior}-01`)
+    // Curto ("nov."), para a comparação caber na linha do fechamento.
+    const mes = `${mesPorExtenso(`${gasto.ymAnterior}-01`).slice(0, 3)}.`
     if (gasto.variacao === null) {
         // Fatura anterior sem base (estornos): sem percentual, só a diferença em reais.
         const mais = Math.round(gasto.atual - gasto.anterior)
         if (mais <= 0) return null
         const reais = currencyBRL(mais, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-        return { texto: `${reais} a mais que ${mes} no mesmo ponto`, tom: "text-muted-foreground" }
+        return { texto: `${reais} a mais que ${mes}`, tom: "text-muted-foreground" }
     }
     const pct = Math.round(Math.abs(gasto.variacao) * 100)
-    if (Math.abs(gasto.variacao) <= 0.05) return { texto: `igual a ${mes} no mesmo ponto`, tom: "text-muted-foreground" }
+    if (Math.abs(gasto.variacao) <= 0.05) return { texto: `igual a ${mes}`, tom: "text-muted-foreground" }
     return gasto.variacao < 0
-        ? { texto: `${pct}% abaixo de ${mes} no mesmo ponto`, tom: "text-success-muted-foreground" }
-        : { texto: `${pct}% acima de ${mes} no mesmo ponto`, tom: "text-warning-muted-foreground" }
+        ? { texto: `${pct}% abaixo de ${mes}`, tom: "text-success-muted-foreground" }
+        : { texto: `${pct}% acima de ${mes}`, tom: "text-warning-muted-foreground" }
 }
 
 export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: MesDaSerie[] }) {
@@ -314,10 +315,12 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
             </CardHeader>
             <CardContent className="flex min-w-0 flex-col">
                 <MoneyDisplay value={gasto.atual} size="2xl" />
+                {/* Uma linha só: o Gasto é o painel mais alto e decide a altura dos três. */}
                 <span className="text-sm text-muted-foreground">
-                    faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
+                    {gasto.fechaAteYmd ? `fecham até ${ddmm(gasto.fechaAteYmd)}` : comparacao ? null : "faturas abertas"}
+                    {gasto.fechaAteYmd && comparacao ? " · " : null}
+                    {comparacao ? <span className={comparacao.tom}>{comparacao.texto}</span> : null}
                 </span>
-                {comparacao ? <span className={`text-sm ${comparacao.tom}`}>{comparacao.texto}</span> : null}
             </CardContent>
         </Card>
     )

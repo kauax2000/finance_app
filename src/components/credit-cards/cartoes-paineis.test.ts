@@ -179,10 +179,12 @@ describe("PainelGasto", () => {
         expect(header(html)).toContain("h-8")
     })
 
-    it("compara com o mês anterior no mesmo ponto", () => {
+    it("fechamento e comparação numa linha só", () => {
         const html = gasto({})
-        expect(html).toContain("12% abaixo de novembro no mesmo ponto")
-        expect(html).toContain("fecham até 20/12")
+        expect(html).toContain("fecham até 20/12 · ")
+        expect(html).toContain("12% abaixo de nov.")
+        expect(html).not.toContain("faturas abertas")
+        expect(html).not.toContain("no mesmo ponto")
     })
 
     it("sem anterior: primeira fatura", () => {
@@ -191,7 +193,7 @@ describe("PainelGasto", () => {
 
     it("anterior <= 0 sem percentual: diferença em reais e nunca 'Primeira fatura'", () => {
         const html = gasto({ atual: 900, anterior: -50, variacao: null })
-        expect(html).toContain("R$ 950 a mais que novembro no mesmo ponto")
+        expect(html).toContain("R$ 950 a mais que nov.")
         expect(html).not.toContain("Primeira fatura")
         expect(html).not.toContain("%")
     })
