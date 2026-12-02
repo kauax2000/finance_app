@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Pagar: opções</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ledger&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#111110;--card:#1b1b1a;--muted:#262625;--border:rgba(255,255,255,.10);--fg:#f4f4f2;--mfg:#9b9b97;--dest:#f2716b;--dest-bg:rgba(242,113,107,.16);--warn:#f0c46c;--warn-bg:rgba(240,196,108,.16);--ok:#5fd09a;--ok-bg:rgba(95,208,154,.14);--nu:#8a5cf6;--br:#e2475b;--it:#f28c28}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding:32px 16px 80px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font:400 34px/1.1 Ledger,serif;margin:0 0 6px}
+.lead{color:var(--mfg);max-width:84ch;margin:0 0 12px}
+ul.common{color:var(--mfg);margin:0 0 36px;padding-left:18px;max-width:90ch}ul.common li{margin:2px 0}ul.common b{color:var(--fg);font-weight:500}
+.opt{margin:0 0 56px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mfg);margin-bottom:8px}
+.tag b{background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 10px}
+h2{font:400 24px/1.2 Ledger,serif;margin:0 0 4px}
+.why{color:var(--mfg);margin:0 0 16px;max-width:90ch}
+.why b{color:var(--fg);font-weight:500}
+.states{display:grid;grid-template-columns:repeat(4,290px);gap:16px;overflow-x:auto;padding-bottom:4px;align-items:start}
+.st h3{font:500 12px/1.3 Inter;color:var(--mfg);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px;height:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ttl{display:flex;align-items:center;gap:10px;font-weight:500}
+.tile{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:15px;flex:none;background:var(--muted);color:var(--mfg)}
+.tile.dg{background:var(--dest-bg);color:var(--dest)}.tile.wn{background:var(--warn-bg);color:var(--warn)}.tile.ok{background:var(--ok-bg);color:var(--ok)}
+.btn{border-radius:999px;padding:5px 12px;font-size:13px;background:var(--muted);white-space:nowrap;flex:none}
+.btn.sm{padding:3px 10px;font-size:12px}
+.money{font-family:"Geist Mono",monospace;font-weight:600;font-size:24px;white-space:nowrap;line-height:1.3}
+.mono{font-family:"Geist Mono",monospace;font-weight:500;white-space:nowrap}
+.s{font-size:13px}.xs{font-size:12px}.m{color:var(--mfg)}.d{color:var(--dest)}.w{color:var(--warn)}.g{color:var(--ok)}
+u{text-underline-offset:2px}
+.dot{width:8px;height:8px;border-radius:99px;display:inline-block;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 8px;font-size:12px}
+.chip.dg{background:var(--dest-bg);color:var(--dest)}.chip.wn{background:var(--warn-bg);color:var(--warn)}
+.fila{display:flex;flex-direction:column;border-top:1px solid var(--border);margin:0 -16px -16px;}
+.fila .it{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.fila .it:last-child{border-bottom:0}
+.fila .nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.035);border-top:1px solid var(--border);margin:0 -16px -16px;padding:10px 16px;border-radius:0 0 22px 22px}
+.split-money{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.st{position:relative}.states{padding-bottom:180px}.menu{position:absolute;top:84px;left:40px;right:-12px;z-index:2;background:#232322;border:1px solid var(--border);border-radius:22px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.4)}.mh{font-size:12px;color:var(--mfg);padding:4px 8px 6px}.mi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;font-size:13px}.mi:hover{background:rgba(255,255,255,.08)}.mi .nm{flex:1;display:flex;flex-direction:column;line-height:1.25}.mf{color:var(--mfg);border-top:1px solid var(--border);border-radius:0;margin-top:4px;padding-top:8px}
+.measure{font-size:11px;color:var(--mfg);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Painel Pagar: três caminhos</h1>
+<p class="lead">Cada opção aparece nas quatro situações que mais acontecem, e todas mantêm a altura compacta de hoje. Dados de exemplo com três cartões: Bradesco, Nubank e Itaú. Melhorias que entram em qualquer opção:</p>
+<ul class="common">
+<li><b>O ícone muda com a situação:</b> ✓ verde quando está tudo em dia, calendário neutro com fatura longe, relógio em aviso perto do vencimento, ! em perigo quando venceu. O triângulo de alerta deixa de aparecer sem motivo.</li>
+<li><b>Nada para pagar vira "Em dia"</b>, sem R$ 0,00 grande.</li>
+<li><b>Prazo em dias:</b> "vence em 3 dias", "venceu há 53 dias", com a data no detalhe.</li>
+<li><b>Fim de "a próxima" e "a mais antiga" com uma fatura só.</b></li>
+<li><b>O "Já paguei" sempre diz qual fatura marca</b> (cartão e valor), e ao terminar mostra um aviso com Desfazer.</li>
+</ul>
+
+<!-- HOJE -->
+<section class="opt">
+<div class="tag"><b>Hoje</b> para comparar</div>
+<h2>Como o painel está agora</h2>
+<p class="why">As mesmas quatro situações, como o código desenha hoje.</p>
+<div class="states">
+<div class="st"><h3>Uma fatura, longe</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="s m">1 fatura · a próxima vence 10/12</div></div></div></div>
+<div class="st"><h3>Vence em breve</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile wn">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="s w">1 fatura · a próxima vence 05/12</div></div></div></div>
+<div class="st"><h3>Três faturas, uma vencida</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile dg">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money d">R$ 28.478,51</div><div class="s"><span class="d">3 faturas · a mais antiga venceu 10/10</span> · <u class="m">ver todas</u></div></div></div></div>
+<div class="st"><h3>Nada para pagar</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile">⚠</span>Pagar</span></div>
+ <div><div class="money">R$ 0,00</div><div class="s m">Nada para pagar</div></div></div></div>
+</div>
+</section>
+
+<!-- A -->
+<section class="opt">
+<div class="tag"><b>A</b> A próxima fatura em destaque</div>
+<h2>O número é o que o botão paga</h2>
+<p class="why">O número grande passa a ser <b>a fatura que vem primeiro</b> (a vencida mais antiga ou a próxima a vencer), com o cartão dela. O "Já paguei" fica ao lado do valor que ele de fato marca. As outras viram um link "+2 faturas" na linha do valor, à direita, que abre Contas a pagar; assim o caso de várias faturas tem a mesma altura dos outros. Perde: o total devido deixa de ser o número grande.</p>
+<div class="states">
+<div class="st"><h3>Uma fatura, longe</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile">▦</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="s m"><span class="dot" style="background:var(--br)"></span> Bradesco · vence em 8 dias, 10/12</div></div></div></div>
+<div class="st"><h3>Vence em breve</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile wn">◷</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="s w"><span class="dot" style="background:var(--br)"></span> Bradesco · vence em 3 dias, 05/12</div></div></div></div>
+<div class="st"><h3>Três faturas, uma vencida</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile dg">!</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="row" style="align-items:baseline"><span class="money d">R$ 4.210,00</span><u class="s m">+2 faturas</u></div><div class="s d"><span class="dot" style="background:var(--br)"></span> Bradesco · venceu há 53 dias</div></div></div></div>
+<div class="st"><h3>Nada para pagar</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile ok">✓</span>Pagar</span></div>
+ <div><div class="money" style="font-family:Inter;font-weight:600">Em dia</div><div class="s m">Próxima fatura fecha 26/12</div></div></div></div>
+</div>
+</section>
+
+<!-- B -->
+<section class="opt">
+<div class="tag"><b>B</b> Total, e o botão escolhe a fatura</div>
+<h2>O total fica; o "Já paguei" abre a lista</h2>
+<p class="why">O número grande continua o total. A linha de baixo diz qual fatura vem primeiro, com o cartão e o prazo. Com uma fatura, o "Já paguei" marca direto; com duas ou mais, ele vira "Já paguei ▾" e abre um menu com cada fatura (cartão, valor, prazo) para marcar a certa. Mesma altura de hoje. Perde: um toque a mais quando há várias faturas.</p>
+<div class="states">
+<div class="st"><h3>Uma fatura, longe</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile">▦</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="s m"><span class="dot" style="background:var(--br)"></span> Bradesco · vence em 8 dias, 10/12</div></div></div></div>
+<div class="st"><h3>Vence em breve</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile wn">◷</span>Pagar</span><span class="btn">Já paguei</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="s w"><span class="dot" style="background:var(--br)"></span> Bradesco · vence em 3 dias, 05/12</div></div></div></div>
+<div class="st"><h3>Três faturas, uma vencida</h3><div class="card" style="position:relative">
+ <div class="row"><span class="ttl"><span class="tile dg">!</span>Pagar</span><span class="btn">Já paguei ▾</span></div>
+ <div><div class="money">R$ 28.478,51</div><div class="s"><span class="d">3 faturas · Bradesco venceu há 53 dias</span></div></div></div>
+ <div class="menu"><div class="mh">Qual fatura você pagou?</div>
+  <div class="mi"><span class="dot" style="background:var(--br)"></span><span class="nm">Bradesco<span class="xs d">venceu há 53 dias</span></span><span class="mono xs">R$ 4.210,00</span></div>
+  <div class="mi"><span class="dot" style="background:var(--nu)"></span><span class="nm">Nubank<span class="xs m">vence em 8 dias</span></span><span class="mono xs">R$ 10.716,28</span></div>
+  <div class="mi"><span class="dot" style="background:var(--it)"></span><span class="nm">Itaú<span class="xs m">vence em 13 dias</span></span><span class="mono xs">R$ 13.552,23</span></div>
+  <div class="mi mf">Ver em Contas a pagar</div></div></div>
+<div class="st"><h3>Nada para pagar</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile ok">✓</span>Pagar</span></div>
+ <div><div class="money" style="font-family:Inter;font-weight:600">Em dia</div><div class="s m">Próxima fatura fecha 26/12</div></div></div></div>
+</div>
+</section>
+
+<!-- C -->
+<section class="opt">
+<div class="tag"><b>C</b> Selo no topo, botão na linha da fatura</div>
+<h2>O que pede atenção em cima; a ação ao lado da fatura</h2>
+<p class="why">O número grande é o total, sem vermelho. O canto de cima, onde hoje fica o botão, mostra um selo do que pede atenção ("1 vencida", "vence em 3 dias"). O "Já paguei" desce para a linha de baixo, logo depois da fatura que ele marca. Uns 5px mais alta que hoje (o botão na linha de texto). Perde: o botão sai do canto de cima, onde estão as ações dos outros painéis.</p>
+<div class="states">
+<div class="st"><h3>Uma fatura, longe</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile">▦</span>Pagar</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="row s"><span class="m"><span class="dot" style="background:var(--br)"></span> Bradesco · em 8 dias</span><span class="btn sm">Já paguei</span></div></div></div></div>
+<div class="st"><h3>Vence em breve</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile wn">◷</span>Pagar</span><span class="chip wn">vence em 3 dias</span></div>
+ <div><div class="money">R$ 10.716,28</div><div class="row s"><span class="m"><span class="dot" style="background:var(--br)"></span> Bradesco · 05/12</span><span class="btn sm">Já paguei</span></div></div></div></div>
+<div class="st"><h3>Três faturas, uma vencida</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile dg">!</span>Pagar</span><span class="chip dg">1 vencida</span></div>
+ <div><div class="money">R$ 28.478,51</div><div class="row s"><span class="d"><span class="dot" style="background:var(--br)"></span> Bradesco R$ 4.210</span><span class="btn sm">Já paguei</span></div></div></div></div>
+<div class="st"><h3>Nada para pagar</h3><div class="card">
+ <div class="row"><span class="ttl"><span class="tile ok">✓</span>Pagar</span></div>
+ <div><div class="money" style="font-family:Inter;font-weight:600">Em dia</div><div class="s m">Próxima fatura fecha 26/12</div></div></div></div>
+</div>
+</section>
+</div>
+</body>
+</html>

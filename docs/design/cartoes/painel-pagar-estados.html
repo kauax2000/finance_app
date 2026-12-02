@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Pagar hoje</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ledger&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#111110;--card:#1b1b1a;--muted:#262625;--border:rgba(255,255,255,.10);--fg:#f4f4f2;--mfg:#9b9b97;--dest:#f2716b;--dest-bg:rgba(242,113,107,.16);--warn:#f0c46c;--warn-bg:rgba(240,196,108,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding:32px 16px 80px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:400 34px/1.1 Ledger,serif;margin:0 0 6px}
+.lead{color:var(--mfg);max-width:80ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 20px}
+.cell h3{font:500 13px/1.3 Inter;margin:0 0 4px}
+.cell p{font-size:12px;color:var(--mfg);margin:0 0 10px;max-width:46ch}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ttl{display:flex;align-items:center;gap:10px;font-weight:500}
+.tile{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:15px;flex:none;background:var(--muted);color:var(--mfg)}
+.tile.dg{background:var(--dest-bg);color:var(--dest)}.tile.wn{background:var(--warn-bg);color:var(--warn)}
+.btn{border-radius:999px;padding:5px 12px;font-size:13px;background:var(--muted);white-space:nowrap}
+.btn.busy{opacity:.6}
+.money{font-family:"Geist Mono",monospace;font-weight:600;font-size:24px;white-space:nowrap;line-height:1.3}
+.s{font-size:13px}.m{color:var(--mfg)}.d{color:var(--dest)}.w{color:var(--warn)}
+u{text-underline-offset:2px}
+.narrow{max-width:190px}
+.narrow .row{flex-direction:column;align-items:flex-start}
+.flag{margin-top:8px;font-size:12px;color:var(--warn);display:flex;gap:6px}
+.flag:before{content:"⚑"}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>O painel Pagar, em todas as versões de hoje</h1>
+<p class="lead">Como o código desenha o painel em cada situação. Em amarelo, o que eu vi de problema em cada versão. O valor grande é sempre a soma de todas as faturas fechadas e não pagas dos cartões ativos; o "Já paguei" marca só a mais antiga.</p>
+<div class="grid">
+
+<div class="cell"><h3>1 · Nada para pagar</h3><p>Nenhuma fatura fechada em aberto.</p>
+<div class="card"><div class="row"><span class="ttl"><span class="tile">⚠</span>Pagar</span></div>
+<div><div class="money">R$ 0,00</div><div class="s m">Nada para pagar</div></div></div>
+<div class="flag">Triângulo de alerta e R$ 0,00 para dizer que está tudo em dia.</div></div>
+
+<div class="cell"><h3>2 · Uma fatura, longe do vencimento</h3><p>Mais de 4 dias até vencer. É o seu print.</p>
+<div class="card"><div class="row"><span class="ttl"><span class="tile">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+<div><div class="money">R$ 10.716,28</div><div class="s m">1 fatura · a próxima vence 10/12</div></div></div>
+<div class="flag">"A próxima" com uma fatura só. Não diz de qual cartão. O alerta aparece sem nada urgente.</div></div>
+
+<div class="cell"><h3>3 · Vence em breve</h3><p>Faltam 4 dias ou menos: ladrilho e texto em aviso.</p>
+<div class="card"><div class="row"><span class="ttl"><span class="tile wn">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+<div><div class="money">R$ 10.716,28</div><div class="s w">1 fatura · a próxima vence 10/12</div></div></div>
+<div class="flag">A data não diz quanto falta ("vence em 2 dias" diria). O número não muda de tom.</div></div>
+
+<div class="cell"><h3>4 · Vencida</h3><p>Data passou: ladrilho, número e texto em perigo.</p>
+<div class="card"><div class="row"><span class="ttl"><span class="tile dg">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+<div><div class="money d">R$ 10.716,28</div><div class="s d">1 fatura · a mais antiga venceu 10/10</div></div></div>
+<div class="flag">"A mais antiga" com uma fatura só. Não diz há quantos dias venceu.</div></div>
+
+<div class="cell"><h3>5 · Várias faturas, uma vencida</h3><p>2 ou mais: aparece o link "ver todas".</p>
+<div class="card"><div class="row"><span class="ttl"><span class="tile dg">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+<div><div class="money d">R$ 28.478,51</div><div class="s"><span class="d">3 faturas · a mais antiga venceu 10/10</span> · <u class="m">ver todas</u></div></div></div>
+<div class="flag">O botão fica ao lado de R$ 28 mil, mas marca só a fatura mais antiga (sem dizer quanto nem de qual cartão). Todo o número fica vermelho, mesmo a parte que não venceu.</div></div>
+
+<div class="cell"><h3>6 · Marcando como paga</h3><p>Depois do toque, até o fluxo terminar.</p>
+<div class="card"><div class="row"><span class="ttl"><span class="tile dg">⚠</span>Pagar</span><span class="btn busy">Já paguei</span></div>
+<div><div class="money d">R$ 28.478,51</div><div class="s"><span class="d">3 faturas · a mais antiga venceu 10/10</span> · <u class="m">ver todas</u></div></div></div>
+<div class="flag">Só esmaece: sem roda nem texto de espera. Sem desfazer depois.</div></div>
+
+<div class="cell"><h3>7 · Painel estreito</h3><p>Janela perto de 800px: o botão desce para baixo do título.</p>
+<div class="card narrow"><div class="row"><span class="ttl"><span class="tile dg">⚠</span>Pagar</span><span class="btn">Já paguei</span></div>
+<div><div class="money d" style="font-size:20px">R$ 28.478,51</div><div class="s"><span class="d">3 faturas · a mais antiga venceu 10/10</span> · <u class="m">ver todas</u></div></div></div>
+<div class="flag">Fica mais alto que os vizinhos, e o contexto quebra em três linhas.</div></div>
+
+<div class="cell"><h3>8 · Convidado</h3><p>Quem só tem leitura não vê este painel.</p>
+<div class="card" style="border-style:dashed;background:transparent;color:var(--mfg);min-height:120px;justify-content:center;align-items:center">(não aparece)</div></div>
+
+</div>
+</div>
+</body>
+</html>
