@@ -8,7 +8,7 @@ import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
 import { pagarFaturaDoPainel } from "@/components/dashboard/dashboard-faturas-a-pagar"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@/components/ui/carousel"
 import { ChartBars, type ChartConfig } from "@/components/ui/chart"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -87,6 +87,13 @@ export function PainelPagar({
         <Card className="h-full">
             <CardHeader>
                 <CardTitle size="sm">Pagar</CardTitle>
+                {maisAntiga && resumo.nFaturas >= 2 ? (
+                    <CardAction>
+                        <Button asChild variant="tertiary" size="sm">
+                            <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>Ver todas</Link>
+                        </Button>
+                    </CardAction>
+                ) : null}
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-3">
                 <div className="flex flex-col">
@@ -94,16 +101,14 @@ export function PainelPagar({
                     <span className={`text-sm ${tom}`}>{contexto}</span>
                 </div>
                 {maisAntiga ? (
-                    <div className="mt-auto flex items-center gap-2">
-                        <Button disabled={pagando} aria-busy={pagando || undefined} onClick={() => void pagar()}>
-                            {`Já paguei a de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}`}
-                        </Button>
-                        {resumo.nFaturas >= 2 ? (
-                            <Button asChild variant="tertiary">
-                                <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>Ver todas</Link>
-                            </Button>
-                        ) : null}
-                    </div>
+                    <Button
+                        className="mt-auto h-auto min-h-9 w-full whitespace-normal text-wrap"
+                        disabled={pagando}
+                        aria-busy={pagando || undefined}
+                        onClick={() => void pagar()}
+                    >
+                        {`Já paguei a de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}`}
+                    </Button>
                 ) : null}
             </CardContent>
         </Card>
