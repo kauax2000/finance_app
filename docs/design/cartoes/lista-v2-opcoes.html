@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de cartões · v3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ledger&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#111110;--card:#1b1b1a;--muted:#262625;--border:rgba(255,255,255,.10);--fg:#f4f4f2;--mfg:#9b9b97;
+--dest:#f2716b;--dest-bg:rgba(242,113,107,.14);--ok:#5fd09a;--ok-bg:rgba(95,208,154,.14);--warn:#f0b54c;--warn-bg:rgba(240,181,76,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding:32px max(16px,env(safe-area-inset-left)) 80px}
+.opt{max-width:1120px;margin:0 auto 64px}
+h1{font:400 34px/1.1 Ledger,serif;margin:0 0 6px}
+.lead{color:var(--mfg);max-width:76ch;margin:0 0 32px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mfg);margin-bottom:10px}
+.tag b{background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 10px}
+h2{font:400 26px/1.2 Ledger,serif;margin:0 0 4px}
+.why{color:var(--mfg);margin:0 0 16px;max-width:84ch}
+.stage{border:1px dashed rgba(255,255,255,.18);border-radius:28px;padding:28px;overflow-x:clip}
+.ptitle{font:400 32px/1.1 Ledger,serif;margin:0}
+.btn{border-radius:999px;padding:7px 14px;font-size:13px;background:var(--muted);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn.p{background:var(--fg);color:var(--bg);font-weight:500}
+.btn.t{background:transparent;color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px 20px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m{color:var(--mfg)} .s{font-size:12px} .money{font-family:"Geist Mono",monospace;font-weight:600;letter-spacing:-.01em}
+.xl{font-size:28px}.l{font-size:20px}
+.pill{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.d{background:var(--dest-bg);color:var(--dest)}.pill.w{background:var(--warn-bg);color:var(--warn)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.n{background:var(--muted)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.lede{font:400 21px/1.35 Ledger,serif}
+.lede em{font-style:normal;color:var(--dest)} .lede i{font-style:normal;color:var(--ok)}
+.face{aspect-ratio:1.586;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;
+ background:radial-gradient(110% 160% at 8% 0%,rgba(60,100,200,.55),transparent 60%),radial-gradient(95% 160% at 100% 100%,rgba(190,150,60,.45),transparent 66%),#0b0e16;border:1px solid rgba(255,255,255,.12);font-family:"Geist Mono",monospace;font-size:12px;color:#e9e9e4}
+.face.nu{background:radial-gradient(110% 160% at 8% 0%,rgba(140,70,220,.65),transparent 60%),radial-gradient(95% 160% at 100% 100%,rgba(220,90,180,.4),transparent 66%),#120b1c}
+.chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#c9cbd1,#8a8d96)}
+.dl{display:grid;gap:0}
+.dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+.dl>div:first-child{border-top:0}
+.bar{height:8px;border-radius:999px;background:var(--muted);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.spark{display:flex;align-items:flex-end;gap:4px;height:44px}
+.spark i{flex:1;border-radius:4px;background:rgba(255,255,255,.18)}
+.spark i.on{background:var(--fg)}
+.spark i.open{background:transparent;border:1.5px dashed rgba(255,255,255,.4)}
+.ttl{font-size:13px;color:var(--mfg);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px}
+.note{font-size:12px;color:var(--mfg);margin-top:10px}
+.add{border:1px dashed rgba(255,255,255,.22);border-radius:22px;display:grid;place-items:center;color:var(--mfg);min-height:120px}
+.phone{width:340px;border:1px solid var(--border);border-radius:36px;padding:16px;background:#0c0c0b}
+.wrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}.wrap>.grow{flex:1;min-width:320px}
+.tbl>div{display:grid;grid-template-columns:150px 1.2fr 1fr 1fr 1fr auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--border)}
+.tbl>div:first-child{border-top:0;padding-top:0}
+
+/* ---- 3D ---- */
+.p3d{perspective:1100px}
+.tilt{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,-10deg))}
+.tilt.live{transition:transform .08s linear}
+.big{border-radius:22px;padding:24px 26px;font-size:16px;box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08) inset}
+.big .chip{width:46px;height:34px;border-radius:7px}
+.big .num{font-size:20px;letter-spacing:.12em}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(60% 50% at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.22),transparent 60%);mix-blend-mode:screen}
+.floor{height:26px;margin:18px auto 0;width:70%;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.75),transparent 70%);filter:blur(6px)}
+.spot{background:radial-gradient(55% 60% at 50% 40%,rgba(80,110,200,.18),transparent 70%),var(--card)}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{translate:0 -8px}}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--fg);width:20px;border-radius:999px}
+.cf{position:relative;height:300px;perspective:1200px}
+.cf .it{position:absolute;left:50%;top:10px;width:400px;margin-left:-200px;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s,filter .6s;cursor:pointer}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mini .card{padding:12px 14px}
+
+/* ---- refinadas ---- */
+.f2{position:relative;aspect-ratio:1.586;border-radius:22px;padding:24px 26px;display:flex;flex-direction:column;justify-content:space-between;color:#eceae4;font-family:"Geist Mono",monospace;overflow:hidden;
+ background:radial-gradient(120% 140% at 0% 0%,rgba(70,110,220,.6),transparent 55%),radial-gradient(100% 140% at 100% 100%,rgba(200,160,70,.5),transparent 60%),linear-gradient(160deg,#121827,#07090f);
+ box-shadow:0 50px 90px -30px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.12)}
+.f2.nu{background:radial-gradient(120% 140% at 0% 0%,rgba(150,80,230,.65),transparent 55%),radial-gradient(100% 140% at 100% 100%,rgba(230,90,170,.45),transparent 60%),linear-gradient(160deg,#1a1028,#0a0712)}
+.f2::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 210deg at 60% 40%,transparent 0 40%,rgba(255,255,255,.08) 46%,transparent 52%);pointer-events:none}
+.f2 .chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#d8dae0,#8a8d96 60%,#c4c6cc)}
+.f2 .brand{font:italic 700 22px/1 Inter,sans-serif;letter-spacing:-.02em;opacity:.95}
+.f2 .num{font-size:19px;letter-spacing:.14em}
+.f2 .lbl{font-size:9px;opacity:.6;letter-spacing:.12em}
+.f2.sm{border-radius:12px;padding:10px 12px}.f2.sm .chip{width:20px;height:15px;border-radius:4px}.f2.sm .brand{font-size:11px}.f2.sm .num{font-size:9px}
+.refl{height:60px;margin-top:6px;border-radius:22px;opacity:.25;filter:blur(2px);-webkit-mask:linear-gradient(#000,transparent 80%);mask:linear-gradient(#000,transparent 80%);transform:scaleY(-1)}
+.floorgrid{position:absolute;left:-10%;right:-10%;bottom:-30px;height:150px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 30px);transform:perspective(500px) rotateX(70deg);-webkit-mask:linear-gradient(transparent,#000 40%,transparent);mask:linear-gradient(transparent,#000 40%,transparent);pointer-events:none}
+.kv{font-size:24px}
+.inv{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.inv span{border-radius:10px;padding:5px 9px;font-size:12px;background:var(--muted)}
+.inv span.d{background:var(--dest-bg);color:var(--dest)}
+.grp{background:var(--card);border:1px solid var(--border);border-radius:22px}
+.grp>div{padding:18px 20px;border-top:1px solid var(--border)}.grp>div:first-child{border-top:0}
+.seg{display:inline-flex;background:var(--muted);border-radius:999px;padding:3px;gap:2px}
+.seg span{padding:6px 12px;border-radius:999px;font-size:12px;color:var(--mfg);display:inline-flex;gap:6px;align-items:center}
+.seg span.on{background:#3a3a38;color:var(--fg)}
+.seg i{width:14px;height:10px;border-radius:3px;display:inline-block}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}.tags span{font-size:12px;color:var(--mfg);border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+.months{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font-size:10px;color:var(--mfg);text-align:center;margin-top:4px}
+@media (max-width:860px){.g3,.g2{grid-template-columns:1fr}.tbl>div{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="opt">
+<h1>Lista de cartões · o cartão como protagonista</h1>
+<p class="lead">A é a que você escolheu. A2, A3 e A4 partem dela, e A2+, A3+ e A4+ são as versões refinadas de cada uma (logo abaixo da original) e põem o cartão em 3D no centro: <b>passe o mouse sobre os cartões</b>, eles inclinam como no app. Todas respondem às três perguntas de quem abre Cartões (o que pagar, quanto limite sobra, como está o gasto) e tiram o gráfico grande. Os dados são os do Bradesco (sem limite cadastrado, 3 faturas sem marcar como pagas). O <b>Nubank é inventado</b>, só para mostrar como fica com dois cartões. As barrinhas dos meses são ilustrativas.</p>
+</div>
+
+<!-- ================= A ================= -->
+<section class="opt">
+<div class="tag"><b>A</b> Três painéis em cima, cartões embaixo</div>
+<h2>O resumo responde às três perguntas, cada uma no seu cartão</h2>
+<p class="why">O cabeçalho ganha uma frase de leitura. Abaixo, três cartões do mesmo tamanho: <b>Pagar</b> (a mais urgente, com "Já paguei"), <b>Limite</b> (a barra somada) e <b>Gasto</b> (a fatura aberta contra a média, com os meses em miniatura, que substitui o gráfico grande). Depois, a grade: o rosto do cartão e, embaixo dele, uma lista curta (a pagar, fatura aberta, limite). É o mais organizado e escala bem com muitos cartões. Com um cartão só, a grade fica com um item.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <p class="m" style="margin:0 0 18px">Você tem <b style="color:var(--fg)">3 faturas para pagar</b>; a mais antiga venceu há 53 dias.</p>
+  <div class="g3" style="margin-bottom:20px">
+    <div class="card">
+      <div class="ttl"><span class="ico" style="background:var(--dest-bg);color:var(--dest)">!</span>Pagar</div>
+      <div class="money xl">R$ 28.478,51</div>
+      <div class="m s">3 faturas · a mais antiga venceu 10/10</div>
+      <div class="row" style="margin-top:14px"><span class="btn p">Já paguei a de outubro</span><span class="btn t">Ver todas</span></div>
+    </div>
+    <div class="card">
+      <div class="ttl"><span class="ico" style="background:var(--muted)">◔</span>Limite</div>
+      <div class="money xl">—</div>
+      <div class="m s">Nenhum cartão com limite cadastrado</div>
+      <div style="margin-top:14px"><span class="btn">Cadastrar limite</span></div>
+    </div>
+    <div class="card">
+      <div class="ttl"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">↓</span>Gasto</div>
+      <div class="row" style="align-items:flex-end">
+        <div><div class="money xl">R$ 6.632,87</div><div class="m s">fatura de dezembro · <span style="color:var(--ok)">27% abaixo da média</span></div></div>
+        <div class="spark" style="width:110px"><i style="height:60%"></i><i style="height:72%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="on" style="height:95%"></i><i class="open" style="height:58%"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card" style="padding:14px">
+      <div class="face"><div class="row"><span class="chip"></span><span>VISA</span></div><div>•••• 3063<br>BRADESCO VISA INFINITY</div></div>
+      <div class="dl" style="margin-top:12px">
+        <div><span class="m">A pagar</span><span class="row" style="gap:8px"><span class="pill d">venceu há 53 dias</span><span class="money">R$ 8.281</span></span></div>
+        <div><span class="m">Fatura aberta</span><span><span class="m s">fecha 26/12 · </span><span class="money">R$ 6.633</span></span></div>
+        <div><span class="m">Limite</span><span class="m">não cadastrado</span></div>
+      </div>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="face nu"><div class="row"><span class="chip"></span><span>MASTER</span></div><div>•••• 4821<br>NUBANK (EXEMPLO)</div></div>
+      <div class="dl" style="margin-top:12px">
+        <div><span class="m">A pagar</span><span class="row" style="gap:8px"><span class="pill w">vence em 3 dias</span><span class="money">R$ 2.184</span></span></div>
+        <div><span class="m">Fatura aberta</span><span><span class="m s">fecha 27/12 · </span><span class="money">R$ 1.150</span></span></div>
+        <div><span class="m">Limite</span><span><span class="money">R$ 3.906</span><span class="m s"> livres de 8.000</span></span></div>
+      </div>
+    </div>
+    <div class="add">＋ Adicionar cartão</div>
+  </div>
+</div>
+</section>
+
+<!-- ================= A2 ================= -->
+<section class="opt">
+<div class="tag"><b>A2</b> Palco</div>
+<h2>O cartão no centro do palco, os painéis em volta</h2>
+<p class="why">O cartão grande flutua no meio, com luz atrás e sombra no chão, e inclina com o mouse. Os três painéis da A cercam o cartão: Pagar e Limite à esquerda, Gasto e a lista curta do cartão à direita. Com vários cartões, as miniaturas embaixo trocam o cartão do palco e os painéis passam a falar dele. O cartão manda na tela, e os números ficam a um olhar dele.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <p class="m" style="margin:0 0 20px">Você tem <b style="color:var(--fg)">3 faturas para pagar</b> · R$ 28.478 no total; a mais antiga venceu há 53 dias.</p>
+  <div class="card spot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:center;padding:26px">
+    <div style="display:grid;gap:14px"><div class="card"><div class="ttl"><span class="ico" style="background:var(--dest-bg);color:var(--dest)">!</span>Pagar</div><div class="money xl">R$ 8.281,26</div><div class="m s">fatura de outubro · <span style="color:var(--dest)">venceu há 53 dias</span></div><div class="row" style="justify-content:flex-start;margin-top:12px"><span class="btn p">Já paguei</span><span class="btn t">+2 faturas</span></div></div><div class="card"><div class="ttl"><span class="ico" style="background:var(--muted)">◔</span>Limite</div><div class="money xl">—</div><div class="m s">sem limite cadastrado</div><div style="margin-top:12px"><span class="btn">Cadastrar limite</span></div></div></div>
+    <div class="p3d"><div class="float"><div class="tilt" data-tilt><div class="face  big"><div class="row"><span class="chip"></span><span>VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div style="margin-top:6px">BRADESCO VISA INFINITY</div></div></div></div></div><div class="floor"></div></div>
+    <div style="display:grid;gap:14px"><div class="card"><div class="ttl"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">↓</span>Gasto</div><div class="row" style="align-items:flex-end"><div><div class="money xl">R$ 6.632,87</div><div class="m s">fatura de dezembro · <span style="color:var(--ok)">27% abaixo da média</span></div></div><div class="spark" style="width:96px"><i style="height:60%"></i><i style="height:72%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="on" style="height:95%"></i><i class="open" style="height:58%"></i></div></div></div>
+      <div class="card"><div class="dl"><div><span class="m">Fatura aberta</span><span><span class="m s">fecha 26/12 · </span><span class="money">R$ 6.633</span></span></div><div><span class="m">Melhor dia de compra</span><span>dia 27</span></div><div><span class="m">Comprando hoje, vence</span><span>10/01</span></div></div></div>
+    </div>
+  </div>
+  <div class="row" style="justify-content:center;gap:12px;margin-top:16px">
+    <div class="card" style="width:150px;padding:8px;outline:2px solid var(--fg)"><div class="face " style="font-size:8px;padding:8px;border-radius:9px" data-x=" "><div class="row"><span class="chip"></span><span>VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div style="margin-top:6px">BRADESCO</div></div></div></div>
+    <div class="card" style="width:150px;padding:8px"><div class="face nu " style="font-size:8px;padding:8px;border-radius:9px" data-x=""><div class="row"><span class="chip"></span><span>MASTER</span></div><div><div class="num">•••• •••• •••• 4821</div><div style="margin-top:6px">NUBANK (EX.)</div></div></div></div>
+    <div class="add" style="width:150px;min-height:100px">＋ Adicionar</div>
+  </div>
+</div>
+</section>
+
+<!-- ================= A2+ ================= -->
+<section class="opt">
+<div class="tag"><b>A2+</b> Palco · refinada</div>
+<h2>O palco com chão e reflexo, e os painéis com os números legíveis</h2>
+<p class="why"><b>O que mudou da A2:</b> o palco ganha um chão em perspectiva e o reflexo do cartão no lugar da mancha de sombra, o que dá profundidade de verdade. O rosto do cartão ganha bandeira, validade e um brilho que gira. As colunas laterais ficam mais largas (o valor não quebra mais) e os números descem para 24px. O Pagar mostra as três faturas como etiquetas (a vencida em vermelho), e o Gasto ganha os nomes dos meses. A troca de cartão vira uma pílula com o nome de cada um, no lugar das miniaturas soltas.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <p class="m" style="margin:0 0 20px">Você tem <b style="color:var(--fg)">3 faturas para pagar</b> · R$ 28.478 no total; a mais antiga venceu há 53 dias.</p>
+  <div class="card spot" style="position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.35fr) minmax(220px,1fr);gap:24px;align-items:center;padding:28px">
+    <div class="floorgrid"></div>
+    <div style="display:grid;gap:14px;position:relative"><div class="card"><div class="ttl"><span class="ico" style="background:var(--dest-bg);color:var(--dest)">!</span>Pagar</div>
+<div class="money kv">R$ 28.478,51</div><div class="m s">3 faturas sem marcar como pagas</div>
+<div class="inv"><span class="d">out · R$ 8.281</span><span class="d">nov · R$ 9.481</span><span>dez · R$ 10.716</span></div>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><span class="btn p">Já paguei a de outubro</span></div></div><div class="card"><div class="ttl"><span class="ico" style="background:var(--muted)">◔</span>Limite</div>
+<div class="row"><div><div class="money kv">—</div><div class="m s">sem limite cadastrado</div></div><span class="btn">Cadastrar</span></div></div></div>
+    <div class="p3d" style="position:relative"><div class="float"><div class="tilt" data-tilt><div class="f2 "><div class="row"><span class="chip"></span><span class="brand">VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">BRADESCO VISA INFINITY</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">08/32</span></span></div></div></div></div></div><div class="refl"><div class="f2 "><div class="row"><span class="chip"></span><span class="brand">VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">BRADESCO VISA INFINITY</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">08/32</span></span></div></div></div></div></div>
+    <div style="display:grid;gap:14px;position:relative"><div class="card"><div class="ttl"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">↓</span>Gasto</div>
+<div class="money kv">R$ 6.632,87</div><div class="m s">fatura de dezembro · <span style="color:var(--ok)">27% abaixo da média de R$ 9.095</span></div>
+<div style="margin-top:10px"><div class="spark" style="height:40px"><i style="height:60%"></i><i style="height:72%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="on" style="height:95%"></i><i class="open" style="height:58%"></i></div><div class="months"><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div></div></div>
+      <div class="card"><div class="dl"><div><span class="m">Fatura aberta · fecha 26/12</span><span class="money">R$ 6.633</span></div><div><span class="m">Melhor dia de compra</span><span>dia 27</span></div><div><span class="m">Comprando hoje, vence</span><span>10/01</span></div></div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:16px"><div class="seg"><span class="on"><i style="background:linear-gradient(135deg,#3c64c8,#be963c)"></i>Bradesco</span><span><i style="background:linear-gradient(135deg,#8c46dc,#dc5ab4)"></i>Nubank (ex.)</span><span>＋</span></div></div>
+</div>
+</section>
+
+<!-- ================= A3 ================= -->
+<section class="opt">
+<div class="tag"><b>A3</b> Cartão vivo ao lado</div>
+<h2>Metade da tela é o cartão; a outra metade, os painéis dele</h2>
+<p class="why">À esquerda, o cartão grande em 3D, com os outros cartões empilhados atrás em leque (‹ › ou os pontos trocam). À direita, os três painéis da A em coluna, falando do cartão da frente. O total de todos os cartões fica na frase do cabeçalho. É a mais equilibrada: o cartão é protagonista sem empurrar os números para baixo.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <p class="m" style="margin:0 0 20px">Você tem <b style="color:var(--fg)">3 faturas para pagar</b> · R$ 28.478 no total; a mais antiga venceu há 53 dias.</p>
+  <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center">
+    <div class="card spot" style="padding:34px 30px 22px">
+      <div class="p3d" style="position:relative">
+        <div style="position:absolute;inset:0;transform:translate(26px,-18px) rotate(4deg) scale(.94);opacity:.55"><div class="face nu big"><div class="row"><span class="chip"></span><span>MASTER</span></div><div><div class="num">•••• •••• •••• 4821</div><div style="margin-top:6px">NUBANK (EXEMPLO)</div></div></div></div>
+        <div class="tilt" data-tilt><div class="face  big"><div class="row"><span class="chip"></span><span>VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div style="margin-top:6px">BRADESCO VISA INFINITY</div></div></div></div>
+      </div>
+      <div class="floor"></div>
+      <div class="row" style="margin-top:6px"><span class="btn t">‹</span><div class="dots" style="margin:0"><i class="on"></i><i></i></div><span class="btn t">›</span></div>
+    </div>
+    <div style="display:grid;gap:14px"><div class="card"><div class="ttl"><span class="ico" style="background:var(--dest-bg);color:var(--dest)">!</span>Pagar</div><div class="money xl">R$ 8.281,26</div><div class="m s">fatura de outubro · <span style="color:var(--dest)">venceu há 53 dias</span></div><div class="row" style="justify-content:flex-start;margin-top:12px"><span class="btn p">Já paguei</span><span class="btn t">+2 faturas</span></div></div><div class="card"><div class="ttl"><span class="ico" style="background:var(--muted)">◔</span>Limite</div><div class="money xl">—</div><div class="m s">sem limite cadastrado</div><div style="margin-top:12px"><span class="btn">Cadastrar limite</span></div></div><div class="card"><div class="ttl"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">↓</span>Gasto</div><div class="row" style="align-items:flex-end"><div><div class="money xl">R$ 6.632,87</div><div class="m s">fatura de dezembro · <span style="color:var(--ok)">27% abaixo da média</span></div></div><div class="spark" style="width:96px"><i style="height:60%"></i><i style="height:72%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="on" style="height:95%"></i><i class="open" style="height:58%"></i></div></div></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= A3+ ================= -->
+<section class="opt">
+<div class="tag"><b>A3+</b> Cartão vivo ao lado · refinada</div>
+<h2>O cartão com a ficha embaixo, e um painel só em três partes</h2>
+<p class="why"><b>O que mudou da A3:</b> os três painéis viram um cartão só, dividido por fios. São menos caixas e o olho desce numa linha, como as listas do detalhe da categoria. O cartão de trás do leque mostra o nome dele, e ‹ › ganham o contador "1 de 2". Embaixo do cartão entram as etiquetas da ficha (final, fecha dia 26, vence dia 10). O rosto ganha bandeira, validade e brilho. O Pagar mostra as três faturas, e o Gasto, os meses.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <p class="m" style="margin:0 0 20px">Você tem <b style="color:var(--fg)">3 faturas para pagar</b> · R$ 28.478 no total; a mais antiga venceu há 53 dias.</p>
+  <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch">
+    <div class="card spot" style="padding:40px 34px 22px;display:flex;flex-direction:column;justify-content:center">
+      <div class="p3d" style="position:relative">
+        <div style="position:absolute;inset:0;transform:translate(34px,-24px) rotate(5deg) scale(.92);opacity:.5"><div class="f2 nu"><div class="row"><span class="chip"></span><span class="brand">MASTER</span></div><div><div class="num">•••• •••• •••• 4821</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">NUBANK (EXEMPLO)</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">11/29</span></span></div></div></div></div>
+        <div class="tilt" data-tilt><div class="f2 "><div class="row"><span class="chip"></span><span class="brand">VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">BRADESCO VISA INFINITY</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">08/32</span></span></div></div></div></div>
+      </div>
+      <div class="tags"><span>final 3063</span><span>fecha dia 26</span><span>vence dia 10</span></div>
+      <div class="row" style="margin-top:16px"><span class="btn t">‹ Nubank</span><span class="m s">1 de 2</span><span class="btn t">Nubank ›</span></div>
+    </div>
+    <div class="grp">
+      <div><div class="ttl"><span class="ico" style="background:var(--dest-bg);color:var(--dest)">!</span>Pagar</div>
+<div class="money kv">R$ 28.478,51</div><div class="m s">3 faturas sem marcar como pagas</div>
+<div class="inv"><span class="d">out · R$ 8.281</span><span class="d">nov · R$ 9.481</span><span>dez · R$ 10.716</span></div>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><span class="btn p">Já paguei a de outubro</span></div></div>
+      <div><div class="ttl"><span class="ico" style="background:var(--muted)">◔</span>Limite</div>
+<div class="row"><div><div class="money kv">—</div><div class="m s">sem limite cadastrado</div></div><span class="btn">Cadastrar</span></div></div>
+      <div><div class="ttl"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">↓</span>Gasto</div>
+<div class="money kv">R$ 6.632,87</div><div class="m s">fatura de dezembro · <span style="color:var(--ok)">27% abaixo da média de R$ 9.095</span></div>
+<div style="margin-top:10px"><div class="spark" style="height:40px"><i style="height:60%"></i><i style="height:72%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="on" style="height:95%"></i><i class="open" style="height:58%"></i></div><div class="months"><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= A4 ================= -->
+<section class="opt">
+<div class="tag"><b>A4</b> Carrossel 3D</div>
+<h2>Os cartões em carrossel; a faixa de painéis em cima, a ficha do cartão embaixo</h2>
+<p class="why">Os totais de todos os cartões ficam na faixa de três painéis da A, mais baixa. No meio da tela, os cartões em carrossel 3D: o da frente grande e de frente, os vizinhos girados para trás. <b>Clique num vizinho</b> e ele vem para a frente. Embaixo, a ficha do cartão da frente: o que pagar com o botão, a fatura aberta e o limite. É a mais "Wallet" e a que mais brilha com 2 ou mais cartões.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <p class="m" style="margin:0 0 20px">Você tem <b style="color:var(--fg)">3 faturas para pagar</b> · R$ 28.478 no total; a mais antiga venceu há 53 dias.</p>
+  <div class="mini" style="margin-bottom:8px">
+    <div class="card"><div class="m s">A pagar · 3 faturas</div><div class="money l" style="color:var(--dest)">R$ 28.478,51</div></div>
+    <div class="card"><div class="m s">Limite livre</div><div class="money l">R$ 3.906 <span class="m s">só no Nubank</span></div></div>
+    <div class="card"><div class="row"><div><div class="m s">Gasto em dezembro</div><div class="money l">R$ 7.783</div></div><span class="s" style="color:var(--ok)">↓ 21% vs média</span></div></div>
+  </div>
+  <div class="cf" data-cf>
+    <div class="it" data-i="0"><div class="face  big"><div class="row"><span class="chip"></span><span>VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div style="margin-top:6px">BRADESCO VISA INFINITY</div></div></div></div>
+    <div class="it" data-i="1"><div class="face nu big"><div class="row"><span class="chip"></span><span>MASTER</span></div><div><div class="num">•••• •••• •••• 4821</div><div style="margin-top:6px">NUBANK (EXEMPLO)</div></div></div></div>
+    <div class="it" data-i="2"><div class="face big" style="background:radial-gradient(110% 160% at 8% 0%,rgba(40,170,140,.5),transparent 60%),#0b1612"><div class="row"><span class="chip"></span><span>ELO</span></div><div><div class="num">•••• •••• •••• 7710</div><div style="margin-top:6px">OUTRO (EXEMPLO)</div></div></div></div>
+  </div>
+  <div class="card" style="max-width:640px;margin:0 auto">
+    <div class="row"><div><div class="m s">A pagar · vence 10/10</div><div class="money xl">R$ 8.281,26</div></div><div style="text-align:right"><span class="pill d">venceu há 53 dias</span><div style="margin-top:8px"><span class="btn p">Já paguei</span></div></div></div>
+    <div class="dl" style="margin-top:10px"><div><span class="m">Fatura aberta</span><span><span class="m s">fecha 26/12 · </span><span class="money">R$ 6.633</span></span></div><div><span class="m">Limite</span><span class="m">não cadastrado</span></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= A4+ ================= -->
+<section class="opt">
+<div class="tag"><b>A4+</b> Carrossel 3D · refinada</div>
+<h2>O carrossel no centro e, embaixo, a ficha na forma dos três painéis</h2>
+<p class="why"><b>O que mudou da A4:</b> a faixa de totais sai e vira a frase do cabeçalho com três números curtos, então o carrossel sobe e ganha a tela. O cartão da frente fica maior e com reflexo, e os vizinhos ficam desfocados e mais escuros. Embaixo do carrossel, os pontos e o nome do cartão. A ficha do cartão da frente vira os três painéis da A (Pagar, Limite, Gasto) numa linha. <b>Clique nos vizinhos</b> para girar.</p>
+<div class="stage">
+  <div class="row" style="margin-bottom:6px"><p class="ptitle">Cartões</p><span class="btn">＋ Novo cartão</span></div>
+  <div class="row" style="justify-content:flex-start;gap:28px;margin:0 0 8px">
+    <div><span class="m s">A pagar</span><div class="money l" style="color:var(--dest)">R$ 28.478</div></div>
+    <div><span class="m s">Limite livre</span><div class="money l">R$ 3.906</div></div>
+    <div><span class="m s">Abertas</span><div class="money l">R$ 7.783</div></div>
+  </div>
+  <div class="cf" data-cf style="height:330px">
+    <div class="it" data-i="0" style="width:440px;margin-left:-220px"><div class="f2 "><div class="row"><span class="chip"></span><span class="brand">VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">BRADESCO VISA INFINITY</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">08/32</span></span></div></div></div><div class="refl"><div class="f2 "><div class="row"><span class="chip"></span><span class="brand">VISA</span></div><div><div class="num">•••• •••• •••• 3063</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">BRADESCO VISA INFINITY</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">08/32</span></span></div></div></div></div></div>
+    <div class="it" data-i="1" style="width:440px;margin-left:-220px"><div class="f2 nu"><div class="row"><span class="chip"></span><span class="brand">MASTER</span></div><div><div class="num">•••• •••• •••• 4821</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">NUBANK (EXEMPLO)</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">11/29</span></span></div></div></div></div>
+    <div class="it" data-i="2" style="width:440px;margin-left:-220px"><div class="f2 " style="background:radial-gradient(120% 140% at 0% 0%,rgba(40,170,140,.55),transparent 55%),linear-gradient(160deg,#0f1f1a,#06100c)"><div class="row"><span class="chip"></span><span class="brand">ELO</span></div><div><div class="num">•••• •••• •••• 7710</div><div class="row" style="margin-top:10px;align-items:flex-end"><span style="font-size:13px;letter-spacing:.1em">OUTRO (EXEMPLO)</span><span style="text-align:right"><span class="lbl">VALIDADE</span><br><span style="font-size:14px">02/30</span></span></div></div></div></div>
+  </div>
+  <div style="text-align:center;margin:-6px 0 18px"><div class="dots" style="margin:0 0 6px"><i class="on"></i><i></i><i></i></div><span class="m">Bradesco Visa Infinity</span></div>
+  <div class="g3">
+    <div class="card"><div class="ttl"><span class="ico" style="background:var(--dest-bg);color:var(--dest)">!</span>Pagar</div>
+<div class="money kv">R$ 28.478,51</div><div class="m s">3 faturas sem marcar como pagas</div>
+<div class="inv"><span class="d">out · R$ 8.281</span><span class="d">nov · R$ 9.481</span><span>dez · R$ 10.716</span></div>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><span class="btn p">Já paguei a de outubro</span></div></div>
+    <div class="card"><div class="ttl"><span class="ico" style="background:var(--muted)">◔</span>Limite</div>
+<div class="row"><div><div class="money kv">—</div><div class="m s">sem limite cadastrado</div></div><span class="btn">Cadastrar</span></div></div>
+    <div class="card"><div class="ttl"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">↓</span>Gasto</div>
+<div class="money kv">R$ 6.632,87</div><div class="m s">fatura de dezembro · <span style="color:var(--ok)">27% abaixo da média de R$ 9.095</span></div>
+<div style="margin-top:10px"><div class="spark" style="height:40px"><i style="height:60%"></i><i style="height:72%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="on" style="height:95%"></i><i class="open" style="height:58%"></i></div><div class="months"><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div></div></div>
+  </div>
+</div>
+</section>
+
+<script>
+// Inclinação: o cartão segue o mouse; ao sair, volta à pose de descanso.
+document.querySelectorAll("[data-tilt]").forEach((el) => {
+  const area = el.closest(".card") || el
+  area.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
+    el.classList.add("live")
+    el.style.setProperty("--ry", (x * 26) + "deg"); el.style.setProperty("--rx", (-y * 20) + "deg")
+    el.style.setProperty("--gx", (x + 0.5) * 100 + "%"); el.style.setProperty("--gy", (y + 0.5) * 100 + "%")
+  })
+  area.addEventListener("pointerleave", () => { el.classList.remove("live"); ["--rx","--ry","--gx","--gy"].forEach((v) => el.style.removeProperty(v)) })
+})
+// Carrossel: o da frente de frente; os vizinhos girados para trás. Clicar traz para a frente.
+document.querySelectorAll("[data-cf]").forEach((cf) => {
+  const its = [...cf.querySelectorAll(".it")]; let atual = 0
+  const pintar = () => its.forEach((it, i) => {
+    const d = i - atual
+    it.style.transform = `translateX(${d * 300}px) translateZ(${-Math.abs(d) * 220}px) rotateY(${-d * 38}deg)`
+    it.style.opacity = Math.abs(d) > 1 ? 0 : 1 - Math.abs(d) * 0.35
+    it.style.filter = d ? "brightness(.55) blur(1.5px)" : "none"; it.style.zIndex = 10 - Math.abs(d)
+  })
+  its.forEach((it, i) => it.addEventListener("click", () => { atual = i; pintar() })); pintar()
+})
+</script>
+<section class="opt">
+<div class="tag"><b>☎</b> No telefone, em qualquer uma</div>
+<p class="why">A pilha estilo Wallet continua (você aprovou). Em cima dela, a leitura ou os três painéis viram um carrossel de cartões pequenos (Pagar · Limite · Gasto), e o cartão da frente da pilha mostra a lista curta dele logo abaixo.</p>
+</section>
+</body>
+</html>
