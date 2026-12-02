@@ -7,7 +7,14 @@ import type { User } from "@supabase/supabase-js"
 import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
 import { pagarFaturaDoPainel } from "@/components/dashboard/dashboard-faturas-a-pagar"
-import { CreditCardIcon, ChartBarIcon, ExclamationTriangleIcon } from "@heroicons/react/20/solid"
+import {
+    CalendarIcon,
+    ChartBarIcon,
+    CheckIcon,
+    ClockIcon,
+    CreditCardIcon,
+    ExclamationTriangleIcon,
+} from "@heroicons/react/20/solid"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,11 +22,11 @@ import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@/compone
 import { ChartBars, type ChartConfig } from "@/components/ui/chart"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { LimitBar } from "@/components/ui/limit-bar"
-import { MoneyDisplay } from "@/components/ui/money-display"
+import { MoneyDisplay, moneyDisplayVariants } from "@/components/ui/money-display"
 import { StatCardIcon } from "@/components/ui/stat-card"
 import { MODO_PARAM } from "@/components/bills/modo-inicial"
 import { ROUTES, creditCardDetailPath } from "@/config/navigation"
-import { estagioDaFatura } from "@/lib/credit-cards/fatura-estagio"
+import { estagioDaFatura, rotuloDoPrazo } from "@/lib/credit-cards/fatura-estagio"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import { faturaMaisAntiga, type GastoDosCartoes, type MesDaSerie } from "@/lib/credit-cards/painel"
@@ -39,6 +46,7 @@ const TOM_LADRILHO = {
     neutro: "[--stat-tile:var(--muted)] [--stat-tile-ink:var(--muted-foreground)]",
     aviso: "[--stat-tile:var(--warning-muted)] [--stat-tile-ink:var(--warning-muted-foreground)]",
     perigo: "[--stat-tile:var(--destructive-muted)] [--stat-tile-ink:var(--destructive-muted-foreground)]",
+    sucesso: "[--stat-tile:var(--success-muted)] [--stat-tile-ink:var(--success-muted-foreground)]",
 }
 
 function Ladrilho({ tom = "neutro", children }: { tom?: keyof typeof TOM_LADRILHO; children: ReactNode }) {
@@ -64,8 +72,6 @@ const ACAO_QUEBRA =
  */
 const PAINEL = "@container h-full"
 const CABECALHO_QUEBRA = "@max-[16rem]:grid-cols-[auto_minmax(0,1fr)]!"
-
-const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
 
 /** O "Já paguei" do painel: o fluxo do Painel; `onPago` só roda se o pagamento deu certo. */
 export async function pagarMaisAntiga(args: {
@@ -96,23 +102,29 @@ export function PainelPagar({
     const [pagando, setPagando] = useState(false)
     const maisAntiga = faturaMaisAntiga(lista)
 
-    let contexto = "Nada para pagar"
+    let contexto = "Nenhuma fatura fechada para pagar"
     let tom = "text-muted-foreground"
-    let tomLadrilho: keyof typeof TOM_LADRILHO = "neutro"
+    let tomLadrilho: keyof typeof TOM_LADRILHO = "sucesso"
+    let icone = <CheckIcon className="size-5" data-icon="ok" />
     let vencida = false
     if (maisAntiga) {
-        const { estagio } = estagioDaFatura(maisAntiga.bill.due_date_ymd, localYmdFromDate(new Date()))
+        const { bill, card } = maisAntiga
+        const { estagio, dias } = estagioDaFatura(bill.due_date_ymd, localYmdFromDate(new Date()))
         vencida = estagio === "vencida"
-        const data = ddmm(maisAntiga.bill.due_date_ymd)
-        contexto = `${nFaturas(resumo.nFaturas)} · ${vencida ? `a mais antiga venceu ${data}` : `a próxima vence ${data}`}`
+        contexto = `${card.name} · ${rotuloDoPrazo(estagio, dias)}${vencida ? "" : `, ${ddmm(bill.due_date_ymd)}`}`
+        tomLadrilho = "neutro"
+        icone = <CalendarIcon className="size-5" data-icon="calendario" />
         if (vencida) {
             tom = "text-destructive-muted-foreground"
             tomLadrilho = "perigo"
+            icone = <ExclamationTriangleIcon className="size-5" data-icon="alerta" />
         } else if (estagio === "vence_em_breve") {
             tom = "text-warning-muted-foreground"
             tomLadrilho = "aviso"
+            icone = <ClockIcon className="size-5" data-icon="relogio" />
         }
     }
+    const outras = maisAntiga ? resumo.nFaturas - 1 : 0
 
     const pagar = async () => {
         if (!maisAntiga || !user || !currentWorkspaceId || pagando) return
@@ -128,11 +140,7 @@ export function PainelPagar({
         <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
-                media={
-                    <Ladrilho tom={tomLadrilho}>
-                        <ExclamationTriangleIcon className="size-5" />
-                    </Ladrilho>
-                }
+                media={<Ladrilho tom={tomLadrilho}>{icone}</Ladrilho>}
             >
                 <CardTitle size="sm" className="self-center">Pagar</CardTitle>
                 {maisAntiga ? (
@@ -143,7 +151,7 @@ export function PainelPagar({
                             size="sm"
                             disabled={pagando}
                             aria-busy={pagando || undefined}
-                            aria-label={`Já paguei a fatura de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}`}
+                            aria-label={`Já paguei a fatura do ${maisAntiga.card.name} de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}, ${currencyBRL(maisAntiga.bill.amount_estimated)}`}
                             onClick={() => void pagar()}
                         >
                             Já paguei
@@ -152,18 +160,25 @@ export function PainelPagar({
                 ) : null}
             </CardHeader>
             <CardContent className="flex flex-col">
-                <MoneyDisplay value={resumo.aPagar} size="2xl" className={vencida ? "text-destructive" : undefined} />
-                <span className={`text-sm ${tom}`}>
-                    {contexto}
-                    {maisAntiga && resumo.nFaturas >= 2 ? (
-                        <>
-                            {" · "}
-                            <Button asChild variant="underline" className="h-auto px-0 text-current">
-                                <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}><span>ver todas</span></Link>
-                            </Button>
-                        </>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    {maisAntiga ? (
+                        <MoneyDisplay
+                            value={maisAntiga.bill.amount_estimated}
+                            size="2xl"
+                            className={vencida ? "text-destructive" : undefined}
+                        />
+                    ) : (
+                        <span className={moneyDisplayVariants({ size: "2xl", mono: false })}>Em dia</span>
+                    )}
+                    {outras >= 1 ? (
+                        <Button asChild variant="underline" className="h-auto px-0 text-sm text-muted-foreground">
+                            <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>
+                                <span>+{outras} {outras === 1 ? "fatura" : "faturas"}</span>
+                            </Link>
+                        </Button>
                     ) : null}
-                </span>
+                </div>
+                <span className={`text-sm ${tom}`}>{contexto}</span>
             </CardContent>
         </Card>
     )

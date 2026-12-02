@@ -7,6 +7,7 @@ import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import type { GastoDosCartoes } from "@/lib/credit-cards/painel"
 import type { CreditCard } from "@/lib/supabase"
+import { localYmdFromDate } from "@/lib/transaction-date"
 
 const pay = vi.hoisted(() => ({ executePayBillFlow: vi.fn() }))
 const toast = vi.hoisted(() => ({ toastError: vi.fn(), toastSuccess: vi.fn(), toastInfo: vi.fn() }))
@@ -68,50 +69,70 @@ const gasto = (g: Partial<GastoDosCartoes>, serie = []) =>
 beforeEach(() => vi.clearAllMocks())
 
 describe("PainelPagar", () => {
-    it("vencida: valor, venceu, botão do mês do fechamento e Ver todas", () => {
-        const lista = [{ ...base, faturas: [fatura("2026-11-01"), { ...fatura("2026-12-10"), id: "x" }] }]
-        const html = pagar(lista)
-        expect(html).toContain("2.469,00")
-        expect(html).toContain("venceu 01/11")
-        expect(html).toContain("2 faturas · a mais antiga venceu 01/11")
-        expect(html).toContain('aria-label="Já paguei a fatura de outubro"')
-        expect(html).toContain("ver todas")
+    const duas = () => [{ ...base, faturas: [fatura("2026-11-01"), { ...fatura("2026-12-10"), id: "x" }] }]
+
+    it("vencida com outra fatura: valor da mais antiga, cartão e prazo, +1 fatura", () => {
+        const html = pagar(duas())
+        expect(html).toContain("1.234,50")
+        expect(html).not.toContain("2.469,00")
+        expect(html).toMatch(/Nubank · venceu há \d+ dias/)
+        expect(html).toContain('aria-label="Já paguei a fatura do Nubank de outubro, R$ 1.234,50"')
+        expect(html).toContain("<span>+1 fatura</span>")
         expect(html).toContain('href="/bills?modo=pendentes"')
-        // texto simples ganharia a inicial maiúscula do Button; o elemento filho a evita
-        expect(html).toContain("<span>ver todas</span>")
-        expect(html).not.toContain('button-label">ver todas')
-        expect(html).not.toContain("mt-auto")
     })
 
-    it("Já paguei mora no cabeçalho; ver todas, fora dele (na linha de contexto)", () => {
-        const html = pagar([{ ...base, faturas: [fatura("2026-11-01"), { ...fatura("2026-12-10"), id: "x" }] }])
-        const cab = header(html)
-        expect(cab).toContain('aria-label="Já paguei a fatura de outubro"')
-        expect(cab).not.toContain("ver todas")
-        expect(html.indexOf("ver todas")).toBeGreaterThan(html.indexOf('data-slot="card-content"'))
+    it("o +N fica na linha do valor, fora do cabeçalho e antes do contexto", () => {
+        const html = pagar(duas())
+        expect(header(html)).not.toContain("+1 fatura")
+        const conteudo = html.indexOf('data-slot="card-content"')
+        const mais = html.indexOf("+1 fatura")
+        expect(conteudo).toBeGreaterThan(-1)
+        expect(mais).toBeGreaterThan(conteudo)
+        expect(html.indexOf("Nubank ·")).toBeGreaterThan(mais)
     })
 
-    it("uma fatura só: sem ver todas", () => {
-        expect(pagar([{ ...base, faturas: [fatura("2026-11-01")] }])).not.toContain("ver todas")
+    it("uma fatura só: sem +N", () => {
+        expect(pagar([{ ...base, faturas: [fatura("2026-11-01")] }])).not.toContain("fatura</span>")
     })
 
-    it("tem o ladrilho do assunto; vencida pinta número e ladrilho de perigo", () => {
-        const venc = pagar([{ ...base, faturas: [fatura("2020-01-01")] }])
-        expect(venc).toContain('data-slot="stat-card-icon"')
-        expect(venc).toContain("text-destructive")
-        expect(venc).toContain("--destructive-muted")
-        expect(venc).toContain("pointer-coarse:after:h-11")
-        const neutro = pagar([{ ...base, faturas: [fatura("2999-01-01")] }])
-        expect(neutro).toContain('data-slot="stat-card-icon"')
-        expect(neutro).not.toContain("--destructive-muted")
-        expect(neutro).not.toMatch(/money-display[^>]*text-destructive/)
+    it("longe do vencimento: calendário neutro e data depois do prazo", () => {
+        const html = pagar([{ ...base, faturas: [fatura("2999-01-01")] }])
+        expect(html).toContain('data-icon="calendario"')
+        expect(html).toContain("Nubank · vence em")
+        expect(html).toContain(", 01/01")
+        expect(html).not.toContain("--destructive-muted")
+        expect(html).not.toContain("--warning-muted")
     })
 
-    it("sem fatura: Nada para pagar e nenhum botão", () => {
+    it("vence em até 4 dias: relógio e tom de aviso", () => {
+        const d = new Date()
+        d.setDate(d.getDate() + 2)
+        const due = localYmdFromDate(d)
+        const html = pagar([{ ...base, faturas: [fatura(due)] }])
+        expect(html).toContain('data-icon="relogio"')
+        expect(html).toContain(`vence em 2 dias, ${due.slice(8, 10)}/${due.slice(5, 7)}`)
+        expect(html).toContain("--warning-muted")
+        expect(html).toContain("text-warning-muted-foreground")
+    })
+
+    it("vencida: triângulo, número e ladrilho de perigo", () => {
+        const html = pagar([{ ...base, faturas: [fatura("2020-01-01")] }])
+        expect(html).toContain('data-icon="alerta"')
+        expect(html).toContain('data-slot="stat-card-icon"')
+        expect(html).toMatch(/money-display[^>]*text-destructive/)
+        expect(html).toContain("--destructive-muted")
+        expect(html).toContain("pointer-coarse:after:h-11")
+    })
+
+    it("sem fatura: Em dia, ladrilho de sucesso e nenhum botão", () => {
         const html = pagar([base])
-        expect(html).toContain("Nada para pagar")
+        expect(html).toContain("Em dia")
+        expect(html).toContain("Nenhuma fatura fechada para pagar")
+        expect(html).toContain('data-icon="ok"')
+        expect(html).toContain("--success-muted")
         expect(html).not.toContain("<button")
-        expect(html).not.toContain("ver todas")
+        expect(html).not.toContain("R$ 0,00")
+        expect(html).not.toContain("Nada para pagar")
     })
 })
 
