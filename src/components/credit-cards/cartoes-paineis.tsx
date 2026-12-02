@@ -50,13 +50,20 @@ function Ladrilho({ tom = "neutro", children }: { tom?: keyof typeof TOM_LADRILH
 }
 
 /**
- * O painel é um contêiner (`@container`): a três colunas ele fica estreito, e aí a ação do
- * cabeçalho desce para a linha de baixo, à esquerda, em vez de cortar o título. `!` porque o
- * `CardHeader` posiciona a ação com seletores de especificidade maior.
+ * Quem decide a quebra é a largura interna do cabeçalho (`@container/card-header`, do `CardHeader`):
+ * abaixo de 14rem a ação desce para a linha de baixo, à esquerda, em vez de cortar o título. `!`
+ * porque o `CardHeader` posiciona a ação com seletores de especificidade maior.
+ */
+const ACAO_QUEBRA =
+    "@max-[14rem]/card-header:col-span-2! @max-[14rem]/card-header:col-start-2! @max-[14rem]/card-header:row-start-2! @max-[14rem]/card-header:mt-1 @max-[14rem]/card-header:h-auto! @max-[14rem]/card-header:self-start! @max-[14rem]/card-header:justify-self-start!"
+
+/**
+ * O próprio cabeçalho não consulta a si mesmo: quem o mede é o painel (`@container`), cuja largura é a
+ * do cabeçalho mais o recuo de 2rem. Nos mesmos 14rem do cabeçalho, a grade perde a coluna vazia da
+ * ação (e o `gap-x` dela) e o título fica com a largura toda.
  */
 const PAINEL = "@container"
-const ACAO_QUEBRA =
-    "@max-[14rem]:col-span-2! @max-[14rem]:col-start-2! @max-[14rem]:row-start-2! @max-[14rem]:mt-1 @max-[14rem]:h-auto! @max-[14rem]:self-start! @max-[14rem]:justify-self-start!"
+const CABECALHO_QUEBRA = "@max-[16rem]:grid-cols-[auto_minmax(0,1fr)]!"
 
 const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
 
@@ -120,6 +127,7 @@ export function PainelPagar({
     return (
         <Card className={PAINEL}>
             <CardHeader
+                className={CABECALHO_QUEBRA}
                 media={
                     <Ladrilho tom={tomLadrilho}>
                         <ExclamationTriangleIcon className="size-5" />
@@ -149,7 +157,7 @@ export function PainelPagar({
                         <>
                             {" · "}
                             <Button asChild variant="underline" className="h-auto px-0 text-current">
-                                <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>ver todas</Link>
+                                <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}><span>ver todas</span></Link>
                             </Button>
                         </>
                     ) : null}
@@ -177,6 +185,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     return (
         <Card className={PAINEL}>
             <CardHeader
+                className={CABECALHO_QUEBRA}
                 media={
                     <Ladrilho>
                         <CreditCardIcon className="size-5" />
@@ -271,6 +280,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
     return (
         <Card className={PAINEL}>
             <CardHeader
+                className={CABECALHO_QUEBRA}
                 media={
                     <Ladrilho>
                         <ChartBarIcon className="size-5" />

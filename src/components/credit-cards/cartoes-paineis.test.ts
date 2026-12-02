@@ -77,6 +77,9 @@ describe("PainelPagar", () => {
         expect(html).toContain('aria-label="Já paguei a fatura de outubro"')
         expect(html).toContain("ver todas")
         expect(html).toContain('href="/bills?modo=pendentes"')
+        // texto simples ganharia a inicial maiúscula do Button; o elemento filho a evita
+        expect(html).toContain("<span>ver todas</span>")
+        expect(html).not.toContain('button-label">ver todas')
         expect(html).not.toContain("mt-auto")
     })
 
