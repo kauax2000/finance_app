@@ -28,6 +28,7 @@ import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
 import { FraseDaSituacao as Frase } from "@/components/credit-cards/frase-da-situacao"
 import { CartoesPaineis } from "@/components/credit-cards/cartoes-paineis"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
 import { fraseDaSituacao, gastoDosCartoes, serieDasFaturas } from "@/lib/credit-cards/painel"
 import {
@@ -162,6 +163,10 @@ export default function CreditCardsPageClient() {
         }
     }, [cards, ccTransactions, installmentPlans, bundle?.invoicePayments, bundle?.statementTotals, podeEscrever])
     const { frase, gasto, serie } = telefone
+    // Os painéis somam só os ativos: com um inativo na grade, a contagem diz "ativos".
+    const nAtivos = cards.filter((c) => c.is_active).length
+    const contagemDosPaineis =
+        nAtivos < cards.length ? `${nAtivos} ${nAtivos === 1 ? "ativo" : "ativos"}` : `${nAtivos} ${nAtivos === 1 ? "cartão" : "cartões"}`
 
     // Pagar a fatura refaz os cartões (a lista e os painéis), as contas e os lançamentos.
     const aoPagar = async () => {
@@ -416,24 +421,38 @@ export default function CreditCardsPageClient() {
             ) : (
                 <>
                     {/* O convidado não vê painéis: a RLS só devolve as compras dele. */}
+                    {/* Os títulos dizem que os painéis somam todos os cartões: sem eles, cada painel
+                        parecia ser do cartão da grade logo abaixo. */}
                     {podeEscrever && gasto && serie ? (
-                        <CartoesPaineis
-                            lista={telefone.lista}
-                            gasto={gasto}
-                            serie={serie}
-                            onPago={aoPagar}
-                            layout={isMobile ? "carrossel" : "grade"}
-                        />
+                        <PageSection>
+                            <PageSectionHeader>
+                                <PageSectionTitle count={contagemDosPaineis}>Todos os cartões</PageSectionTitle>
+                            </PageSectionHeader>
+                            <CartoesPaineis
+                                lista={telefone.lista}
+                                gasto={gasto}
+                                serie={serie}
+                                onPago={aoPagar}
+                                layout={isMobile ? "carrossel" : "grade"}
+                            />
+                        </PageSection>
                     ) : null}
-                    {isMobile ? (
-                        <CartoesPilha lista={telefone.lista} somenteLeitura={!podeEscrever} />
-                    ) : (
-                        <CartoesGrade
-                            lista={telefone.lista}
-                            somenteLeitura={!podeEscrever}
-                            onAdicionar={podeEscrever ? () => setCreateOpen(true) : undefined}
-                        />
-                    )}
+                    <PageSection>
+                        {podeEscrever && gasto && serie ? (
+                            <PageSectionHeader>
+                                <PageSectionTitle>Seus cartões</PageSectionTitle>
+                            </PageSectionHeader>
+                        ) : null}
+                        {isMobile ? (
+                            <CartoesPilha lista={telefone.lista} somenteLeitura={!podeEscrever} />
+                        ) : (
+                            <CartoesGrade
+                                lista={telefone.lista}
+                                somenteLeitura={!podeEscrever}
+                                onAdicionar={podeEscrever ? () => setCreateOpen(true) : undefined}
+                            />
+                        )}
+                    </PageSection>
                 </>
             )}
 
