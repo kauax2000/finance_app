@@ -49,6 +49,15 @@ function Ladrilho({ tom = "neutro", children }: { tom?: keyof typeof TOM_LADRILH
     )
 }
 
+/**
+ * O painel é um contêiner (`@container`): a três colunas ele fica estreito, e aí a ação do
+ * cabeçalho desce para a linha de baixo, à esquerda, em vez de cortar o título. `!` porque o
+ * `CardHeader` posiciona a ação com seletores de especificidade maior.
+ */
+const PAINEL = "@container h-full"
+const ACAO_QUEBRA =
+    "@max-[14rem]:col-span-2! @max-[14rem]:col-start-2! @max-[14rem]:row-start-2! @max-[14rem]:mt-1 @max-[14rem]:h-auto! @max-[14rem]:self-start! @max-[14rem]:justify-self-start!"
+
 const nFaturas = (n: number) => `${n} ${n === 1 ? "fatura" : "faturas"}`
 
 /** O "Já paguei" do painel: o fluxo do Painel; `onPago` só roda se o pagamento deu certo. */
@@ -109,7 +118,7 @@ export function PainelPagar({
     }
 
     return (
-        <Card className="h-full">
+        <Card className={PAINEL}>
             <CardHeader
                 media={
                     <Ladrilho tom={tomLadrilho}>
@@ -118,29 +127,33 @@ export function PainelPagar({
                 }
             >
                 <CardTitle size="sm">Pagar</CardTitle>
-                {maisAntiga && resumo.nFaturas >= 2 ? (
-                    <CardAction>
-                        <Button asChild variant="tertiary" size="sm">
-                            <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>Ver todas</Link>
+                {maisAntiga ? (
+                    <CardAction className={ACAO_QUEBRA}>
+                        <Button
+                            size="sm"
+                            disabled={pagando}
+                            aria-busy={pagando || undefined}
+                            aria-label={`Já paguei a fatura de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}`}
+                            onClick={() => void pagar()}
+                        >
+                            Já paguei
                         </Button>
                     </CardAction>
                 ) : null}
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-3">
-                <div className="flex flex-col">
-                    <MoneyDisplay value={resumo.aPagar} size="2xl" className={vencida ? "text-destructive" : undefined} />
-                    <span className={`text-sm ${tom}`}>{contexto}</span>
-                </div>
-                {maisAntiga ? (
-                    <Button
-                        className="mt-auto h-auto min-h-9 w-full pointer-coarse:min-h-11 whitespace-normal text-wrap"
-                        disabled={pagando}
-                        aria-busy={pagando || undefined}
-                        onClick={() => void pagar()}
-                    >
-                        {`Já paguei a de ${mesPorExtenso(maisAntiga.bill.statement_close_date_ymd)}`}
-                    </Button>
-                ) : null}
+            <CardContent className="flex flex-col">
+                <MoneyDisplay value={resumo.aPagar} size="2xl" className={vencida ? "text-destructive" : undefined} />
+                <span className={`text-sm ${tom}`}>
+                    {contexto}
+                    {maisAntiga && resumo.nFaturas >= 2 ? (
+                        <>
+                            {" · "}
+                            <Button asChild variant="underline" className="h-auto px-0 text-current">
+                                <Link href={`${ROUTES.BILLS}?${MODO_PARAM}=pendentes`}>ver todas</Link>
+                            </Button>
+                        </>
+                    ) : null}
+                </span>
             </CardContent>
         </Card>
     )
@@ -162,7 +175,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
 
     return (
-        <Card className="h-full">
+        <Card className={PAINEL}>
             <CardHeader
                 media={
                     <Ladrilho>
@@ -171,42 +184,16 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 }
             >
                 <CardTitle size="sm">Limite</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-3">
-                {comLimite.length > 0 ? (
-                    <>
-                        <div className="flex flex-col">
-                            <MoneyDisplay value={resumo.disponivel} size="2xl" />
-                            <span className="text-sm text-muted-foreground">livres de {currencyBRL(soma)}</span>
-                        </div>
-                        <LimitBar
-                            size="sm"
-                            legend={false}
-                            segments={segmentos}
-                            limite={soma}
-                            disponivel={resumo.disponivel ?? 0}
-                            aria-label="Limite dos cartões"
-                        />
-                        {semLimite.length > 0 ? (
-                            <span className="text-sm text-muted-foreground">
-                                {semLimite.length} {semLimite.length === 1 ? "cartão sem limite" : "cartões sem limite"}
-                            </span>
-                        ) : null}
-                    </>
-                ) : (
-                    <>
-                        <div className="flex flex-col">
-                            <MoneyDisplay value={null} size="2xl" tone="muted" />
-                            <span className="text-sm text-muted-foreground">Nenhum cartão com limite cadastrado</span>
-                        </div>
+                {comLimite.length === 0 && semLimite.length > 0 ? (
+                    <CardAction className={ACAO_QUEBRA}>
                         {semLimite.length === 1 ? (
-                            <Button asChild variant="secondary" className="mt-auto self-start">
+                            <Button asChild variant="secondary" size="sm">
                                 <Link href={editar(semLimite[0].card.id)}>Cadastrar limite</Link>
                             </Button>
-                        ) : semLimite.length > 1 ? (
+                        ) : (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="secondary" className="mt-auto self-start">
+                                    <Button variant="secondary" size="sm">
                                         Cadastrar limite
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -218,8 +205,36 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                        ) : null}
+                        )}
+                    </CardAction>
+                ) : null}
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+                {comLimite.length > 0 ? (
+                    <>
+                        <div className="flex flex-col">
+                            <MoneyDisplay value={resumo.disponivel} size="2xl" />
+                            <span className="text-sm text-muted-foreground">
+                                livres de {currencyBRL(soma)}
+                                {semLimite.length > 0
+                                    ? ` · ${semLimite.length} ${semLimite.length === 1 ? "cartão sem limite" : "cartões sem limite"}`
+                                    : ""}
+                            </span>
+                        </div>
+                        <LimitBar
+                            size="sm"
+                            legend={false}
+                            segments={segmentos}
+                            limite={soma}
+                            disponivel={resumo.disponivel ?? 0}
+                            aria-label="Limite dos cartões"
+                        />
                     </>
+                ) : (
+                    <div className="flex flex-col">
+                        <MoneyDisplay value={null} size="2xl" tone="muted" />
+                        <span className="text-sm text-muted-foreground">Nenhum cartão com limite cadastrado</span>
+                    </div>
                 )}
             </CardContent>
         </Card>
@@ -254,7 +269,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
     const comparacao = fraseDaComparacao(gasto)
 
     return (
-        <Card className="h-full">
+        <Card className={PAINEL}>
             <CardHeader
                 media={
                     <Ladrilho>
@@ -264,8 +279,8 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
             >
                 <CardTitle size="sm">Gasto</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-3">
-                <div className="flex flex-col">
+            <CardContent className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col">
                     <MoneyDisplay value={gasto.atual} size="2xl" />
                     <span className="text-sm text-muted-foreground">
                         faturas abertas{gasto.fechaAteYmd ? ` · fecham até ${ddmm(gasto.fechaAteYmd)}` : ""}
@@ -281,12 +296,13 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                         selected={ultimaFechada?.rotulo ?? null}
                         selectedColor="var(--foreground)"
                         partial={aberta ? [aberta.rotulo] : undefined}
+                        xAxis={false}
                         yAxis={false}
                         grid={false}
                         tooltip={false}
                         aspect="auto"
                         label={`Faturas dos últimos meses: ${meses.map((m) => `${m.rotulo} ${currencyBRL(m.valor)}`).join(", ")}`}
-                        className="mt-auto h-24 w-full"
+                        className="h-8 w-22 shrink-0"
                     />
                 ) : null}
             </CardContent>
@@ -315,11 +331,11 @@ export function CartoesPaineis({
     ]
 
     if (layout === "grade") {
-        return <div className="grid gap-(--space-block) md:grid-cols-3">{paineis}</div>
+        return <div className="grid gap-(--space-block) md:grid-cols-3 md:items-start">{paineis}</div>
     }
     return (
         <Carousel aria-label="Painéis dos cartões" controls="none" fade={false} className="flex flex-col gap-(--space-inline)">
-            <CarouselContent className="items-stretch">
+            <CarouselContent className="items-start">
                 {paineis.map((p) => (
                     <CarouselItem key={p.key} className="basis-[85%]">
                         {p}

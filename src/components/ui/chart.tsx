@@ -1918,10 +1918,13 @@ function ChartBars({
   partial,
   barMax,
   xTicks,
+  xAxis = true,
   children,
 }: ChartFormProps & {
   /** Os valores do eixo X que aparecem (só no `vertical`); sem ele, o Recharts escolhe. */
   xTicks?: (string | number)[]
+  /** `false` tira o eixo X inteiro, com a altura que ele reserva: a miniatura sem rótulos (só no `vertical`). */
+  xAxis?: boolean
   /** A cor da barra selecionada. Com ela as outras não apagam: ficam na cor da série (a neutra) e só a escolhida acende — a cor da categoria no destaque. */
   selectedColor?: string
   /** O eixo de valor (só no `vertical`). `false` o esconde: o valor fica no tooltip. */
@@ -2067,7 +2070,7 @@ function ChartBars({
             </>
           ) : (
             <>
-              <ChartXAxis dataKey={x} format={xFormat} {...xTicksProps(xTicks)} />
+              <ChartXAxis dataKey={x} format={xFormat} hide={!xAxis} {...xTicksProps(xTicks)} />
               <ChartYAxis
                 hide={!yAxis}
                 format={axisFormatFor(format)}

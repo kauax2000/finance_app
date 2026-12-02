@@ -54,6 +54,7 @@ const pagar = (lista: CartaoDaLista[], onPago = async () => {}) =>
     limpa(renderToStaticMarkup(h(PainelPagar, { lista, resumo: resumoDosCartoes(lista), onPago })))
 const limite = (lista: CartaoDaLista[]) =>
     limpa(renderToStaticMarkup(h(PainelLimite, { lista, resumo: resumoDosCartoes(lista) })))
+const header = (html: string) => html.match(/data-slot="card-header"[\s\S]*?(?=data-slot="card-content")/)?.[0] ?? ""
 const gasto = (g: Partial<GastoDosCartoes>, serie = []) =>
     limpa(
         renderToStaticMarkup(
@@ -72,9 +73,23 @@ describe("PainelPagar", () => {
         const html = pagar(lista)
         expect(html).toContain("2.469,00")
         expect(html).toContain("venceu 01/11")
-        expect(html).toContain("Já paguei a de outubro")
-        expect(html).toContain("Ver todas")
+        expect(html).toContain("2 faturas · a mais antiga venceu 01/11")
+        expect(html).toContain('aria-label="Já paguei a fatura de outubro"')
+        expect(html).toContain("ver todas")
         expect(html).toContain('href="/bills?modo=pendentes"')
+        expect(html).not.toContain("mt-auto")
+    })
+
+    it("Já paguei mora no cabeçalho; ver todas, fora dele (na linha de contexto)", () => {
+        const html = pagar([{ ...base, faturas: [fatura("2026-11-01"), { ...fatura("2026-12-10"), id: "x" }] }])
+        const cab = header(html)
+        expect(cab).toContain('aria-label="Já paguei a fatura de outubro"')
+        expect(cab).not.toContain("ver todas")
+        expect(html.indexOf("ver todas")).toBeGreaterThan(html.indexOf('data-slot="card-content"'))
+    })
+
+    it("uma fatura só: sem ver todas", () => {
+        expect(pagar([{ ...base, faturas: [fatura("2026-11-01")] }])).not.toContain("ver todas")
     })
 
     it("tem o ladrilho do assunto; vencida pinta número e ladrilho de perigo", () => {
@@ -82,7 +97,7 @@ describe("PainelPagar", () => {
         expect(venc).toContain('data-slot="stat-card-icon"')
         expect(venc).toContain("text-destructive")
         expect(venc).toContain("--destructive-muted")
-        expect(venc).toContain("pointer-coarse:min-h-11")
+        expect(venc).toContain("pointer-coarse:after:h-11")
         const neutro = pagar([{ ...base, faturas: [fatura("2999-01-01")] }])
         expect(neutro).toContain('data-slot="stat-card-icon"')
         expect(neutro).not.toContain("--destructive-muted")
@@ -93,7 +108,7 @@ describe("PainelPagar", () => {
         const html = pagar([base])
         expect(html).toContain("Nada para pagar")
         expect(html).not.toContain("<button")
-        expect(html).not.toContain("Ver todas")
+        expect(html).not.toContain("ver todas")
     })
 })
 
@@ -120,6 +135,8 @@ describe("PainelLimite", () => {
         const html = limite([semLimite("itau", "Itaú")])
         expect(html).toContain("Nenhum cartão com limite cadastrado")
         expect(html).toContain('href="/credit-cards/itau?editar=1"')
+        expect(header(html)).toContain("Cadastrar limite")
+        expect(html).not.toContain("mt-auto")
     })
 
     it("sem limite com dois cartões: gatilho do menu", () => {
@@ -127,6 +144,7 @@ describe("PainelLimite", () => {
         expect(html).toContain("Cadastrar limite")
         expect(html).toContain('aria-haspopup="menu"')
         expect(html).not.toContain("?editar=1")
+        expect(header(html)).toContain("Cadastrar limite")
     })
 
     it("sem limite: o traço sai pelo MoneyDisplay e há ladrilho", () => {
@@ -144,6 +162,17 @@ describe("PainelLimite", () => {
 })
 
 describe("PainelGasto", () => {
+    it("sem botão e sem vão; miniatura sem rótulos do eixo X", () => {
+        const html = gasto({}, [
+            { ym: "2026-10", rotulo: "out", valor: 800, aberta: false },
+            { ym: "2026-11", rotulo: "nov", valor: 900, aberta: true },
+        ] as never)
+        expect(html).not.toContain("<button")
+        expect(html).not.toContain("mt-auto")
+        expect(html).toContain("h-8")
+        expect(html).toContain("out R$ 800,00, nov R$ 900,00")
+    })
+
     it("compara com o mês anterior no mesmo ponto", () => {
         const html = gasto({})
         expect(html).toContain("12% abaixo de novembro no mesmo ponto")
