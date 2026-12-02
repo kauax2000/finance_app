@@ -39,7 +39,7 @@ export function CreditCardsEmptyState({ onAddCard }: CreditCardsEmptyStateProps)
                     <EmptyStateActions>
                         <Button
                             type="button"
-                            variant="primary"
+                            variant="secondary"
                             onClick={onAddCard}
                         >
                             <PlusIcon aria-hidden />

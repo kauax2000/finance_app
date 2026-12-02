@@ -134,10 +134,12 @@ export function PainelPagar({
                     </Ladrilho>
                 }
             >
-                <CardTitle size="sm">Pagar</CardTitle>
+                <CardTitle size="sm" className="self-center">Pagar</CardTitle>
                 {maisAntiga ? (
                     <CardAction className={ACAO_QUEBRA}>
+                        {/* `secondary`: o único `primary` da tela é o "Adicionar" da barra lateral. */}
                         <Button
+                            variant="secondary"
                             size="sm"
                             disabled={pagando}
                             aria-busy={pagando || undefined}
@@ -192,7 +194,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                     </Ladrilho>
                 }
             >
-                <CardTitle size="sm">Limite</CardTitle>
+                <CardTitle size="sm" className="self-center">Limite</CardTitle>
                 {comLimite.length === 0 && semLimite.length > 0 ? (
                     <CardAction className={ACAO_QUEBRA}>
                         {semLimite.length === 1 ? (
@@ -287,7 +289,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                     </Ladrilho>
                 }
             >
-                <CardTitle size="sm">Gasto</CardTitle>
+                <CardTitle size="sm" className="self-center">Gasto</CardTitle>
                 {/* A miniatura mora no lugar da ação dos outros painéis: os três têm as mesmas três linhas. */}
                 {meses.length > 0 ? (
                     <CardAction className={ACAO_QUEBRA}>

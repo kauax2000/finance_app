@@ -81,8 +81,9 @@ export function CreditCardResumo({
           />
           <div className="flex flex-wrap gap-2">
             {aPagar ? (
+              // Sem `primary` (o da tela é o "Adicionar" da barra lateral): três pesos, secondary, outline e tertiary.
               <Button
-                variant="primary"
+                variant="secondary"
                 disabled={pagando}
                 aria-busy={pagando || undefined}
                 onClick={() => void marcar()}
@@ -90,7 +91,7 @@ export function CreditCardResumo({
                 Marcar como paga
               </Button>
             ) : null}
-            <Button variant="secondary" asChild>
+            <Button variant="outline" asChild>
               <a href={`#${ANCORA_FATURA}`}>Ver fatura</a>
             </Button>
             {podeConferir ? (
