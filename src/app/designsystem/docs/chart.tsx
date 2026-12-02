@@ -2246,6 +2246,11 @@ const config = {
             description: "Os valores do eixo X que aparecem, todos (`interval` 0). Na linha, na área e nas barras verticais.",
           },
           {
+            prop: "xAxis",
+            type: "boolean",
+            description: "`false` tira o eixo X inteiro, com a altura que ele reserva: a miniatura sem rótulos (os meses ficam no `label` acessível). Só nas barras verticais.",
+          },
+          {
             prop: "brush",
             type: "boolean | number",
             description: "Área e linha: o recorte de período, aberto nos últimos 12 (ou N) pontos.",

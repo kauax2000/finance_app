@@ -629,6 +629,11 @@ describe("Chart: faixa, previsto, ticks e posições de rótulo no gráfico de l
       expect(t).toContain("{...xTicksProps(xTicks)}")
     }
   })
+  it("xAxis=false esconde o eixo X das barras verticais, com a altura dele", () => {
+    const t = trechoDe("ChartBars")
+    expect(t).toContain("xAxis?: boolean")
+    expect(t).toContain("hide={!xAxis}")
+  })
   it("a linha sem eixo Y abre o topo e recua o X, como a área", () => {
     const t = trechoDe("ChartLine")
     expect(t).toContain("margin={yAxis ? undefined : CHART_AREA_HEADROOM}")

@@ -54,7 +54,7 @@ function Ladrilho({ tom = "neutro", children }: { tom?: keyof typeof TOM_LADRILH
  * cabeçalho desce para a linha de baixo, à esquerda, em vez de cortar o título. `!` porque o
  * `CardHeader` posiciona a ação com seletores de especificidade maior.
  */
-const PAINEL = "@container h-full"
+const PAINEL = "@container"
 const ACAO_QUEBRA =
     "@max-[14rem]:col-span-2! @max-[14rem]:col-start-2! @max-[14rem]:row-start-2! @max-[14rem]:mt-1 @max-[14rem]:h-auto! @max-[14rem]:self-start! @max-[14rem]:justify-self-start!"
 
@@ -279,7 +279,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
             >
                 <CardTitle size="sm">Gasto</CardTitle>
             </CardHeader>
-            <CardContent className="flex items-start justify-between gap-3">
+            <CardContent className="flex flex-col gap-2 @min-[16rem]:flex-row @min-[16rem]:items-start @min-[16rem]:justify-between @min-[16rem]:gap-3">
                 <div className="flex min-w-0 flex-col">
                     <MoneyDisplay value={gasto.atual} size="2xl" />
                     <span className="text-sm text-muted-foreground">
@@ -302,7 +302,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                         tooltip={false}
                         aspect="auto"
                         label={`Faturas dos últimos meses: ${meses.map((m) => `${m.rotulo} ${currencyBRL(m.valor)}`).join(", ")}`}
-                        className="h-8 w-22 shrink-0"
+                        className="h-8 w-full min-w-22 @min-[16rem]:w-22 @min-[16rem]:shrink-0"
                     />
                 ) : null}
             </CardContent>
