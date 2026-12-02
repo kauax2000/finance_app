@@ -20,7 +20,9 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { CreditCardsEmptyState } from "@/components/credit-cards/credit-cards-empty-state"
-import { CartoesGrade } from "@/components/credit-cards/cartao-da-grade"
+import { CartoesGrade, CartoesTotais } from "@/components/credit-cards/cartao-da-grade"
+import { Button } from "@/components/ui/button"
+import { PageHeader, PageHeaderActions, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
@@ -359,22 +361,52 @@ export default function CreditCardsPageClient() {
     }
 
     return (
-        <div className="space-y-4">
-            {podeEscrever ? (
-                <Toolbar>
-                    <ToolbarActions>
-                        <ToolbarButton
-                            type="button"
-                            variant="primary"
-                            collapse
-                            icon={<PlusIcon aria-hidden />}
-                            label="Novo cartão"
-                            disabled={!canCreateCard}
-                            onClick={() => setCreateOpen(true)}
-                        />
-                    </ToolbarActions>
-                </Toolbar>
-            ) : null}
+        <div className="flex min-w-0 flex-col gap-4">
+            {/* No telefone a tela de aba não tem título; "Novo cartão" mora na barra da lista. No
+                desktop, o cabeçalho de Assinaturas e Categorias, com os totais na faixa dele. */}
+            {isMobile ? (
+                podeEscrever ? (
+                    <Toolbar>
+                        <ToolbarActions>
+                            <ToolbarButton
+                                type="button"
+                                variant="secondary"
+                                collapse
+                                icon={<PlusIcon aria-hidden />}
+                                label="Novo cartão"
+                                disabled={!canCreateCard}
+                                onClick={() => setCreateOpen(true)}
+                            />
+                        </ToolbarActions>
+                    </Toolbar>
+                ) : null
+            ) : (
+                <PageHeader collapse>
+                    <PageHeaderTitleRow>
+                        <PageHeaderTitle asChild>
+                            {/* O `<h1>` da página é o da barra do topo. */}
+                            <p aria-hidden="true">Cartões</p>
+                        </PageHeaderTitle>
+                    </PageHeaderTitleRow>
+                    {/* Sem `primary`: a ação única é `secondary`. */}
+                    {podeEscrever ? (
+                        <PageHeaderActions>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={!canCreateCard}
+                                onClick={() => setCreateOpen(true)}
+                            >
+                                <PlusIcon aria-hidden />
+                                Novo cartão
+                            </Button>
+                        </PageHeaderActions>
+                    ) : null}
+                    {podeEscrever && cards.length > 0 ? (
+                        <CartoesTotais lista={telefone.lista} resumo={telefone.resumo} />
+                    ) : null}
+                </PageHeader>
+            )}
 
             {cards.length === 0 ? (
                 <CreditCardsEmptyState onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined} />
@@ -392,7 +424,7 @@ export default function CreditCardsPageClient() {
                             ) : null}
                         </>
                     ) : (
-                        <CartoesGrade lista={telefone.lista} resumo={telefone.resumo} somenteLeitura={!podeEscrever} />
+                        <CartoesGrade lista={telefone.lista} somenteLeitura={!podeEscrever} />
                     )}
                     {/* O histórico soma só as compras do convidado: ele não vê totais. */}
                     {podeEscrever ? (

@@ -373,9 +373,10 @@ export function mobileHeaderFilterFor(pathname: string): MobileHeaderFilterIcon 
 
 /**
  * A rota cujo cabeçalho do telefone leva o ⋯ da tela na cápsula: o detalhe da
- * categoria. Como o filtro, ele nasce com a rota (inerte até a tela publicar),
+ * categoria e o do cartão. Como o filtro, ele nasce com a rota (inerte até a tela publicar),
  * para a cápsula não crescer de 88 para 132 ~700ms depois do clique.
  */
 export function mobileHeaderMenuFor(pathname: string): boolean {
+    if (/^\/credit-cards\/[^/]+$/.test(pathname)) return true
     return /^\/categories\/[^/]+$/.test(pathname) && pathname !== `${ROUTES.DASHBOARD_CATEGORIES}/new`
 }

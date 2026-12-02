@@ -1,32 +1,15 @@
 "use client"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { percentPointsBR } from "@/lib/formatters"
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleRow,
-} from "@/components/ui/collapsible"
-import {
-    Item,
-} from "@/components/ui/item"
 import {
     Button,
 } from "@/components/ui/button"
-import {
-    DescriptionDetails,
-    DescriptionHint,
-    DescriptionList,
-    DescriptionListItem,
-    DescriptionTerm,
-} from "@/components/ui/description-list"
 import {
     PageSection,
     PageSectionHeader,
     PageSectionTitle,
 } from "@/components/ui/page-section"
 import { currencyBRL } from "@/lib/formatters"
-import { useCallback, useMemo, useState, type ReactNode } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import {
     formatDatePtBr,
@@ -35,16 +18,12 @@ import {
 } from "@/lib/credit-card-billing"
 import {
     buildCategoryComparisonRows,
-    type ClosingDiagnosis,
     type CreditCardInvoiceAnalytics,
     type InstallmentPlanRowAnalytics,
-    type InvoiceSliceKey,
-    type SpendingProfileLabel,
 } from "@/lib/credit-card-invoice-analytics"
 import { MonthNav } from "@/components/categories/categories-toolbar"
 import {
     formatYearMonth,
-    labelYearMonthPt,
     parseYearMonth,
     shiftYearMonth,
 } from "@/lib/budget-month"
@@ -62,7 +41,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardToolbar } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -70,12 +49,17 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { MoneyDisplay } from "@/components/ui/money-display"
-import { Progress, ProgressHeader, ProgressLabel, ProgressValue } from "@/components/ui/progress"
-import { CARD_LIMIT_BANDS } from "@/lib/budget-bands"
-import { Separator } from "@/components/ui/separator"
+import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
-import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, CalendarDaysIcon, ChartBarIcon, ChevronUpDownIcon, LightBulbIcon, MinusIcon } from "@heroicons/react/16/solid"
-import { ChartSplit, type ChartConfig } from "@/components/ui/chart"
+import { ChevronRightIcon, ChevronUpDownIcon } from "@heroicons/react/16/solid"
+import { Item } from "@/components/ui/item"
+import { ChartSplit, ChartSplitCompare, type ChartConfig, type ChartSplitCompareRow } from "@/components/ui/chart"
+import { CartaoDoGrafico } from "@/components/analise-do-mes/compartilhado"
+import { mesEAno } from "@/components/analise-do-mes/rotulos"
+import { LeituraDoMes } from "@/components/categories/detail/leitura-do-mes"
+import { reaisInteiros } from "@/components/categories/detail/regua-do-mes-contas"
+import { leituraDaFatura, mesDaFatura } from "@/lib/credit-cards/leitura-da-fatura"
+import { corDaCategoria, tileVividColor } from "@/lib/tile-palette"
 import type { CreditCardInvoicePayment } from "@/lib/supabase"
 import { supabase } from "@/lib/supabase"
 import {
@@ -85,15 +69,8 @@ import {
 import { toastError, toastSuccess } from "@/lib/toast"
 import { transactionsWorkspaceAuxKeys } from "@/lib/queries/keys"
 import { CreditCardInvoiceCategorySpendSection } from "@/components/credit-cards/credit-card-invoice-category-spend-section"
-import { InvoiceDeltaVsPriorChip } from "@/components/credit-cards/invoice-delta-vs-prior-chip"
-import { deltaTone } from "@/lib/delta-tone"
 
-const SLICE_LABEL: Record<InvoiceSliceKey, string> = {
-    installments_recurring: "Parcelas e recorrências",
-    one_off: "Compras do período",
-}
 
-const SLICE_KEYS: InvoiceSliceKey[] = ["installments_recurring", "one_off"]
 
 /** Marcar e desmarcar a fatura são o mesmo assunto: o resultado substitui o anterior. */
 const INVOICE_PAYMENT_TOAST_ID = "pagamento-fatura"
@@ -304,15 +281,6 @@ function InvoiceFaturaHeaderStatus({
     )
 }
 
-/** As duas partes só se identificam — nenhuma é "boa" ou "ruim" —, então a
- *  cor vem da rampa neutra do gráfico, e não de um `oklch` escolhido aqui. */
-const SLICE_CHART_CONFIG = {
-    installments_recurring: {
-        label: SLICE_LABEL.installments_recurring,
-        color: "var(--chart-3)",
-    },
-    one_off: { label: SLICE_LABEL.one_off, color: "var(--chart-2)" },
-} satisfies ChartConfig
 
 export function InvoiceCycleSwitcher({
     snapshot,
@@ -362,66 +330,9 @@ export function InvoiceCycleSwitcher({
     )
 }
 
-function committedVsPriorDeltaPct(snapshot: CardCycleSnapshot): {
-    direction: "up" | "down" | "flat"
-    /** Badge: apenas percentual (ícone é renderizado à parte). */
-    pctDisplay: string
-    label: string
-    ariaLabel: string
-} | null {
-    const curr = Number(snapshot.committedOpenTotal)
-    const prior = Number(
-        snapshot.committedLastClosedTotal ?? snapshot.lastClosedTotal
-    )
-    if (prior === 0) return null
-    const pct = ((curr - prior) / prior) * 100
-    if (Math.abs(pct) < 0.05) {
-        const label = "≈ 0% vs. fatura anterior"
-        return {
-            direction: "flat",
-            pctDisplay: "≈ 0%",
-            label,
-            ariaLabel:
-                "Variação aproximadamente zero em relação ao total planejado da fatura anterior",
-        }
-    }
-    const sign = pct > 0 ? "+" : ""
-    const pctDisplay = `${sign}${percentPointsBR(pct)}%`
-    const label = `${pctDisplay} vs. fatura anterior`
-    return {
-        direction: pct > 0 ? "up" : "down",
-        pctDisplay,
-        label,
-        ariaLabel: `Total planejado da fatura aberta, ${label.replace(" vs.", " versus")}`,
-    }
-}
 
-type InsightNoticeVariant = "info" | "success" | "warning" | "neutral"
 
-function closingInsightVariant(diagnosis: ClosingDiagnosis): InsightNoticeVariant {
-    switch (diagnosis) {
-        case "lighter_near_close":
-            return "success"
-        case "heavier_near_close":
-            return "warning"
-        default:
-            return "neutral"
-    }
-}
 
-function spendingProfileShortLabel(profile: SpendingProfileLabel): string {
-    switch (profile) {
-        case "empty":
-            return "Sem gastos no período"
-        case "many_small":
-            return "Muitos gastos pequenos"
-        case "few_large":
-            return "Poucos gastos altos"
-        case "balanced":
-        default:
-            return "Perfil equilibrado"
-    }
-}
 
 /**
  * O aviso de leitura da fatura. É o `Alert` (`sm`), e não um bloco tingido
@@ -429,100 +340,65 @@ function spendingProfileShortLabel(profile: SpendingProfileLabel): string {
  * ali seria cartão dentro de cartão. O mapa local de quatro tons, que já
  * copiava a forma do `Alert`, saiu.
  */
-function InsightNoticePanel({
-    variant,
-    icon,
-    children,
-}: {
-    variant: InsightNoticeVariant
-    icon: ReactNode
-    children: ReactNode
-}) {
-    return (
-        <Alert size="sm" tone={variant === "neutral" ? "default" : variant} icon={icon}>
-            <AlertDescription className="font-medium">{children}</AlertDescription>
-        </Alert>
-    )
-}
 
-function InstallmentPlanRowProgressBlock({
-    row,
-}: {
-    row: InstallmentPlanRowAnalytics
-}) {
-    const remainingLabel =
-        row.remaining === 1
-            ? "1 parcela restante"
-            : `${row.remaining} parcelas restantes`
+/** As maiores categorias e parcelas que os cartões mostram antes do "Ver". */
+const CATEGORIAS_A_MOSTRAR = 5
+const PARCELAS_A_MOSTRAR = 5
+/** Até 12 parcelas o progresso vai em ladrilhos; acima, só o "k/n" (o `MAX_PONTINHOS` da categoria). */
+const MAX_LADRILHOS = 12
 
-    const paidTotalLabel = (
+/**
+ * Uma compra parcelada, na linha do cartão "Parcelas" do detalhe da categoria: o nome e o valor da
+ * parcela com a seta; embaixo, um ladrilho por parcela (as lançadas acesas) e "k/n · até mês/ano".
+ * Com `onPress`, a linha abre a compra.
+ */
+function LinhaDaParcela({ row, onPress }: { row: InstallmentPlanRowAnalytics; onPress?: (planId: string) => void }) {
+    const nome = row.plan.description?.trim() || "Compra parcelada"
+    const fim = row.endDate ? mesEAno(formatYearMonth(row.endDate)) : null
+    const legenda = row.remaining > 0 && fim ? `${row.paid}/${row.total} · até ${fim}` : `${row.paid}/${row.total} · última`
+    const ladrilhos = row.total <= MAX_LADRILHOS
+    const corpo = (
         <>
-            <span className="font-medium text-foreground">{row.paid}</span>
-            {" de "}
-            {row.total}
+            <span className="flex items-center gap-2.5">
+                <span className="min-w-0 flex-1 truncate">{nome}</span>
+                <span className="nums shrink-0 text-right font-mono font-semibold">{reaisInteiros(row.monthlyCharge)}</span>
+                {onPress ? <ChevronRightIcon aria-hidden className="-me-1 size-4 shrink-0 text-muted-foreground" /> : null}
+            </span>
+            <span className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
+                {ladrilhos ? (
+                    <Progress
+                        className="min-w-0 flex-1"
+                        size="lg"
+                        segmentShape="tile"
+                        value={row.paid}
+                        max={row.total}
+                        segments={row.total}
+                        aria-label={`Parcela ${row.paid} de ${row.total}`}
+                    />
+                ) : null}
+                <span className={cn("nums shrink-0", !ladrilhos && "flex-1")}>{legenda}</span>
+            </span>
         </>
     )
-
     return (
-        <div className="mt-2 space-y-1">
-            <Progress
-                value={row.paid}
-                max={row.total}
-                segments={row.total}
-                tone="success"
-                size="sm"
-                aria-label={`${row.paid} de ${row.total} parcelas pagas, ${row.remaining} ${row.remaining === 1 ? "restante" : "restantes"}`}
-            />
-            <div className="space-y-0.5 md:hidden" aria-label="Detalhes do parcelamento">
-                <div className="flex items-center justify-between gap-x-3 text-xs text-muted-foreground">
-                    <p className="min-w-0 tabular-nums">{paidTotalLabel}</p>
-                    {row.remaining > 0 ? (
-                        <p className="shrink-0 text-right tabular-nums">{remainingLabel}</p>
-                    ) : null}
-                </div>
-                {row.endDate ? (
-                    <p className="w-full text-right text-xs text-muted-foreground">
-                        Termina em{" "}
-                        <span className="font-medium text-foreground">
-                            {labelYearMonthPt(formatYearMonth(row.endDate))}
-                        </span>
-                    </p>
-                ) : null}
-            </div>
-            <div
-                className="hidden flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground md:flex"
-                aria-label="Detalhes do parcelamento"
-            >
-                <p className="min-w-0 tabular-nums">
-                    {paidTotalLabel}
-                    {row.remaining > 0 ? (
-                        <>
-                            <span aria-hidden className="text-muted-foreground/60">
-                                {" "}
-                                ·{" "}
-                            </span>
-                            {remainingLabel}
-                        </>
-                    ) : null}
-                </p>
-                {row.endDate ? (
-                    <p className="shrink-0">
-                        Termina em{" "}
-                        <span className="font-medium text-foreground">
-                            {labelYearMonthPt(formatYearMonth(row.endDate))}
-                        </span>
-                    </p>
-                ) : null}
-            </div>
-        </div>
+        <li className="py-1 text-sm first:pt-0">
+            {onPress ? (
+                // A linha inteira abre a compra (o `Item` interativo): o realce cobre a linha em `rounded-row`, como na categoria.
+                <Item asChild interactive variant="flush" className="-mx-2 grid w-[calc(100%+1rem)] gap-1.5 rounded-row px-2 py-1.5">
+                    <button type="button" aria-label={`Abrir a compra parcelada ${nome}, ${legenda}`} onClick={() => onPress(row.plan.id)}>
+                        {corpo}
+                    </button>
+                </Item>
+            ) : (
+                <div className="grid gap-1.5 py-1.5">{corpo}</div>
+            )}
+        </li>
     )
 }
 
 export type CreditCardInvoiceAnalyticsPanelProps = {
     analytics: CreditCardInvoiceAnalytics
     snapshot: CardCycleSnapshot
-    /** From detail view: share of the limit committed (closed unpaid, open, future installments; 0–100). */
-    openLimitPct?: number | null
     workspaceId?: string
     cardId?: string
     userId?: string
@@ -541,7 +417,6 @@ export type CreditCardInvoiceAnalyticsPanelProps = {
 export function CreditCardInvoiceAnalyticsPanel({
     analytics,
     snapshot,
-    openLimitPct,
     workspaceId,
     cardId,
     userId,
@@ -680,469 +555,221 @@ export function CreditCardInvoiceAnalyticsPanel({
         [analytics]
     )
 
-    const open = analytics.sliceOpen
-    const closed = analytics.sliceLastClosed
-
-    const sliceData = useMemo(
-        () => SLICE_KEYS.map((k) => ({ key: k, value: open[k] })),
-        [open]
-    )
-
-    const strongestWeek = analytics.weeklyPattern.strongestWeek
-    const strongestWeekTotal =
-        strongestWeek != null
-            ? (analytics.weeklyPattern.totalsByWeek.get(strongestWeek) ?? 0)
-            : 0
-
-    const committedDetailLine = useMemo(() => {
-        const segs: string[] = []
-        const minC = analytics.minimumCommittedOpen
-        const openTot = analytics.openExpenseTotal
-        const nPlans = analytics.installmentRows.length
-        if (openTot > 0) {
-            segs.push(
-                `${percentPointsBR((minC / openTot) * 100)}% da fatura planejada`
-            )
-        }
-        if (nPlans > 0) {
-            segs.push(
-                nPlans === 1
-                    ? "1 parcelamento ativo"
-                    : `${nPlans} parcelamentos ativos`
-            )
-        } else if (minC > 0) {
-            segs.push("Inclui recorrências e parcelas já lançadas")
-        }
-        return segs.length ? segs.join(" · ") : null
-    }, [
-        analytics.minimumCommittedOpen,
-        analytics.openExpenseTotal,
-        analytics.installmentRows.length,
-    ])
-
     const invoiceYearMonth = useMemo(
         () => formatYearMonth(snapshot.nextClose),
         [snapshot.nextClose]
     )
 
-    const invoicePeriodLabel = useMemo(
-        () => labelYearMonthPt(invoiceYearMonth),
-        [invoiceYearMonth]
+    // A fatura anterior e a leitura (C2, 2/dez/2026): a forma da Leitura do mês da categoria.
+    const ymAnterior = shiftYearMonth(invoiceYearMonth, -1)
+    const totalAnterior = Number(snapshot.committedLastClosedTotal ?? snapshot.lastClosedTotal)
+    const leitura = useMemo(
+        () =>
+            leituraDaFatura({
+                atual: Number(snapshot.committedOpenTotal),
+                anterior: totalAnterior,
+                ym: invoiceYearMonth,
+                ymAnterior,
+                categorias: analytics.categoryOpen,
+                categoriasAnteriores: analytics.categoryLastClosed,
+            }),
+        [snapshot.committedOpenTotal, totalAnterior, invoiceYearMonth, ymAnterior, analytics.categoryOpen, analytics.categoryLastClosed]
+    )
+    // A cor de cada categoria é a que o ladrilho dela desenha (a viva), na barra e nos pontos da leitura.
+    const corPorChave = useMemo(() => {
+        const mapa = new Map<string, string>()
+        for (const c of [...analytics.categoryLastClosed, ...analytics.categoryOpen]) {
+            mapa.set(c.categoryId ?? `sem:${c.name}`, tileVividColor(corDaCategoria(c, "expense") ?? "var(--muted-foreground)"))
+        }
+        return mapa
+    }, [analytics.categoryOpen, analytics.categoryLastClosed])
+
+    // "Para onde foi": as 5 maiores na barra e na lista, o resto somado; "Ver as N" abre a lista inteira.
+    const [todasAsCategorias, setTodasAsCategorias] = useState(false)
+    const fatias = useMemo(() => {
+        const maiores = comparison.slice(0, CATEGORIAS_A_MOSTRAR)
+        const resto = comparison.slice(CATEGORIAS_A_MOSTRAR).reduce((s, c) => s + c.total, 0)
+        const data = maiores.map((c) => ({ key: c.categoryId ?? `sem:${c.name}`, value: c.total }))
+        if (resto > 0) data.push({ key: "outras", value: resto })
+        const config: ChartConfig = Object.fromEntries(
+            maiores.map((c) => [c.categoryId ?? `sem:${c.name}`, { label: c.name, color: corPorChave.get(c.categoryId ?? `sem:${c.name}`) }])
+        )
+        config.outras = { label: "Outras", color: "var(--color-muted-foreground)" }
+        return { data, config, resto, nResto: Math.max(0, comparison.length - CATEGORIAS_A_MOSTRAR) }
+    }, [comparison, corPorChave])
+
+    // "Parcelas": as que mais pesam nesta fatura; "Ver todas" abre a lista inteira.
+    const [todasAsParcelas, setTodasAsParcelas] = useState(false)
+    const parcelas = useMemo(
+        () => [...analytics.installmentRows].sort((x, y) => y.monthlyCharge - x.monthlyCharge),
+        [analytics.installmentRows]
     )
 
-    const committedVsPriorDelta = useMemo(
-        () => committedVsPriorDeltaPct(snapshot),
-        [snapshot]
-    )
+    const mesDaFaturaAberta = mesDaFatura(invoiceYearMonth)
+    const comparacao: ChartSplitCompareRow[] = [
+        ...(totalAnterior > 0
+            ? [
+                  {
+                      label: mesDaFatura(ymAnterior),
+                      variant: "ghost" as const,
+                      segments: [{ key: "fatura", value: totalAnterior, text: reaisInteiros(totalAnterior) }],
+                  },
+              ]
+            : []),
+        {
+            label: mesDaFaturaAberta,
+            segments: [
+                {
+                    key: "fatura",
+                    value: Math.max(0, Number(snapshot.committedOpenTotal)),
+                    text: reaisInteiros(Number(snapshot.committedOpenTotal)),
+                    ink: "var(--color-background)",
+                },
+            ],
+        },
+    ]
 
     return (
-        <div className="space-y-6">
-            <PageSection className="max-w-full">
-                <PageSectionHeader
-                    actions={
-                        <InvoiceCycleSwitcher
-                            snapshot={snapshot}
-                            cycleOffset={cycleOffset}
-                            bounds={cycleOffsetBounds}
-                            onChange={onCycleOffsetChange}
+        <PageSection className="max-w-full">
+            <PageSectionHeader
+                actions={
+                    <InvoiceCycleSwitcher
+                        snapshot={snapshot}
+                        cycleOffset={cycleOffset}
+                        bounds={cycleOffsetBounds}
+                        onChange={onCycleOffsetChange}
+                    />
+                }
+            >
+                <PageSectionTitle>Fatura</PageSectionTitle>
+            </PageSectionHeader>
+
+            <div className="@container">
+                <div className="grid gap-(--space-block)">
+                    {/* Em cima: a leitura (mais larga) e o valor; o cartão do valor acompanha a altura da leitura,
+                        e a comparação ocupa a sobra dele. Abaixo de 36rem da área, empilham. */}
+                    <div className="grid gap-(--space-block) @xl:grid-cols-[5fr_4fr]">
+                        <LeituraDoMes
+                            leitura={leitura}
+                            despesa
+                            corDaSerie="var(--color-muted-foreground)"
+                            titulo="Leitura da fatura"
+                            corDoMotivo={(m) => corPorChave.get(m.chave ?? "") ?? "var(--color-muted-foreground)"}
                         />
-                    }
-                >
-                    <PageSectionTitle>Fatura</PageSectionTitle>
-                </PageSectionHeader>
-                <Card variant="elevated" padding="none">
-                    <CardToolbar
-                        aria-live="polite"
-                    >
-                        <p className="min-w-0 flex-1 truncate text-sm font-semibold leading-snug text-foreground">
-                            {invoicePeriodLabel}
-                        </p>
-                        <InvoiceFaturaHeaderStatus
-                            status={hero.status}
-                            unpaidPastDue={unpaidPastDue}
-                            showPaymentMenu={showInvoicePaymentMenu}
-                            paymentSaving={paymentSaving}
-                            onMarkPaid={handleMarkInvoicePaid}
-                            onUnmarkPaid={handleUnmarkInvoicePaid}
-                        />
-                    </CardToolbar>
-                    <CardContent className="space-y-5 pt-4 pb-5">
-                        <div className="space-y-2">
-                            <div className="min-w-0">
-                                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <p className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Valor
-                                            </p>
-                                            <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
-                                                {currencyBRL(
-                                                    snapshot.committedOpenTotal
-                                                )}
-                                            </p>
-                                        </div>
-                                        {committedVsPriorDelta ? (
-                                            <Badge
-                                                size="sm"
-                                                tone={deltaTone(committedVsPriorDelta.direction, "expense")}
-                                                className="shrink-0 tabular-nums"
-                                                title={committedVsPriorDelta.label}
-                                                aria-label={committedVsPriorDelta.ariaLabel}
-                                            >
-                                                {committedVsPriorDelta.direction === "up" ? (
-                                                    <ArrowTrendingUpIcon aria-hidden />
-                                                ) : committedVsPriorDelta.direction === "down" ? (
-                                                    <ArrowTrendingDownIcon aria-hidden />
-                                                ) : (
-                                                    <MinusIcon aria-hidden />
-                                                )}
-                                                {committedVsPriorDelta.pctDisplay}
-                                            </Badge>
-                                        ) : null}
+                        <Card className="min-w-0">
+                            <CardContent aria-live="polite" className="flex flex-1 flex-col gap-3">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <p className="text-sm text-muted-foreground">
+                                            Fatura de {mesDaFaturaAberta} · fecha {formatDatePtBr(snapshot.nextClose).slice(0, 5)}
+                                        </p>
+                                        <MoneyDisplay
+                                            value={snapshot.committedOpenTotal}
+                                            size="3xl"
+                                            className="font-semibold"
+                                        />
                                     </div>
-                            </div>
-                            {cycleOffset === 0 ? (
-                                <p
-                                    className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-muted-foreground"
-                                    aria-label={`Período da fatura: aberto desde ${formatDatePtBr(snapshot.openWindow.start)}, fecha em ${formatDatePtBr(snapshot.nextClose)}`}
-                                >
-                                    <span className="inline-flex items-baseline gap-1">
-                                        <span className="text-2xs font-semibold uppercase tracking-wide">
-                                            Aberto
-                                        </span>
-                                        <span className="tabular-nums font-medium text-foreground">
-                                            {formatDatePtBr(snapshot.openWindow.start)}
-                                        </span>
-                                    </span>
-                                    <span className="inline-flex items-baseline gap-1">
-                                        <span className="text-2xs font-semibold uppercase tracking-wide">
-                                            Fecha
-                                        </span>
-                                        <span className="tabular-nums font-medium text-foreground">
-                                            {formatDatePtBr(snapshot.nextClose)}
-                                        </span>
-                                    </span>
-                                </p>
-                            ) : null}
-                            {cycleOffset < 0 && bancoCiclo != null ? (
-                                <p className="text-xs tabular-nums text-muted-foreground">
-                                    Total do banco {currencyBRL(bancoCiclo)} · diferença{" "}
-                                    {currencyBRL(diferencaDoBanco ?? 0)}
-                                </p>
-                            ) : null}
-                        </div>
-
-                        {openLimitPct != null ? (
-                            <Progress
-                                value={openLimitPct}
-                                bands={CARD_LIMIT_BANDS}
-                                aria-label="Limite comprometido: faturas a pagar, a aberta e as parcelas futuras"
-                                header={
-                                    <ProgressHeader>
-                                        <ProgressLabel>Limite comprometido</ProgressLabel>
-                                        <ProgressValue>{percentPointsBR(openLimitPct)}%</ProgressValue>
-                                    </ProgressHeader>
-                                }
-                            />
-                        ) : null}
-                    </CardContent>
-
-                    <Separator />
-
-                    <CardContent className="space-y-5 pb-4 pt-5">
-                        <CreditCardInvoiceCategorySpendSection
-                            rows={comparison}
-                            invoiceYearMonth={invoiceYearMonth}
-                        />
-
-                        <InsightNoticePanel variant="success" icon={<LightBulbIcon />}>
-                            {analytics.summaryText}{" "}
-                            <span className="font-normal text-muted-foreground">
-                                Priorize revisar essa categoria neste período.
-                            </span>
-                        </InsightNoticePanel>
-                    </CardContent>
-                </Card>
-            </PageSection>
-
-            <Collapsible variant="card">
-                <CollapsibleRow size="xl">Mais sobre este período</CollapsibleRow>
-                <CollapsibleContent findable className="pt-2">
-                    <section className="space-y-3 pb-6 text-sm">
-                        <div className="flex w-full min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-1">
-                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Composição
-                            </h3>
-                            <p className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
-                                {invoicePeriodLabel}
-                            </p>
-                        </div>
-                        {analytics.openExpenseTotal === 0 ? (
-                                <p className="text-xs text-muted-foreground">
-                                    Sem despesas nesta fatura ainda.
-                                </p>
-                            ) : (
-                                <>
-                                    <ChartSplit
-                                        config={SLICE_CHART_CONFIG}
-                                        data={sliceData}
-                                        nameKey="key"
-                                        dataKey="value"
-                                        label="Composição da fatura"
+                                    <InvoiceFaturaHeaderStatus
+                                        status={hero.status}
+                                        unpaidPastDue={unpaidPastDue}
+                                        showPaymentMenu={showInvoicePaymentMenu}
+                                        paymentSaving={paymentSaving}
+                                        onMarkPaid={handleMarkInvoicePaid}
+                                        onUnmarkPaid={handleUnmarkInvoicePaid}
                                     />
-                                    <ul className="space-y-2">
-                                        {SLICE_KEYS.map((k) => {
-                                            const v = open[k]
-                                            const prev = closed[k]
-                                            return (
-                                                <li key={k}>
-                                                    <Item
-                                                        size="sm"
-                                                        className="justify-between gap-3 rounded-md px-2 py-1.5"
-                                                    >
-                                                        <span className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
-                                                            <span
-                                                                className="size-2 shrink-0 rounded-full"
-                                                                style={{
-                                                                    backgroundColor:
-                                                                        SLICE_CHART_CONFIG[k].color,
-                                                                }}
-                                                                aria-hidden
-                                                            />
-                                                            <span className="min-w-0 truncate">
-                                                                {SLICE_LABEL[k]}
-                                                            </span>
-                                                        </span>
-                                                        <span className="flex shrink-0 flex-row items-center gap-2 tabular-nums text-sm text-foreground">
-                                                            <InvoiceDeltaVsPriorChip
-                                                                current={v}
-                                                                prior={prev}
-                                                                ariaContext="fatia"
-                                                            />
-                                                            <span>
-                                                                {currencyBRL(v)}
-                                                            </span>
-                                                        </span>
-                                                    </Item>
-                                                </li>
-                                            )
-                                        })}
-                                    </ul>
-                                </>
-                            )}
-                    </section>
-                    <Separator tone="soft" />
-                    <section className="space-y-3 py-6 text-sm">
-                        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            Hábitos de consumo
-                        </h3>
-                        <DescriptionList layout="grid" term="eyebrow" className="gap-2">
-                            <DescriptionListItem>
-                                <DescriptionTerm>
-                                    Dias úteis
-                                </DescriptionTerm>
-                                {/* A fatia fica na linha do valor, dentro da definição. */}
-                                <DescriptionDetails size="lg" className="flex items-baseline justify-between gap-2">
-                                    <span>
-                                        {currencyBRL(
-                                            analytics.weekdayWeekend.weekdayTotal
-                                        )}
-                                    </span>
-                                    <span className="shrink-0 text-xs text-muted-foreground">
-                                        {percentPointsBR(analytics.weekdayWeekend.weekdayPct)}%
-                                    </span>
-                                </DescriptionDetails>
-                            </DescriptionListItem>
-                            <DescriptionListItem>
-                                <DescriptionTerm>
-                                    Fim de semana
-                                </DescriptionTerm>
-                                {/* A fatia fica na linha do valor, dentro da definição. */}
-                                <DescriptionDetails size="lg" className="flex items-baseline justify-between gap-2">
-                                    <span>
-                                        {currencyBRL(
-                                            analytics.weekdayWeekend.weekendTotal
-                                        )}
-                                    </span>
-                                    <span className="shrink-0 text-xs text-muted-foreground">
-                                        {percentPointsBR(analytics.weekdayWeekend.weekendPct)}%
-                                    </span>
-                                </DescriptionDetails>
-                            </DescriptionListItem>
-                        </DescriptionList>
-                        <div className="space-y-2">
-                            <InsightNoticePanel
-                                variant="info"
-                                icon={<ChartBarIcon />}
-                            >
-                                {strongestWeek != null && strongestWeekTotal > 0 ? (
-                                    <>
-                                        A maior concentração de gastos aconteceu na semana{" "}
-                                        {strongestWeek} deste período, totalizando{" "}
-                                        {currencyBRL(strongestWeekTotal)}.
-                                    </>
-                                ) : (
-                                    <>
-                                        Os gastos ficaram distribuídos de forma mais equilibrada
-                                        ao longo desta fatura.
-                                    </>
-                                )}
-                            </InsightNoticePanel>
-                            <InsightNoticePanel
-                                variant={closingInsightVariant(
-                                    analytics.closingDiagnosis
-                                )}
-                                icon={<CalendarDaysIcon />}
-                            >
-                                {analytics.closingCopy}
-                            </InsightNoticePanel>
-                        </div>
-                    </section>
-                    <Separator tone="soft" />
-                    <section className="space-y-3 pt-6 text-sm">
-                        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                            <h3 className="self-end text-xs font-semibold uppercase tracking-wide leading-none text-muted-foreground">
-                                Perfil de gastos
-                            </h3>
-                            <Badge
-                                tone="neutral"
-                                className="shrink-0 text-2xs font-semibold uppercase tracking-wide"
-                            >
-                                {spendingProfileShortLabel(
-                                    analytics.spendingProfile
-                                )}
-                            </Badge>
-                        </div>
-
-                        <DescriptionList layout="grid" term="eyebrow" className="gap-2">
-                            <DescriptionListItem>
-                                <DescriptionTerm>
-                                    Ticket médio
-                                </DescriptionTerm>
-                                <DescriptionDetails size="lg">
-                                    {analytics.meanTicket != null
-                                        ? currencyBRL(analytics.meanTicket)
-                                        : "—"}
-                                    <DescriptionHint>
-                                        Valor médio por despesa na fatura aberta.
-                                    </DescriptionHint>
-                                </DescriptionDetails>
-                            </DescriptionListItem>
-                            <DescriptionListItem>
-                                <DescriptionTerm>
-                                    Ticket mediano
-                                </DescriptionTerm>
-                                <DescriptionDetails size="lg">
-                                    {analytics.medianTicket != null
-                                        ? currencyBRL(analytics.medianTicket)
-                                        : "—"}
-                                    <DescriptionHint>
-                                        Metade das despesas ficou abaixo deste valor.
-                                    </DescriptionHint>
-                                </DescriptionDetails>
-                            </DescriptionListItem>
-                        </DescriptionList>
-                    </section>
-
-                </CollapsibleContent>
-            </Collapsible>
-
-            <PageSection className="max-w-full">
-                <PageSectionHeader>
-                    <PageSectionTitle>Parcelas e compromissos</PageSectionTitle>
-                </PageSectionHeader>
-                <Card variant="elevated" padding="none">
-                    {committedDetailLine ? (
-                        <CardToolbar
-                            aria-live="polite"
-                        >
-                            <p className="min-w-0 text-2xs leading-snug text-muted-foreground">
-                                {committedDetailLine}
-                            </p>
-                        </CardToolbar>
-                    ) : null}
-                    <CardContent className="space-y-3 py-4">
-                    <div className="space-y-2">
-                        <div className="space-y-1">
-                            <p className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Total mínimo comprometido
-                            </p>
-                            <p className="text-2xl font-bold tabular-nums tracking-tight text-foreground md:text-3xl">
-                                {currencyBRL(analytics.minimumCommittedOpen)}
-                            </p>
-                        </div>
+                                </div>
+                                {cycleOffset < 0 && bancoCiclo != null ? (
+                                    <p className="nums text-xs text-muted-foreground">
+                                        Total do banco {currencyBRL(bancoCiclo)} · diferença{" "}
+                                        {currencyBRL(diferencaDoBanco ?? 0)}
+                                    </p>
+                                ) : null}
+                                {/* A comparação assenta no pé e cresce com a sobra (o `ChartSplitCompare` do detalhe da categoria). */}
+                                <div className="mt-auto">
+                                    <ChartSplitCompare
+                                        label={`Fatura de ${mesDaFaturaAberta}${totalAnterior > 0 ? ` comparada com ${mesDaFatura(ymAnterior)}` : ""}`}
+                                        config={{ fatura: { label: "Fatura", color: "var(--color-foreground)" } }}
+                                        rows={comparacao}
+                                        size="md"
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
-                    {analytics.installmentRows.length > 0 ? (
-                        <ul className="space-y-3">
-                            {analytics.installmentRows.map((row) => {
-                                const body = (
-                                    <>
-                                        <div className="flex flex-wrap items-start justify-between gap-2">
-                                            <div className="min-w-0">
-                                                <p className="font-medium leading-snug text-foreground">
-                                                    {row.plan.description?.trim() ||
-                                                        "Compra parcelada"}
-                                                </p>
-                                            </div>
-                                            <span className="flex shrink-0 items-baseline gap-0.5 tabular-nums">
-                                                <MoneyDisplay
-                                                    value={row.monthlyCharge}
-                                                    size="md"
-                                                    className="font-semibold"
-                                                />
-                                                <span className="text-xs font-medium text-muted-foreground">
-                                                    /mês
-                                                </span>
-                                            </span>
-                                        </div>
-                                        <InstallmentPlanRowProgressBlock row={row} />
-                                    </>
-                                )
-                                return (
-                                    <li
-                                        key={row.plan.id}
-                                        className={cn(
-                                            "rounded-row border border-border/60 bg-muted/15 dark:bg-muted/10",
-                                            onInstallmentPlanPress ? "p-0" : "px-3 py-2.5"
-                                        )}
-                                    >
-                                        {onInstallmentPlanPress ? (
-                                            <Item
-                                                asChild
-                                                interactive
-                                                className="block rounded-[inherit] border-0 px-3 py-2.5"
-                                            >
-                                            <button
-                                                type="button"
-                                                aria-label={`Abrir detalhes da compra parcelada: ${row.plan.description?.trim() || "sem título"}`}
-                                                onClick={() =>
-                                                    onInstallmentPlanPress(row.plan.id)
-                                                }
-                                            >
-                                                {body}
-                                            </button>
-                                            </Item>
-                                        ) : (
-                                            body
-                                        )}
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                    ) : analytics.minimumCommittedOpen > 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            Nenhum plano de parcelamento ativo neste cartão. O total
-                            acima inclui recorrências e parcelas já lançadas nesta
-                            fatura.
-                        </p>
-                    ) : (
-                        <p className="text-sm text-muted-foreground">
-                            Nenhum parcelamento ativo vinculado a este cartão.
-                        </p>
-                    )}
-                    </CardContent>
-                </Card>
-            </PageSection>
 
-        </div>
+                    {/* Embaixo: para onde foi e as parcelas, lado a lado na divisão de cima. */}
+                    <div className="grid gap-(--space-block) @xl:grid-cols-2">
+                        <CartaoDoGrafico
+                            titulo="Para onde foi"
+                            acao={
+                                fatias.nResto > 0 ? (
+                                    <Button
+                                        variant="tertiary"
+                                        size="sm"
+                                        className="-me-2"
+                                        aria-expanded={todasAsCategorias}
+                                        onClick={() => setTodasAsCategorias((v) => !v)}
+                                    >
+                                        {todasAsCategorias ? "Ver menos" : `Ver as ${comparison.length}`}
+                                    </Button>
+                                ) : undefined
+                            }
+                        >
+                            {comparison.length > 0 ? (
+                                <ChartSplit
+                                    config={fatias.config}
+                                    data={fatias.data}
+                                    nameKey="key"
+                                    dataKey="value"
+                                    labels="none"
+                                    label="Gastos por categoria nesta fatura"
+                                />
+                            ) : null}
+                            <CreditCardInvoiceCategorySpendSection
+                                rows={comparison}
+                                invoiceYearMonth={invoiceYearMonth}
+                                rosca={false}
+                                max={todasAsCategorias ? undefined : CATEGORIAS_A_MOSTRAR}
+                            />
+                            {!todasAsCategorias && fatias.nResto > 0 ? (
+                                <p className="mt-auto pt-2 text-xs text-muted-foreground">
+                                    Mais {fatias.nResto} {fatias.nResto === 1 ? "categoria soma" : "categorias somam"}{" "}
+                                    {currencyBRL(fatias.resto)}.
+                                </p>
+                            ) : null}
+                        </CartaoDoGrafico>
+
+                        <CartaoDoGrafico
+                            titulo={`Parcelas · ${parcelas.length} ${parcelas.length === 1 ? "ativa" : "ativas"}`}
+                            acao={
+                                parcelas.length > PARCELAS_A_MOSTRAR ? (
+                                    <Button
+                                        variant="tertiary"
+                                        size="sm"
+                                        className="-me-2"
+                                        aria-expanded={todasAsParcelas}
+                                        onClick={() => setTodasAsParcelas((v) => !v)}
+                                    >
+                                        {todasAsParcelas ? "Ver menos" : "Ver todas"}
+                                    </Button>
+                                ) : undefined
+                            }
+                        >
+                            {parcelas.length > 0 ? (
+                                <ul className="grid grid-cols-1 divide-y divide-border">
+                                    {(todasAsParcelas ? parcelas : parcelas.slice(0, PARCELAS_A_MOSTRAR)).map((row) => (
+                                        <LinhaDaParcela key={row.plan.id} row={row} onPress={onInstallmentPlanPress} />
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    Nenhum parcelamento ativo neste cartão.
+                                </p>
+                            )}
+                        </CartaoDoGrafico>
+                    </div>
+                </div>
+            </div>
+        </PageSection>
     )
 }

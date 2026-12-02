@@ -7,7 +7,7 @@ import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import type { CreditCard } from "@/lib/supabase"
 import { lerFonte, semComentarios } from "@/test/fonte"
 
-import { CartaoDaGrade, CartoesGrade } from "./cartao-da-grade"
+import { CartaoDaGrade, CartoesGrade, CartoesTotais } from "./cartao-da-grade"
 
 /** Os cartões do protótipo (`docs/design/cartoes/layout-opcoes-6.html`), montados à mão. */
 function cartao(id: string, name: string, last_four: string, is_active = true) {
@@ -56,8 +56,8 @@ const limpa = (html: string) => html.replace(/[\u00a0\u202f]/g, " ")
 const grade = (item: CartaoDaLista, somenteLeitura = false) =>
     limpa(renderToStaticMarkup(h(CartaoDaGrade, { item, somenteLeitura })))
 const lista = [nubank, semLimite, inativo]
-const tela = (somenteLeitura = false) =>
-    limpa(renderToStaticMarkup(h(CartoesGrade, { lista, resumo: resumoDosCartoes(lista), somenteLeitura })))
+const tela = (somenteLeitura = false) => limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura })))
+const totais = () => limpa(renderToStaticMarkup(h(CartoesTotais, { lista, resumo: resumoDosCartoes(lista) })))
 
 describe("CartaoDaGrade", () => {
     it("a legenda do Nubank mostra rótulo, valor, selo e o disponível", () => {
@@ -108,16 +108,15 @@ describe("CartaoDaGrade", () => {
         expect(html).not.toContain('data-slot="badge"')
     })
 
-    it("no hover sobe só o rosto: o cartão invisível não ganha sombra", () => {
+    it("é o cartão da grade de Assinaturas: casco com borda que realça no cursor, sem sombra", () => {
         const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-da-grade.tsx"))
-        expect(fonte).toMatch(/interactive asChild[^>]*className="group [^"]*hover:shadow-none/)
-        expect(fonte).toMatch(/<div className="[^"]*group-hover:-translate-y-1[^"]*">\s*<CreditCardFaceTilt/)
-        expect(fonte).not.toContain("group-active:")
-        // O `cn` do Card tira a sombra do `interactive`; o anel de foco fica.
+        expect(fonte).toContain('className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"')
         const link = grade(nubank).match(/<a [^>]*>/)![0]
-        expect(link).not.toContain("hover:shadow-md")
+        expect(link).toContain('data-slot="card"')
+        expect(link).toContain("hover:border-foreground/20")
         expect(link).toContain("hover:shadow-none")
         expect(link).toContain("focus-visible:ring-3")
+        expect(grade(nubank)).toContain('data-slot="card-content"')
     })
 
     it("só o inativo tem selo de estado", () => {
@@ -127,19 +126,18 @@ describe("CartaoDaGrade", () => {
 })
 
 describe("CartoesGrade", () => {
-    it("a linha de totais: a pagar, disponível de limite, abertas", () => {
-        const html = tela().split('data-slot="collapsible"')[0]
+    it("os totais moram na faixa do cabeçalho: a pagar, abertas, disponível de limite", () => {
+        const html = totais()
+        expect(html).toContain('data-slot="page-header-meta"')
         expect(html).toContain("A pagar")
-        expect(html).toContain("Disponível")
+        expect(html).toContain("Faturas abertas")
+        expect(html).toContain("Limite disponível de R$ 8.000,00")
         expect(html).toContain("R$ 3.905,70")
-        expect(html).toContain("de R$ 8.000,00")
-        expect(html).toContain("Abertas")
     })
 
-    it("o convidado não vê a linha de totais", () => {
-        const html = tela(true)
-        expect(html).not.toMatch(/Disponível|Abertas/)
-        expect(html).not.toContain("<a ")
+    it("a grade não repete os totais", () => {
+        expect(tela()).not.toMatch(/Faturas abertas|Limite disponível/)
+        expect(tela(true)).not.toContain("<a ")
     })
 
     it("os inativos ficam no grupo recolhido, com a contagem", () => {

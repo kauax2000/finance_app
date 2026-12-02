@@ -75,7 +75,7 @@ export const CREDIT_CARD_ANALYTICS_SELECT = "*,category:categories(id,name,color
 export const RECENT_CC_TX_CAP = 20
 
 /** Máximo de despesas postadas exibidas na lista da fatura (detalhe do cartão). */
-export const INVOICE_POSTED_TX_DISPLAY_CAP = 50
+export const INVOICE_POSTED_TX_DISPLAY_CAP = 8
 
 export const CC_DETAIL_INVOICE_POSTED_EMPTY_MESSAGE =
     "Nenhuma despesa nesta fatura neste período."

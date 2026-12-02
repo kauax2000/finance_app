@@ -6,10 +6,11 @@ import { creditCardDetailPath } from "@/config/navigation"
 import { CreditCardFaceTilt } from "@/components/credit-cards/credit-card-face-tilt"
 import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
+import { PageHeaderMeta, PageHeaderStat } from "@/components/ui/page-header"
 import { currencyBRL } from "@/lib/formatters"
 import type { CartaoDaLista, TomDoSelo, resumoDosCartoes } from "@/lib/credit-cards/lista"
 
@@ -31,22 +32,20 @@ function nomeDoLink({ card, principal, limite, inativo }: CartaoDaLista): string
 }
 
 /**
- * Um cartão da grade do desktop: o rosto e, embaixo, a legenda (rótulo e selo,
- * o valor, a barra do limite). Rosto e legenda são um alvo só. O convidado
+ * Um cartão da grade do desktop, no cartão da grade de Assinaturas e Categorias:
+ * o rosto em cima e, embaixo, o rótulo com o selo, o valor e a barra do limite.
+ * O cartão inteiro é o link e realça no cursor como os vizinhos. O convidado
  * (`somenteLeitura`) lê sem link e sem limite.
  */
 export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; somenteLeitura: boolean }) {
     const { card, principal, limite, inativo } = item
     const conteudo = (
-        <>
-            {/* Sobe só o rosto, num invólucro: o transform da inclinação fica no filho. */}
-            <div className="w-full transition-transform duration-(--duration-fast) ease-(--ease-out) group-hover:-translate-y-1">
-                <CreditCardFaceTilt className="w-full">
-                    <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
-                </CreditCardFaceTilt>
-            </div>
-            <div className="flex flex-col gap-2 px-1">
-                <div className="flex items-center justify-between gap-2">
+        <CardContent className="flex flex-col gap-4">
+            <CreditCardFaceTilt className="w-full">
+                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
+            </CreditCardFaceTilt>
+            <div className="flex min-w-0 flex-col">
+                <div className="flex min-w-0 items-center justify-between gap-2">
                     <span className="truncate text-sm text-muted-foreground">{principal.rotulo}</span>
                     {principal.selo ? (
                         <Badge size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
@@ -61,32 +60,37 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                 </div>
                 {/* O convidado não tem valor: sem os pagamentos, ele não sabe o que está pago. */}
                 {principal.valor != null ? (
-                    <MoneyDisplay value={principal.valor} size="xl" className="font-semibold" />
-                ) : null}
-                {limite && !somenteLeitura ? (
-                    <LimitBar
-                        size="sm"
-                        legend={false}
-                        segments={limite.segmentos}
-                        limite={limite.limite}
-                        disponivel={limite.disponivel}
-                        aria-label={`Limite do cartão ${card.name}`}
-                    />
+                    <MoneyDisplay value={principal.valor} className="text-xl font-semibold" />
                 ) : null}
             </div>
-        </>
+            {limite && !somenteLeitura ? (
+                <LimitBar
+                    size="sm"
+                    legend={false}
+                    segments={limite.segmentos}
+                    limite={limite.limite}
+                    disponivel={limite.disponivel}
+                    aria-label={`Limite do cartão ${card.name}`}
+                />
+            ) : null}
+        </CardContent>
     )
 
     // O convidado não abre o detalhe (Bloco 7A): o cartão é só leitura.
     if (somenteLeitura) {
         return (
-            <Card variant="plain" padding="none" inactive={inativo} className="gap-3">
+            <Card inactive={inativo} className="h-full gap-4">
                 {conteudo}
             </Card>
         )
     }
     return (
-        <Card variant="plain" padding="none" interactive asChild inactive={inativo} className="group gap-3 text-inherit no-underline hover:shadow-none active:shadow-none">
+        <Card
+            interactive
+            asChild
+            inactive={inativo}
+            className="h-full gap-4 text-inherit no-underline hover:border-foreground/20 hover:bg-muted/40 hover:shadow-none active:shadow-none md:active:border-foreground/20 md:active:bg-muted/40"
+        >
             <Link href={creditCardDetailPath(card.id)} aria-label={nomeDoLink(item)}>
                 {conteudo}
             </Link>
@@ -94,9 +98,10 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
     )
 }
 
+/** A grade de Assinaturas e Categorias: um, dois e três por linha. */
 function Grade({ itens, somenteLeitura }: { itens: CartaoDaLista[]; somenteLeitura: boolean }) {
     return (
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {itens.map((item) => (
                 <CartaoDaGrade key={item.card.id} item={item} somenteLeitura={somenteLeitura} />
             ))}
@@ -105,47 +110,46 @@ function Grade({ itens, somenteLeitura }: { itens: CartaoDaLista[]; somenteLeitu
 }
 
 /**
- * A lista do desktop: a linha fina de totais (só para quem escreve: a RLS do
- * convidado só devolve as compras dele), a grade dos ativos na ordem de
- * `montarCartoesDaLista` e os inativos recolhidos, como na pilha do telefone.
+ * Os totais da lista, na faixa do cabeçalho (`PageHeaderMeta`): o que pagar, o
+ * que está aberto e o limite livre. Só para quem escreve: a RLS do convidado só
+ * devolve as compras dele.
  */
-export function CartoesGrade({
+export function CartoesTotais({
     lista,
     resumo,
-    somenteLeitura,
 }: {
     lista: CartaoDaLista[]
     resumo: ReturnType<typeof resumoDosCartoes>
-    somenteLeitura: boolean
 }) {
+    const limiteTotal = lista.filter((c) => !c.inativo).reduce((s, c) => s + (c.limite?.limite ?? 0), 0)
+    return (
+        <PageHeaderMeta aria-label="Totais dos cartões">
+            <PageHeaderStat label="A pagar">
+                <MoneyDisplay value={resumo.aPagar} />
+            </PageHeaderStat>
+            <PageHeaderStat label="Faturas abertas">
+                <MoneyDisplay value={resumo.abertas} />
+            </PageHeaderStat>
+            {resumo.disponivel != null ? (
+                <PageHeaderStat label={`Limite disponível de ${currencyBRL(limiteTotal)}`}>
+                    <MoneyDisplay value={resumo.disponivel} />
+                </PageHeaderStat>
+            ) : null}
+        </PageHeaderMeta>
+    )
+}
+
+/**
+ * A lista do desktop: a grade dos ativos na ordem de `montarCartoesDaLista` e os
+ * inativos recolhidos, como na pilha do telefone. Os totais moram no cabeçalho
+ * (`CartoesTotais`).
+ */
+export function CartoesGrade({ lista, somenteLeitura }: { lista: CartaoDaLista[]; somenteLeitura: boolean }) {
     const ativos = lista.filter((c) => !c.inativo)
     const inativos = lista.filter((c) => c.inativo)
-    const limiteTotal = ativos.reduce((s, c) => s + (c.limite?.limite ?? 0), 0)
 
     return (
         <div className="flex flex-col gap-6">
-            {somenteLeitura ? null : (
-                <ul aria-label="Totais dos cartões" className="flex flex-wrap gap-2">
-                    <li>
-                        <Badge size="md" variant="soft" tone={resumo.aPagar > 0 ? "warning" : "neutral"}>
-                            A pagar <span className="nums font-semibold">{currencyBRL(resumo.aPagar)}</span>
-                        </Badge>
-                    </li>
-                    {resumo.disponivel != null ? (
-                        <li>
-                            <Badge size="md" variant="soft" tone="neutral">
-                                Disponível <span className="nums font-semibold">{currencyBRL(resumo.disponivel)}</span> de{" "}
-                                {currencyBRL(limiteTotal)}
-                            </Badge>
-                        </li>
-                    ) : null}
-                    <li>
-                        <Badge size="md" variant="soft" tone="neutral">
-                            Abertas <span className="nums font-semibold">{currencyBRL(resumo.abertas)}</span>
-                        </Badge>
-                    </li>
-                </ul>
-            )}
             {ativos.length > 0 ? <Grade itens={ativos} somenteLeitura={somenteLeitura} /> : null}
             {inativos.length > 0 ? (
                 <Collapsible>

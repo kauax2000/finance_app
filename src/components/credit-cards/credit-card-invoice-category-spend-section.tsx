@@ -9,10 +9,11 @@ import {
 import {
     Item,
     ItemChevron,
+    ItemGroup,
 } from "@/components/ui/item"
 import { percentPointsBR } from "@/lib/formatters"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type PointerEvent } from "react"
 import {
     CategoryIconPreview,
     normalizeCategoryIcon,
@@ -79,7 +80,14 @@ export function CreditCardInvoiceCategorySpendSection({
     rows,
     invoiceYearMonth,
     emptyMessage = "Sem categorias nesta fatura.",
-}: CreditCardInvoiceCategorySpendSectionProps) {
+    max,
+    rosca = true,
+}: CreditCardInvoiceCategorySpendSectionProps & {
+    /** Quantas linhas mostrar (as maiores); sem ele, todas. */
+    max?: number
+    /** A rosca acima da lista; o cartão "Para onde foi" mostra a barra dividida no lugar. */
+    rosca?: boolean
+}) {
     const total = useMemo(
         () => rows.reduce((sum, row) => sum + row.total, 0),
         [rows],
@@ -97,9 +105,7 @@ export function CreditCardInvoiceCategorySpendSection({
 
     return (
         <section id="cc-categorias" className="space-y-3 text-sm">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Gastos por categoria
-            </h3>
+            {rosca ? <h3 className="text-sm font-medium text-foreground">Gastos por categoria</h3> : null}
 
             {rows.length === 0 ? (
                 <Muted>{emptyMessage}</Muted>
@@ -107,7 +113,7 @@ export function CreditCardInvoiceCategorySpendSection({
                 <>
                     {/* A lista abaixo é a legenda: cada linha leva ao detalhe
                         da categoria, e a do `ChartDonut` não navega. */}
-                    {slices.length > 0 ? (
+                    {rosca && slices.length > 0 ? (
                         <div className="flex justify-center">
                             <ChartDonut
                                 config={config}
@@ -124,15 +130,20 @@ export function CreditCardInvoiceCategorySpendSection({
                         </div>
                     ) : null}
 
-                    <ul className="space-y-2" onPointerLeave={() => setAtiva(null)}>
-                        {rows.map((c) => {
+                    <ItemGroup
+                        variant="divided"
+                        // Dentro do cartão "Para onde foi" o texto alinha com o título e a barra (8px de recuo, como a linha de parcela).
+                        className={rosca ? undefined : "-mx-2 [&>[data-slot=item]]:px-2"}
+                        onPointerLeave={() => setAtiva(null)}
+                    >
+                        {(max != null ? rows.slice(0, max) : rows).map((c) => {
                             const key = categoryRowKey(c)
-                            const rowSurfaceClass = cn(
-                                "block border-border/50 px-3 py-2.5 transition-colors",
-                                ativa === fatiaDa(c) && "bg-muted/60",
-                            )
+                            const rowSurfaceClass = cn(ativa === fatiaDa(c) && "bg-muted/60")
+                            const acender = (e: PointerEvent) => {
+                                if (ehCursor(e)) setAtiva(fatiaDa(c))
+                            }
                             const rowBody = (
-                                <div className="flex min-w-0 items-center gap-2">
+                                <div className="flex w-full min-w-0 items-center gap-2">
                                         <ColorTile color={corDaCategoria(c, "expense")} className="sm:size-9">
                                             <CategoryIconPreview name={normalizeCategoryIcon(c.icon)} />
                                         </ColorTile>
@@ -167,44 +178,39 @@ export function CreditCardInvoiceCategorySpendSection({
                                         </div>
                                 </div>
                             )
-                            return (
-                                // A fatia acende com o cursor; o toque abre a categoria.
-                                <li
+                            // A fatia acende com o cursor; o toque abre a categoria.
+                            return c.categoryId != null ? (
+                                <Item
                                     key={key}
-                                    onPointerEnter={(e) => {
-                                        if (ehCursor(e)) setAtiva(fatiaDa(c))
-                                    }}
+                                    asChild
+                                    interactive
+                                    variant="flush"
+                                    onPointerEnter={acender}
+                                    className={cn("group/row no-underline text-inherit", rowSurfaceClass)}
                                 >
-                                    {c.categoryId != null ? (
-                                        <Item
-                                            asChild
-                                            interactive
-                                            variant="outline"
-                                            className={cn("group/row no-underline text-inherit", rowSurfaceClass)}
-                                        >
-                                        <Link
-                                            href={categoryDetailPath(c.categoryId, {
-                                                type: "expense",
-                                                month: invoiceYearMonth,
-                                            })}
-                                            aria-label={`Ver detalhes de ${c.name}`}
-                                        >
-                                            {rowBody}
-                                        </Link>
-                                        </Item>
-                                    ) : (
-                                        <Item
-                                            variant="outline"
-                                            className={rowSurfaceClass}
-                                            title="Defina uma categoria nas transações para ver o detalhe"
-                                        >
-                                            {rowBody}
-                                        </Item>
-                                    )}
-                                </li>
+                                    <Link
+                                        href={categoryDetailPath(c.categoryId, {
+                                            type: "expense",
+                                            month: invoiceYearMonth,
+                                        })}
+                                        aria-label={`Ver detalhes de ${c.name}`}
+                                    >
+                                        {rowBody}
+                                    </Link>
+                                </Item>
+                            ) : (
+                                <Item
+                                    key={key}
+                                    variant="flush"
+                                    onPointerEnter={acender}
+                                    className={rowSurfaceClass}
+                                    title="Defina uma categoria nas transações para ver o detalhe"
+                                >
+                                    {rowBody}
+                                </Item>
                             )
                         })}
-                    </ul>
+                    </ItemGroup>
                 </>
             )}
         </section>

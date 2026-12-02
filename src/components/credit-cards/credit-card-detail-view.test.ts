@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
 import { fetchWorkspaceInstallmentPlansForCard } from "@/lib/credit-cards-workspace-transactions"
-import { comprandoHojeVence, melhorDiaDeCompra, montarResumoDoCartao, usoDoLimiteNoPainel } from "@/lib/credit-cards/resumo"
+import { comprandoHojeVence, melhorDiaDeCompra, montarResumoDoCartao } from "@/lib/credit-cards/resumo"
 import type { CreditCard, CreditCardInvoicePayment, WorkspaceInstallmentPlan } from "@/lib/supabase"
 
 import { CreditCardResumo } from "./credit-card-resumo"
@@ -152,21 +152,6 @@ describe("parcelas ancoradas no fim do mês", () => {
     })
 })
 
-describe("usoDoLimiteNoPainel", () => {
-    it("no ciclo de hoje, o uso real do limite (o mesmo da barra)", () => {
-        const r = resumo()
-        expect(usoDoLimiteNoPainel(r, 0)).toBe(r.item.limite!.usoPct)
-        expect(usoDoLimiteNoPainel(r, 0)).toBeCloseTo(51.18, 1)
-    })
-
-    it("em outro ciclo, ou sem limite, nada", () => {
-        expect(usoDoLimiteNoPainel(resumo(), -1)).toBeNull()
-        expect(usoDoLimiteNoPainel(resumo(), 1)).toBeNull()
-        expect(usoDoLimiteNoPainel(resumo({ card: { ...nubank, credit_limit: null } }), 0)).toBeNull()
-        expect(usoDoLimiteNoPainel(null, 0)).toBeNull()
-    })
-})
-
 describe("CreditCardResumo", () => {
     it("fatura fechada que vence em 3 dias: rótulo, selo âmbar e as três ações", () => {
         const html = tela()
@@ -241,12 +226,18 @@ describe("Marcar como paga offline", () => {
     })
 })
 
-describe("o medidor de limite do painel da fatura", () => {
-    it("diz 'Limite comprometido': ele soma fechadas, aberta e parcelas, não uma estimativa da fatura", async () => {
-        const { lerFonte } = await import("@/test/fonte")
-        const fonte = lerFonte("src/components/credit-cards/credit-card-invoice-analytics-panel.tsx")
-        expect(fonte).toContain("<ProgressLabel>Limite comprometido</ProgressLabel>")
-        expect(fonte).not.toContain("Uso do limite estimado")
-        expect(fonte).not.toContain("na fatura planejada")
+describe("o painel da fatura (C2)", () => {
+    it("leitura e valor em cima; Para onde foi e Parcelas embaixo; sem o medidor de limite, a rosca e o Mais sobre", async () => {
+        const { lerFonte, semComentarios } = await import("@/test/fonte")
+        const fonte = semComentarios(lerFonte("src/components/credit-cards/credit-card-invoice-analytics-panel.tsx"))
+        expect(fonte).toContain('titulo="Leitura da fatura"')
+        expect(fonte).toContain("<ChartSplitCompare")
+        expect(fonte).toContain('titulo="Para onde foi"')
+        expect(fonte).toMatch(/titulo=\{`Parcelas · \$\{parcelas\.length\}/)
+        expect(fonte).toContain('segmentShape="tile"')
+        expect(fonte).toContain("rosca={false}")
+        expect(fonte).not.toContain("Limite comprometido")
+        expect(fonte).not.toContain("Mais sobre este período")
+        expect(fonte).not.toContain("Parcelas e compromissos")
     })
 })

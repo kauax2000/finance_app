@@ -13,6 +13,7 @@ import {
 import {
     PageSection,
     PageSectionHeader,
+    PageSectionFooter,
     PageSectionTitle,
 } from "@/components/ui/page-section"
 import Link from "next/link"
@@ -30,9 +31,7 @@ import { ROUTES } from "@/config/navigation"
 import { labelYearMonthPt } from "@/lib/budget-month"
 import { signedCurrencyBRL } from "@/lib/formatters"
 import { MoneyDisplay } from "@/components/ui/money-display"
-import { TransactionsTable } from "@/components/transactions/transactions-table"
 
-const EMPTY_INVOICE_PAID_KEYS: ReadonlySet<string> = new Set()
 
 export type RecentTransactionsTruncationFooter = {
     displayedCount: number
@@ -79,7 +78,6 @@ export function DashboardRecentTransactions({
     currentUserId,
     calendarYm,
     onTransactionClick,
-    invoicePaidByCardClose = EMPTY_INVOICE_PAID_KEYS,
     sectionTitle = "Transações recentes",
     viewAllHref = ROUTES.TRANSACTIONS,
     viewAllLabel = "Ver em transações",
@@ -106,7 +104,7 @@ export function DashboardRecentTransactions({
                     <Button
                         asChild
                         type="button"
-                        variant="outline"
+                        variant="tertiary"
                     >
                         <Link href={viewAllHref}>
                             <ArrowTopRightOnSquareIcon />
@@ -143,7 +141,7 @@ export function DashboardRecentTransactions({
                 </Card>
             ) : (
                 <>
-                    <div className="md:hidden">
+                    <div>
                         <Card padding="none">
                             <CardContent className="flex flex-col gap-0">
                                 <CardToolbar
@@ -323,42 +321,16 @@ export function DashboardRecentTransactions({
                         </Card>
                     </div>
 
-                    <div className="hidden md:block">
-                        <TransactionsTable
-                            transactions={transactions}
-                            sortKey="date"
-                            sortDir="desc"
-                            openTransactionDetail={(tx) =>
-                                onTransactionClick?.(tx)
-                            }
-                            enableSelection={false}
-                            enableSort={false}
-                            enableActions={false}
-                            showPaginationFooter={false}
-                            mobile={false}
-                            invoicePaidByCardClose={
-                                invoicePaidByCardClose
-                            }
-                        />
-                    </div>
                 </>
             )}
 
             {truncationFooter ? (
-                <div className="space-y-2 rounded-surface border border-border/60 bg-card bg-clip-padding px-4 py-3 shadow-sm">
-                    <p className="text-xs text-muted-foreground">
-                        {truncationFooter.message}
-                    </p>
-                    <Button
-                        variant="link"
-                        className="h-auto p-0 text-xs font-medium"
-                        asChild
-                    >
-                        <Link href={truncationFooter.href}>
-                            {truncationFooter.linkLabel}
-                        </Link>
+                <PageSectionFooter>
+                    <span>{truncationFooter.message}</span>
+                    <Button variant="tertiary" asChild>
+                        <Link href={truncationFooter.href}>{truncationFooter.linkLabel}</Link>
                     </Button>
-                </div>
+                </PageSectionFooter>
             ) : null}
         </PageSection>
     )

@@ -18,7 +18,13 @@ import {
 import { formatYearMonthShortPtBr } from "@/lib/transaction-date"
 import { useMemo } from "react"
 
-import { Card, CardContent, CardToolbar } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import {
+    DescriptionDetails,
+    DescriptionList,
+    DescriptionListItem,
+    DescriptionTerm,
+} from "@/components/ui/description-list"
 import { MoneyDisplay } from "@/components/ui/money-display"
 import type { CreditCard as CreditCardRow, WorkspaceInstallmentPlan } from "@/lib/supabase"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
@@ -102,7 +108,7 @@ export function CreditCardsHistoryChart({
 
         const sortedYm = Array.from(ymSet).sort()
 
-        const chartData: CreditCardHistoryRow[] = sortedYm.map((ym) => {
+        const todasAsLinhas: CreditCardHistoryRow[] = sortedYm.map((ym) => {
             const row: CreditCardHistoryRow = {
                 ym,
                 label: formatYearMonthShortPtBr(ym),
@@ -119,6 +125,11 @@ export function CreditCardsHistoryChart({
             row.isOpen = anyOpen
             return row
         })
+        // Os meses antes da primeira fatura (cartão novo) não são histórico: saem do começo.
+        const temValor = (row: CreditCardHistoryRow) =>
+            cards.some((c) => typeof row[c.id] === "number" && (row[c.id] as number) > 0)
+        const primeiro = todasAsLinhas.findIndex(temValor)
+        const chartData = primeiro > 0 ? todasAsLinhas.slice(primeiro) : todasAsLinhas
 
         const monthlyTotals = chartData.map((row) =>
             cards.reduce((acc, c) => {
@@ -154,14 +165,27 @@ export function CreditCardsHistoryChart({
     // como "Cartão Nubank" viraria token de CSS, e dois cartões com o mesmo
     // nome dividiriam a cor. A cor segue a ordem do cartão, não o ranking —
     // do sexto em diante, `--muted-foreground` em vez de repetir a primeira.
+    // Com um cartão só a série é neutra e só a última fatura fechada acende, como as
+    // cobranças da assinatura; com vários, uma cor por cartão.
+    const umCartao = cards.length === 1
     const config = useMemo<ChartConfig>(
         () =>
             Object.fromEntries(
-                cards.map((c, i) => [c.id, { label: c.name, color: chartSeriesColor(i) }])
+                cards.map((c, i) => [
+                    c.id,
+                    {
+                        label: c.name,
+                        color: cards.length === 1
+                            ? "color-mix(in oklab, var(--foreground) 22%, transparent)"
+                            : chartSeriesColor(i),
+                    },
+                ])
             ),
         [cards]
     )
     const series = useMemo(() => cards.map((c) => c.id), [cards])
+    const abertas = chartData.filter((r) => r.isOpen === true).map((r) => String(r.label))
+    const ultimaFechada = chartData.findLast((r) => r.isOpen !== true)?.label as string | undefined
 
     if (cards.length === 0) {
         return (
@@ -178,63 +202,52 @@ export function CreditCardsHistoryChart({
     return (
         <PageSection>
             <PageSectionHeader>
-                <PageSectionTitle>Faturas dos últimos 12 meses</PageSectionTitle>
+                <PageSectionTitle>Histórico de faturas</PageSectionTitle>
             </PageSectionHeader>
 
-            <Card padding="none" className="relative">
-                <CardContent className="relative flex flex-col gap-0">
-                    <CardToolbar>
-                        {chartData.length > 0 && hasAnyValue ? (
-                            <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-3">
-                                <div className="flex items-baseline justify-between gap-2 text-xs sm:flex-col sm:items-start">
-                                    <dt className="min-w-0 shrink text-muted-foreground">
-                                        Maior fatura (mês)
-                                    </dt>
-                                    <dd className="shrink-0 font-semibold tabular-nums text-foreground sm:shrink sm:text-sm">
-                                        <MoneyDisplay
-                                            value={kpis.max}
-                                            className="text-xs font-semibold sm:text-sm"
-                                        />
-                                    </dd>
-                                </div>
-                                <div className="flex items-baseline justify-between gap-2 text-xs sm:flex-col sm:items-start">
-                                    <dt className="min-w-0 shrink text-muted-foreground">
-                                        Menor fatura (mês)
-                                    </dt>
-                                    <dd className="shrink-0 font-semibold tabular-nums text-foreground sm:shrink sm:text-sm">
-                                        <MoneyDisplay
-                                            value={kpis.min}
-                                            className="text-xs font-semibold sm:text-sm"
-                                        />
-                                    </dd>
-                                </div>
-                                <div className="flex items-baseline justify-between gap-2 text-xs sm:flex-col sm:items-start">
-                                    <dt className="min-w-0 shrink text-muted-foreground">
-                                        Média mensal
-                                    </dt>
-                                    <dd className="shrink-0 font-semibold tabular-nums text-foreground sm:shrink sm:text-sm">
-                                        <MoneyDisplay
-                                            value={kpis.avg}
-                                            className="text-xs font-semibold sm:text-sm"
-                                        />
-                                    </dd>
-                                </div>
-                            </dl>
-                        ) : (
-                            <p className="text-xs text-muted-foreground">
-                                Valores por fatura de fechamento (posted + parcelas projetadas).
-                                Barras agrupadas por cartão.
-                            </p>
-                        )}
-                    </CardToolbar>
+            <Card>
+                <CardContent className="flex flex-col gap-4">
+                    {chartData.length > 0 && hasAnyValue ? (
+                        <DescriptionList columns={3}>
+                            <DescriptionListItem>
+                                <DescriptionTerm>Maior fatura</DescriptionTerm>
+                                <DescriptionDetails>
+                                    <MoneyDisplay value={kpis.max} />
+                                </DescriptionDetails>
+                            </DescriptionListItem>
+                            <DescriptionListItem>
+                                <DescriptionTerm>Menor fatura</DescriptionTerm>
+                                <DescriptionDetails>
+                                    <MoneyDisplay value={kpis.min} />
+                                </DescriptionDetails>
+                            </DescriptionListItem>
+                            <DescriptionListItem>
+                                <DescriptionTerm>Média por mês</DescriptionTerm>
+                                <DescriptionDetails>
+                                    <MoneyDisplay value={kpis.avg} />
+                                </DescriptionDetails>
+                            </DescriptionListItem>
+                        </DescriptionList>
+                    ) : null}
 
-                    <div className="p-4">
+                    <div>
                         {chartData.length > 0 && hasAnyValue ? (
                             <ChartBars
                                 config={config}
                                 series={series}
                                 data={chartData}
                                 x="label"
+                                // Como as cobranças da assinatura: sem eixo nem grade, altura fixa,
+                                // e a fatura ainda aberta (que cresce) só no contorno tracejado.
+                                aspect="auto"
+                                className="h-56 w-full"
+                                yAxis={false}
+                                grid={false}
+                                barMax={40}
+                                partial={abertas.length ? abertas : undefined}
+                                selected={umCartao ? ultimaFechada : undefined}
+                                selectedColor={umCartao ? "var(--foreground)" : undefined}
+                                valueLabels={umCartao ? "selected" : false}
                                 label="Histórico de faturas por cartão, mês a mês"
                                 // O tooltip é escrito aqui, e não o da forma, só pelo
                                 // cabeçalho: ele diz qual fatura do mês ainda está

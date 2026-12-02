@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ChartSwatch } from "@/components/ui/chart"
-import type { LeituraDoMes as Leitura, ParteDaFrase } from "@/lib/composicao-do-mes"
+import type { LeituraDoMes as Leitura, MotivoDoMes, ParteDaFrase } from "@/lib/composicao-do-mes"
 import { cn } from "@/lib/utils"
 import { reaisInteiros } from "./regua-do-mes-contas"
 
@@ -32,8 +32,16 @@ export function LeituraDoMes({
     despesa,
     corDaSerie,
     onVer,
+    titulo = "Leitura do mês",
+    corDoMotivo,
+    className,
 }: {
     leitura: Leitura
+    /** O nome do cartão: "Leitura do mês" na categoria, "Leitura da fatura" no cartão de crédito. */
+    titulo?: string
+    /** A cor do ponto de cada motivo; sem ela, a da série no variável e a apagada no fixo. */
+    corDoMotivo?: (m: MotivoDoMes) => string
+    className?: string
     despesa: boolean
     /** A cor da categoria: o ponto dos motivos do variável. */
     corDaSerie: string
@@ -44,14 +52,14 @@ export function LeituraDoMes({
     const grupo = sugestao?.grupo
     const ver = grupo && onVer ? () => onVer(grupo.nome) : null
     return (
-        <Card variant="brand" glow="static" mood={HUMOR[leitura.tom]}>
+        <Card variant="brand" glow="static" mood={HUMOR[leitura.tom]} className={className}>
             <CardContent className="grid gap-3.5">
                 <div className="flex items-center justify-between gap-2">
                     <h2 className="flex items-center gap-2 text-sm text-foreground">
                         <span aria-hidden className="aurora-orb grid size-5.5 place-items-center text-2xs">
                             <span>✦</span>
                         </span>
-                        Leitura do mês
+                        {titulo}
                     </h2>
                     {grupo && ver ? (
                         <Button variant="tertiary" size="sm" className="-me-2" onClick={ver}>
@@ -73,7 +81,7 @@ export function LeituraDoMes({
                         {/* O delta na tinta `-muted-foreground` do tom: o `--warning` cheio sobre a pílula `muted` mede 1,6:1 no claro. */}
                         {motivos.map((m) => (
                             <Badge key={`${m.parte}-${m.chave ?? m.nome}`} tone="neutral" size="lg" className="max-w-full font-normal text-foreground">
-                                <ChartSwatch color={m.parte === "variavel" ? corDaSerie : "var(--color-muted-foreground)"} />
+                                <ChartSwatch color={corDoMotivo ? corDoMotivo(m) : m.parte === "variavel" ? corDaSerie : "var(--color-muted-foreground)"} />
                                 <span className="min-w-0 truncate">{m.nome}</span>
                                 {m.detalhe ? <span className="shrink-0 text-xs text-muted-foreground">{m.detalhe}</span> : null}
                                 <span className={cn("nums shrink-0 font-mono font-semibold", (m.delta > 0) === despesa ? "text-warning-muted-foreground" : "text-success-muted-foreground")}>

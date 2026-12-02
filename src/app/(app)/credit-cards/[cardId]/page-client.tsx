@@ -930,6 +930,7 @@ export default function CreditCardDetailPageClient() {
                 }}
                 resumo={resumo}
                 onMarcarPaga={marcarFaturaPaga}
+                cartoes={sheetCreditCards}
             />
             {detailTransaction ? (
                 <TransactionDetailSheet

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da fatura · opções</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ledger&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#111110;--card:#1b1b1a;--muted:#262625;--border:rgba(255,255,255,.10);
+  --fg:#f4f4f2;--mfg:#9b9b97;--dest:#f2716b;--dest-bg:rgba(242,113,107,.14);
+  --ok:#5fd09a;--ok-bg:rgba(95,208,154,.14);--warn:#f0b54c;
+  --c1:#e85aa6;--c2:#e8a23a;--c3:#f06f4e;--c4:#4aa3f0;--c5:#2fc7c0;--c6:#f08a5d;--c7:#ef6a5a;--c8:#7c7c78;--c9:#e8a23a;--c10:#f06f4e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding:32px max(16px,env(safe-area-inset-left)) 80px}
+h1{font:400 34px/1.1 Ledger,serif;margin:0 0 6px}
+.lead{color:var(--mfg);max-width:70ch;margin:0 0 28px}
+.opt{max-width:1080px;margin:0 auto 56px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mfg);margin-bottom:10px}
+.tag b{background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 10px;font-weight:600}
+.opt h2{font:400 26px/1.2 Ledger,serif;margin:0 0 4px}
+.opt .why{color:var(--mfg);margin:0 0 16px;max-width:80ch}
+.stage{border:1px dashed rgba(255,255,255,.18);border-radius:28px;padding:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px 20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.sec h3{margin:0;font-size:15px;font-weight:600}
+.m{color:var(--mfg)} .s{font-size:12px}
+.money{font-family:"Geist Mono",monospace;font-weight:600}
+.big{font-size:32px;letter-spacing:-.02em}
+.pill{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:500}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.d{background:var(--dest-bg);color:var(--dest)} .pill.n{background:var(--muted);color:var(--fg)}
+.nav{display:flex;gap:6px;align-items:center;font-size:13px}
+.nav span{background:var(--muted);border-radius:999px;padding:6px 14px}
+.nav i{font-style:normal;color:var(--mfg);padding:0 6px}
+.list>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.list>div:first-child{border-top:0}
+.tile{width:28px;height:28px;border-radius:8px;flex:none}
+.grow{flex:1;min-width:0}
+.delta{font-size:12px;color:var(--ok)} .delta.up{color:var(--dest)}
+.split{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin:12px 0 4px}
+.split i{display:block}
+.bar{height:6px;border-radius:999px;background:var(--muted);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--fg);border-radius:999px}
+.tabs{display:inline-flex;background:var(--muted);border-radius:999px;padding:3px;gap:2px;margin:16px 0 12px}
+.tabs span{padding:6px 14px;border-radius:999px;font-size:13px;color:var(--mfg)}
+.tabs span.on{background:#3a3a38;color:var(--fg)}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lede{font:400 22px/1.35 Ledger,serif}
+.lede em{font-style:normal;color:var(--ok)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--muted);border-radius:999px;padding:4px 12px;font-size:13px;margin:12px 6px 0 0}
+.dot{width:8px;height:8px;border-radius:50%}
+.cmp{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.cmp .b{height:40px;border-radius:12px;display:flex;align-items:center;padding:0 12px;font-family:"Geist Mono",monospace;font-size:13px}
+.ghost{background:repeating-linear-gradient(135deg,#2a2a29 0 6px,#232322 6px 12px);color:var(--mfg)}
+.solid{background:var(--fg);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.stats div{background:var(--muted);border-radius:14px;padding:10px 12px}
+.phone{width:320px;flex:none}
+.wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.wrap>.grow{min-width:300px}
+.note{font-size:12px;color:var(--mfg);margin-top:10px}
+@media (max-width:820px){.g2,.g3,.stats{grid-template-columns:1fr}.phone{width:100%}}
+</style>
+</head>
+<body>
+<div class="opt">
+<h1>Painel da fatura</h1>
+<p class="lead">Três jeitos de organizar a parte de baixo do detalhe do cartão (hoje: "Fatura" com donut e lista longa, "Mais sobre este período" fechado e "Parcelas e compromissos" com 13 linhas). Os dados são os do Bradesco, fatura de dezembro de 2026. Em todas, o seletor ‹ mês › continua no título da seção.</p>
+</div>
+
+<!-- ============ A ============ -->
+<section class="opt">
+<div class="tag"><b>A</b> Abas</div>
+<h2>Um cartão, três abas</h2>
+<p class="why">O topo da fatura fica sempre à vista; Categorias, Parcelas e Hábitos viram abas no mesmo cartão. É o mais curto: a página não cresce. Custo: o que está numa aba escondida ninguém vê sem tocar.</p>
+<div class="stage">
+  <div class="sec"><h3>Fatura</h3><div class="nav"><i>‹</i><span>Dezembro de 2026</span><i>›</i></div></div>
+  <div class="card">
+    <div class="row"><span class="m">Valor da fatura</span><span class="pill ok">Aberta</span></div>
+    <div class="row" style="align-items:baseline"><span class="money big">R$ 6.632,87</span><span class="delta">↓ 38% vs novembro</span></div>
+    <div class="m s">Abriu 27/11 · fecha 26/12 · 55,6% já planejado em parcelas</div>
+    <div class="tabs"><span class="on">Categorias</span><span>Parcelas · 13</span><span>Hábitos</span></div>
+    <div class="split">
+      <i style="flex:1770;background:var(--c1)"></i><i style="flex:933;background:var(--c2)"></i><i style="flex:849;background:var(--c3)"></i><i style="flex:838;background:var(--c4)"></i><i style="flex:768;background:var(--c5)"></i><i style="flex:1474;background:var(--c8)"></i>
+    </div>
+    <div class="list" style="margin-top:8px">
+      <div><span class="tile" style="background:var(--c1)"></span><div class="grow">Renata<div class="m s">27% da fatura</div></div><span class="delta">↓ 19%</span><span class="money">R$ 1.770,65</span></div>
+      <div><span class="tile" style="background:var(--c2)"></span><div class="grow">Mercado<div class="m s">14%</div></div><span class="delta">↓ 54%</span><span class="money">R$ 932,98</span></div>
+      <div><span class="tile" style="background:var(--c3)"></span><div class="grow">Lazer<div class="m s">13%</div></div><span class="delta">↓ 48%</span><span class="money">R$ 848,69</span></div>
+      <div><span class="tile" style="background:var(--c4)"></span><div class="grow">Kauã<div class="m s">13%</div></div><span class="delta">↓ 7%</span><span class="money">R$ 838,48</span></div>
+      <div><span class="tile" style="background:var(--c5)"></span><div class="grow">Saúde<div class="m s">12%</div></div><span class="delta up">↑ 33%</span><span class="money">R$ 768,40</span></div>
+      <div><span class="grow m">Mais 5 categorias</span><span class="money m">R$ 1.473,67 ›</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="opt">
+<div class="tag"><b>B</b> Lado a lado</div>
+<h2>Faixa da fatura e dois cartões, como o detalhe da categoria</h2>
+<p class="why">A faixa de cima é o valor com a barra das categorias. Embaixo, dois cartões do mesmo tamanho: "Para onde foi" (5 categorias e "ver todas") e "Parcelas" (o total comprometido e as 4 que mais pesam). Hábitos sai da tela (o ticket médio é pouco útil). Tudo à vista sem abrir nada; no telefone os dois cartões empilham.</p>
+<div class="stage">
+  <div class="sec"><h3>Fatura</h3><div class="nav"><i>‹</i><span>Dezembro de 2026</span><i>›</i></div></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="row"><span class="m">Fatura de dezembro · abriu 27/11, fecha 26/12</span><span class="pill ok">Aberta</span></div>
+    <div class="row" style="align-items:baseline"><span class="money big">R$ 6.632,87</span><span class="delta">↓ 38% vs novembro (R$ 10.716)</span></div>
+    <div class="split">
+      <i style="flex:1770;background:var(--c1)"></i><i style="flex:933;background:var(--c2)"></i><i style="flex:849;background:var(--c3)"></i><i style="flex:838;background:var(--c4)"></i><i style="flex:768;background:var(--c5)"></i><i style="flex:1474;background:var(--c8)"></i>
+    </div>
+    <div class="m s">Renata · Mercado · Lazer · Kauã · Saúde · outras</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec"><h3>Para onde foi</h3><span class="m s">Ver todas ›</span></div>
+      <div class="list">
+        <div><span class="tile" style="background:var(--c1)"></span><div class="grow">Renata</div><span class="delta">↓ 19%</span><span class="money">R$ 1.770,65</span></div>
+        <div><span class="tile" style="background:var(--c2)"></span><div class="grow">Mercado</div><span class="delta">↓ 54%</span><span class="money">R$ 932,98</span></div>
+        <div><span class="tile" style="background:var(--c3)"></span><div class="grow">Lazer</div><span class="delta">↓ 48%</span><span class="money">R$ 848,69</span></div>
+        <div><span class="tile" style="background:var(--c4)"></span><div class="grow">Kauã</div><span class="delta">↓ 7%</span><span class="money">R$ 838,48</span></div>
+        <div><span class="tile" style="background:var(--c5)"></span><div class="grow">Saúde</div><span class="delta up">↑ 33%</span><span class="money">R$ 768,40</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec"><h3>Parcelas</h3><span class="m s">Ver as 13 ›</span></div>
+      <div class="money" style="font-size:22px">R$ 3.688,36</div>
+      <div class="m s">já comprometido nesta fatura · 56%</div>
+      <div class="list" style="margin-top:8px">
+        <div><div class="grow">Botox Renata <span class="m s">2 de 3</span><div class="bar"><i style="width:66%"></i></div></div><span class="money">R$ 279,00</span></div>
+        <div><div class="grow">Zara <span class="m s">1 de 2</span><div class="bar"><i style="width:50%"></i></div></div><span class="money">R$ 298,50</span></div>
+        <div><div class="grow">Zara <span class="m s">1 de 3</span><div class="bar"><i style="width:33%"></i></div></div><span class="money">R$ 289,00</span></div>
+        <div><div class="grow">Zara Kaua e Renata <span class="m s">1 de 2</span><div class="bar"><i style="width:50%"></i></div></div><span class="money">R$ 253,50</span></div>
+      </div>
+      <div class="note">N terminam nesta fatura. (conta a fazer)</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="opt">
+<div class="tag"><b>C</b> Leitura primeiro</div>
+<h2>Uma frase que explica a fatura, como a "Leitura do mês"</h2>
+<p class="why">Abre com o que mudou, em português: quanto a fatura caiu ou subiu e quem puxou. Ao lado, a barra comparada com a fatura anterior (a mesma peça do detalhe da categoria). Depois, a lista de categorias e as parcelas num cartão só, com "ver mais". Mais conversa, menos gráfico; reaproveita peças que já existem.</p>
+<div class="stage">
+  <div class="sec"><h3>Fatura</h3><div class="nav"><i>‹</i><span>Dezembro de 2026</span><i>›</i></div></div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="m s" style="margin-bottom:8px">✦ Leitura da fatura</div>
+      <div class="lede">Sua fatura de dezembro está <em>38% menor</em> — R$ 4.083 abaixo de novembro, mais por Mercado e Lazer.</div>
+      <span class="chip"><span class="dot" style="background:var(--c2)"></span>Mercado −R$ 1.068</span>
+      <span class="chip"><span class="dot" style="background:var(--c3)"></span>Lazer −R$ 772</span>
+      <span class="chip"><span class="dot" style="background:var(--c5)"></span>Saúde +R$ 190</span>
+    </div>
+    <div class="card">
+      <div class="row"><span class="m">Comparação</span><span class="pill ok">Aberta · fecha 26/12</span></div>
+      <div class="cmp">
+        <div class="m s">novembro</div><div class="b ghost" style="width:100%">R$ 10.716</div>
+        <div class="m s">dezembro</div><div class="b solid" style="width:62%">R$ 6.633</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec"><h3>Categorias</h3><span class="m s">Ver as 10 ›</span></div>
+    <div class="list">
+      <div><span class="tile" style="background:var(--c1)"></span><div class="grow">Renata</div><span class="delta">↓ 19%</span><span class="money">R$ 1.770,65</span></div>
+      <div><span class="tile" style="background:var(--c2)"></span><div class="grow">Mercado</div><span class="delta">↓ 54%</span><span class="money">R$ 932,98</span></div>
+      <div><span class="tile" style="background:var(--c3)"></span><div class="grow">Lazer</div><span class="delta">↓ 48%</span><span class="money">R$ 848,69</span></div>
+    </div>
+    <div class="sec" style="margin-top:16px"><h3>Parcelas · R$ 3.688,36</h3><span class="m s">Ver as 13 ›</span></div>
+    <div class="list">
+      <div><div class="grow">Botox Renata <span class="m s">2 de 3</span><div class="bar"><i style="width:66%"></i></div></div><span class="money">R$ 279,00</span></div>
+      <div><div class="grow">Zara <span class="m s">1 de 2 · última</span><div class="bar"><i style="width:50%"></i></div></div><span class="money">R$ 298,50</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ C2 ============ -->
+<section class="opt" id="c2">
+<div class="tag"><b>C2</b> Leitura primeiro + cartões do B</div>
+<h2>A leitura em cima, as partes de baixo separadas como no B</h2>
+<p class="why">A frase e a comparação abrem a seção, como no C. Do B entram o valor da fatura com o período e o selo, a barra das categorias e os dois cartões separados: "Para onde foi" com as 5 maiores e "Parcelas" com o total comprometido, o peso na fatura, as 4 que mais pesam e quantas terminam agora. No telefone tudo empilha nesta ordem.</p>
+<div class="stage">
+  <div class="sec"><h3>Fatura</h3><div class="nav"><i>‹</i><span>Dezembro de 2026</span><i>›</i></div></div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="m s" style="margin-bottom:8px">✦ Leitura da fatura</div>
+      <div class="lede">Sua fatura de dezembro está <em>38% menor</em> — R$ 4.083 abaixo de novembro, mais por Mercado e Lazer.</div>
+      <span class="chip"><span class="dot" style="background:var(--c2)"></span>Mercado −R$ 1.068</span>
+      <span class="chip"><span class="dot" style="background:var(--c3)"></span>Lazer −R$ 772</span>
+      <span class="chip"><span class="dot" style="background:var(--c5)"></span>Saúde +R$ 190</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <div class="row"><span class="m">Fatura de dezembro · fecha 26/12</span><span class="pill ok">Aberta</span></div>
+        <div class="money big">R$ 6.632,87</div>
+      </div>
+      <!-- A comparação ocupa o resto do cartão: as duas barras crescem com a altura que sobra (mínimo 20px). -->
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-height:46px">
+        <div style="flex:1;display:flex;align-items:stretch;gap:10px"><span class="m s" style="width:64px;align-self:center">novembro</span><div class="ghost" style="flex:1;min-height:20px;border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px"><span class="money s m">R$ 10.716</span></div></div>
+        <div style="flex:1;display:flex;align-items:stretch;gap:10px"><span class="m s" style="width:64px;align-self:center">dezembro</span><div style="flex:1;display:flex"><div style="width:62%;min-height:20px;border-radius:10px;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:flex-end;padding:0 10px"><span class="money s">R$ 6.633</span></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec"><h3>Para onde foi</h3><span class="m s">Ver as 10 ›</span></div>
+      <div class="split" style="margin-top:4px">
+        <i style="flex:1770;background:var(--c1)"></i><i style="flex:933;background:var(--c2)"></i><i style="flex:849;background:var(--c3)"></i><i style="flex:838;background:var(--c4)"></i><i style="flex:768;background:var(--c5)"></i><i style="flex:1474;background:var(--c8)"></i>
+      </div>
+      <div class="list" style="margin-top:8px">
+        <div><span class="tile" style="background:var(--c1)"></span><div class="grow">Renata<div class="m s">27% da fatura</div></div><span class="delta">↓ 19%</span><span class="money">R$ 1.770,65</span></div>
+        <div><span class="tile" style="background:var(--c2)"></span><div class="grow">Mercado<div class="m s">14%</div></div><span class="delta">↓ 54%</span><span class="money">R$ 932,98</span></div>
+        <div><span class="tile" style="background:var(--c3)"></span><div class="grow">Lazer<div class="m s">13%</div></div><span class="delta">↓ 48%</span><span class="money">R$ 848,69</span></div>
+        <div><span class="tile" style="background:var(--c4)"></span><div class="grow">Kauã<div class="m s">13%</div></div><span class="delta">↓ 7%</span><span class="money">R$ 838,48</span></div>
+        <div><span class="tile" style="background:var(--c5)"></span><div class="grow">Saúde<div class="m s">12%</div></div><span class="delta up">↑ 33%</span><span class="money">R$ 768,40</span></div>
+      </div>
+      <div class="note">Mais 5 categorias somam R$ 1.473,67.</div>
+    </div>
+    <div class="card">
+      <!-- O cartão "Parcelas" do detalhe da categoria: uma linha por compra, a barra de ladrilhos (um por parcela) e k/n · até. -->
+      <div class="sec"><h3>Parcelas <span class="m" style="font-weight:400">· 13 ativas</span></h3><span class="m s">Ver todas</span></div>
+      <div class="list">
+        <div style="display:block">
+          <div class="row"><span>Zara</span><span class="row" style="gap:6px"><span class="money">R$ 298,50</span><span class="m">›</span></span></div>
+          <div class="row" style="gap:10px;margin-top:6px"><div style="flex:1;display:flex;gap:3px"><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i></div><span class="m s" style="white-space:nowrap">1/2 · até dez/26</span></div>
+        </div>
+        <div style="display:block">
+          <div class="row"><span>Zara</span><span class="row" style="gap:6px"><span class="money">R$ 289,00</span><span class="m">›</span></span></div>
+          <div class="row" style="gap:10px;margin-top:6px"><div style="flex:1;display:flex;gap:3px"><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i></div><span class="m s" style="white-space:nowrap">1/3 · até jan/27</span></div>
+        </div>
+        <div style="display:block">
+          <div class="row"><span>Botox Renata</span><span class="row" style="gap:6px"><span class="money">R$ 279,00</span><span class="m">›</span></span></div>
+          <div class="row" style="gap:10px;margin-top:6px"><div style="flex:1;display:flex;gap:3px"><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i></div><span class="m s" style="white-space:nowrap">2/3 · até dez/26</span></div>
+        </div>
+        <div style="display:block">
+          <div class="row"><span>Zara Kaua e Renata</span><span class="row" style="gap:6px"><span class="money">R$ 253,50</span><span class="m">›</span></span></div>
+          <div class="row" style="gap:10px;margin-top:6px"><div style="flex:1;display:flex;gap:3px"><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i></div><span class="m s" style="white-space:nowrap">1/2 · até dez/26</span></div>
+        </div>
+        <div style="display:block">
+          <div class="row"><span>Kimono</span><span class="row" style="gap:6px"><span class="money">R$ 157,50</span><span class="m">›</span></span></div>
+          <div class="row" style="gap:10px;margin-top:6px"><div style="flex:1;display:flex;gap:3px"><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--fg)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i><i style="flex:1;height:10px;border-radius:4px;background:var(--muted)"></i></div><span class="m s" style="white-space:nowrap">2/4 · até jan/27</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ Leitura sem vão ============ -->
+<section class="opt" id="leitura">
+<div class="tag"><b>C2</b> Leitura sem espaço vazio · três jeitos</div>
+<h2>Como fechar o vão embaixo da leitura</h2>
+<p class="why">Só a linha de cima muda; os cartões "Para onde foi" e "Parcelas" ficam como acima.</p>
+
+<div class="stage" style="margin-bottom:24px">
+  <div class="tag"><b>1</b> As pílulas viram "o que mais mudou"</div>
+  <p class="why">As três mudanças viram linhas com o valor, a variação e uma barra de antes × agora. A leitura cresce com informação, não com espaço, e fica da altura do cartão do valor.</p>
+  <div class="g2">
+    <div class="card">
+      <div class="m s" style="margin-bottom:8px">✦ Leitura da fatura</div>
+      <div class="lede">Sua fatura de dezembro está <em>38% menor</em> — R$ 4.083 abaixo de novembro, mais por Mercado e Lazer.</div>
+      <div class="list" style="margin-top:10px">
+        <div><span class="dot" style="background:var(--c2)"></span><div class="grow">Mercado<div class="bar"><i style="width:46%;background:var(--c2)"></i></div></div><span class="delta">↓ 54%</span><span class="money">−R$ 1.073</span></div>
+        <div><span class="dot" style="background:var(--c3)"></span><div class="grow">Lazer<div class="bar"><i style="width:52%;background:var(--c3)"></i></div></div><span class="delta">↓ 48%</span><span class="money">−R$ 771</span></div>
+        <div><span class="dot" style="background:var(--c5)"></span><div class="grow">Saúde<div class="bar"><i style="width:100%;background:var(--c5)"></i></div></div><span class="delta up">↑ 33%</span><span class="money">+R$ 192</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="m">Fatura de dezembro</span><span class="pill ok">Aberta</span></div>
+      <div class="money big">R$ 6.632,87</div>
+      <div class="m s">Abriu 27/11 · fecha 26/12</div>
+      <div class="cmp" style="margin-top:12px">
+        <div class="m s">novembro</div><div class="b ghost" style="width:100%">R$ 10.716</div>
+        <div class="m s">dezembro</div><div class="b solid" style="width:62%">R$ 6.633</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stage" style="margin-bottom:24px">
+  <div class="tag"><b>2</b> Um cartão só</div>
+  <p class="why">Leitura e valor no mesmo cartão: a frase à esquerda, o valor com a comparação à direita, divididos por um fio. Sem dois cartões de alturas diferentes, não sobra vão.</p>
+  <div class="card" style="display:grid;grid-template-columns:minmax(0,1.3fr) 1px minmax(0,1fr);gap:20px">
+    <div>
+      <div class="m s" style="margin-bottom:8px">✦ Leitura da fatura</div>
+      <div class="lede">Sua fatura de dezembro está <em>38% menor</em> — R$ 4.083 abaixo de novembro, mais por Mercado e Lazer.</div>
+      <span class="chip"><span class="dot" style="background:var(--c2)"></span>Mercado −R$ 1.073</span>
+      <span class="chip"><span class="dot" style="background:var(--c3)"></span>Lazer −R$ 771</span>
+      <span class="chip"><span class="dot" style="background:var(--c5)"></span>Saúde +R$ 192</span>
+    </div>
+    <div style="background:var(--border)"></div>
+    <div>
+      <div class="row"><span class="m">Fatura de dezembro</span><span class="pill ok">Aberta</span></div>
+      <div class="money big">R$ 6.632,87</div>
+      <div class="m s">Abriu 27/11 · fecha 26/12</div>
+      <div class="cmp" style="margin-top:10px;gap:6px">
+        <div class="row"><span class="m s" style="width:70px">novembro</span><div class="b ghost" style="flex:1;height:28px">R$ 10.716</div></div>
+        <div class="row"><span class="m s" style="width:70px">dezembro</span><div style="flex:1"><div class="b solid" style="width:62%;height:28px">R$ 6.633</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="tag"><b>3</b> Leitura na largura toda, valor numa faixa</div>
+  <p class="why">A frase ocupa a linha inteira e fica baixa; embaixo, uma faixa fina com o valor, o selo, o período e as duas barras deitadas. É a mais compacta na altura.</p>
+  <div class="card" style="margin-bottom:12px">
+    <div class="m s" style="margin-bottom:6px">✦ Leitura da fatura</div>
+    <div class="lede">Sua fatura de dezembro está <em>38% menor</em> — R$ 4.083 abaixo de novembro, mais por Mercado e Lazer.</div>
+    <span class="chip"><span class="dot" style="background:var(--c2)"></span>Mercado −R$ 1.073</span>
+    <span class="chip"><span class="dot" style="background:var(--c3)"></span>Lazer −R$ 771</span>
+    <span class="chip"><span class="dot" style="background:var(--c5)"></span>Saúde +R$ 192</span>
+  </div>
+  <div class="card" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+    <div><div class="money" style="font-size:24px">R$ 6.632,87</div><div class="m s">Abriu 27/11 · fecha 26/12</div></div>
+    <span class="pill ok">Aberta</span>
+    <div style="flex:1;min-width:240px" class="cmp">
+      <div class="row"><span class="m s" style="width:70px">novembro</span><div class="b ghost" style="flex:1;height:24px">R$ 10.716</div></div>
+      <div class="row"><span class="m s" style="width:70px">dezembro</span><div style="flex:1"><div class="b solid" style="width:62%;height:24px">R$ 6.633</div></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="opt">
+<div class="tag"><b>+</b> No telefone</div>
+<h2>O "+" sozinho no topo da lista</h2>
+<p class="why">Hoje "Novo cartão" é um "+" numa linha vazia acima da pilha. Duas saídas: (1) um cartão tracejado "Adicionar cartão" depois da pilha, no lugar de um cartão a mais; (2) o "+" sobe para a barra de cima, ao lado da lupa. Recomendo a 1: fica onde a pessoa olha, e a barra de cima não muda.</p>
+<div class="stage wrap">
+  <div class="phone">
+    <div class="card" style="height:150px;background:linear-gradient(135deg,#1c2a4a,#0e1118 60%,#3a3320);display:flex;align-items:flex-end"><span class="money" style="font-size:13px">BRADESCO VISA INFINITY ·· 3063</span></div>
+    <div class="card" style="margin-top:12px;border-style:dashed;text-align:center;color:var(--mfg)">＋ Adicionar cartão</div>
+    <div class="note">Opção 1</div>
+  </div>
+</div>
+</section>
+</body>
+</html>

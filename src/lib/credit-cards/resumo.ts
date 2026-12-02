@@ -62,8 +62,3 @@ export function montarResumoDoCartao(args: {
         comprandoHojeVence: comprandoHojeVence(card, today),
     }
 }
-
-/** O uso do limite que o painel mostra: o mesmo da barra (fechadas, aberta e parcelas), e só no ciclo de hoje. */
-export function usoDoLimiteNoPainel(resumo: ResumoDoCartao | null | undefined, cycleOffset: number): number | null {
-    return cycleOffset === 0 ? (resumo?.item.limite?.usoPct ?? null) : null
-}
