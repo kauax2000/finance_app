@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import type { CreditCard, CreditCardInvoicePayment, WorkspaceInstallmentPlan } from "@/lib/supabase"
-import { montarCartoesDaLista, proximosVencimentos, resumoDosCartoes } from "./lista"
+import { montarCartoesDaLista, resumoDosCartoes } from "./lista"
 
 const hoje = new Date(2026, 11, 1, 12) // 01/12/2026
 
@@ -215,22 +215,5 @@ describe("resumoDosCartoes", () => {
         const so = resumoDosCartoes(montar({ cards: [semLimite] }))
         expect(so.disponivel).toBeNull()
         expect(so).toMatchObject({ aPagar: 0, nFaturas: 0, proximoVencimentoYmd: null, abertas: 0 })
-    })
-})
-
-describe("proximosVencimentos", () => {
-    it("vencimentos e fechamentos em 30 dias, por data", () => {
-        expect(proximosVencimentos(montar(), hoje)).toEqual([
-            { tipo: "vence", cardId: "nu", ymd: "2026-12-04", valor: 2184.3 },
-            { tipo: "vence", cardId: "inter", ymd: "2026-12-09", valor: 640 },
-            { tipo: "fecha", cardId: "itau", ymd: "2026-12-20", valor: 1240 },
-            { tipo: "fecha", cardId: "nu", ymd: "2026-12-27", valor: 1150 },
-        ])
-    })
-
-    it("no máximo 5 linhas", () => {
-        const muitos = [1, 2, 3, 4, 5, 6, 7].map((d) => cartao(`c${d}`, `C${d}`, 1000, d + 5, d + 10))
-        const lista = montar({ cards: muitos, ccRows: [], installmentPlans: [], invoicePayments: [] })
-        expect(proximosVencimentos(lista, hoje)).toHaveLength(5)
     })
 })

@@ -50,11 +50,6 @@ function plansDoCartao(plans: WorkspaceInstallmentPlan[], cardId: string) {
     )
 }
 
-/** O fechamento aberto do cartão: depende só do dia de fechamento. */
-function proximoFechamentoYmd(card: CreditCard, today: Date): string {
-    return localYmdFromDate(buildCardCycleSnapshot(card, [], today).nextClose)
-}
-
 export function montarCartoesDaLista(args: {
     cards: CreditCard[]
     ccRows: CcTxRow[]
@@ -173,30 +168,4 @@ export function resumoDosCartoes(lista: CartaoDaLista[]): {
             : null,
         abertas: roundCents(ativos.reduce((s, c) => s + c.aberta, 0)),
     }
-}
-
-const JANELA_DIAS = 30
-const MAX_LINHAS = 5
-
-export function proximosVencimentos(
-    lista: CartaoDaLista[],
-    today: Date,
-): Array<{ tipo: "vence" | "fecha"; cardId: string; ymd: string; valor: number }> {
-    const limiteYmd = localYmdFromDate(
-        new Date(today.getFullYear(), today.getMonth(), today.getDate() + JANELA_DIAS, 12),
-    )
-    const eventos = lista
-        .filter((c) => !c.inativo)
-        .flatMap((c) => [
-            // As vencidas entram: ficam no topo pela data.
-            ...c.faturas.map((f) => ({
-                tipo: "vence" as const,
-                cardId: c.card.id,
-                ymd: f.due_date_ymd,
-                valor: f.amount_estimated,
-            })),
-            { tipo: "fecha" as const, cardId: c.card.id, ymd: proximoFechamentoYmd(c.card, today), valor: c.aberta },
-        ])
-        .filter((e) => e.ymd <= limiteYmd)
-    return eventos.sort((a, b) => a.ymd.localeCompare(b.ymd)).slice(0, MAX_LINHAS)
 }

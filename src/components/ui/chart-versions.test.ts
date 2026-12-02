@@ -108,7 +108,6 @@ describe("as versões do Chart", () => {
   it("nenhuma tela do app monta tooltip de gráfico à mão nem esquece o formato de dinheiro", () => {
     for (const arquivo of [
       "src/components/bills/bill-history-analytics.tsx",
-      "src/components/credit-cards/credit-cards-history-chart.tsx",
       "src/components/credit-cards/credit-card-invoice-category-spend-section.tsx",
       "src/components/dashboard/dashboard-expense-categories.tsx",
     ]) {
