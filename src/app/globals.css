@@ -4898,7 +4898,9 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   text-shadow: 0 -.6px 0 rgba(0,0,0,var(--sh)), 0 .6px 0 rgba(255,255,255,var(--hl));
   white-space: nowrap;
 }
-.rosto-amex { font-weight: 800; font-size: 2.8cqw; line-height: 1; letter-spacing: .08em; border: .35cqw solid currentColor; padding: 1cqw 1.4cqw; border-radius: 1cqw; }
+.rosto-amex { font-weight: 800; font-size: 2.8cqw; line-height: 1; letter-spacing: .08em; border: .35cqw solid currentColor; padding: 1cqw 1.4cqw; border-radius: 1cqw;
+  /* A moldura grava como a regra do Visa: sombra em cima e lábio claro embaixo, por fora e por dentro. */
+  box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3), inset 0 .5px 0 rgba(0,0,0,.3), inset 0 -.5px 0 rgba(255,255,255,.3); }
 .rosto-elo { font-weight: 800; font-size: 5.8cqw; line-height: 1; letter-spacing: -.02em; }
 .rosto-palavra { font-weight: 800; font-size: 3.2cqw; line-height: 1; letter-spacing: .02em; }
 .rosto-regra {

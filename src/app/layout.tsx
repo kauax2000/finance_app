@@ -54,7 +54,8 @@ const soraCartao = Sora({
 const interTightCartao = Inter_Tight({
   variable: "--font-cartao",
   subsets: ["latin"],
-  weight: "500",
+  // 800: as marcas em texto (AMEX, elo…); sem o peso carregado o navegador forja o negrito.
+  weight: ["500", "800"],
 })
 
 const geistMono = Geist_Mono({
