@@ -19,8 +19,8 @@ import { cn } from "@/lib/utils"
  * a parte à vista: 62 na faixa, o cartão inteiro no de baixo — os dois
  * passam dos 44.
  *
- * A pilha não declara cor: a faixa e o rosto trazem a do cartão (a paleta da
- * bandeira), e o texto da faixa vem do nó passado, nos dois temas.
+ * A pilha não declara cor: a faixa e o rosto trazem a do próprio cartão
+ * (`coresDoCartao`, pelo nome), e o texto da faixa vem do nó passado, nos dois temas.
  */
 
 const INSTANTE = { duration: 0 } as const

@@ -42,4 +42,24 @@ describe("o texto livre controlado do Combobox variant=input", () => {
     // O destaque do cmdk nasce vazio depois de digitar: a 1ª seta cai na linha 1.
     expect(CODIGO).toContain("nenhuma-")
   })
+
+  it("no diálogo, a lista do variant=input rola: o painel para a roda e o toque antes da trava do documento", () => {
+    // O react-remove-scroll do Dialog ouve wheel/touchmove no `document`, na
+    // subida (sem capture); o React despacha o portal no `body`, antes dele.
+    const painel = CODIGO.slice(CODIGO.indexOf("function ComboboxContent"))
+    const doInput = painel.slice(0, painel.indexOf("  return (\n    // Uma placa só"))
+    expect(doInput).toContain("onWheel={(e) => e.stopPropagation()}")
+    expect(doInput).toContain("onTouchMove={(e) => e.stopPropagation()}")
+    // E o painel segue não modal: a trava de foco roubaria o campo.
+    expect(CODIGO).toContain('modal={variant === "input" ? false :')
+  })
+
+  it("só o ponteiro na lista arma o Enter, e o Enter do IME não fecha o painel", () => {
+    const painel = CODIGO.slice(CODIGO.indexOf("function ComboboxContent"))
+    expect(painel).toContain("onPointerMoveCapture={dirigiuALista}")
+    expect(CODIGO).toMatch(/dirigiuALista: \(\) => \{\s*andouPelaLista\.current = true/)
+    // A raiz do cmdk envolve o campo: ali o ponteiro sobre o campo contaria.
+    expect(CODIGO.slice(0, CODIGO.indexOf("function ComboboxContent"))).not.toContain("onPointerMoveCapture")
+    expect(CODIGO).toContain("if (e.nativeEvent.isComposing) return")
+  })
 })

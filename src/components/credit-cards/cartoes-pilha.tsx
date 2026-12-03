@@ -51,7 +51,17 @@ function entradas(lista: CartaoDaLista[]): CardStackEntry[] {
             .filter(Boolean)
             .join(", "),
         strip: <FaixaDoCartao item={item} />,
-        face: <RegisteredCreditCardFace card={item.card} size="md" showInactiveBadge={false} />,
+        // O rosto escreve o banco, não o nome: "Nubank da Maria" e "Nubank" seriam
+        // iguais. Embaixo, e não em cima, porque o topo fica sob a faixa de trás.
+        face: (
+            <>
+                <RegisteredCreditCardFace card={item.card} size="md" showInactiveBadge={false} />
+                <span data-slot="cartao-pilha-nome" className="mt-2 flex min-w-0 items-baseline justify-between gap-2 px-1">
+                    <span className="truncate text-sm font-medium">{item.card.name}</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">final {item.card.last_four}</span>
+                </span>
+            </>
+        ),
     }))
 }
 

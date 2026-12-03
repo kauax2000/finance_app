@@ -4854,6 +4854,9 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   font-family: var(--font-cartao), var(--font-sans), sans-serif;
   text-shadow: 0 .5px 1px rgba(0,0,0,.14);
   -webkit-font-smoothing: antialiased;
+  /* A unidade do texto miúdo (tipo, final, versão) e das marcas: 1cqw com piso, para o rosto pequeno (o do painel,
+     172px) seguir legível. O piso só morde abaixo de 312,5px; o md (>= 320) fica como o mockup. */
+  --rosto-u: max(1cqw, 3.125px);
 }
 /* O selo "Inativo" mora no canto de cima: o banco desce para não ficar embaixo dele. */
 .rosto-conteudo.rosto-com-selo { padding-top: max(7cqw, 2rem); }
@@ -4870,33 +4873,33 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 .rosto-tipo {
-  font-size: 2.5cqw; font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
+  font-size: calc(2.5 * var(--rosto-u)); font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
   opacity: .92; white-space: nowrap;
 }
-/* No rosto pequeno o tipo não cabe ao lado do banco. */
-@container (max-width: 120px) {
-  .rosto-tipo { display: none; }
+/* No rosto pequeno o tipo e a versão não cabem: com o piso das marcas, sairiam miúdos ou apertados. */
+@container (max-width: 220px) {
+  .rosto-tipo, .rosto-versao, .rosto-regra { display: none; }
 }
 .rosto-final {
-  font-weight: 500; font-size: 3.2cqw; letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  font-weight: 500; font-size: calc(3.2 * var(--rosto-u)); letter-spacing: .02em; font-variant-numeric: tabular-nums;
   opacity: .92; white-space: nowrap;
 }
-.rosto-final > span { letter-spacing: .12em; opacity: .8; margin-right: .6cqw; }
+.rosto-final > span { letter-spacing: .12em; opacity: .8; margin-right: calc(.6 * var(--rosto-u)); }
 .rosto-rede {
   display: flex; flex: none; align-items: flex-end;
   color: rgba(255,255,255,.6);
   text-shadow: var(--gx) calc(-.7px + var(--gy)) .3px rgba(0,0,0,.34), calc(var(--gx) * -1) calc(.7px - var(--gy)) .3px rgba(255,255,255,.34);
 }
-.rosto-lockup { display: flex; flex-direction: column; align-items: flex-end; gap: .5cqw; line-height: 1; }
+.rosto-lockup { display: flex; flex-direction: column; align-items: flex-end; gap: calc(.5 * var(--rosto-u)); line-height: 1; }
 .rosto-lockup[data-versao] { align-items: center; }
 /* Visa numa cor só, gravado junto com o texto, com o mesmo par de bordas como `drop-shadow`. */
 .rosto-rede[data-rede="visa"] svg {
-  display: block; width: 12cqw; height: auto;
+  display: block; width: calc(12 * var(--rosto-u)); height: auto;
   color: rgba(255,255,255,.86);
   filter: drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)));
 }
 /* O Mastercard fica colorido; o viewBox dele tem folga, que a margem negativa desconta. */
-.rosto-rede[data-rede="mc"] svg { display: block; width: 13.7cqw; height: auto; margin: -1.18cqw -1.35cqw; filter: none; }
+.rosto-rede[data-rede="mc"] svg { display: block; width: calc(13.7 * var(--rosto-u)); height: auto; margin: calc(-1.18 * var(--rosto-u)) calc(-1.35 * var(--rosto-u)); filter: none; }
 .rosto-rede[data-rede="mc"][data-cinza] svg { filter: grayscale(1); }
 /* As outras marcas são palavras gravadas, como o texto do rosto. */
 .rosto-amex, .rosto-elo, .rosto-palavra, .rosto-iniciais {
@@ -4905,16 +4908,16 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   text-shadow: 0 -.6px 0 rgba(0,0,0,var(--sh)), 0 .6px 0 rgba(255,255,255,var(--hl));
   white-space: nowrap;
 }
-.rosto-amex { font-weight: 800; font-size: 2.8cqw; line-height: 1; letter-spacing: .08em; border: .35cqw solid currentColor; padding: 1cqw 1.4cqw; border-radius: 1cqw;
+.rosto-amex { font-weight: 800; font-size: calc(2.8 * var(--rosto-u)); line-height: 1; letter-spacing: .08em; border: calc(.35 * var(--rosto-u)) solid currentColor; padding: calc(1 * var(--rosto-u)) calc(1.4 * var(--rosto-u)); border-radius: var(--rosto-u);
   /* A moldura grava como a regra do Visa: sombra em cima e lábio claro embaixo, por fora e por dentro. */
   box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3), inset 0 .5px 0 rgba(0,0,0,.3), inset 0 -.5px 0 rgba(255,255,255,.3); }
-.rosto-elo { font-weight: 800; font-size: 5.8cqw; line-height: 1; letter-spacing: -.02em; }
-.rosto-palavra { font-weight: 800; font-size: 3.2cqw; line-height: 1; letter-spacing: .02em; }
+.rosto-elo { font-weight: 800; font-size: calc(5.8 * var(--rosto-u)); line-height: 1; letter-spacing: -.02em; }
+.rosto-palavra { font-weight: 800; font-size: calc(3.2 * var(--rosto-u)); line-height: 1; letter-spacing: .02em; }
 .rosto-regra {
   width: 100%; height: 1px; background: currentColor; opacity: .55; margin: .6cqw 0 .2cqw;
   box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3);
 }
-.rosto-versao { font-size: 2.5cqw; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
-.rosto-rede[data-rede="visa"] .rosto-versao { font-size: 2cqw; font-weight: 500; letter-spacing: .32em; margin-right: -.32em; }
-.rosto-iniciais { font-weight: 600; font-size: 3.6cqw; line-height: 1; letter-spacing: .08em; }
+.rosto-versao { font-size: calc(2.5 * var(--rosto-u)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.rosto-rede[data-rede="visa"] .rosto-versao { font-size: calc(2 * var(--rosto-u)); font-weight: 500; letter-spacing: .32em; margin-right: -.32em; }
+.rosto-iniciais { font-weight: 600; font-size: calc(3.6 * var(--rosto-u)); line-height: 1; letter-spacing: .08em; }
 /* Fim do rosto do cartão */

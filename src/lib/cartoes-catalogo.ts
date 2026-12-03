@@ -117,19 +117,16 @@ function shade(hex: string, f: number) {
 function paleta({ banco, tipo }: Entendido) {
   const t = tipo as TipoDef | null
   let c = banco?.c ?? ["#3b3f46", "#24272c", "#111316"]
-  let ink = banco?.ink ?? "#fff"
   if (t?.over) {
     c = t.over
-    ink = t.ink ?? "#fff"
   } else if (t?.dark && banco?.ink) {
+    // Banco de fundo claro (tem `ink`): o escuro dele é o preto, não o próprio tom escurecido.
     c = ["#2b2b2b", "#161616", "#060606"]
-    ink = "#fff"
   } else if (t?.dark) {
     const d = t.dark
     c = c.map((x) => shade(x, d))
-    ink = "#fff"
   }
-  return { c, ink }
+  return { c }
 }
 
 /* ---------- sugestões ---------- */

@@ -87,6 +87,18 @@ describe("CartoesPilha", () => {
         expect(itens.slice(0, 2).every((b) => b.includes('data-slot="card-stack-strip"'))).toBe(true)
     })
 
+    it("o de baixo da pilha escreve o nome à vista, fora do rosto (o rosto só traz o banco)", () => {
+        const ativos = botoes(render().split('data-slot="collapsible"')[0])
+        const deBaixo = ativos[2]
+        const nome = deBaixo.split('data-slot="cartao-pilha-nome"')[1]
+        expect(nome).toBeDefined()
+        const [, nomeDoCartao] = deBaixo.match(/aria-label="([^,]+),/)!
+        expect(nome).toContain(`>${nomeDoCartao}</span>`)
+        expect(nome).toContain("final 0000")
+        // Visível: não mora no `sr-only` da faixa.
+        expect(deBaixo.split('data-slot="card-stack-face"')[1]).toContain('data-slot="cartao-pilha-nome"')
+    })
+
     it("todo item tem nome acessível: nome, estado e valor", () => {
         const itens = botoes(render())
         expect(itens).toHaveLength(4)

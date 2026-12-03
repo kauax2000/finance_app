@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { lerFonte, semComentarios } from "@/test/fonte"
 
 import {
   bandeiraDoNome,
@@ -80,5 +81,14 @@ describe("catálogo de cartões", () => {
     expect(redeDaBandeira("American Express")?.id).toBe("amex")
     expect(redeDaBandeira("Outra")).toBeNull()
     expect(redeDaBandeira(null)).toBeNull()
+  })
+})
+
+describe("paleta (fonte)", () => {
+  it("devolve só as cores: o `ink` do banco é bandeira de entrada, ninguém lê um ink de saída", () => {
+    const fonte = semComentarios(lerFonte("src/lib/cartoes-catalogo.ts"))
+    const corpo = fonte.slice(fonte.indexOf("function paleta("), fonte.indexOf("const TODOS"))
+    expect(corpo).toContain("return { c }")
+    expect(corpo).not.toMatch(/\bink\s*=/)
   })
 })

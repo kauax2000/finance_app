@@ -78,6 +78,16 @@ describe("o CSS do rosto (fonte)", () => {
         expect(bloco).not.toContain(".dark")
     })
 
+    it("o rosto pequeno (172px) segue legível: o final e as marcas têm piso que o md não alcança", () => {
+        expect(bloco).toContain("--rosto-u: max(1cqw, 3.125px)")
+        // 3.2 × 3,125px = 10px de final no mínimo; a 320px (o md) o 1cqw vence.
+        expect(bloco).toMatch(/\.rosto-final\s*\{[^}]*font-size:\s*calc\(3\.2 \* var\(--rosto-u\)\)/)
+        for (const classe of ["rosto-elo", "rosto-palavra", "rosto-iniciais", "rosto-amex"]) {
+            expect(bloco).toMatch(new RegExp(`\\.${classe}\\s*\\{[^}]*font-size:\\s*calc\\([\\d.]+ \\* var\\(--rosto-u\\)\\)`))
+        }
+        expect(bloco).toMatch(/@container \(max-width: 220px\)\s*\{\s*\.rosto-tipo, \.rosto-versao, \.rosto-regra \{ display: none; \}/)
+    })
+
     it("o banco trunca", () => {
         expect(bloco).toMatch(/\.rosto-banco\s*\{[^}]*text-overflow:\s*ellipsis/)
     })

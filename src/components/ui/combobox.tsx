@@ -100,6 +100,8 @@ type ComboboxContextValue = {
    * filtra este registro com o mesmo `commandFilter`.
    */
   itens: React.RefObject<Map<string, string[]>>
+  /** `variant="input"`: o ponteiro andou na lista (arma o Enter, como as setas). */
+  dirigiuALista: () => void
 }
 
 const ComboboxContext = React.createContext<ComboboxContextValue | null>(null)
@@ -290,6 +292,9 @@ function Combobox(props: ComboboxProps) {
       setInputText,
       campoRef,
       itens,
+      dirigiuALista: () => {
+        andouPelaLista.current = true
+      },
     }
   }, [listId, props, variant, isValueControlled, selected, currentOpen, setOpen, inputText, setInputText])
 
@@ -314,15 +319,13 @@ function Combobox(props: ComboboxProps) {
                     setDestaque(
                       andouPelaLista.current ? v : `\u0001nenhuma-${++nenhumas.current}`
                     ),
-                  // O ponteiro também dirige a lista (passar o mouse e clicar valem).
-                  onPointerMoveCapture: () => {
-                    andouPelaLista.current = true
-                  },
                 }
               : {})}
             className="contents"
             onKeyDown={(e) => {
               if (!props.enterEscolheSoDepoisDeSetas) return
+              // O Enter que confirma a composição do IME não é escolha.
+              if (e.nativeEvent.isComposing) return
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 andouPelaLista.current = true
               } else if (e.key === "Enter" && !andouPelaLista.current) {
@@ -535,7 +538,7 @@ function ComboboxContent({
   /** O que a raiz do cmdk precisa receber (`shouldFilter={false}` para busca no servidor). */
   commandProps?: React.ComponentProps<typeof Command>
 }) {
-  const { variant, campoRef } = useCombobox("ComboboxContent")
+  const { variant, campoRef, dirigiuALista } = useCombobox("ComboboxContent")
   if (variant === "input") {
     return (
       <PopoverContent
@@ -548,6 +551,15 @@ function ComboboxContent({
         onInteractOutside={(e) => {
           if (campoRef.current?.contains(e.target as Node)) e.preventDefault()
         }}
+        // O ponteiro na lista também a dirige (passar o mouse e clicar valem);
+        // no campo, não: ele mora fora do painel.
+        onPointerMoveCapture={dirigiuALista}
+        // Não modal (a trava de foco roubaria o campo), o painel portalizado cai
+        // fora da trava de rolagem do `Dialog`, que engole roda e toque no
+        // `document`. O React despacha o portal no `body`: parar ali a subida
+        // deixa a lista rolar.
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
         // Desdobra do campo, e as linhas surgem do desfoque em cascata.
         motion="field"
         className={cn(
