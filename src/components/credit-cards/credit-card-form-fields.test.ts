@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import {
     CreditCardFormFields,
+    formatarValidade,
     type CreditCardFormFieldsProps,
 } from "@/components/credit-cards/credit-card-form-fields"
 
@@ -84,5 +85,18 @@ describe("CreditCardFormFields", () => {
         expect(html).toContain("Nome do cartão")
         expect(html).toContain("0000")
         expect(checkedLabels(html)).toHaveLength(0)
+    })
+})
+
+describe("formatarValidade", () => {
+    it.each([
+        ["0832", "08/32", "08", "2032"],
+        ["08/32", "08/32", "08", "2032"],
+        ["1", "1", "1", ""],
+        ["abc", "", "", ""],
+        ["123456", "12/34", "12", "2034"],
+        ["083", "08/3", "08", "3"],
+    ])("%s", (raw, texto, mes, ano) => {
+        expect(formatarValidade(raw)).toEqual({ texto, mes, ano })
     })
 })

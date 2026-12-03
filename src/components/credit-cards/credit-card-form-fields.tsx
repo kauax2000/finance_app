@@ -90,10 +90,15 @@ function DaySelect({
     )
 }
 
-/** "08" + "2032" → "08/32"; a barra só aparece com o ano começado, para o apagar não travar nela. */
-function formatExpiry(month: string, year: string): string {
-    const yy = year.length >= 4 ? year.slice(2) : year
-    return yy ? `${month}/${yy}` : month
+/**
+ * O que a pessoa digitou na validade → o texto "MM/AA" e o par mês/ano (ano em 4 dígitos).
+ * A barra só aparece com o ano começado, para o apagar não travar nela.
+ */
+export function formatarValidade(raw: string): { texto: string; mes: string; ano: string } {
+    const d = raw.replace(/\D/g, "").slice(0, 4)
+    const mes = d.slice(0, 2)
+    const yy = d.slice(2)
+    return { texto: yy ? `${mes}/${yy}` : mes, mes, ano: yy.length === 2 ? `20${yy}` : yy }
 }
 
 function toInt(v: string): number | null {
@@ -147,7 +152,7 @@ export function CreditCardFormFields({
                 }}
             />
             <FieldSet size="sm" className="gap-3">
-                <FieldLegend variant="label" className="text-foreground">
+                <FieldLegend variant="label" className="mb-3 text-foreground">
                     O cartão
                 </FieldLegend>
                 <FormInput
@@ -166,7 +171,6 @@ export function CreditCardFormFields({
                         fieldSize="sm"
                         label="Final"
                         inputMode="numeric"
-                        maxLength={4}
                         value={lastFour}
                         onChange={(e) =>
                             onLastFourChange(e.target.value.replace(/\D/g, "").slice(0, 4))
@@ -182,20 +186,18 @@ export function CreditCardFormFields({
                         optional
                         inputMode="numeric"
                         autoComplete="cc-exp"
-                        maxLength={5}
-                        value={formatExpiry(expiryMonth, expiryYear)}
+                        value={formatarValidade(`${expiryMonth}${expiryYear.length >= 4 ? expiryYear.slice(2) : expiryYear}`).texto}
                         onChange={(e) => {
-                            const d = e.target.value.replace(/\D/g, "").slice(0, 4)
-                            const yy = d.slice(2)
-                            onExpiryMonthChange(d.slice(0, 2))
-                            onExpiryYearChange(yy.length === 2 ? `20${yy}` : yy)
+                            const v = formatarValidade(e.target.value)
+                            onExpiryMonthChange(v.mes)
+                            onExpiryYearChange(v.ano)
                         }}
                         placeholder="MM/AA"
                         className="text-sm tabular-nums"
                     />
                 </FieldRow>
                 <FieldSet size="sm" className="gap-1.5">
-                    <FieldLegend variant="label" className="text-foreground">
+                    <FieldLegend variant="label" className="mb-1.5 text-foreground">
                         Bandeira
                     </FieldLegend>
                     <RadioGroup
@@ -212,7 +214,7 @@ export function CreditCardFormFields({
                 </FieldSet>
             </FieldSet>
             <FieldSet size="sm" className="gap-3">
-                <FieldLegend variant="label" className="text-foreground">
+                <FieldLegend variant="label" className="mb-3 text-foreground">
                     A fatura
                 </FieldLegend>
                 <div className="grid grid-cols-2 gap-3">
