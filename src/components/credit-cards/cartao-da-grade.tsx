@@ -41,9 +41,9 @@ function fechaEm(item: CartaoDaLista): string {
 }
 
 /**
- * A cor do cartão espalhada numa luz atrás do rosto (`.rosto-luz`), recortada pelo `Card`.
+ * A cor do cartão numa sombra colorida em volta do rosto (`.rosto-luz`), mais forte embaixo.
  * O cartão escuro (preto, grafite) não tem cor a espalhar: a luz dele é a tinta apagada, a
- * menos da metade (a prata cheia lia como um branco forte atrás do preto).
+ * menos de um terço (a prata cheia lia como um branco forte atrás do preto).
  */
 function LuzDoCartao({ nome }: { nome: string }) {
     const cores = coresDoCartao(nome)
@@ -52,7 +52,7 @@ function LuzDoCartao({ nome }: { nome: string }) {
             aria-hidden="true"
             data-slot="luz-do-cartao"
             className="rosto-luz"
-            style={{ "--luz": cores.escuro ? "color-mix(in oklab, var(--muted-foreground) 45%, transparent)" : cores.c1 } as CSSProperties}
+            style={{ "--luz": cores.escuro ? "color-mix(in oklab, var(--muted-foreground) 30%, transparent)" : cores.c1 } as CSSProperties}
         />
     )
 }

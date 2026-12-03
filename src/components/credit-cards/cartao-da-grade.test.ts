@@ -63,7 +63,7 @@ describe("CartaoDaGrade", () => {
         expect(roxo).toMatch(/data-slot="luz-do-cartao"[^>]*--luz:\s*(?!var)/)
         expect(roxo.indexOf("luz-do-cartao")).toBeLessThan(roxo.indexOf("rosto"))
         const preto = grade({ ...nubank, card: cartao("bra", "Bradesco Visa Infinite", "8231") })
-        expect(preto).toMatch(/--luz:\s*color-mix\(in oklab, var\(--muted-foreground\) 45%, transparent\)/)
+        expect(preto).toMatch(/--luz:\s*color-mix\(in oklab, var\(--muted-foreground\) 30%, transparent\)/)
         // Também para o convidado: a luz é do cartão, não do que se pode fazer com ele.
         expect(grade(nubank, true)).toContain("luz-do-cartao")
     })
