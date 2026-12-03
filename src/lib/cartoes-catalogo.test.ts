@@ -47,6 +47,13 @@ describe("catálogo de cartões", () => {
     expect(c.escuro).toBe(false)
   })
 
+  it("nome igual a propriedade de Object não quebra e vira grafite", () => {
+    for (const n of ["constructor", "toString"]) {
+      expect(entender(n)).toEqual({ banco: null, tipo: null, rede: null })
+      expect(coresDoCartao(n).c1).toMatch(/^hsl\(220 /)
+    }
+  })
+
   it("sugerir acha por palavra do produto e por apelido", () => {
     expect(sugerir("ultra")[0].produto).toBe("Nubank Ultravioleta")
     expect(sugerir("roxinho").every((s) => s.banco.id === "nubank")).toBe(true)

@@ -5,7 +5,6 @@ export type Banco = {
   c: string[]
   produtos: string[]
   ink?: string
-  accent?: string
 }
 export type Tipo = {
   id: "black" | "infinite" | "ultravioleta" | "personnalite" | "platinum" | "gold" | "signature"
@@ -29,7 +28,7 @@ const BANCOS: Banco[] = [
   { id: "inter", nome: "Inter", alias: ["inter", "banco inter"], c: ["#ff9a3c", "#ff7a00", "#b34f00"], produtos: ["Inter Black", "Inter Platinum", "Inter Gold", "Inter Win"] },
   { id: "c6", nome: "C6 Bank", alias: ["c6", "c6 bank", "carbon"], c: ["#3a3a3a", "#1c1c1c", "#050505"], produtos: ["C6 Carbon", "C6 Black", "C6 Platinum"] },
   { id: "btg", nome: "BTG Pactual", alias: ["btg", "pactual"], c: ["#1e3a6e", "#0b2240", "#050f1f"], produtos: ["BTG Black", "BTG Ultrablue"] },
-  { id: "xp", nome: "XP", alias: ["xp", "xp investimentos"], c: ["#2b2b2b", "#151515", "#000"], accent: "#ffd400", produtos: ["XP Visa Infinite", "XP One"] },
+  { id: "xp", nome: "XP", alias: ["xp", "xp investimentos"], c: ["#2b2b2b", "#151515", "#000"], produtos: ["XP Visa Infinite", "XP One"] },
   { id: "picpay", nome: "PicPay", alias: ["picpay", "pic pay"], c: ["#3ee27f", "#21c25e", "#0f7a3a"], ink: "#06301a", produtos: ["PicPay Card", "PicPay Black"] },
   { id: "mp", nome: "Mercado Pago", alias: ["mercado pago", "mercadopago", "mp", "mercado"], c: ["#3cc8f5", "#00b1ea", "#0077a8"], ink: "#00263a", produtos: ["Mercado Pago"] },
   { id: "neon", nome: "Neon", alias: ["neon"], c: ["#33f0ff", "#00c2e0", "#00758a"], ink: "#002a33", produtos: ["Neon"] },
@@ -81,6 +80,9 @@ const CARTOES: Record<string, [string, string, string, string] | null> = {
   "santander select platinum": null,
 }
 
+// own-property: um nome como "constructor" não pode cair no protótipo do objeto
+const especifico = (chave: string) => (Object.hasOwn(CARTOES, chave) ? CARTOES[chave] : undefined)
+
 // "select" também é palavra-chave de premium; a chave nula do catálogo vence e força Platinum.
 export function entender(nome: string): Entendido {
   const t = norm(nome)
@@ -95,7 +97,7 @@ export function entender(nome: string): Entendido {
       }
     }
   }
-  const forcaPlatinum = CARTOES[t] === null
+  const forcaPlatinum = especifico(t) === null
   const tipo =
     TIPOS.find((x) => (forcaPlatinum ? x.id === "platinum" : x.kw.some((k) => t.includes(norm(k))))) ?? null
   const rede =
@@ -184,7 +186,7 @@ const PRETO: CoresDoCartao = { c0: "#202124", c1: "#111214", c2: "#08090a", c3: 
 
 export function coresDoCartao(nome: string): CoresDoCartao {
   const e = entender(nome)
-  const esp = CARTOES[norm(nome)]
+  const esp = especifico(norm(nome))
   if (esp) return { c0: esp[0], c1: esp[1], c2: esp[2], c3: esp[3], escuro: toHsl(esp[1])[2] < 0.2 }
   if (e.tipo && PRETOS.includes(e.tipo.id)) return { ...PRETO }
   const p = paleta(e)
