@@ -11,13 +11,41 @@ import {
 import { ehCursor } from "@/lib/pointer"
 import { cn } from "@/lib/utils"
 
-const MAX_DEG = 11
-/** Scales normalized tilt for gradient/glare motion (does not change physical rotation). */
-const GLARE_GAIN = 1.85
-const GLARE_CLAMP = 1.2
-/** Lerp toward desired tilt. */
-const SMOOTHING_ALPHA = 0.32
-const MIN_FRAME_MS = 16
+/** A física do `suave` do mockup (`cartao-glass-opcoes.html`, `ligar()`). */
+export const MOLA = { maxDeg: 10, k: 0.075, amortecimento: 0.8, kLuz: 0.09, kLift: 0.07 } as const
+
+export type EstadoDaMola = { rx: number; ry: number; vrx: number; vry: number; px: number; py: number; lift: number }
+export type AlvoDaMola = { rx: number; ry: number; px: number; py: number; lift: number }
+
+const NEUTRO: AlvoDaMola = { rx: 0, ry: 0, px: 0.5, py: 0.3, lift: 0 }
+const PARADO: EstadoDaMola = { ...NEUTRO, vrx: 0, vry: 0 }
+
+export function passoDaMola(s: EstadoDaMola, alvo: AlvoDaMola): EstadoDaMola {
+    const vrx = (s.vrx + (alvo.rx - s.rx) * MOLA.k) * MOLA.amortecimento
+    const vry = (s.vry + (alvo.ry - s.ry) * MOLA.k) * MOLA.amortecimento
+    return {
+        rx: s.rx + vrx,
+        ry: s.ry + vry,
+        vrx,
+        vry,
+        px: s.px + (alvo.px - s.px) * MOLA.kLuz,
+        py: s.py + (alvo.py - s.py) * MOLA.kLuz,
+        lift: s.lift + (alvo.lift - s.lift) * MOLA.kLift,
+    }
+}
+
+export function emRepouso(s: EstadoDaMola, alvo: AlvoDaMola): boolean {
+    return (
+        Math.abs(alvo.rx - s.rx) +
+            Math.abs(alvo.ry - s.ry) +
+            Math.abs(s.vrx) +
+            Math.abs(s.vry) +
+            Math.abs(alvo.px - s.px) +
+            Math.abs(alvo.py - s.py) +
+            Math.abs(alvo.lift - s.lift) <
+        0.002
+    )
+}
 
 export type CreditCardFaceTiltProps = {
     children: ReactNode
@@ -26,17 +54,18 @@ export type CreditCardFaceTiltProps = {
 }
 
 /**
- * 3D tilt from pointer position (edge under cursor recedes). Disabled when
+ * Inclinação 3D por posição do ponteiro, numa mola. Sem tilt com
  * `prefers-reduced-motion: reduce`.
  *
  * Só com mouse (rodada 250): eram eventos de mouse, que o telefone também
  * dispara depois de um toque, e o cartão inclinava para o dedo e ficava torto
  * até o toque seguinte.
  *
- * Só anima sob o cursor. Havia uma oscilação ociosa num requestAnimationFrame
- * sem fim, com setState a cada quadro em cada cartão da tela — uma lista de
- * cartões re-renderizava 60 vezes por segundo parada. Ao sair, a transição CSS
- * leva o cartão ao neutro e o loop para.
+ * Sem loop ocioso e sem setState por quadro: o requestAnimationFrame só roda
+ * enquanto a mola não repousou e escreve variáveis CSS direto no elemento
+ * (`--tx`, `--ty`, `--lift`, `--px`, `--py`), que o rosto lê por herança. Uma
+ * lista de cartões não re-renderiza nem anima parada. Ao sair, o alvo volta ao
+ * neutro e a mola leva o cartão até lá.
  */
 export function CreditCardFaceTilt({
     children,
@@ -44,13 +73,11 @@ export function CreditCardFaceTilt({
     disabled = false,
 }: CreditCardFaceTiltProps) {
     const rootRef = useRef<HTMLDivElement>(null)
-    const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
+    const innerRef = useRef<HTMLDivElement>(null)
     const [reduceMotion, setReduceMotion] = useState(false)
-    const [hovered, setHovered] = useState(false)
     const rafRef = useRef<number | null>(null)
-    const lastFrameRef = useRef(0)
-    const desiredRef = useRef({ rx: 0, ry: 0 })
-    const currentRef = useRef({ rx: 0, ry: 0 })
+    const estadoRef = useRef<EstadoDaMola>(PARADO)
+    const alvoRef = useRef<AlvoDaMola>(NEUTRO)
 
     useEffect(() => {
         const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -60,109 +87,92 @@ export function CreditCardFaceTilt({
         return () => mq.removeEventListener("change", sync)
     }, [])
 
-    const stopRaf = useCallback(() => {
-        if (rafRef.current != null) {
-            cancelAnimationFrame(rafRef.current)
-            rafRef.current = null
-        }
+    const escrever = useCallback((s: EstadoDaMola) => {
+        const el = innerRef.current
+        if (!el) return
+        el.style.setProperty("--tx", (s.ry / MOLA.maxDeg).toFixed(3))
+        el.style.setProperty("--ty", (s.rx / MOLA.maxDeg).toFixed(3))
+        el.style.setProperty("--px", s.px.toFixed(3))
+        el.style.setProperty("--py", s.py.toFixed(3))
+        el.style.setProperty("--lift", s.lift.toFixed(3))
+        el.style.setProperty(
+            "transform",
+            `rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg) translateZ(${(s.lift * 10).toFixed(2)}px)`
+        )
     }, [])
 
+    const passo = useCallback(() => {
+        rafRef.current = null
+        const s = passoDaMola(estadoRef.current, alvoRef.current)
+        estadoRef.current = s
+        escrever(s)
+        if (!emRepouso(s, alvoRef.current)) rafRef.current = requestAnimationFrame(passo)
+    }, [escrever])
+
+    const acordar = useCallback(() => {
+        if (rafRef.current == null) rafRef.current = requestAnimationFrame(passo)
+    }, [passo])
+
+    useEffect(
+        () => () => {
+            if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+            rafRef.current = null
+        },
+        []
+    )
+
+    const ativo = !disabled && !reduceMotion
+
+    // Desligar no meio do gesto devolve o cartão ao neutro sem esperar a saída.
     useEffect(() => {
-        const active = !disabled && !reduceMotion && hovered
-        if (!active) {
-            stopRaf()
-            return
-        }
-
-        const loop = (ts: number) => {
-            rafRef.current = requestAnimationFrame(loop)
-            if (document.visibilityState === "hidden") return
-
-            if (ts - lastFrameRef.current < MIN_FRAME_MS) return
-            lastFrameRef.current = ts
-
-            const d = desiredRef.current
-            const c = currentRef.current
-            const next = {
-                rx: c.rx + (d.rx - c.rx) * SMOOTHING_ALPHA,
-                ry: c.ry + (d.ry - c.ry) * SMOOTHING_ALPHA,
-            }
-            currentRef.current = next
-            setTilt(next)
-        }
-
-        rafRef.current = requestAnimationFrame(loop)
-        return () => {
-            stopRaf()
-        }
-    }, [disabled, reduceMotion, hovered, stopRaf])
+        if (ativo) return
+        alvoRef.current = NEUTRO
+        acordar()
+    }, [ativo, acordar])
 
     const onMove = useCallback(
         (e: PointerEvent<HTMLDivElement>) => {
-            if (disabled || reduceMotion || !ehCursor(e)) return
+            if (!ativo || !ehCursor(e)) return
             const el = rootRef.current
             if (!el) return
             const r = el.getBoundingClientRect()
-            const x = (e.clientX - r.left) / r.width - 0.5
-            const y = (e.clientY - r.top) / r.height - 0.5
-            desiredRef.current = {
-                ry: x * MAX_DEG * 2,
-                rx: -y * MAX_DEG * 2,
+            const nx = (e.clientX - r.left) / r.width
+            const ny = (e.clientY - r.top) / r.height
+            alvoRef.current = {
+                ry: (nx - 0.5) * 2 * MOLA.maxDeg,
+                rx: -(ny - 0.5) * 2 * MOLA.maxDeg,
+                px: Math.min(1, Math.max(0, nx)),
+                py: Math.min(1, Math.max(0, ny)),
+                lift: 1,
             }
+            acordar()
         },
-        [disabled, reduceMotion]
+        [ativo, acordar]
     )
 
     const onLeave = useCallback(() => {
-        setHovered(false)
-        desiredRef.current = { rx: 0, ry: 0 }
-        currentRef.current = { rx: 0, ry: 0 }
-        setTilt({ rx: 0, ry: 0 })
-    }, [])
-
-    const onEnter = useCallback((e: PointerEvent<HTMLDivElement>) => {
-        if (ehCursor(e)) setHovered(true)
-    }, [])
-
-    const active = !disabled && !reduceMotion
+        alvoRef.current = NEUTRO
+        acordar()
+    }, [acordar])
 
     return (
         <div
             ref={rootRef}
             className={cn("[perspective:1200px]", className)}
-            onPointerEnter={onEnter}
             onPointerMove={onMove}
             onPointerLeave={onLeave}
         >
             <div
-                className={cn(
-                    "origin-center will-change-transform [transform-style:preserve-3d]",
-                    active && "transition-[transform] duration-200 ease-out"
-                )}
+                ref={innerRef}
+                className="origin-center will-change-transform [transform-style:preserve-3d]"
                 style={
-                    active
-                        ? (() => {
-                              const nx = tilt.ry / (MAX_DEG * 2)
-                              const ny = tilt.rx / (MAX_DEG * 2)
-                              const tx = Math.max(-1, Math.min(1, nx))
-                              const ty = Math.max(-1, Math.min(1, ny))
-                              const gx = Math.max(
-                                  -GLARE_CLAMP,
-                                  Math.min(GLARE_CLAMP, nx * GLARE_GAIN)
-                              )
-                              const gy = Math.max(
-                                  -GLARE_CLAMP,
-                                  Math.min(GLARE_CLAMP, ny * GLARE_GAIN)
-                              )
-                              return {
-                                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(0)`,
-                                  ["--cc-tilt-x" as never]: String(tx),
-                                  ["--cc-tilt-y" as never]: String(ty),
-                                  ["--cc-glare-x" as never]: String(gx),
-                                  ["--cc-glare-y" as never]: String(gy),
-                              }
-                          })()
-                        : undefined
+                    {
+                        "--tx": 0,
+                        "--ty": 0,
+                        "--lift": 0,
+                        "--px": 0.5,
+                        "--py": 0.3,
+                    } as React.CSSProperties
                 }
             >
                 {children}
