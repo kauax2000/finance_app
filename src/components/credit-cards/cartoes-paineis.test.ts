@@ -100,8 +100,8 @@ describe("PainelPagar", () => {
         expect(html).toContain('data-icon="calendario"')
         expect(html).toContain("Nubank · vence em")
         expect(html).toContain(", 01/01")
-        expect(html).not.toContain("--destructive-muted")
-        expect(html).not.toContain("--warning-muted")
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
     })
 
     it("vence em até 4 dias: relógio e tom de aviso", () => {
@@ -111,7 +111,8 @@ describe("PainelPagar", () => {
         const html = pagar([{ ...base, faturas: [fatura(due)] }])
         expect(html).toContain('data-icon="relogio"')
         expect(html).toContain(`vence em 2 dias, ${due.slice(8, 10)}/${due.slice(5, 7)}`)
-        expect(html).toContain("--warning-muted")
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
         expect(html).toContain("text-warning-muted-foreground")
     })
 
@@ -120,7 +121,8 @@ describe("PainelPagar", () => {
         expect(html).toContain('data-icon="alerta"')
         expect(html).toContain('data-slot="stat-card-icon"')
         expect(html).toMatch(/money-display[^>]*text-destructive/)
-        expect(html).toContain("--destructive-muted")
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
         expect(html).toContain("pointer-coarse:after:h-11")
     })
 
@@ -129,7 +131,8 @@ describe("PainelPagar", () => {
         expect(html).toContain("Em dia")
         expect(html).toContain("Nenhuma fatura fechada para pagar")
         expect(html).toContain('data-icon="ok"')
-        expect(html).toContain("--success-muted")
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
         expect(html).not.toContain("<button")
         expect(html).not.toContain("R$ 0,00")
         expect(html).not.toContain("Nada para pagar")
@@ -175,6 +178,8 @@ describe("PainelLimite", () => {
         const html = limite([semLimite("itau", "Itaú")])
         expect(html).toContain('data-slot="money-display"')
         expect(html).toContain('data-slot="stat-card-icon"')
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#6EE2FF/)
     })
 
     it("com limite: disponível, livres de e cartões sem limite", () => {
@@ -193,6 +198,8 @@ describe("PainelGasto", () => {
         ] as never)
         expect(html).not.toContain("<button")
         expect(html).not.toContain("mt-auto")
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#D0C4FF/)
         expect(html).toContain("h-8")
         expect(html).toContain("out R$ 800,00, nov R$ 900,00")
         // A miniatura mora no cabeçalho, no lugar da ação dos outros painéis: os três têm as mesmas três linhas.

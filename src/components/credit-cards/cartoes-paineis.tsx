@@ -31,6 +31,7 @@ import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import { faturaMaisAntiga, type GastoDosCartoes, type MesDaSerie } from "@/lib/credit-cards/painel"
 import { currencyBRL } from "@/lib/formatters"
+import { TILE_PALETTE, tileVividColor } from "@/lib/tile-palette"
 import { formatMonthLongPtBr, localYmdFromDate } from "@/lib/transaction-date"
 
 type Resumo = ReturnType<typeof resumoDosCartoes>
@@ -41,17 +42,14 @@ const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
 const mesPorExtenso = (ymd: string) =>
     formatMonthLongPtBr(new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, 1, 12))
 
-/** O ladrilho do assunto no cabeçalho do painel: as variáveis do tom que o `StatCardIcon` lê. */
-const TOM_LADRILHO = {
-    neutro: "[--stat-tile:var(--muted)] [--stat-tile-ink:var(--muted-foreground)]",
-    aviso: "[--stat-tile:var(--warning-muted)] [--stat-tile-ink:var(--warning-muted-foreground)]",
-    perigo: "[--stat-tile:var(--destructive-muted)] [--stat-tile-ink:var(--destructive-muted-foreground)]",
-    sucesso: "[--stat-tile:var(--success-muted)] [--stat-tile-ink:var(--success-muted-foreground)]",
-}
+type CorDoLadrilho = "âmbar" | "azul" | "violeta"
 
-function Ladrilho({ tom = "neutro", children }: { tom?: keyof typeof TOM_LADRILHO; children: ReactNode }) {
+const corDaPaleta = (nome: CorDoLadrilho) => TILE_PALETTE.find((p) => p.nome === nome)!.hex
+
+/** O ladrilho do assunto no cabeçalho do painel: a cor da paleta, na versão viva. */
+function Ladrilho({ cor, children }: { cor: CorDoLadrilho; children: ReactNode }) {
     return (
-        <StatCardIcon size="lg" className={TOM_LADRILHO[tom]}>
+        <StatCardIcon size="lg" color={corDaPaleta(cor)} tint="vivid">
             {children}
         </StatCardIcon>
     )
@@ -104,7 +102,6 @@ export function PainelPagar({
 
     let contexto = "Nenhuma fatura fechada para pagar"
     let tom = "text-muted-foreground"
-    let tomLadrilho: keyof typeof TOM_LADRILHO = "sucesso"
     let icone = <CheckIcon className="size-5" data-icon="ok" />
     let vencida = false
     if (maisAntiga) {
@@ -112,15 +109,12 @@ export function PainelPagar({
         const { estagio, dias } = estagioDaFatura(bill.due_date_ymd, localYmdFromDate(new Date()))
         vencida = estagio === "vencida"
         contexto = `${card.name} · ${rotuloDoPrazo(estagio, dias)}${vencida ? "" : `, ${ddmm(bill.due_date_ymd)}`}`
-        tomLadrilho = "neutro"
         icone = <CalendarIcon className="size-5" data-icon="calendario" />
         if (vencida) {
             tom = "text-destructive-muted-foreground"
-            tomLadrilho = "perigo"
             icone = <ExclamationTriangleIcon className="size-5" data-icon="alerta" />
         } else if (estagio === "vence_em_breve") {
             tom = "text-warning-muted-foreground"
-            tomLadrilho = "aviso"
             icone = <ClockIcon className="size-5" data-icon="relogio" />
         }
     }
@@ -140,7 +134,7 @@ export function PainelPagar({
         <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
-                media={<Ladrilho tom={tomLadrilho}>{icone}</Ladrilho>}
+                media={<Ladrilho cor="âmbar">{icone}</Ladrilho>}
             >
                 <CardTitle size="sm" className="self-center">Pagar</CardTitle>
                 {maisAntiga ? (
@@ -204,7 +198,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
-                    <Ladrilho>
+                    <Ladrilho cor="azul">
                         <CreditCardIcon className="size-5" />
                     </Ladrilho>
                 }
@@ -268,7 +262,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
 }
 
 const CONFIG_GASTO = {
-    valor: { label: "Fatura", color: "color-mix(in oklab, var(--foreground) 25%, transparent)" },
+    valor: { label: "Fatura", color: `color-mix(in oklab, ${tileVividColor(corDaPaleta("violeta"))} 35%, transparent)` },
 } satisfies ChartConfig
 
 function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } | null {
@@ -300,7 +294,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
-                    <Ladrilho>
+                    <Ladrilho cor="violeta">
                         <ChartBarIcon className="size-5" />
                     </Ladrilho>
                 }
@@ -315,7 +309,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                         x="x"
                         format="currency"
                         selected={ultimaFechada?.rotulo ?? null}
-                        selectedColor="var(--foreground)"
+                        selectedColor={tileVividColor(corDaPaleta("violeta"))}
                         partial={aberta ? [aberta.rotulo] : undefined}
                         xAxis={false}
                         yAxis={false}
