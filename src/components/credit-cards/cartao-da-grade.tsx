@@ -1,5 +1,6 @@
 "use client"
 
+import type { CSSProperties } from "react"
 import Link from "next/link"
 
 import { creditCardDetailPath } from "@/config/navigation"
@@ -10,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
+import { coresDoCartao } from "@/lib/cartoes-catalogo"
 import { buildCardCycleSnapshot } from "@/lib/credit-card-billing"
 import { currencyBRL } from "@/lib/formatters"
 import { localYmdFromDate } from "@/lib/transaction-date"
@@ -36,6 +38,22 @@ function nomeDoLink({ card, principal, limite, inativo }: CartaoDaLista): string
 function fechaEm(item: CartaoDaLista): string {
     const [, m, d] = localYmdFromDate(buildCardCycleSnapshot(item.card, [], new Date()).nextClose).split("-")
     return `${d}/${m}`
+}
+
+/**
+ * A cor do cartão espalhada numa luz atrás do rosto (`.rosto-luz`), recortada pelo `Card`.
+ * O cartão escuro (preto, grafite) não tem cor a espalhar: a luz dele é a prata da tinta apagada.
+ */
+function LuzDoCartao({ nome }: { nome: string }) {
+    const cores = coresDoCartao(nome)
+    return (
+        <span
+            aria-hidden="true"
+            data-slot="luz-do-cartao"
+            className="rosto-luz"
+            style={{ "--luz": cores.escuro ? "var(--muted-foreground)" : cores.c1 } as CSSProperties}
+        />
+    )
 }
 
 /** A ficha: o a pagar em foco com o selo, a fatura aberta numa linha e o limite com a barra. */
@@ -101,9 +119,12 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                 <span className="truncate font-medium">{card.name}</span>
                 <span className="shrink-0 text-sm text-muted-foreground">final {card.last_four}</span>
             </div>
-            <CreditCardFaceTilt className="w-full">
-                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
-            </CreditCardFaceTilt>
+            <div className="relative isolate">
+                <LuzDoCartao nome={card.name} />
+                <CreditCardFaceTilt className="w-full">
+                    <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
+                </CreditCardFaceTilt>
+            </div>
             {somenteLeitura ? (
                 <div className="flex min-w-0 flex-col">
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">

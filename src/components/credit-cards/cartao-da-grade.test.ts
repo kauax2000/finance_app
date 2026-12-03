@@ -58,6 +58,16 @@ const lista = [nubank, semLimite, inativo]
 const tela = (somenteLeitura = false) => limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura })))
 
 describe("CartaoDaGrade", () => {
+    it("a luz atrás do rosto leva a cor do cartão; o cartão escuro, a prata da tinta apagada", () => {
+        const roxo = grade(nubank)
+        expect(roxo).toMatch(/data-slot="luz-do-cartao"[^>]*--luz:\s*(?!var)/)
+        expect(roxo.indexOf("luz-do-cartao")).toBeLessThan(roxo.indexOf("rosto"))
+        const preto = grade({ ...nubank, card: cartao("bra", "Bradesco Visa Infinite", "8231") })
+        expect(preto).toMatch(/--luz:\s*var\(--muted-foreground\)/)
+        // Também para o convidado: a luz é do cartão, não do que se pode fazer com ele.
+        expect(grade(nubank, true)).toContain("luz-do-cartao")
+    })
+
     it("o título é o nome inteiro e o final, acima do rosto; o rosto não repete o nome", () => {
         const html = grade(nubank)
         const titulo = html.indexOf(">Nubank Roxinho<")
