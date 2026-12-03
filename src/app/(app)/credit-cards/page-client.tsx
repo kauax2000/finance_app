@@ -449,7 +449,6 @@ export default function CreditCardsPageClient() {
                             <CartoesGrade
                                 lista={telefone.lista}
                                 somenteLeitura={!podeEscrever}
-                                onAdicionar={podeEscrever ? () => setCreateOpen(true) : undefined}
                             />
                         )}
                     </PageSection>

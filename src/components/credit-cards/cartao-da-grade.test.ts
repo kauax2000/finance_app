@@ -58,24 +58,29 @@ const lista = [nubank, semLimite, inativo]
 const tela = (somenteLeitura = false) => limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura })))
 
 describe("CartaoDaGrade", () => {
-    it("a ficha tem as três linhas: a pagar com selo, fatura aberta e limite", () => {
+    it("o título é o nome inteiro e o final, acima do rosto; o rosto não repete o nome", () => {
         const html = grade(nubank)
-        expect(html).toContain('data-slot="description-list"')
-        expect(html).toContain('data-divided="true"')
-        expect(html).toContain("A pagar")
-        expect(html).toContain("R$ 2.184,30")
-        expect(html).toContain("vence em 3 dias")
-        expect(html).toContain("Fatura aberta")
-        expect(html).toMatch(/fecha 27\/\d{2}/)
-        expect(html).toContain("R$ 1.150,00")
-        expect(html).toContain("R$ 3.905,70 livres de R$ 8.000,00")
-        expect(html).toContain('data-slot="limit-bar"')
+        const titulo = html.indexOf(">Nubank Roxinho<")
+        expect(titulo).toBeGreaterThan(-1)
+        expect(html).toContain("final 4821")
+        expect(html.match(/Nubank Roxinho</g)).toHaveLength(1)
     })
 
-    it("sem fatura fechada: nada a pagar, sem selo", () => {
-        const ficha = grade({ ...nubank, faturas: [] }).split('data-slot="description-list"')[1]
-        expect(ficha).toContain("nada a pagar")
-        expect(ficha).not.toContain("vence em 3 dias")
+    it("a pagar: valor grande com o selo; fatura aberta numa linha; limite com a barra; sem fios", () => {
+        const html = grade(nubank)
+        expect(html).toContain("A pagar")
+        expect(html).toMatch(/text-xl font-semibold[^>]*>[^<]*R\$ 2\.184,30|R\$ 2\.184,30/)
+        expect(html).toContain("vence em 3 dias")
+        expect(html).toMatch(/fatura aberta R\$ 1\.150,00 · fecha 27\/\d{2}/)
+        expect(html).toContain("R$ 3.905,70 livres de R$ 8.000,00")
+        expect(html).toContain('data-slot="limit-bar"')
+        expect(html).not.toContain('data-divided="true"')
+    })
+
+    it("sem fatura fechada: Em dia, sem selo", () => {
+        const html = grade({ ...nubank, faturas: [] })
+        expect(html).toContain("Em dia")
+        expect(html).not.toContain(">vence em 3 dias<")
     })
 
     it("sem limite: não cadastrado, sem barra", () => {
@@ -140,17 +145,11 @@ describe("CartaoDaGrade", () => {
 })
 
 describe("CartoesGrade", () => {
-    it("o tracejado Adicionar cartão só existe com onAdicionar", () => {
-        expect(tela()).not.toContain("Adicionar cartão")
-        const html = limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura: false, onAdicionar: () => {} })))
-        expect(html).toContain("Adicionar cartão")
-        expect(html).toContain('data-variant="dashed"')
-        expect(html).toMatch(/<button[^>]*type="button"/)
-    })
-
-    it("o convidado nunca ganha o tracejado, mesmo com onAdicionar", () => {
-        const html = limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura: true, onAdicionar: () => {} })))
-        expect(html).not.toContain("Adicionar cartão")
+    it("não tem o tracejado Adicionar cartão, com ou sem somenteLeitura", () => {
+        for (const html of [tela(false), tela(true)]) {
+            expect(html).not.toContain("Adicionar cartão")
+            expect(html).not.toContain('data-variant="dashed"')
+        }
     })
 
     it("a grade não repete os totais", () => {

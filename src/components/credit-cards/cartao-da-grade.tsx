@@ -1,6 +1,5 @@
 "use client"
 
-import { PlusIcon } from "@heroicons/react/16/solid"
 import Link from "next/link"
 
 import { creditCardDetailPath } from "@/config/navigation"
@@ -8,12 +7,6 @@ import { CreditCardFaceTilt } from "@/components/credit-cards/credit-card-face-t
 import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-    DescriptionDetails,
-    DescriptionList,
-    DescriptionListItem,
-    DescriptionTerm,
-} from "@/components/ui/description-list"
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
@@ -45,66 +38,58 @@ function fechaEm(item: CartaoDaLista): string {
     return `${d}/${m}`
 }
 
-const LINHA = "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"
-
-/** A ficha: a pagar, a fatura aberta e o limite, em linhas divididas por fios. */
+/** A ficha: o a pagar em foco com o selo, a fatura aberta numa linha e o limite com a barra. */
 function Ficha({ item }: { item: CartaoDaLista }) {
     const { faturas, principal, aberta, limite, card } = item
     return (
-        <DescriptionList size="sm" divided>
-            <DescriptionListItem className={LINHA}>
-                <DescriptionTerm>A pagar</DescriptionTerm>
-                <DescriptionDetails className="flex items-center gap-2">
+        <div className="flex flex-col gap-3">
+            <div className="flex min-w-0 flex-col">
+                <span className="text-sm text-muted-foreground">A pagar</span>
+                <div className="flex items-center justify-between gap-2">
                     {faturas[0] ? (
                         <>
+                            <MoneyDisplay value={faturas[0].amount_estimated} className="text-xl font-semibold" />
                             {principal.selo ? (
                                 <Badge size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
                                     {principal.selo.texto}
                                 </Badge>
                             ) : null}
-                            <MoneyDisplay value={faturas[0].amount_estimated} />
                         </>
                     ) : (
-                        <span className="text-muted-foreground">nada a pagar</span>
+                        <span className="text-xl font-semibold text-muted-foreground">Em dia</span>
                     )}
-                </DescriptionDetails>
-            </DescriptionListItem>
-            <DescriptionListItem className={LINHA}>
-                <DescriptionTerm>Fatura aberta</DescriptionTerm>
-                <DescriptionDetails className="flex items-baseline gap-2">
-                    <span className="text-xs text-muted-foreground">fecha {fechaEm(item)}</span>
-                    <MoneyDisplay value={aberta} />
-                </DescriptionDetails>
-            </DescriptionListItem>
-            <DescriptionListItem className={LINHA}>
-                <DescriptionTerm>Limite</DescriptionTerm>
-                <DescriptionDetails>
+                </div>
+                <span className="text-sm text-muted-foreground">
+                    {`fatura aberta ${currencyBRL(aberta)} · fecha ${fechaEm(item)}`}
+                </span>
+            </div>
+            <div className="flex flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="text-muted-foreground">Limite</span>
                     {limite ? (
-                        `${currencyBRL(limite.disponivel)} livres de ${currencyBRL(limite.limite)}`
+                        <span>{`${currencyBRL(limite.disponivel)} livres de ${currencyBRL(limite.limite)}`}</span>
                     ) : (
                         <span className="text-muted-foreground">não cadastrado</span>
                     )}
-                </DescriptionDetails>
+                </div>
                 {limite ? (
-                    <div className="basis-full">
-                        <LimitBar
-                            size="sm"
-                            legend={false}
-                            segments={limite.segmentos}
-                            limite={limite.limite}
-                            disponivel={limite.disponivel}
-                            aria-label={`Limite do cartão ${card.name}`}
-                        />
-                    </div>
+                    <LimitBar
+                        size="sm"
+                        legend={false}
+                        segments={limite.segmentos}
+                        limite={limite.limite}
+                        disponivel={limite.disponivel}
+                        aria-label={`Limite do cartão ${card.name}`}
+                    />
                 ) : null}
-            </DescriptionListItem>
-        </DescriptionList>
+            </div>
+        </div>
     )
 }
 
 /**
  * Um cartão da grade do desktop, no cartão da grade de Assinaturas e Categorias:
- * o rosto em cima e, embaixo, a ficha (a pagar, fatura aberta e limite).
+ * o nome e o final em cima, o rosto e, embaixo, a ficha (a pagar, fatura aberta e limite).
  * O cartão inteiro é o link e realça no cursor como os vizinhos. O convidado
  * (`somenteLeitura`) lê sem link e sem limite.
  */
@@ -112,8 +97,12 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
     const { card, principal, inativo } = item
     const conteudo = (
         <CardContent className="flex flex-col gap-4">
+            <div className="flex min-w-0 items-baseline justify-between gap-2">
+                <span className="truncate font-medium">{card.name}</span>
+                <span className="shrink-0 text-sm text-muted-foreground">final {card.last_four}</span>
+            </div>
             <CreditCardFaceTilt className="w-full">
-                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
+                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} showName={false} />
             </CreditCardFaceTilt>
             {somenteLeitura ? (
                 <div className="flex min-w-0 flex-col">
@@ -164,28 +153,12 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
 }
 
 /** A grade de Assinaturas e Categorias: um, dois e três por linha. */
-function Grade({
-    itens,
-    somenteLeitura,
-    onAdicionar,
-}: {
-    itens: CartaoDaLista[]
-    somenteLeitura: boolean
-    onAdicionar?: () => void
-}) {
+function Grade({ itens, somenteLeitura }: { itens: CartaoDaLista[]; somenteLeitura: boolean }) {
     return (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {itens.map((item) => (
                 <CartaoDaGrade key={item.card.id} item={item} somenteLeitura={somenteLeitura} />
             ))}
-            {onAdicionar ? (
-                <Card variant="dashed" interactive asChild className="h-full min-h-40 hover:border-foreground/20 hover:bg-muted/40 active:border-foreground/20 active:bg-muted/40">
-                    <button type="button" onClick={onAdicionar} className="items-center justify-center gap-2 text-sm font-medium">
-                        <PlusIcon aria-hidden className="size-4" />
-                        Adicionar cartão
-                    </button>
-                </Card>
-            ) : null}
         </div>
     )
 }
@@ -194,25 +167,13 @@ function Grade({
  * A lista do desktop: a grade dos ativos na ordem de `montarCartoesDaLista` e os
  * inativos recolhidos, como na pilha do telefone.
  */
-export function CartoesGrade({
-    lista,
-    somenteLeitura,
-    onAdicionar,
-}: {
-    lista: CartaoDaLista[]
-    somenteLeitura: boolean
-    onAdicionar?: () => void
-}) {
+export function CartoesGrade({ lista, somenteLeitura }: { lista: CartaoDaLista[]; somenteLeitura: boolean }) {
     const ativos = lista.filter((c) => !c.inativo)
     const inativos = lista.filter((c) => c.inativo)
-    // O convidado não cadastra: o tracejado some mesmo que o pai passe a ação.
-    const adicionar = onAdicionar && !somenteLeitura ? onAdicionar : undefined
 
     return (
         <div className="flex flex-col gap-6">
-            {ativos.length > 0 || adicionar ? (
-                <Grade itens={ativos} somenteLeitura={somenteLeitura} onAdicionar={adicionar} />
-            ) : null}
+            {ativos.length > 0 ? <Grade itens={ativos} somenteLeitura={somenteLeitura} /> : null}
             {inativos.length > 0 ? (
                 <Collapsible>
                     <CollapsibleRow>Cartões inativos · {inativos.length}</CollapsibleRow>

@@ -31,12 +31,12 @@ describe("a lista de cartões em três painéis", () => {
         expect(lista).toMatch(/<Muted>\s*<Frase partes=\{frase\} \/>/)
     })
 
-    it("o convidado não vê frase nem painéis, e a grade não recebe onAdicionar", () => {
+    it("o convidado não vê frase nem painéis, e a grade não tem o tracejado", () => {
         expect(lista).toMatch(/podeEscrever && frase \?/)
         expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSection>[\s\S]*?<CartoesPaineis/)
         // "Seus cartões" só quando há painéis acima para distinguir.
         expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSectionHeader>\s*<PageSectionTitle>Seus cartões/)
-        expect(lista).toContain("onAdicionar={podeEscrever ? () => setCreateOpen(true) : undefined}")
+        expect(lista).not.toContain("onAdicionar")
     })
 
     it("os painéis têm o título do total, com a contagem dos ativos", () => {

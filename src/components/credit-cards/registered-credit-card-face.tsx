@@ -136,6 +136,8 @@ export type RegisteredCreditCardFaceProps = {
     className?: string
     size?: "sm" | "md"
     showInactiveBadge?: boolean
+    /** Com `false` o nome sai do rosto (quem chama o escreve em cima); a validade segue à direita. */
+    showName?: boolean
 }
 
 export function RegisteredCreditCardFace({
@@ -143,6 +145,7 @@ export function RegisteredCreditCardFace({
     className,
     size = "sm",
     showInactiveBadge = true,
+    showName = true,
 }: RegisteredCreditCardFaceProps) {
     const expiry = formatExpiryShort(card.expiry_month, card.expiry_year)
     const palette = brandToPalette(card.brand)
@@ -329,16 +332,18 @@ export function RegisteredCreditCardFace({
                     </p>
                     <div className="flex min-w-0 items-end justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                            <p
-                                className={cn(
-                                    "truncate font-semibold uppercase tracking-[0.14em] text-white/90",
-                                    isSmall
-                                        ? "text-[8px] leading-tight @3xs:text-2xs @2xs:text-2xs @xs:text-xs @xs:leading-snug"
-                                        : "text-xs sm:text-sm"
-                                )}
-                            >
-                                {card.name}
-                            </p>
+                            {showName ? (
+                                <p
+                                    className={cn(
+                                        "truncate font-semibold uppercase tracking-[0.14em] text-white/90",
+                                        isSmall
+                                            ? "text-[8px] leading-tight @3xs:text-2xs @2xs:text-2xs @xs:text-xs @xs:leading-snug"
+                                            : "text-xs sm:text-sm"
+                                    )}
+                                >
+                                    {card.name}
+                                </p>
+                            ) : null}
                         </div>
                         {expiry ? (
                             <div className="shrink-0 text-right">
