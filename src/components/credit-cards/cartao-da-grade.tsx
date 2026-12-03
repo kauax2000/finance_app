@@ -102,7 +102,7 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                 <span className="shrink-0 text-sm text-muted-foreground">final {card.last_four}</span>
             </div>
             <CreditCardFaceTilt className="w-full">
-                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} showName={false} />
+                <RegisteredCreditCardFace card={card} size="md" showInactiveBadge={false} />
             </CreditCardFaceTilt>
             {somenteLeitura ? (
                 <div className="flex min-w-0 flex-col">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Inter, Ledger } from "next/font/google"
+import { Geist_Mono, Inter, Inter_Tight, Ledger, Sora } from "next/font/google"
 import "./globals.css"
 import { QueryProvider } from "@/components/query-provider"
 import { AuthProvider } from "@/components/providers"
@@ -42,6 +42,19 @@ const ledger = Ledger({
   variable: "--font-display",
   subsets: ["latin"],
   weight: "400",
+})
+
+// As fontes do rosto do cartão: o banco em Sora, o resto em Inter Tight (mockup aprovado).
+const soraCartao = Sora({
+  variable: "--font-cartao-marca",
+  subsets: ["latin"],
+  weight: "600",
+})
+
+const interTightCartao = Inter_Tight({
+  variable: "--font-cartao",
+  subsets: ["latin"],
+  weight: "500",
 })
 
 const geistMono = Geist_Mono({
@@ -110,7 +123,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} ${ledger.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${ledger.variable} ${geistMono.variable} ${soraCartao.variable} ${interTightCartao.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

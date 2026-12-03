@@ -4773,3 +4773,132 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   animation-duration: var(--duration-sheet);
   animation-timing-function: var(--ease-sheet);
 }
+
+/* Rosto do cartão */
+/* O `RegisteredCreditCardFace`, portado do mockup aprovado
+   (`docs/design/cartoes/cartao-glass-opcoes.html`, `.cc.frost.ref.lay.grav.grav-fundo.luz-borda`).
+   Fora de camada, como o `.theme-reveal`: as camadas do rosto não são utilitários.
+   O mesmo rosto nos dois temas: o cartão é um objeto, não muda com o tema.
+   A inclinação (`CreditCardFaceTilt`) publica `--tx`, `--ty`, `--lift`, `--px`, `--py` num
+   ancestral; aqui só se leem, com o repouso de fallback, porque o rosto também mora sem ela
+   (formulário, pilha). Redeclará-las aqui esconderia as do ancestral. */
+.rosto {
+  color: #fff;
+  /* E2+: só a intensidade das bordas do sulco muda com a inclinação, nunca a posição. */
+  --sh: calc(.20 + var(--ty, 0) * .06 + var(--lift, 0) * .05);
+  --hl: calc(.44 - var(--ty, 0) * .10 + var(--lift, 0) * .10);
+  --gx: calc((var(--px, .5) - .5) * -1.4px);
+  --gy: calc((var(--py, .3) - .3) * -1.2px);
+  /* A sombra no chão anda ao contrário da luz e abre um pouco quando o cartão sobe. */
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.10), calc((var(--px, .5) - .5) * -14px) calc(10px + var(--lift, 0) * 8px + (var(--py, .3) - .3) * -8px) calc(26px + var(--lift, 0) * 12px) -8px rgba(0,0,0,calc(.16 + var(--lift, 0) * .08));
+  user-select: none;
+}
+.rosto-aura {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  border-radius: inherit; background: var(--c1);
+}
+.rosto-aura > span { position: absolute; inset: -6% -4%; }
+.rosto-aura i { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .95; }
+.rosto-aura i:nth-child(1) { width: 60%; height: 85%; left: -4%; top: -6%; background: var(--c0); }
+.rosto-aura i:nth-child(2) { width: 55%; height: 80%; right: -4%; bottom: -8%; background: var(--c2); }
+.rosto-aura i:nth-child(3) { width: 40%; height: 60%; left: 34%; top: 22%; background: var(--c3); }
+.rosto-vidro {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+  background: linear-gradient(170deg, rgba(255,255,255,.22), rgba(255,255,255,.12) 50%, rgba(255,255,255,.08));
+  -webkit-backdrop-filter: blur(48px) saturate(1.15) brightness(1.06);
+  backdrop-filter: blur(48px) saturate(1.15) brightness(1.06);
+}
+/* Cartões escuros: véu leitoso bem mais fino, senão o preto vira cinza. */
+.rosto-escuro .rosto-vidro {
+  background: linear-gradient(170deg, rgba(255,255,255,.07), rgba(255,255,255,.035) 50%, rgba(255,255,255,.02));
+  -webkit-backdrop-filter: blur(48px) saturate(1.1);
+  backdrop-filter: blur(48px) saturate(1.1);
+}
+.rosto-vidro > * { position: absolute; inset: 0; }
+.rosto-leite { background: radial-gradient(140% 90% at 50% -20%, rgba(255,255,255,.22), transparent 60%); opacity: .5; }
+.rosto-escuro .rosto-leite { opacity: .22; }
+/* Grão de ~1px a 9%: a 7% sumia, a 12% virava areia. */
+.rosto-gelo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px; mix-blend-mode: overlay; opacity: .09;
+}
+/* Reflexo diagonal largo e fraco: forte, pesava nos pretos e lia como cartão antigo. */
+.rosto-reflexo {
+  background: linear-gradient(calc(110deg + (var(--px, .5) - .5) * 30deg), transparent 18%, rgba(255,255,255,calc(.012 + var(--lift, 0) * .035)) 50%, transparent 82%);
+  mix-blend-mode: screen;
+}
+.rosto-escuro .rosto-reflexo {
+  background: linear-gradient(calc(110deg + (var(--px, .5) - .5) * 30deg), transparent 18%, rgba(255,255,255,calc(.008 + var(--lift, 0) * .022)) 50%, transparent 82%);
+}
+/* L2: a luz é fixa no ambiente, e só a aresta acende do lado virado para ela. */
+.rosto-aresta {
+  position: absolute; inset: 0; border-radius: inherit; padding: .75px; pointer-events: none;
+  background: linear-gradient(calc(140deg + var(--tx, 0) * 50deg - var(--ty, 0) * 35deg),
+    rgba(255,255,255,calc(.30 + var(--lift, 0) * .40)) 0%, rgba(255,255,255,.12) 22%, rgba(255,255,255,.04) 50%,
+    rgba(255,255,255,.06) 78%, rgba(255,255,255,calc(.10 + var(--lift, 0) * .14)) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.rosto-conteudo {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 7cqw 7.4cqw 6.4cqw;
+  font-family: var(--font-cartao), var(--font-sans), sans-serif;
+  text-shadow: 0 .5px 1px rgba(0,0,0,.14);
+  -webkit-font-smoothing: antialiased;
+}
+/* O selo "Inativo" mora no canto de cima: o banco desce para não ficar embaixo dele. */
+.rosto-conteudo.rosto-com-selo { padding-top: max(7cqw, 2rem); }
+.rosto-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.rosto-base { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+/* Gravado E2+: letra sólida e duas bordas nítidas, sem desfoque nem deslocamento. */
+.rosto-banco, .rosto-tipo, .rosto-final {
+  color: rgba(255,255,255,.86);
+  text-shadow: 0 -.6px 0 rgba(0,0,0,var(--sh)), 0 .6px 0 rgba(255,255,255,var(--hl));
+}
+.rosto-banco {
+  font-family: var(--font-cartao-marca), var(--font-sans), sans-serif;
+  font-weight: 600; font-size: 6cqw; letter-spacing: -.04em; line-height: .95;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.rosto-tipo {
+  font-size: 2.5cqw; font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
+  opacity: .92; white-space: nowrap;
+}
+/* No rosto pequeno o tipo não cabe ao lado do banco. */
+@container (max-width: 120px) {
+  .rosto-tipo { display: none; }
+}
+.rosto-final {
+  font-weight: 500; font-size: 3.2cqw; letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  opacity: .92; white-space: nowrap;
+}
+.rosto-final > span { letter-spacing: .12em; opacity: .8; margin-right: .6cqw; }
+.rosto-rede {
+  display: flex; flex: none; align-items: flex-end;
+  color: rgba(255,255,255,.6);
+  text-shadow: var(--gx) calc(-.7px + var(--gy)) .3px rgba(0,0,0,.34), calc(var(--gx) * -1) calc(.7px - var(--gy)) .3px rgba(255,255,255,.34);
+}
+.rosto-lockup { display: flex; flex-direction: column; align-items: flex-end; gap: .5cqw; line-height: 1; }
+.rosto-lockup[data-versao] { align-items: center; }
+/* Bandeira numa cor só, gravada junto com o texto: o fundo de chip das marcas sai. */
+.rosto-rede svg {
+  display: block; height: 5cqw; width: auto; max-width: 14cqw;
+  color: rgba(255,255,255,.86);
+  filter: drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)));
+}
+.rosto-rede:not([data-rede="mc"]) svg * { fill: currentColor; }
+.rosto-rede svg rect { display: none; }
+.rosto-rede[data-rede="visa"] svg { width: 12cqw; height: auto; max-width: none; }
+/* O Mastercard fica colorido; o viewBox dele tem folga, que a margem negativa desconta. */
+.rosto-rede[data-rede="mc"] svg { width: 13.7cqw; height: auto; max-width: none; margin: -1.18cqw -1.35cqw; filter: none; }
+.rosto-rede[data-rede="mc"][data-cinza] svg { filter: grayscale(1); }
+.rosto-regra {
+  width: 100%; height: 1px; background: currentColor; opacity: .55; margin: .6cqw 0 .2cqw;
+  box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3);
+}
+.rosto-versao { font-size: 2.5cqw; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.rosto-rede[data-rede="visa"] .rosto-versao { font-size: 2cqw; font-weight: 500; letter-spacing: .32em; margin-right: -.32em; }
+.rosto-iniciais { font-weight: 600; font-size: 3.6cqw; letter-spacing: .08em; }
+/* Fim do rosto do cartão */
