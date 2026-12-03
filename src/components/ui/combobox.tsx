@@ -53,7 +53,7 @@ import {
  * `ComboboxItem variant="none"` é a ausência, esmaecida e, em `multiple`,
  * exclusiva; `ComboboxCreate` cria o que se digitou; `ComboboxGroup recent`
  * some ao digitar; `variant="input"` com `ComboboxTextField` faz o campo ser a
- * busca.
+ * busca (`inputValue` + `onInputValueChange` o tornam texto livre controlado).
  *
  * O gatilho é um campo e veste [`lib/field-classes`](../../lib/field-classes.ts),
  * a régua do `Input` e do `SelectTrigger`, para ser indistinguível de um select
@@ -139,6 +139,14 @@ type ComboboxProps = (
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   /**
+   * Só `variant="input"`: o texto do campo, controlado. Com ele, o nome
+   * digitado entra e sai por aqui, inclusive o que não está na lista (o campo
+   * Nome do cartão); escolher uma linha chama `onInputValueChange(rótulo)` e o
+   * × chama `onInputValueChange("")`. Sem ele o texto é interno.
+   */
+  inputValue?: string
+  onInputValueChange?: (texto: string) => void
+  /**
    * Trava a rolagem de trás; o padrão é ligar no telefone (senão rolar a lista
    * arrasta a folha) e dentro de um `Dialog` ou `Sheet`: o painel é
    * portalizado, e a trava do diálogo engolia a roda do mouse na lista.
@@ -164,7 +172,20 @@ function Combobox(props: ComboboxProps) {
   const exclusivos = React.useRef(new Set<string>())
   const campoRef = React.useRef<HTMLDivElement | null>(null)
   const itens = React.useRef(new Map<string, string[]>())
-  const [inputText, setInputText] = React.useState("")
+  // O texto do campo (`variant="input"`) é livre: pode não ser nenhuma linha.
+  // Controlado por `inputValue`, o estado interno fica parado e fechar o painel
+  // não toca nele (nada aqui o limpa; só o `clear()`, o × do campo).
+  const [textoInterno, setTextoInterno] = React.useState("")
+  const textoControlado = props.inputValue !== undefined
+  const inputText = props.inputValue ?? textoInterno
+  const onInputValueChange = props.onInputValueChange
+  const setInputText = React.useCallback(
+    (texto: string) => {
+      if (!textoControlado) setTextoInterno(texto)
+      onInputValueChange?.(texto)
+    },
+    [textoControlado, onInputValueChange]
+  )
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState<string[]>(
     () => normalizeValue(props.defaultValue)
@@ -245,7 +266,7 @@ function Combobox(props: ComboboxProps) {
       campoRef,
       itens,
     }
-  }, [listId, props, variant, isValueControlled, selected, currentOpen, setOpen, inputText])
+  }, [listId, props, variant, isValueControlled, selected, currentOpen, setOpen, inputText, setInputText])
 
   return (
     <ComboboxContext.Provider value={context}>
