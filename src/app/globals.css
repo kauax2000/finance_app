@@ -4793,6 +4793,13 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   box-shadow: 0 0 0 .5px rgba(0,0,0,.10), calc((var(--px, .5) - .5) * -14px) calc(10px + var(--lift, 0) * 8px + (var(--py, .3) - .3) * -8px) calc(26px + var(--lift, 0) * 12px) -8px rgba(0,0,0,calc(.16 + var(--lift, 0) * .08));
   user-select: none;
 }
+/* A faixa da pilha: o mesmo branco gravado do rosto, em repouso, sem vidro. */
+.rosto-faixa {
+  --sh: .20; --hl: .44;
+  color: rgba(255,255,255,.86);
+  text-shadow: 0 -.6px 0 rgba(0,0,0,var(--sh)), 0 .6px 0 rgba(255,255,255,var(--hl));
+}
+.rosto-faixa-sec { opacity: .72; }
 .rosto-aura {
   position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   border-radius: inherit; background: var(--c1);

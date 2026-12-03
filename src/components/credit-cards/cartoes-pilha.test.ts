@@ -118,7 +118,15 @@ describe("CartoesPilha", () => {
 
     it("a faixa traz a cor do cartão sem vidro (o borrão deixa os cantos retos no Chrome)", () => {
         const fonte = semComentarios(lerFonte("src/components/credit-cards/cartoes-pilha.tsx"))
-        expect(fonte).toContain("brandToPalette")
+        expect(fonte).toContain("coresDoCartao")
         expect(fonte).not.toMatch(/backdrop|blur/)
+    })
+
+    it("a faixa pinta com a cor do cartão pelo nome (Nubank Ultravioleta)", () => {
+        // Dois, para o primeiro ser faixa (o último da pilha é o rosto inteiro).
+        const ultra = [cartao("uv", "Nubank Ultravioleta", 9000, 10, 17), cartao("uv2", "Nubank Ultravioleta", 9000, 10, 17)]
+        const l = montarCartoesDaLista({ cards: ultra, ccRows: [], installmentPlans: [], invoicePayments: [], statementTotals: [], today: hoje, somenteLeitura: false })
+        const html = renderToStaticMarkup(h(CartoesPilha, { lista: l, somenteLeitura: false }))
+        expect(botoes(html).find((b) => b.includes('data-slot="card-stack-strip"'))).toContain("#2a0f45")
     })
 })

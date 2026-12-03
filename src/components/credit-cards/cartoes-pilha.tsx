@@ -1,46 +1,39 @@
 "use client"
 
-import type * as React from "react"
 import { useRouter } from "next/navigation"
 
 import { creditCardDetailPath } from "@/config/navigation"
-import { brandToPalette } from "@/components/credit-cards/credit-card-brand-theme"
 import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
 import { CardStack, type CardStackEntry } from "@/components/ui/card-stack"
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
 import { MoneyDisplay } from "@/components/ui/money-display"
+import { coresDoCartao } from "@/lib/cartoes-catalogo"
 import { currencyBRL } from "@/lib/formatters"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 
 /**
- * A faixa de um cartão na pilha: a cor do cartão (a base escura do rosto com as
- * luzes da bandeira) e, em cima, nome e prazo à esquerda, valor e tipo à
- * direita. Sem vidro: o `backdrop-filter` deixa os cantos retos no Chrome.
+ * A faixa de um cartão na pilha: o degradê das cores do cartão (do catálogo,
+ * pelo nome) e, em cima, nome e prazo à esquerda, valor e tipo à direita, em
+ * branco gravado como o rosto. Sem vidro: o `backdrop-filter` deixa os cantos
+ * retos no Chrome.
  */
 function FaixaDoCartao({ item }: { item: CartaoDaLista }) {
-    const palette = brandToPalette(item.card.brand)
+    const { c0, c1, c2 } = coresDoCartao(item.card.name)
     const [tipo, prazo] = item.principal.rotulo.split(" · ")
     return (
         <div
-            className="dark flex items-start justify-between gap-3 bg-background px-4 pt-3 text-foreground"
-            style={
-                {
-                    "--cc-accent-a": palette.accentA,
-                    "--cc-accent-b": palette.accentB,
-                    backgroundImage:
-                        "radial-gradient(110% 160% at 8% 0%, color-mix(in oklch, var(--cc-accent-a) 50%, transparent) 0%, transparent 60%), radial-gradient(95% 160% at 100% 100%, color-mix(in oklch, var(--cc-accent-b) 45%, transparent) 0%, transparent 66%)",
-                } as React.CSSProperties
-            }
+            className="rosto-faixa flex items-start justify-between gap-3 px-4 pt-3"
+            style={{ backgroundImage: `linear-gradient(135deg, ${c0}, ${c1} 55%, ${c2})` }}
         >
             <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{item.card.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{prazo}</p>
+                <p className="rosto-faixa-sec truncate text-xs">{prazo}</p>
             </div>
             <div className="shrink-0 text-right">
                 {item.principal.valor != null ? (
-                    <MoneyDisplay value={item.principal.valor} className="block font-semibold" />
+                    <MoneyDisplay value={item.principal.valor} className="block font-semibold text-inherit" />
                 ) : null}
-                <p className="text-xs text-muted-foreground">{tipo.toLowerCase()}</p>
+                <p className="rosto-faixa-sec text-xs">{tipo.toLowerCase()}</p>
             </div>
         </div>
     )

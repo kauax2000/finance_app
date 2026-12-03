@@ -125,7 +125,7 @@ export default function CardStackDoc() {
       </DocNote>
 
       <DocNote title="A pilha não declara cor">
-        A faixa e o rosto trazem a cor do cartão (a paleta da bandeira), e o texto da faixa vem do nó passado, por isso a pilha vale nos dois temas sem mudar nada. A faixa ocupa a caixa inteira: alinhe o conteúdo ao topo, porque só os 62 de cima ficam à vista. Aqui a faixa é o topo do próprio <code>RegisteredCreditCardFace</code> com o texto por cima, no <code>dark</code>, porque o cartão é escuro nos dois temas.
+        A faixa e o rosto trazem a cor do cartão (do catálogo pelo nome), e o texto da faixa vem do nó passado, por isso a pilha vale nos dois temas sem mudar nada. A faixa ocupa a caixa inteira: alinhe o conteúdo ao topo, porque só os 62 de cima ficam à vista. Aqui a faixa é o topo do próprio <code>RegisteredCreditCardFace</code> com o texto por cima, em branco gravado, porque a cor do cartão é escura nos dois temas.
       </DocNote>
 
       <DocNote title="Cada cartão é um botão">
