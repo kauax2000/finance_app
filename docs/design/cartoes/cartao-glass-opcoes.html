@@ -135,7 +135,7 @@ section{margin:0 0 56px}
    A luz anda com o ponteiro (--px, --py), então o sulco "vira" quando o cartão inclina. */
 .grav{--gx:calc((var(--px,.5) - .5) * -1.4px);--gy:calc((var(--py,.3) - .3) * -1.2px)}
 .grav .wm,.grav .tr,.grav .dg,.grav .net{color:rgba(255,255,255,.6);text-shadow:calc(var(--gx) * 1) calc(-.7px + var(--gy)) .3px rgba(0,0,0,.34),calc(var(--gx) * -1) calc(.7px - var(--gy)) .3px rgba(255,255,255,.34)}
-.grav .net svg{filter:drop-shadow(var(--gx) calc(-.7px + var(--gy)) .2px rgba(0,0,0,.34)) drop-shadow(calc(var(--gx) * -1) calc(.7px - var(--gy)) .2px rgba(255,255,255,.32))}
+.grav .net .visa-svg,.grav-logo .net svg{filter:drop-shadow(var(--gx) calc(-.7px + var(--gy)) .2px rgba(0,0,0,.34)) drop-shadow(calc(var(--gx) * -1) calc(.7px - var(--gy)) .2px rgba(255,255,255,.32))}
 .grav .lg-rule{box-shadow:0 -.5px 0 rgba(0,0,0,.3),0 .5px 0 rgba(255,255,255,.3)}
 /* logo também gravado: sem cor, como o Mastercard da Apple Card */
 .grav-logo .mc-svg path:nth-child(1),.grav-logo .mc-svg path:nth-child(2){fill:rgba(255,255,255,.5)}
@@ -183,7 +183,7 @@ section{margin:0 0 56px}
 <div class="tag" style="margin-top:6px"><b>E1</b> texto e logo gravados</div>
 <p class="why" style="margin:0 0 8px">A bandeira também perde a cor e vira gravação, como o Mastercard da Apple Card.</p>
 <div class="stage" id="stE1"></div>
-<div class="tag" style="margin-top:22px"><b>E2</b> só o texto gravado</div>
+<div class="tag" style="margin-top:22px"><b>E2</b> só o texto gravado · escolhida, já aplicada no G2</div>
 <p class="why" style="margin:0 0 8px">O Mastercard continua colorido (o Black, cinza); o Visa já é de uma cor só e grava junto.</p>
 <div class="stage" id="stE2"></div>
 </section>
@@ -361,7 +361,7 @@ function cartao(estilo,nome,fin='3063',lay='',extra=''){
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
 function pintar(nome){
  const trio=[nome,...EXEMPLOS.filter(x=>norm(x)!==norm(nome)).slice(0,2)];
- const fill=(id,est,lay='')=>document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];return`<div class="cell">${cartao(est,n,f,lay)}${lay?`<div class="under"><b>${n}</b><span>•• ${f}</span></div>`:`<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span>`}</div>`}).join('');
+ const fill=(id,est,lay='',ex='')=>document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];return`<div class="cell">${cartao(est,n,f,lay,ex)}${lay?`<div class="under"><b>${n}</b><span>•• ${f}</span></div>`:`<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span>`}</div>`}).join('');
  document.getElementById('stH').innerHTML=`<div class="cell">${cartao('hoje',nome)}<span class="cap">Hoje: mesma cor para todos</span></div>`;
  const FONTES=[
   ['F1','Inter Tight 600','Atual: a Inter fechada. Correta, mas ainda lê como interface.','"Inter Tight"',600,'6.4cqw','-.035em'],
@@ -376,7 +376,7 @@ function pintar(nome){
   return`<div class="cell">${cartao('frostref',n,f,'marca',ex)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
  for(const lay of ['marca','discreto','ficha'])document.getElementById('stT-'+lay).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
   return`<div class="cell">${cartao('frostref',n,f,lay)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
- fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frostref','marca');fill('stG2T','frostref');fill('stG2L','frostref','marca');fill('stG2A','frost');
+ fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frostref','marca','grav');fill('stG2T','frostref');fill('stG2L','frostref','marca','grav');fill('stG2A','frost');
  const e=entender(nome);document.getElementById('det').innerHTML=[['Banco',e.banco?.nome],['Tipo',e.tipo?.rot],['Bandeira',e.rede?.rot]].map(([k,v])=>`<span class="pill">${k}: <b>${v||'—'}</b></span>`).join('');
  ligar();
 }
