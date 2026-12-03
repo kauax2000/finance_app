@@ -138,13 +138,10 @@ section{margin:0 0 56px}
 .grav .net .visa-svg,.grav-logo .net svg{filter:drop-shadow(var(--gx) calc(-.7px + var(--gy)) .2px rgba(0,0,0,.34)) drop-shadow(calc(var(--gx) * -1) calc(.7px - var(--gy)) .2px rgba(255,255,255,.32))}
 .grav .lg-rule{box-shadow:0 -.5px 0 rgba(0,0,0,.3),0 .5px 0 rgba(255,255,255,.3)}
 /* logo também gravado: sem cor, como o Mastercard da Apple Card */
-/* E2+ v3: a luz é que se move, não o texto. As bordas do sulco ficam paradas e nítidas (sem saltos de subpixel);
-   o que muda com o ponteiro é a intensidade: a borda escura fica mais funda do lado oposto à luz, o lábio claro
-   acende quando a luz chega perto, tudo de forma contínua. Um brilho macio segue o ponteiro sobre o vidro
-   e a aresta do cartão acende do lado da luz. */
-.grav-fundo{--lx:calc(var(--px,.5) * 100%);--ly:calc(var(--py,.3) * 100%);
- --sh:calc(.16 + (1 - var(--py,.3)) * .10 + var(--lift,0) * .06);   /* parede escura: mais funda com a luz embaixo */
- --hl:calc(.34 + var(--py,.3) * .22 + var(--lift,0) * .12);          /* lábio claro: acende com a luz chegando */
+/* E2+: as bordas do sulco ficam paradas e nítidas (sem saltos de subpixel); com a inclinação muda só a intensidade:
+   a parede escura aprofunda e o lábio claro acende de forma contínua. A luz do cartão fica nas regras LUZ abaixo. */
+.grav-fundo{ --sh:calc(.20 + var(--ty,0) * .06 + var(--lift,0) * .05);   /* parede escura: mais funda com a luz embaixo */
+ --hl:calc(.44 - var(--ty,0) * .10 + var(--lift,0) * .10);          /* lábio claro: acende com a luz chegando */
  transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(calc(var(--lift,0) * 10px))}
 .grav-fundo .content{-webkit-font-smoothing:antialiased}
 .grav-fundo .wm,.grav-fundo .tr,.grav-fundo .dg{color:rgba(255,255,255,.86);
@@ -152,12 +149,20 @@ section{margin:0 0 56px}
 .grav-fundo .tr,.grav-fundo .dg{opacity:.92}
 .grav-fundo .dg i{opacity:.8}
 .grav-fundo .net .visa-svg{color:rgba(255,255,255,.86);filter:drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)))}
-/* brilho que segue o ponteiro: largo e macio, some quando o cartão volta ao repouso */
-.grav-fundo::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
- background:radial-gradient(70% 90% at var(--lx) var(--ly),rgba(255,255,255,calc(var(--lift,0) * .16)),rgba(255,255,255,calc(var(--lift,0) * .05)) 45%,transparent 75%);
- mix-blend-mode:soft-light}
-/* aresta: acende do lado da luz, apaga do outro */
-.frost.ref.grav-fundo .edge{background:radial-gradient(120% 120% at var(--lx) var(--ly),rgba(255,255,255,calc(.14 + var(--lift,0) * .26)),rgba(255,255,255,.07) 45%,rgba(255,255,255,.04) 100%)}
+/* LUZ fixa no ambiente (em cima, um pouco à esquerda). --tx/--ty = inclinação de -1 a 1. */
+.grav-fundo{--tx:0;--ty:0;--la:1}
+.grav-fundo.luz-leve{--la:.6}
+/* L1 reflexo de janela: faixa larga + fio fino, deslizam com o ângulo; parado, quase fora do cartão */
+.luz-faixa::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+ --b:calc(22% + var(--tx) * 38% - var(--ty) * 16% + var(--lift,0) * 12%);
+ background:
+  linear-gradient(112deg,transparent calc(var(--b) - 20%),rgba(255,255,255,calc(var(--la) * (.05 + var(--lift,0) * .09))) calc(var(--b) - 6%),rgba(255,255,255,calc(var(--la) * (.08 + var(--lift,0) * .14))) var(--b),rgba(255,255,255,calc(var(--la) * (.05 + var(--lift,0) * .09))) calc(var(--b) + 6%),transparent calc(var(--b) + 20%)),
+  linear-gradient(112deg,transparent calc(var(--b) + 15%),rgba(255,255,255,calc(var(--la) * (.03 + var(--lift,0) * .08))) calc(var(--b) + 17%),transparent calc(var(--b) + 19.5%));
+ mix-blend-mode:screen}
+/* L2 só a aresta: a borda acende do lado virado para a luz */
+.frost.ref.luz-borda .edge{padding:.75px;background:linear-gradient(calc(140deg + var(--tx) * 50deg - var(--ty) * 35deg),
+ rgba(255,255,255,calc(var(--la) * (.30 + var(--lift,0) * .40))) 0%,rgba(255,255,255,calc(var(--la) * .12)) 22%,rgba(255,255,255,.04) 50%,rgba(255,255,255,calc(var(--la) * .06)) 78%,rgba(255,255,255,calc(var(--la) * (.10 + var(--lift,0) * .14))) 100%)}
+.luz-leve.luz-borda .edge{--la:.75}
 /* sombra no chão: anda ao contrário da luz e abre um pouco quando o cartão sobe */
 .frost.ref.grav-fundo{box-shadow:0 0 0 .5px rgba(0,0,0,.10),calc((var(--px,.5) - .5) * -14px) calc(10px + var(--lift,0) * 8px + (var(--py,.3) - .3) * -8px) calc(26px + var(--lift,0) * 12px) -8px rgba(0,0,0,calc(.16 + var(--lift,0) * .08))}
 .grav-logo .mc-svg path:nth-child(1),.grav-logo .mc-svg path:nth-child(2){fill:rgba(255,255,255,.5)}
@@ -185,11 +190,12 @@ section{margin:0 0 56px}
 </head>
 <body>
 <div class="wrap">
-<h1>O cartão, mais leve</h1>
-<p class="lead">Rodada 2, sem o 3D pesado: nada de relevo, chip, faixa de metal nem degradê radial antigo. Duas direções modernas, a partir das que você gostou (Carteira da Apple e TIDE), todas com a cor do banco e a lista inteligente da rodada anterior. O cartão ainda inclina, mas pouco (6°), como a Carteira do iPhone.</p>
+<h1>O cartão</h1>
+<p class="lead">Só a versão em que estamos trabalhando: vidro fosco G2, texto T1 com o banco em Sora, gravado E2+. Ela vai recebendo as melhorias aqui. Digite um nome para ver o cartão do seu banco.</p>
 <div class="refs"><span class="cap" style="align-self:center">Referências do Mobbin:</span>
-<a href="https://mobbin.com/screens/23c06c82-2da7-4f30-9458-3e7c7e95b179" target="_blank">Apple Wallet: malha roxo → âmbar</a>
-<a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE: aurora borrada e fosca</a></div>
+<a href="https://mobbin.com/screens/ff3449cf-10ef-4720-8825-4091de36f276" target="_blank">Wise</a>
+<a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE</a>
+<a href="https://mobbin.com/screens/f6094101-de0a-445d-bb32-19b0f938bdc3" target="_blank">Apple Card</a></div>
 
 <div class="namer">
  <div class="combo"><label for="nome">Nome do cartão</label>
@@ -199,65 +205,22 @@ section{margin:0 0 56px}
 </div>
 
 <section>
-<div class="tag"><b>Rodada 4</b> gravado</div>
-<h2>Escrito no vidro, em baixo relevo</h2>
-<p class="why">Como a Apple Card, que tem o nome e a bandeira gravados a laser: o texto deixa de ser tinta branca por cima e vira um sulco no próprio vidro. A borda de cima do sulco fica na sombra e a de baixo pega luz, e as duas trocam um pouco de lado quando o cartão inclina (passe o mouse). Para comparar, o G2 de agora, com o texto pintado, está logo abaixo, na seção da rodada 3 e no G2.</p>
-<div class="tag" style="margin-top:6px"><b>E1</b> texto e logo gravados</div>
-<p class="why" style="margin:0 0 8px">A bandeira também perde a cor e vira gravação, como o Mastercard da Apple Card.</p>
-<div class="stage" id="stE1"></div>
-<div class="tag" style="margin-top:22px"><b>E2</b> só o texto gravado · escolhida, já aplicada no G2</div>
-<p class="why" style="margin:0 0 8px">O Mastercard continua colorido (o Black, cinza); o Visa já é de uma cor só e grava junto.</p>
-<div class="stage" id="stE2"></div>
-<div class="tag" style="margin-top:22px"><b>E2+</b> o sulco refinado (v3: a luz se move, o texto fica firme)</div>
-<p class="why" style="margin:0 0 8px">Letra sólida e clara, com as bordas do sulco nítidas e paradas. Quem se move é a luz: um brilho macio segue o ponteiro, a aresta do cartão acende do lado dela, a parede escura do sulco aprofunda e o lábio claro acende conforme ela passa, sem nenhum salto. O cartão inclina menos (10°), assenta numa mola mais macia, sobe um pouco ao ser tocado e a sombra no chão anda ao contrário da luz. Compare com a E2 logo acima.</p>
-<div class="stage" id="stE2B"></div>
+<div class="tag"><b>Luz</b> três jeitos, sem o brilho redondo</div>
+<h2>A luz fica parada; quem se move é o cartão</h2>
+<p class="why">Antes um ponto de brilho seguia o ponteiro, efeito de cartão antigo. Agora a luz é fixa no ambiente, como uma janela acima de você, e o que muda é o ângulo do cartão: o reflexo desliza pelo vidro e a aresta pega luz conforme você inclina. Mesmo movimento nos três, muda só a luz.</p>
+<div class="tag" style="margin-top:6px"><b>L1</b> reflexo de janela</div>
+<p class="why" style="margin:0 0 8px">Uma faixa larga e macia atravessa o vidro na diagonal, com um fio mais fino ao lado, como uma janela refletida. Parado, ela fica quase sumida no canto.</p>
+<div class="stage" id="stL1"></div>
+<div class="tag" style="margin-top:22px"><b>L2</b> só a aresta</div>
+<p class="why" style="margin:0 0 8px">A face fica limpa; só a borda de vidro acende do lado virado para a luz e apaga do outro, como o vidro do iOS novo.</p>
+<div class="stage" id="stL2"></div>
+<div class="tag" style="margin-top:22px"><b>L3</b> reflexo e aresta juntos, bem leves</div>
+<p class="why" style="margin:0 0 8px">Os dois, cada um mais fraco que sozinho.</p>
+<div class="stage" id="stL3"></div>
 </section>
 
 <section>
-<div class="tag"><b>Rodada 3</b> o texto do cartão</div>
-<h2>Menos texto, cada coisa uma vez</h2>
-<p class="why">Nas referências quase nada está escrito no cartão. O da <a href="https://mobbin.com/screens/ff3449cf-10ef-4720-8825-4091de36f276" target="_blank">Wise</a> leva só a marca grande e a bandeira; nome e final ficam embaixo dele, no app. O do <a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE</a>, a marca em maiúsculas espaçadas num canto e o plano em itálico no outro. O da <a href="https://mobbin.com/screens/f6094101-de0a-445d-bb32-19b0f938bdc3" target="_blank">Apple</a>, só o logo e a bandeira. Por isso, nas três: o banco aparece uma vez, o número vira só o final (sem a fonte mono de "cartão de mentira"), a validade sai do rosto, e o tipo só aparece quando a bandeira não o escreve (o Visa Infinite já diz INFINITE). A fonte é a Inter Tight, a Inter desenhada para títulos: mais fechada, menos cara de interface.</p>
-<div class="tag" style="margin-top:6px"><b>Atual</b> o G2 de agora</div>
-<div class="stage" id="stG2T"></div>
-<div class="tag" style="margin-top:22px"><b>T1</b> Marca, como a Wise · escolhida, já aplicada no G2 abaixo</div>
-<p class="why">O banco grande no canto de cima, o tipo pequeno do outro lado, o final e a bandeira embaixo. O nome que você deu fica abaixo do cartão.</p>
-<div class="stage" id="stT-marca"></div>
-<div class="tag" style="margin-top:26px"><b>Fonte do banco</b> seis desenhos no T1</div>
-<p class="why">O nome do banco é a única palavra grande do cartão, então ele pede uma fonte de marca, não de interface. Cada linha é a mesma T1 com outro desenho.</p>
-<div id="fontes"></div>
-<div class="tag" style="margin-top:22px"><b>T2</b> Discreto, como o TIDE</div>
-<p class="why">O banco embaixo, em maiúsculas espaçadas; o tipo em itálico no canto de cima; o final pequeno no outro canto. O mais silencioso dos três.</p>
-<div class="stage" id="stT-discreto"></div>
-<div class="tag" style="margin-top:22px"><b>T3</b> Ficha</div>
-<p class="why">O banco em cima; embaixo, o resto do nome que você deu (Ultravioleta, Personnalité Black) sobre o final. Nada repete, e o seu nome continua no cartão.</p>
-<div class="stage" id="stT-ficha"></div>
-</section>
-
-<section>
-<div class="tag"><b>Hoje</b> para comparar</div>
-<div class="stage" id="stH"></div>
-</section>
-
-<section>
-<div class="tag"><b>G1</b> Malha suave</div>
-<h2>Cores que se misturam, como tinta na água</h2>
-<p class="why">Três manchas da cor do banco, bem borradas, se misturam no fundo (a "malha" da Carteira do iPhone e do TIDE). As manchas andam um pouco com o ponteiro, então o cartão parece vivo sem girar muito. Sem faixa de luz e sem brilho colorido embaixo: só uma sombra neutra e baixa. Borda fina de vidro, granulado leve, tipografia limpa. Funciona no escuro e no claro.</p>
-<div class="stage" id="stG1"></div>
-<div class="stage light" id="stG1L" style="margin-top:14px"></div>
-</section>
-
-<section>
-<div class="tag"><b>G2</b> Vidro sobre aurora</div>
-<h2>Vidro fosco, com a luz do banco por trás</h2>
-<p class="why">Agora fosco de verdade: o borrão por trás é maior, o vidro é levemente leitoso (mais claro em cima), tem o granulado fino do gelo, uma borda que pega luz no canto de cima e escurece embaixo, e um bisel interno que dá espessura. A cor do banco continua presa dentro do cartão.</p>
-<div class="stage" id="stG2"></div>
-<div class="stage light" id="stG2L" style="margin-top:14px"></div>
-<p class="why" style="margin-top:18px">Para comparar, o G2 fosco de antes (bordas sem refinar):</p>
-<div class="stage" id="stG2A"></div>
-</section>
-
-<section>
-<div class="tag"><b>Lista</b> os 21 bancos na malha suave</div>
+<div class="tag"><b>Lista</b> os 21 bancos</div>
 <div class="stage" id="catalogo" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px"></div>
 </section>
 </div>
@@ -387,21 +350,8 @@ const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','
 function pintar(nome){
  const trio=[nome,...EXEMPLOS.filter(x=>norm(x)!==norm(nome)).slice(0,2)];
  const fill=(id,est,lay='',ex='')=>document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];return`<div class="cell">${cartao(est,n,f,lay,ex)}${lay?`<div class="under"><b>${n}</b><span>•• ${f}</span></div>`:`<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span>`}</div>`}).join('');
- document.getElementById('stH').innerHTML=`<div class="cell">${cartao('hoje',nome)}<span class="cap">Hoje: mesma cor para todos</span></div>`;
- const FONTES=[
-  ['F1','Inter Tight 600','Atual: a Inter fechada. Correta, mas ainda lê como interface.','"Inter Tight"',600,'6.4cqw','-.035em'],
-  ['F2','Manrope 800','Geométrica e pesada, cantos redondos. Lembra marca de fintech (Nubank, Inter).','Manrope',800,'6.4cqw','-.045em'],
-  ['F3','Sora 600 · escolhida, já aplicada no G2','Larga e técnica, letras abertas. Cara de cartão premium.','Sora',600,'6cqw','-.04em'],
-  ['F4','Plus Jakarta Sans 800','Pesada e compacta, a mais próxima do logo da Wise.','"Plus Jakarta Sans"',800,'6.4cqw','-.045em'],
-  ['F5','Bricolage Grotesque 700','Com personalidade: traço que afina nas curvas, ar editorial.','"Bricolage Grotesque"',700,'6.8cqw','-.04em'],
-  ['F6','Outfit 600','Geométrica limpa e leve, a mais calma.','Outfit',600,'6.6cqw','-.03em'],
- ];
- document.getElementById('fontes').innerHTML=FONTES.map(([id,nm,why,f,w,s,t])=>`<div class="tag" style="margin-top:14px"><b>${id}</b> ${nm}</div><p class="why" style="margin:0 0 8px">${why}</p><div class="stage" style="--wm-f:${f.replace(/"/g,'&quot;')};--wm-w:${w};--wm-s:${s};--wm-t:${t}">${trio.map((n,i)=>`<div class="cell">${cartao('frostref',n,['3063','4821','0917'][i],'marca')}</div>`).join('')}</div>`).join('');
- for(const [id,ex] of [['stE1','grav grav-logo'],['stE2','grav'],['stE2B','grav grav-fundo']])document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
+ for(const [id,ex] of [['stL1','grav grav-fundo luz-faixa'],['stL2','grav grav-fundo luz-borda'],['stL3','grav grav-fundo luz-faixa luz-borda luz-leve']])document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
   return`<div class="cell">${cartao('frostref',n,f,'marca',ex)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
- for(const lay of ['marca','discreto','ficha'])document.getElementById('stT-'+lay).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
-  return`<div class="cell">${cartao('frostref',n,f,lay)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
- fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frostref','marca','grav');fill('stG2T','frostref');fill('stG2L','frostref','marca','grav');fill('stG2A','frost');
  const e=entender(nome);document.getElementById('det').innerHTML=[['Banco',e.banco?.nome],['Tipo',e.tipo?.rot],['Bandeira',e.rede?.rot]].map(([k,v])=>`<span class="pill">${k}: <b>${v||'—'}</b></span>`).join('');
  ligar();
 }
@@ -421,7 +371,7 @@ function ligar(){
    s.vrx=(s.vrx+(s.trx-s.rx)*k)*d;s.vry=(s.vry+(s.try-s.ry)*k)*d;s.rx+=s.vrx;s.ry+=s.vry;
    s.px+=(s.tpx-s.px)*kl;s.py+=(s.tpy-s.py)*kl;s.l+=(s.tl-s.l)*kz;
    el.style.setProperty('--rx',s.rx.toFixed(2)+'deg');el.style.setProperty('--ry',s.ry.toFixed(2)+'deg');
-   el.style.setProperty('--px',s.px.toFixed(3));el.style.setProperty('--py',s.py.toFixed(3));el.style.setProperty('--lift',s.l.toFixed(3));
+   el.style.setProperty('--px',s.px.toFixed(3));el.style.setProperty('--py',s.py.toFixed(3));el.style.setProperty('--lift',s.l.toFixed(3));el.style.setProperty('--tx',(s.ry/max).toFixed(3));el.style.setProperty('--ty',(s.rx/max).toFixed(3));
    if(Math.abs(s.trx-s.rx)+Math.abs(s.try-s.ry)+Math.abs(s.vrx)+Math.abs(s.vry)+Math.abs(s.tpx-s.px)+Math.abs(s.tl-s.l)>.002)go()}
  });
 }
@@ -439,7 +389,7 @@ lista.addEventListener('mousedown',e=>{const o=e.target.closest('[data-i]');if(o
 document.addEventListener('click',e=>{if(!e.target.closest('.combo'))lista.classList.remove('open')});
 const q=document.getElementById('quick');for(const n of ['Bradesco Visa Infinite',...EXEMPLOS,'C6 Carbon','Banco do Brasil Ourocard','PicPay Card','Meu cartão']){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{inp.value=n;pintar(n)};q.appendChild(b)}
 
-document.getElementById('catalogo').innerHTML=BANCOS.map(b=>`<div class="cell">${cartao('mesh',b.nome,'0000')}<span class="cap">${b.nome}</span></div>`).join('');
+document.getElementById('catalogo').innerHTML=BANCOS.map(b=>`<div class="cell">${cartao('frostref',b.nome,'0000','marca','grav grav-fundo luz-faixa luz-borda luz-leve')}<span class="cap">${b.nome}</span></div>`).join('');
 pintar(inp.value);
 </script>
 </body>
