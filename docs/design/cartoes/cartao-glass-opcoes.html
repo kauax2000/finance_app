@@ -138,16 +138,28 @@ section{margin:0 0 56px}
 .grav .net .visa-svg,.grav-logo .net svg{filter:drop-shadow(var(--gx) calc(-.7px + var(--gy)) .2px rgba(0,0,0,.34)) drop-shadow(calc(var(--gx) * -1) calc(.7px - var(--gy)) .2px rgba(255,255,255,.32))}
 .grav .lg-rule{box-shadow:0 -.5px 0 rgba(0,0,0,.3),0 .5px 0 rgba(255,255,255,.3)}
 /* logo também gravado: sem cor, como o Mastercard da Apple Card */
-/* E2+ v2: letra sólida e clara (mais legível), bordas nítidas sem desfoque (nada borra ao mover),
-   deslocamento menor e travado em passos de 0.5px para o texto não "tremer" em subpixel durante a inclinação. */
-.grav-fundo{--gx2:calc((var(--px,.5) - .5) * -.8px);--gy2:calc((var(--py,.3) - .3) * -.6px)}
-@supports (width:round(1px,.5px)){.grav-fundo{--gx2:round(calc((var(--px,.5) - .5) * -.8px),.5px);--gy2:round(calc((var(--py,.3) - .3) * -.6px),.5px)}}
+/* E2+ v3: a luz é que se move, não o texto. As bordas do sulco ficam paradas e nítidas (sem saltos de subpixel);
+   o que muda com o ponteiro é a intensidade: a borda escura fica mais funda do lado oposto à luz, o lábio claro
+   acende quando a luz chega perto, tudo de forma contínua. Um brilho macio segue o ponteiro sobre o vidro
+   e a aresta do cartão acende do lado da luz. */
+.grav-fundo{--lx:calc(var(--px,.5) * 100%);--ly:calc(var(--py,.3) * 100%);
+ --sh:calc(.16 + (1 - var(--py,.3)) * .10 + var(--lift,0) * .06);   /* parede escura: mais funda com a luz embaixo */
+ --hl:calc(.34 + var(--py,.3) * .22 + var(--lift,0) * .12);          /* lábio claro: acende com a luz chegando */
+ transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(calc(var(--lift,0) * 10px))}
 .grav-fundo .content{-webkit-font-smoothing:antialiased}
-.grav-fundo .wm,.grav-fundo .tr,.grav-fundo .dg{color:rgba(255,255,255,.84);
- text-shadow:var(--gx2) calc(-.6px + var(--gy2)) 0 rgba(0,0,0,.26),calc(var(--gx2) * -1) calc(.6px - var(--gy2)) 0 rgba(255,255,255,.55)}
+.grav-fundo .wm,.grav-fundo .tr,.grav-fundo .dg{color:rgba(255,255,255,.86);
+ text-shadow:0 -.6px 0 rgba(0,0,0,var(--sh)),0 .6px 0 rgba(255,255,255,var(--hl))}
 .grav-fundo .tr,.grav-fundo .dg{opacity:.92}
 .grav-fundo .dg i{opacity:.8}
-.grav-fundo .net .visa-svg{color:rgba(255,255,255,.84);filter:drop-shadow(var(--gx2) calc(-.6px + var(--gy2)) 0 rgba(0,0,0,.28)) drop-shadow(calc(var(--gx2) * -1) calc(.6px - var(--gy2)) 0 rgba(255,255,255,.5))}
+.grav-fundo .net .visa-svg{color:rgba(255,255,255,.86);filter:drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)))}
+/* brilho que segue o ponteiro: largo e macio, some quando o cartão volta ao repouso */
+.grav-fundo::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+ background:radial-gradient(70% 90% at var(--lx) var(--ly),rgba(255,255,255,calc(var(--lift,0) * .16)),rgba(255,255,255,calc(var(--lift,0) * .05)) 45%,transparent 75%);
+ mix-blend-mode:soft-light}
+/* aresta: acende do lado da luz, apaga do outro */
+.frost.ref.grav-fundo .edge{background:radial-gradient(120% 120% at var(--lx) var(--ly),rgba(255,255,255,calc(.14 + var(--lift,0) * .26)),rgba(255,255,255,.07) 45%,rgba(255,255,255,.04) 100%)}
+/* sombra no chão: anda ao contrário da luz e abre um pouco quando o cartão sobe */
+.frost.ref.grav-fundo{box-shadow:0 0 0 .5px rgba(0,0,0,.10),calc((var(--px,.5) - .5) * -14px) calc(10px + var(--lift,0) * 8px + (var(--py,.3) - .3) * -8px) calc(26px + var(--lift,0) * 12px) -8px rgba(0,0,0,calc(.16 + var(--lift,0) * .08))}
 .grav-logo .mc-svg path:nth-child(1),.grav-logo .mc-svg path:nth-child(2){fill:rgba(255,255,255,.5)}
 .grav-logo .mc-svg path:nth-child(3){fill:rgba(255,255,255,.66)}
 .under{display:flex;gap:8px;align-items:baseline;font-size:13px;margin-top:2px}
@@ -196,8 +208,8 @@ section{margin:0 0 56px}
 <div class="tag" style="margin-top:22px"><b>E2</b> só o texto gravado · escolhida, já aplicada no G2</div>
 <p class="why" style="margin:0 0 8px">O Mastercard continua colorido (o Black, cinza); o Visa já é de uma cor só e grava junto.</p>
 <div class="stage" id="stE2"></div>
-<div class="tag" style="margin-top:22px"><b>E2+</b> o sulco refinado (v2: mais nítido e legível)</div>
-<p class="why" style="margin:0 0 8px">A letra volta a ser sólida e mais clara, então lê melhor. A borda escura em cima e o lábio claro embaixo agora são linhas nítidas, sem desfoque, e andam menos e em passos de meio pixel com a inclinação, para o texto não borrar nem tremer enquanto o cartão se mexe. Compare com a E2 logo acima.</p>
+<div class="tag" style="margin-top:22px"><b>E2+</b> o sulco refinado (v3: a luz se move, o texto fica firme)</div>
+<p class="why" style="margin:0 0 8px">Letra sólida e clara, com as bordas do sulco nítidas e paradas. Quem se move é a luz: um brilho macio segue o ponteiro, a aresta do cartão acende do lado dela, a parede escura do sulco aprofunda e o lábio claro acende conforme ela passa, sem nenhum salto. O cartão inclina menos (10°), assenta numa mola mais macia, sobe um pouco ao ser tocado e a sombra no chão anda ao contrário da luz. Compare com a E2 logo acima.</p>
 <div class="stage" id="stE2B"></div>
 </section>
 
@@ -398,16 +410,16 @@ function ligar(){
  document.querySelectorAll('.cc').forEach(el=>{
   if(el._on)return;el._on=1;
   const s={rx:0,ry:0,px:.5,py:.3,l:0,trx:0,try:0,tpx:.5,tpy:.3,tl:0,vrx:0,vry:0};
-  const max=el.dataset.tilt==='leve'?6:14, reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave=el.classList.contains('grav-fundo'), max=el.dataset.tilt==='leve'?6:(suave?10:14), reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mover=(x,y)=>{const r=el.getBoundingClientRect(),nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
    s.tpx=Math.min(1,Math.max(0,nx));s.tpy=Math.min(1,Math.max(0,ny));
    if(!reduz){s.try=(nx-.5)*2*max;s.trx=-(ny-.5)*2*max}s.tl=1;go()};
   el.addEventListener('pointermove',e=>mover(e.clientX,e.clientY));
   el.addEventListener('pointerleave',()=>{s.trx=0;s.try=0;s.tpx=.5;s.tpy=.3;s.tl=0;go()});
   let raf=0;function go(){if(!raf)raf=requestAnimationFrame(step)}
-  function step(){raf=0;const k=.12,d=.78;
+  function step(){raf=0;const k=suave?.075:.12,d=suave?.8:.78,kl=suave?.09:.18,kz=suave?.07:.12;
    s.vrx=(s.vrx+(s.trx-s.rx)*k)*d;s.vry=(s.vry+(s.try-s.ry)*k)*d;s.rx+=s.vrx;s.ry+=s.vry;
-   s.px+=(s.tpx-s.px)*.18;s.py+=(s.tpy-s.py)*.18;s.l+=(s.tl-s.l)*.12;
+   s.px+=(s.tpx-s.px)*kl;s.py+=(s.tpy-s.py)*kl;s.l+=(s.tl-s.l)*kz;
    el.style.setProperty('--rx',s.rx.toFixed(2)+'deg');el.style.setProperty('--ry',s.ry.toFixed(2)+'deg');
    el.style.setProperty('--px',s.px.toFixed(3));el.style.setProperty('--py',s.py.toFixed(3));el.style.setProperty('--lift',s.l.toFixed(3));
    if(Math.abs(s.trx-s.rx)+Math.abs(s.try-s.ry)+Math.abs(s.vrx)+Math.abs(s.vry)+Math.abs(s.tpx-s.px)+Math.abs(s.tl-s.l)>.002)go()}
