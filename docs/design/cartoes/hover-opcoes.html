@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartões · hover que mostra a tela de depois</title>
+<style>
+  :root { --bg:#0b0b0c; --card:#161618; --fg:#f4f4f5; --mut:#9a9aa1; --border:rgba(255,255,255,.1); --muted:rgba(255,255,255,.06); }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 Inter, -apple-system, system-ui, sans-serif; padding:32px max(16px,4vw) 64px; }
+  h1 { font-size:22px; margin:0 0 4px } p.sub { color:var(--mut); margin:0 0 20px }
+  .toggle { display:inline-flex; gap:8px; align-items:center; color:var(--mut); margin-bottom:24px; cursor:pointer }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:28px }
+  .opt h2 { font-size:15px; margin:0 0 2px } .opt .d { color:var(--mut); font-size:13px; margin:0 0 12px; min-height:38px }
+  .tag { font-size:11px; color:var(--mut); border:1px solid var(--border); border-radius:99px; padding:1px 8px; margin-left:6px }
+
+  .c { position:relative; display:flex; flex-direction:column; gap:16px; padding:20px; border-radius:22px; background:var(--card);
+       border:1px solid var(--border); color:inherit; text-decoration:none; transition:background .15s, border-color .15s, transform .25s cubic-bezier(.2,.8,.2,1) }
+  .c:hover, body.f .c { border-color:rgba(255,255,255,.2); background:color-mix(in oklab, var(--card), white 4%) }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px } .top b { font-weight:500 } .top span { color:var(--mut); font-size:13px }
+  .face { position:relative; isolation:isolate; aspect-ratio:1.586; border-radius:16px; padding:16px; background:linear-gradient(135deg,#9a2bdc,#6a0dad 55%,#3e0670);
+          display:flex; flex-direction:column; justify-content:space-between; transition:transform .35s cubic-bezier(.2,.8,.2,1) }
+  .face::after { content:""; position:absolute; inset:30% -4% -14%; z-index:-1; filter:blur(6px); opacity:.85; background:radial-gradient(closest-side,#9a2bdc,transparent) }
+  .face b { font-size:15px } .face small { opacity:.7; font-size:11px }
+  .lbl { color:var(--mut); font-size:13px } .val { font-size:20px; font-weight:600; display:flex; justify-content:space-between; align-items:center }
+  .badge { font-size:12px; font-weight:400; color:#f5cb70; background:rgba(245,203,112,.12); border-radius:99px; padding:2px 8px }
+  .bar { height:6px; border-radius:99px; background:var(--muted); overflow:hidden } .bar i { display:block; height:100%; width:22%; background:#f5cb70 }
+  .chev { display:inline-block; width:16px; color:var(--mut); opacity:0; transition:opacity .15s, transform .15s, color .15s }
+  .c:hover .chev, body.f .chev { opacity:1; transform:translateX(2px); color:var(--fg) }
+
+  /* B: "final" vira "Ver fatura ›" */
+  .swap { position:relative; display:inline-grid } .swap > * { grid-area:1/1; transition:opacity .15s, transform .15s; text-align:right }
+  .swap .on { opacity:0; transform:translateX(-4px); color:var(--fg)!important }
+  .c:hover .swap .off, body.f .swap .off { opacity:0 } .c:hover .swap .on, body.f .swap .on { opacity:1; transform:none }
+
+  /* C: rodapé que surge */
+  .foot { display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s cubic-bezier(.2,.8,.2,1); margin-top:-16px }
+  .foot > div { overflow:hidden } .foot span { display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; margin-top:16px; font-weight:500 }
+  .c:hover .foot, body.f .foot { grid-template-rows:1fr }
+
+  /* D: a folha de trás espia */
+  .wrapD { position:relative; isolation:isolate }
+  .wrapD::before, .wrapD::after { content:""; position:absolute; inset:0; border-radius:22px; background:var(--card); border:1px solid var(--border); z-index:-1;
+         transition:transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s; opacity:0 }
+  .wrapD:hover::before, body.f .wrapD::before { opacity:.7; transform:translate(8px,-8px) scale(.98) }
+  .wrapD:hover::after, body.f .wrapD::after { opacity:.4; transform:translate(16px,-16px) scale(.96) }
+  .wrapD:hover .c, body.f .wrapD .c { transform:translate(-4px,4px) }
+
+  /* E: o rosto sobe e a ficha mostra a seta */
+  .c.e:hover .face, body.f .c.e .face { transform:translateY(-6px) scale(1.02) }
+  .arrow { position:absolute; right:16px; bottom:16px; width:32px; height:32px; border-radius:99px; display:grid; place-items:center;
+           background:rgba(255,255,255,.12); opacity:0; transform:scale(.6); transition:opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1) }
+  .c:hover .arrow, body.f .arrow { opacity:1; transform:none }
+</style>
+</head>
+<body>
+<h1>Hover do cartão: mostrar que tem tela depois</h1>
+<p class="sub">Passe o cursor em cada cartão. Hoje: borda e fundo acendem e o rosto inclina, sem nada que diga "abre".</p>
+<label class="toggle"><input type="checkbox" onchange="document.body.classList.toggle('f',this.checked)"> Mostrar todos no estado de hover</label>
+
+<div class="grid">
+  <template id="ficha">
+    <div><div class="lbl">A pagar</div><div class="val">R$ 1.200,00 <span class="badge">vence em 7 dias</span></div>
+    <div class="lbl">fatura aberta R$ 640,00 · fecha 27/12</div></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between" class="lbl"><span>Limite</span><span style="color:var(--fg)">R$ 8.000,00 livres de R$ 8.000,00</span></div><div class="bar"><i></i></div></div>
+  </template>
+
+  <div class="opt"><h2>0 · Hoje</h2><p class="d">Borda e fundo acendem. Nenhum sinal de navegação.</p>
+    <a class="c" href="#"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face"><b>Nubank</b><small>•• 4821</small></div><div data-f></div></a></div>
+
+  <div class="opt"><h2>A · Seta no título <span class="tag">igual Categorias e Assinaturas</span></h2><p class="d">Um › aparece depois do nome e anda 2px. O mesmo gesto dos vizinhos da tela.</p>
+    <a class="c" href="#"><div class="top"><b>Nubank Roxinho <span class="chev">›</span></b><span>final 4821</span></div><div class="face"><b>Nubank</b><small>•• 4821</small></div><div data-f></div></a></div>
+
+  <div class="opt"><h2>B · "Ver fatura ›" no canto</h2><p class="d">O "final 4821" dá lugar a "Ver fatura ›". Diz para onde leva, não só que leva.</p>
+    <a class="c" href="#"><div class="top"><b>Nubank Roxinho</b><span class="swap"><span class="off">final 4821</span><span class="on">Ver fatura ›</span></span></div><div class="face"><b>Nubank</b><small>•• 4821</small></div><div data-f></div></a></div>
+
+  <div class="opt"><h2>C · Rodapé que abre</h2><p class="d">Uma linha "Abrir cartão →" desce no pé do cartão, com fio em cima. O mais explícito; mexe na altura.</p>
+    <a class="c" href="#"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face"><b>Nubank</b><small>•• 4821</small></div><div data-f></div>
+      <div class="foot"><div><span>Abrir cartão <span>→</span></span></div></div></a></div>
+
+  <div class="opt"><h2>D · Folhas de trás espiam</h2><p class="d">Duas folhas surgem atrás do cartão, deslocadas: lê como "tem uma pilha de telas aqui".</p>
+    <div class="wrapD"><a class="c" href="#"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face"><b>Nubank</b><small>•• 4821</small></div><div data-f></div></a></div></div>
+
+  <div class="opt"><h2>E · Rosto sobe e seta redonda</h2><p class="d">O cartão de plástico sobe um pouco (como tirado da carteira) e um botão → brota no canto de baixo.</p>
+    <a class="c e" href="#"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face"><b>Nubank</b><small>•• 4821</small></div><div data-f></div><span class="arrow">→</span></a></div>
+</div>
+<script>
+  const t=document.getElementById('ficha'); document.querySelectorAll('[data-f]').forEach(n=>n.replaceWith(t.content.cloneNode(true)));
+  document.querySelectorAll('a.c').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+</script>
+</body>
+</html>
