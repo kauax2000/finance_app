@@ -80,7 +80,7 @@ describe("CartaoDaGrade", () => {
 
     it("no cursor e no foco, o final dá lugar a \"Ver fatura ›\"; o convidado não tem", () => {
         const html = grade(nubank)
-        expect(html).toMatch(/<a[^>]*class="[^"]*\bgroup\b/)
+        expect(html).toMatch(/<a[^>]*class="(?:[^"]*\s)?group(?:\s|")/)
         expect(html).toMatch(/aria-hidden="true"[^>]*>Ver fatura/)
         expect(html).toContain("group-hover:opacity-100")
         expect(html).toContain("group-focus-visible:opacity-100")

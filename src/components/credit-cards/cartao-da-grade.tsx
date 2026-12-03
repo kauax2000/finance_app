@@ -123,12 +123,12 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                 ) : (
                     // As duas etiquetas dividem a mesma célula: a linha não muda de largura na troca.
                     <span className="grid shrink-0 justify-items-end text-sm">
-                        <span className="col-start-1 row-start-1 text-muted-foreground transition-opacity duration-(--duration-fast) group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0">
+                        <span className="col-start-1 row-start-1 text-muted-foreground transition-[opacity,translate,color] duration-(--duration-fast) group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0">
                             final {card.last_four}
                         </span>
                         <span
                             aria-hidden="true"
-                            className="col-start-1 row-start-1 inline-flex -translate-x-1 items-center text-foreground opacity-0 transition-[opacity,translate] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-active:translate-x-0 group-active:opacity-100"
+                            className="col-start-1 row-start-1 inline-flex -translate-x-1 items-center text-foreground opacity-0 transition-[opacity,translate,color] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-active:translate-x-0 group-active:opacity-100"
                         >
                             Ver fatura
                             <ChevronRightIcon className="size-4 shrink-0" />
