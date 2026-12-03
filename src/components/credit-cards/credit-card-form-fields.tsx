@@ -23,7 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { TitularDoCartaoWireframe } from "@/components/wireframe/titular-do-cartao-wireframe"
+import { TitularDoCartaoField } from "@/components/credit-cards/titular-do-cartao-field"
 
 const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => String(i + 1))
 
@@ -243,7 +243,7 @@ export function CreditCardFormFields({
                 placeholder="0,00"
             />
             {onHolderUserIdChange ? (
-                <TitularDoCartaoWireframe valor={holderUserId} onChange={onHolderUserIdChange} />
+                <TitularDoCartaoField id={`${idPrefix}-titular`} valor={holderUserId} onChange={onHolderUserIdChange} />
             ) : null}
         </>
     )
