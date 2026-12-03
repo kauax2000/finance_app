@@ -106,7 +106,7 @@ section{margin:0 0 56px}
 <body>
 <div class="wrap">
 <h1>O cartão, mais leve</h1>
-<p class="lead">Rodada 2, sem o 3D pesado: nada de relevo, chip dourado, faixa de metal nem degradê radial antigo. Duas direções modernas, a partir das que você gostou (Carteira da Apple e TIDE), todas com a cor do banco e a lista inteligente da rodada anterior. O cartão ainda inclina, mas pouco (6°), como a Carteira do iPhone.</p>
+<p class="lead">Rodada 2, sem o 3D pesado: nada de relevo, chip, faixa de metal nem degradê radial antigo. Duas direções modernas, a partir das que você gostou (Carteira da Apple e TIDE), todas com a cor do banco e a lista inteligente da rodada anterior. O cartão ainda inclina, mas pouco (6°), como a Carteira do iPhone.</p>
 <div class="refs"><span class="cap" style="align-self:center">Referências do Mobbin:</span>
 <a href="https://mobbin.com/screens/23c06c82-2da7-4f30-9458-3e7c7e95b179" target="_blank">Apple Wallet: malha roxo → âmbar</a>
 <a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE: aurora borrada e fosca</a></div>
@@ -233,7 +233,7 @@ function cartao(estilo,nome,fin='3063'){
  const fundo={hoje:'',mesh:'<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>',glass:'',tex:'<div class="bg"></div><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="strokes"></div><div class="iri"></div>'}[estilo];
  const corpo=estilo==='hoje'
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
-  :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div><span class="chip"></span></div>
+  :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede)}</div></div></div>`;
  return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
   ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
