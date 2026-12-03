@@ -54,6 +54,8 @@ section{margin:0 0 56px}
 .clip>*{position:absolute;inset:0}
 .shadowc{position:absolute;inset:14% 10% -2%;border-radius:30px;background:var(--glow);filter:blur(26px);opacity:.38;z-index:-1;transform:translate(calc((var(--px) - .5) * -14px), calc(14px + (var(--py) - .5) * -8px))}
 .light .shadowc{opacity:.45}
+.mesh .shadowc{background:rgba(0,0,0,.55);inset:20% 12% 0;filter:blur(18px);opacity:.5;transform:translateY(10px)}
+.light .mesh .shadowc{opacity:.22}
 .grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.16}
 .rim{border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.28)}
 .sweep{background:linear-gradient(calc(110deg + (var(--px) - .5) * 30deg),transparent 30%,rgba(255,255,255,calc(.04 + var(--lift)*.10)) 48%,transparent 66%);mix-blend-mode:screen}
@@ -96,16 +98,6 @@ section{margin:0 0 56px}
 .glass .rim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08)}
 .glass{--ink:#fff}
 
-/* G3 · Textura (Wise) */
-.tex .bg{background:linear-gradient(135deg,var(--c0),var(--c2));background:linear-gradient(in oklch 135deg,var(--c0),var(--c1) 55%,var(--c2))}
-.tex .f{mix-blend-mode:soft-light}
-.tex .f1{background:var(--c3);clip-path:polygon(0 62%,38% 30%,72% 78%,100% 46%,100% 100%,0 100%);opacity:.9;transform:translateX(calc((var(--px) - .5) * 8px))}
-.tex .f2{background:#fff;clip-path:polygon(18% 100%,52% 48%,84% 100%);opacity:.35;transform:translateX(calc((var(--px) - .5) * -10px))}
-.tex .f3{background:var(--c0);clip-path:polygon(55% 0,100% 0,100% 38%,70% 22%);opacity:.8;mix-blend-mode:screen}
-.tex .strokes{background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 3px,rgba(255,255,255,.10) 3px 4px,rgba(0,0,0,0) 4px 9px,rgba(0,0,0,.06) 9px 10px);mix-blend-mode:overlay;filter:blur(.4px)}
-.tex .iri{background:linear-gradient(calc(100deg + (var(--px) - .5) * 50deg),transparent 25%,rgba(255,170,240,.35) 40%,rgba(140,220,255,.35) 52%,rgba(170,255,210,.3) 62%,transparent 78%);mix-blend-mode:soft-light;opacity:calc(.5 + var(--lift)*.5)}
-.tex .grain{opacity:.32}
-.tex .bank{font-size:6.4cqw;font-weight:700;letter-spacing:-.025em}
 
 @media (prefers-reduced-motion:reduce){.mesh .blob{transform:none!important}}
 </style>
@@ -113,11 +105,10 @@ section{margin:0 0 56px}
 <body>
 <div class="wrap">
 <h1>O cartão, mais leve</h1>
-<p class="lead">Rodada 2, sem o 3D pesado: nada de relevo, chip dourado, faixa de metal nem degradê radial antigo. Três direções modernas, a partir das que você gostou (Carteira da Apple, Wise e TIDE), todas com a cor do banco e a lista inteligente da rodada anterior. O cartão ainda inclina, mas pouco (6°), como a Carteira do iPhone.</p>
+<p class="lead">Rodada 2, sem o 3D pesado: nada de relevo, chip dourado, faixa de metal nem degradê radial antigo. Duas direções modernas, a partir das que você gostou (Carteira da Apple e TIDE), todas com a cor do banco e a lista inteligente da rodada anterior. O cartão ainda inclina, mas pouco (6°), como a Carteira do iPhone.</p>
 <div class="refs"><span class="cap" style="align-self:center">Referências do Mobbin:</span>
 <a href="https://mobbin.com/screens/23c06c82-2da7-4f30-9458-3e7c7e95b179" target="_blank">Apple Wallet: malha roxo → âmbar</a>
-<a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE: aurora borrada e fosca</a>
-<a href="https://mobbin.com/screens/ff3449cf-10ef-4720-8825-4091de36f276" target="_blank">Wise: textura, formas e iridescência</a></div>
+<a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE: aurora borrada e fosca</a></div>
 
 <div class="namer">
  <div class="combo"><label for="nome">Nome do cartão</label>
@@ -134,7 +125,7 @@ section{margin:0 0 56px}
 <section>
 <div class="tag"><b>G1</b> Malha suave</div>
 <h2>Cores que se misturam, como tinta na água</h2>
-<p class="why">Três manchas da cor do banco, bem borradas, se misturam no fundo (a "malha" da Carteira do iPhone e do TIDE). As manchas andam um pouco com o ponteiro, então o cartão parece vivo sem girar muito. Borda fina de vidro, granulado leve, tipografia limpa. Funciona no escuro e no claro.</p>
+<p class="why">Três manchas da cor do banco, bem borradas, se misturam no fundo (a "malha" da Carteira do iPhone e do TIDE). As manchas andam um pouco com o ponteiro, então o cartão parece vivo sem girar muito. Sem faixa de luz e sem brilho colorido embaixo: só uma sombra neutra e baixa. Borda fina de vidro, granulado leve, tipografia limpa. Funciona no escuro e no claro.</p>
 <div class="stage" id="stG1"></div>
 <div class="stage light" id="stG1L" style="margin-top:14px"></div>
 </section>
@@ -145,14 +136,6 @@ section{margin:0 0 56px}
 <p class="why">O cartão é uma placa de vidro de verdade (o borrão do fundo, como os menus do app), e a cor do banco é uma luz que brilha atrás do vidro, presa no formato do cartão. É o que mais conversa com o vidro que o app já usa nas barras e nos menus.</p>
 <div class="stage" id="stG2"></div>
 <div class="stage light" id="stG2L" style="margin-top:14px"></div>
-</section>
-
-<section>
-<div class="tag"><b>G3</b> Textura (Wise)</div>
-<h2>A cor do banco com uma paisagem de formas e traços</h2>
-<p class="why">Como o cartão do Wise: degradê em OKLCH da cor do banco, planos de cor sobrepostos (como montanhas), um traçado fino de pincel e um brilho iridescente que desliza quando o cartão inclina. Tem mais personalidade que a malha e continua moderno, sem relevo nem metal.</p>
-<div class="stage" id="stG3"></div>
-<div class="stage light" id="stG3L" style="margin-top:14px"></div>
 </section>
 
 <section>
@@ -252,14 +235,14 @@ function cartao(estilo,nome,fin='3063'){
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div><span class="chip"></span></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede)}</div></div></div>`;
  return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><i></i><i></i><i></i></div>':''}
-  ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div><div class="sweep"></div></div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
+  ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
 function pintar(nome){
  const trio=[nome,...EXEMPLOS.filter(x=>norm(x)!==norm(nome)).slice(0,2)];
  const fill=(id,est)=>document.getElementById(id).innerHTML=trio.map((n,i)=>`<div class="cell">${cartao(est,n,['3063','4821','0917'][i])}<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span></div>`).join('');
  document.getElementById('stH').innerHTML=`<div class="cell">${cartao('hoje',nome)}<span class="cap">Hoje: mesma cor para todos</span></div>`;
- fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','glass');fill('stG2L','glass');fill('stG3','tex');fill('stG3L','tex');
+ fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','glass');fill('stG2L','glass');
  const e=entender(nome);document.getElementById('det').innerHTML=[['Banco',e.banco?.nome],['Tipo',e.tipo?.rot],['Bandeira',e.rede?.rot]].map(([k,v])=>`<span class="pill">${k}: <b>${v||'—'}</b></span>`).join('');
  ligar();
 }
