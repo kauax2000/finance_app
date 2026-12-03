@@ -69,7 +69,7 @@ describe("CartaoDaGrade", () => {
     it("a pagar: valor grande com o selo; fatura aberta numa linha; limite com a barra; sem fios", () => {
         const html = grade(nubank)
         expect(html).toContain("A pagar")
-        expect(html).toMatch(/text-xl font-semibold[^>]*>[^<]*R\$ 2\.184,30|R\$ 2\.184,30/)
+        expect(html).toMatch(/text-xl font-semibold[^>]*>[^<]*R\$ 2\.184,30/)
         expect(html).toContain("vence em 3 dias")
         expect(html).toMatch(/fatura aberta R\$ 1\.150,00 · fecha 27\/\d{2}/)
         expect(html).toContain("R$ 3.905,70 livres de R$ 8.000,00")

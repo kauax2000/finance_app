@@ -45,12 +45,12 @@ function Ficha({ item }: { item: CartaoDaLista }) {
         <div className="flex flex-col gap-3">
             <div className="flex min-w-0 flex-col">
                 <span className="text-sm text-muted-foreground">A pagar</span>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     {faturas[0] ? (
                         <>
                             <MoneyDisplay value={faturas[0].amount_estimated} className="text-xl font-semibold" />
                             {principal.selo ? (
-                                <Badge size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
+                                <Badge className="whitespace-nowrap" size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
                                     {principal.selo.texto}
                                 </Badge>
                             ) : null}
@@ -106,10 +106,10 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
             </CreditCardFaceTilt>
             {somenteLeitura ? (
                 <div className="flex min-w-0 flex-col">
-                    <div className="flex min-w-0 items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
                         <span className="truncate text-sm text-muted-foreground">{principal.rotulo}</span>
                         {principal.selo ? (
-                            <Badge size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
+                            <Badge className="whitespace-nowrap" size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
                                 {principal.selo.texto}
                             </Badge>
                         ) : null}
