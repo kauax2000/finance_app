@@ -112,27 +112,27 @@ describe("PainelPagar", () => {
         expect(html).toContain('data-icon="relogio"')
         expect(html).toContain(`vence em 2 dias, ${due.slice(8, 10)}/${due.slice(5, 7)}`)
         expect(html).toContain("tile-vivid")
-        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
+        expect(html).toMatch(/--tile-color:\s*#FFB49B/)
         expect(html).toContain("text-warning-muted-foreground")
     })
 
-    it("vencida: triângulo e número de perigo, ladrilho âmbar", () => {
+    it("vencida: triângulo e número de perigo, ladrilho vermelho", () => {
         const html = pagar([{ ...base, faturas: [fatura("2020-01-01")] }])
         expect(html).toContain('data-icon="alerta"')
         expect(html).toContain('data-slot="stat-card-icon"')
         expect(html).toMatch(/money-display[^>]*text-destructive/)
         expect(html).toContain("tile-vivid")
-        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
+        expect(html).toMatch(/--tile-color:\s*var\(--destructive\)/)
         expect(html).toContain("pointer-coarse:after:h-11")
     })
 
-    it("sem fatura: Em dia, ladrilho âmbar e nenhum botão", () => {
+    it("sem fatura: Em dia, ladrilho verde e nenhum botão", () => {
         const html = pagar([base])
         expect(html).toContain("Em dia")
         expect(html).toContain("Nenhuma fatura fechada para pagar")
         expect(html).toContain('data-icon="ok"')
         expect(html).toContain("tile-vivid")
-        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
+        expect(html).toMatch(/--tile-color:\s*var\(--success\)/)
         expect(html).not.toContain("<button")
         expect(html).not.toContain("R$ 0,00")
         expect(html).not.toContain("Nada para pagar")
@@ -187,12 +187,24 @@ describe("PainelLimite", () => {
         expect(html).toContain("3.000,00")
         expect(html).toContain("livres de R$ 8.000,00")
         expect(html).toContain("1 cartão sem limite")
+        // 62% de uso: abaixo do corte de 70, o azul da casa.
+        expect(html).toMatch(/--tile-color:\s*#6EE2FF/)
+    })
+
+    it("acima de 70% de uso: ladrilho âmbar", () => {
+        const html = limite([{ ...base, limite: { ...base.limite!, disponivel: 1600 } }])
+        expect(html).toMatch(/--tile-color:\s*#F5CB70/)
+    })
+
+    it("acima do limite: ladrilho vermelho", () => {
+        const html = limite([{ ...base, limite: { ...base.limite!, disponivel: -300 } }])
+        expect(html).toMatch(/--tile-color:\s*var\(--destructive\)/)
     })
 })
 
 describe("PainelGasto", () => {
     it("sem botão e sem vão; miniatura sem rótulos do eixo X", () => {
-        const html = gasto({}, [
+        const html = gasto({ variacao: 0.02 }, [
             { ym: "2026-10", rotulo: "out", valor: 800, aberta: false },
             { ym: "2026-11", rotulo: "nov", valor: 900, aberta: true },
         ] as never)
@@ -210,11 +222,16 @@ describe("PainelGasto", () => {
     })
 
     it("sem meses: o ladrilho violeta continua e não há gráfico", () => {
-        const html = gasto({}, [])
+        const html = gasto({ variacao: 0.02 }, [])
         expect(html).toContain("tile-vivid")
         expect(html).toMatch(/--tile-color:\s*#D0C4FF/)
         expect(html).not.toContain("h-8")
         expect(html).not.toContain('data-slot="card-action"')
+    })
+
+    it("caiu mais de 5%: ladrilho verde; subiu: coral", () => {
+        expect(gasto({ variacao: -0.12 })).toMatch(/--tile-color:\s*var\(--success\)/)
+        expect(gasto({ variacao: 0.31 })).toMatch(/--tile-color:\s*#FFB49B/)
     })
 
     it("fechamento e comparação numa linha só", () => {

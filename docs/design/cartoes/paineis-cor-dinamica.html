@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartões · cor que muda com o estado</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<style>
+  :root {
+    --bg: #0b0b0c; --card: #161617; --border: rgba(255,255,255,.1); --fg: #f5f5f5; --muted: #9a9a9e; --chip: rgba(255,255,255,.12); --trilho: rgba(255,255,255,.08);
+    --ok: oklch(0.78 0.14 152); --warn: oklch(0.8 0.13 75); --bad: oklch(0.72 0.17 25);
+  }
+  body[data-tema="claro"] { --bg: #f4f4f5; --card: #fff; --border: rgba(0,0,0,.08); --fg: #111; --muted: #6b6b70; --chip: rgba(0,0,0,.07); --trilho: rgba(0,0,0,.07);
+    --ok: oklch(0.52 0.14 152); --warn: oklch(0.55 0.13 70); --bad: oklch(0.55 0.19 25); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 Inter, system-ui, sans-serif; padding: 32px max(16px, 4vw) 64px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 80ch; }
+  .barra { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; padding: 10px 0; background: var(--bg); z-index: 5; align-items: center; margin-bottom: 24px; }
+  .barra span { color: var(--muted); font-size: 12px; margin: 0 4px 0 12px; }
+  .barra span:first-child { margin-left: 0; }
+  .barra button { font: 500 12px Inter, sans-serif; color: var(--fg); background: var(--chip); border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+  .barra button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .versao { margin-bottom: 48px; }
+  .versao h2 { font-size: 17px; font-weight: 600; margin: 0 0 2px; }
+  .versao > p { color: var(--muted); margin: 0 0 14px; max-width: 90ch; }
+  .colunas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .colunas { grid-template-columns: 1fr; } }
+  .coluna { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .coluna h3 { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 2px; }
+  .estado { font-size: 11px; color: var(--muted); margin: 4px 0 -4px 4px; }
+  .painel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .cab { display: flex; align-items: center; gap: 12px; }
+  .cab .nome { font-weight: 500; flex: 1; }
+  .acao { font-size: 12px; font-weight: 500; background: var(--chip); padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+  .ladrilho { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    background: oklch(0.76 var(--cr, .12) var(--h)); color: oklch(0.24 0.06 var(--h)); transition: background .3s; }
+  .ladrilho svg { width: 20px; height: 20px; }
+  .valor { font: 500 26px/1.1 "Geist Mono", ui-monospace, monospace; letter-spacing: -.02em; }
+  .nota { color: var(--muted); font-size: 13px; }
+  .t-ok { color: var(--ok); } .t-warn { color: var(--warn); } .t-bad { color: var(--bad); }
+  .barras { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+  .barras i { width: 7px; border-radius: 2px; background: color-mix(in oklab, oklch(0.76 var(--cr, .12) var(--h)) 45%, transparent); }
+  .barras i.atual { background: oklch(0.76 var(--cr, .12) var(--h)); }
+  .trilho { height: 6px; border-radius: 99px; background: var(--trilho); overflow: hidden; }
+  .trilho i { display: block; height: 100%; border-radius: 99px; background: oklch(0.76 var(--cr, .12) var(--h)); }
+  .regra { font-size: 12px; color: var(--muted); background: var(--chip); border-radius: 12px; padding: 8px 10px; }
+</style>
+</head>
+<body data-tema="escuro">
+<h1>Cor que muda com o estado</h1>
+<p class="lead">Mesmos três painéis, mas a cor do ladrilho conta o que está acontecendo. Cada coluna mostra um painel em todos os estados que ele pode ter. Compare as três versões: do mais discreto (cor da casa, só muda no extremo) ao semáforo completo.</p>
+
+<div class="barra">
+  <span>Tema</span>
+  <button data-tema="escuro" aria-pressed="true">Escuro</button>
+  <button data-tema="claro" aria-pressed="false">Claro</button>
+</div>
+
+<div id="versoes"></div>
+
+<script>
+const H = { ambar: 85, azul: 225, violeta: 290, verde: 152, vermelho: 25, coral: 40, cinza: 260 };
+const ic = {
+  cal: '<path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/>',
+  rel: '<path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>',
+  alerta: '<path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>',
+  ok: '<path d="m4.5 12.75 6 6 9-13.5"/>',
+  cartao: '<path d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z"/>',
+  graf: '<path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/>',
+};
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+
+// Estados de cada painel (dados fixos; a cor vem da versão).
+const PAGAR = [
+  { id: "longe", rot: "Vence em 12 dias", icone: "cal", valor: "R$ 2.340,18", nota: "Bradesco · vence em 12 dias, 15/12", tom: "", acao: "Pagar" },
+  { id: "breve", rot: "Vence em até 4 dias", icone: "rel", valor: "R$ 2.340,18", nota: "Bradesco · vence em 3 dias, 06/12", tom: "t-warn", acao: "Pagar" },
+  { id: "vencida", rot: "Vencida", icone: "alerta", valor: "R$ 2.340,18", nota: "Bradesco · venceu há 2 dias", tom: "t-bad", acao: "Pagar" },
+  { id: "emdia", rot: "Tudo pago", icone: "ok", valor: "R$ 0,00", nota: "Nenhuma fatura fechada para pagar", tom: "", acao: null },
+];
+const LIMITE = [
+  { id: "baixo", rot: "Usou 18%", pct: 18, nota: "R$ 16.400 disponível de R$ 20.000" },
+  { id: "medio", rot: "Usou 52%", pct: 52, nota: "R$ 9.600 disponível de R$ 20.000" },
+  { id: "alto", rot: "Usou 84%", pct: 84, nota: "R$ 3.200 disponível de R$ 20.000" },
+  { id: "estouro", rot: "Acima do limite", pct: 100, nota: "R$ 450 acima do limite", tom: "t-bad" },
+];
+const GASTO = [
+  { id: "abaixo", rot: "Abaixo do mês passado", barras: [60, 72, 55, 80, 66, 70, 74, 48], nota: "fecham até 28/12 · <span class=t-ok>18% abaixo de nov.</span>" },
+  { id: "igual", rot: "Igual ao mês passado", barras: [60, 72, 55, 80, 66, 70, 72, 70], nota: "fecham até 28/12 · igual a nov." },
+  { id: "acima", rot: "Acima do mês passado", barras: [60, 72, 55, 80, 66, 70, 60, 92], nota: "fecham até 28/12 · <span class=t-warn>31% acima de nov.</span>" },
+];
+
+const VERSOES = [
+  {
+    nome: "1 · Cor da casa, muda só no extremo",
+    desc: "Cada painel mantém a sua cor (âmbar, azul, violeta) no dia a dia. Só os momentos que pedem atenção trocam: vencida e limite estourado vão ao vermelho, tudo pago e gasto em queda vão ao verde. A cor vira notícia, porque é rara.",
+    pagar: { longe: "ambar", breve: "ambar", vencida: "vermelho", emdia: "verde" },
+    limite: { baixo: "azul", medio: "azul", alto: "azul", estouro: "vermelho" },
+    gasto: { abaixo: "verde", igual: "violeta", acima: "violeta" },
+    regras: ["Pagar: âmbar; vermelho se vencida, verde se tudo pago.", "Limite: azul; vermelho só acima do limite.", "Gasto: violeta; verde quando cai mais de 5%."],
+  },
+  {
+    nome: "2 · Semáforo nos três",
+    desc: "A cor diz o estado o tempo todo: verde está bem, âmbar pede olho, vermelho pede ação. Os cortes do Limite são os do app (30% e 70%, os mesmos da barra do cartão). Mais vivo e informativo, mas os três painéis perdem a cor própria.",
+    pagar: { longe: "verde", breve: "ambar", vencida: "vermelho", emdia: "verde" },
+    limite: { baixo: "verde", medio: "ambar", alto: "vermelho", estouro: "vermelho" },
+    gasto: { abaixo: "verde", igual: "ambar", acima: "vermelho" },
+    regras: ["Pagar: verde longe e pago, âmbar em até 4 dias, vermelho vencida.", "Limite: verde até 30%, âmbar até 70%, vermelho acima.", "Gasto: verde abaixo, âmbar igual, vermelho acima."],
+  },
+  {
+    nome: "3 · Cor da casa + aviso em degraus",
+    desc: "Meio-termo: a cor própria fica nos estados tranquilos, e os dois degraus de atenção aparecem (âmbar e vermelho). O verde entra só como recompensa (pago, gasto caiu). O Limite esquenta conforme sobe.",
+    pagar: { longe: "ambar", breve: "coral", vencida: "vermelho", emdia: "verde" },
+    limite: { baixo: "azul", medio: "azul", alto: "ambar", estouro: "vermelho" },
+    gasto: { abaixo: "verde", igual: "violeta", acima: "coral" },
+    regras: ["Pagar: âmbar; coral em até 4 dias, vermelho vencida, verde pago.", "Limite: azul até 70%, âmbar acima, vermelho estourado.", "Gasto: violeta; verde se caiu, coral se subiu mais de 5%."],
+  },
+];
+
+const cor = (nome) => `--h:${H[nome]};${nome === "vermelho" ? "--cr:.16;" : ""}`;
+const painelPagar = (e, c) => `<div class="estado">${e.rot}</div><div class="painel" style="${cor(c)}">
+  <div class="cab"><div class="ladrilho">${svg(e.icone)}</div><div class="nome">Pagar</div>${e.acao ? `<div class="acao">${e.acao}</div>` : ""}</div>
+  <div class="valor">${e.valor}</div><div class="nota ${e.tom}">${e.nota}</div></div>`;
+const painelLimite = (e, c) => `<div class="estado">${e.rot}</div><div class="painel" style="${cor(c)}">
+  <div class="cab"><div class="ladrilho">${svg("cartao")}</div><div class="nome">Limite</div></div>
+  <div class="trilho"><i style="width:${e.pct}%"></i></div><div class="nota ${e.tom || ""}">${e.nota}</div></div>`;
+const painelGasto = (e, c) => `<div class="estado">${e.rot}</div><div class="painel" style="${cor(c)}">
+  <div class="cab"><div class="ladrilho">${svg("graf")}</div><div class="nome">Gasto</div>
+  <div class="barras">${e.barras.map((b, i) => `<i class="${i === e.barras.length - 1 ? "atual" : ""}" style="height:${b * .3}px"></i>`).join("")}</div></div>
+  <div class="valor">R$ 3.071,40</div><div class="nota">${e.nota}</div></div>`;
+
+document.getElementById("versoes").innerHTML = VERSOES.map((v) => `<section class="versao"><h2>${v.nome}</h2><p>${v.desc}</p>
+  <div class="colunas">
+    <div class="coluna"><h3>Pagar</h3>${PAGAR.map((e) => painelPagar(e, v.pagar[e.id])).join("")}<div class="regra">${v.regras[0]}</div></div>
+    <div class="coluna"><h3>Limite</h3>${LIMITE.map((e) => painelLimite(e, v.limite[e.id])).join("")}<div class="regra">${v.regras[1]}</div></div>
+    <div class="coluna"><h3>Gasto</h3>${GASTO.map((e) => painelGasto(e, v.gasto[e.id])).join("")}<div class="regra">${v.regras[2]}</div></div>
+  </div></section>`).join("");
+
+document.querySelectorAll(".barra button").forEach((b) => b.addEventListener("click", () => {
+  document.body.dataset.tema = b.dataset.tema;
+  document.querySelectorAll(".barra button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+}));
+</script>
+</body>
+</html>

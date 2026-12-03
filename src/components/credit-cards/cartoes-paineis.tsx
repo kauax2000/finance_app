@@ -30,6 +30,7 @@ import { estagioDaFatura, rotuloDoPrazo } from "@/lib/credit-cards/fatura-estagi
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import { faturaMaisAntiga, type GastoDosCartoes, type MesDaSerie } from "@/lib/credit-cards/painel"
+import { CARD_LIMIT_BANDS } from "@/lib/budget-bands"
 import { currencyBRL } from "@/lib/formatters"
 import { TILE_PALETTE } from "@/lib/tile-palette"
 import { cn } from "@/lib/utils"
@@ -43,9 +44,19 @@ const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
 const mesPorExtenso = (ymd: string) =>
     formatMonthLongPtBr(new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, 1, 12))
 
-type CorDoLadrilho = "âmbar" | "azul" | "violeta"
+type CorDoLadrilho = "âmbar" | "azul" | "violeta" | "coral" | "verde" | "vermelho"
 
-const corDaPaleta = (nome: CorDoLadrilho) => TILE_PALETTE.find((p) => p.nome === nome)!.hex
+/**
+ * A cor de cada painel é a da casa (âmbar, azul, violeta) no dia a dia e muda com o estado:
+ * coral e âmbar pedem atenção, vermelho pede ação, verde é a boa notícia. Verde e vermelho
+ * vêm dos tokens de estado (não da paleta que a pessoa escolhe); o `tile-vivid` lê só o matiz.
+ */
+const corDaPaleta = (nome: CorDoLadrilho) =>
+    nome === "verde"
+        ? "var(--success)"
+        : nome === "vermelho"
+          ? "var(--destructive)"
+          : TILE_PALETTE.find((p) => p.nome === nome)!.hex
 
 /** O ladrilho do assunto no cabeçalho do painel: a cor da paleta, na versão viva. */
 function Ladrilho({ cor, children }: { cor: CorDoLadrilho; children: ReactNode }) {
@@ -105,17 +116,21 @@ export function PainelPagar({
     let tom = "text-muted-foreground"
     let icone = <CheckIcon className="size-5" data-icon="ok" />
     let vencida = false
+    let cor: CorDoLadrilho = "verde"
     if (maisAntiga) {
         const { bill, card } = maisAntiga
         const { estagio, dias } = estagioDaFatura(bill.due_date_ymd, localYmdFromDate(new Date()))
         vencida = estagio === "vencida"
         contexto = `${card.name} · ${rotuloDoPrazo(estagio, dias)}${vencida ? "" : `, ${ddmm(bill.due_date_ymd)}`}`
         icone = <CalendarIcon className="size-5" data-icon="calendario" />
+        cor = "âmbar"
         if (vencida) {
+            cor = "vermelho"
             tom = "text-destructive-muted-foreground"
             icone = <ExclamationTriangleIcon className="size-5" data-icon="alerta" />
         } else if (estagio === "vence_em_breve") {
             tom = "text-warning-muted-foreground"
+            cor = "coral"
             icone = <ClockIcon className="size-5" data-icon="relogio" />
         }
     }
@@ -135,7 +150,7 @@ export function PainelPagar({
         <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
-                media={<Ladrilho cor="âmbar">{icone}</Ladrilho>}
+                media={<Ladrilho cor={cor}>{icone}</Ladrilho>}
             >
                 <CardTitle size="sm" className="self-center">Pagar</CardTitle>
                 {maisAntiga ? (
@@ -192,6 +207,10 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
         }),
         { fechada: 0, aberta: 0, parcelas: 0 },
     )
+    const disponivel = resumo.disponivel ?? 0
+    const usoPct = soma > 0 ? ((soma - disponivel) / soma) * 100 : 0
+    const cor: CorDoLadrilho =
+        comLimite.length === 0 ? "azul" : disponivel < 0 ? "vermelho" : usoPct > CARD_LIMIT_BANDS[1] ? "âmbar" : "azul"
     const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
 
     return (
@@ -199,7 +218,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
-                    <Ladrilho cor="azul">
+                    <Ladrilho cor={cor}>
                         <CreditCardIcon className="size-5" />
                     </Ladrilho>
                 }
@@ -247,7 +266,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                             legend={false}
                             segments={segmentos}
                             limite={soma}
-                            disponivel={resumo.disponivel ?? 0}
+                            disponivel={disponivel}
                             aria-label="Limite dos cartões"
                         />
                     </>
@@ -263,7 +282,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
 }
 
 const CONFIG_GASTO = {
-    // A tinta do `tile-tonal` (na `CardAction`): violeta forte no claro, aceso no escuro.
+    // A tinta do `tile-tonal` (na `CardAction`), na cor do ladrilho: forte no claro, acesa no escuro.
     valor: { label: "Fatura", color: "color-mix(in oklab, var(--tile-ink) 45%, transparent)" },
 } satisfies ChartConfig
 
@@ -290,13 +309,16 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
     const aberta = meses.find((m) => m.aberta)
     const ultimaFechada = meses.findLast((m) => !m.aberta)
     const comparacao = fraseDaComparacao(gasto)
+    // O mesmo corte de 5% da frase de comparação.
+    const cor: CorDoLadrilho =
+        gasto.variacao === null || Math.abs(gasto.variacao) <= 0.05 ? "violeta" : gasto.variacao < 0 ? "verde" : "coral"
 
     return (
         <Card className={PAINEL}>
             <CardHeader
                 className={CABECALHO_QUEBRA}
                 media={
-                    <Ladrilho cor="violeta">
+                    <Ladrilho cor={cor}>
                         <ChartBarIcon className="size-5" />
                     </Ladrilho>
                 }
@@ -306,7 +328,7 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                 {meses.length > 0 ? (
                     <CardAction
                         className={cn(ACAO_QUEBRA, "tile-tonal")}
-                        style={{ "--tile-color": corDaPaleta("violeta") } as CSSProperties}
+                        style={{ "--tile-color": corDaPaleta(cor) } as CSSProperties}
                     >
                     <ChartBars
                         config={CONFIG_GASTO}
