@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
-import { coresDoCartao } from "@/lib/cartoes-catalogo"
+import { corDaLuz } from "@/lib/cartoes-catalogo"
 import { buildCardCycleSnapshot } from "@/lib/credit-card-billing"
 import { currencyBRL } from "@/lib/formatters"
 import { localYmdFromDate } from "@/lib/transaction-date"
@@ -41,18 +41,18 @@ function fechaEm(item: CartaoDaLista): string {
 }
 
 /**
- * A cor do cartão numa sombra colorida em volta do rosto (`.rosto-luz`), mais forte embaixo.
- * O cartão escuro (preto, grafite) não tem cor a espalhar: a luz dele é a tinta apagada, a
- * menos de um terço (a prata cheia lia como um branco forte atrás do preto).
+ * A cor do cartão numa luz redonda e borrada atrás da metade de baixo do rosto (`.rosto-luz`).
+ * O preto, o grafite e a prata emprestam a cor do banco (`corDaLuz`); sem nenhuma (C6, XP), a
+ * luz é a tinta apagada, fraca.
  */
 function LuzDoCartao({ nome }: { nome: string }) {
-    const cores = coresDoCartao(nome)
+    const cor = corDaLuz(nome) ?? "color-mix(in oklab, var(--muted-foreground) 30%, transparent)"
     return (
         <span
             aria-hidden="true"
             data-slot="luz-do-cartao"
             className="rosto-luz"
-            style={{ "--luz": cores.escuro ? "color-mix(in oklab, var(--muted-foreground) 30%, transparent)" : cores.c1 } as CSSProperties}
+            style={{ "--luz": cor } as CSSProperties}
         />
     )
 }

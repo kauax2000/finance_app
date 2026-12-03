@@ -210,6 +210,28 @@ export function coresDoCartao(nome: string): CoresDoCartao {
   }
 }
 
+/* A cor viva de um cartão, para a luz atrás do rosto: a do próprio rosto, senão a do banco
+   (o preto, o grafite e a prata não têm cor a espalhar). `null` quando nem o banco tem (C6, XP). */
+function satLum(c: string): [number, number] | null {
+  if (c.startsWith("#")) {
+    const [, s, l] = toHsl(c)
+    return [s, l]
+  }
+  const m = /hsl\(\S+ (\d+)% (\d+)%\)/.exec(c)
+  return m ? [Number(m[1]) / 100, Number(m[2]) / 100] : null
+}
+
+export function corDaLuz(nome: string): string | null {
+  const cores = coresDoCartao(nome)
+  const banco = entender(nome).banco?.c ?? []
+  return (
+    [cores.c1, cores.c0, banco[1], banco[0]].find((c) => {
+      const sl = c ? satLum(c) : null
+      return sl !== null && sl[0] > 0.25 && sl[1] > 0.25
+    }) ?? null
+  )
+}
+
 /* ---------- bandeira ---------- */
 export function bandeiraDoNome(nome: string): string | null {
   return entender(nome).rede?.rot ?? null

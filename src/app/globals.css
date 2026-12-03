@@ -4813,11 +4813,13 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
    docs/design/cartoes/grade-vida-opcoes.html). O `Card` recorta; quem a põe no fundo é o
    `isolate` do invólucro. Uma opacidade só: o rosto é o mesmo nos dois temas. */
 .rosto-luz {
-  /* Uma sombra colorida justa ao rosto, mais forte embaixo: o borrão largo vazava sob o
-     texto ou era recortado pelo `Card`; atrás do rosto, sumia. */
-  position: absolute; inset: 4% 3% 2%; z-index: -1; pointer-events: none;
-  border-radius: 1rem; opacity: .9;
-  box-shadow: 0 14px 34px -6px var(--luz), 0 0 22px -4px var(--luz);
+  /* Uma elipse borrada sob a metade de baixo do rosto, que aparece só por baixo e pelos
+     lados: a sombra justa seguia o retângulo e lia quadrada; o borrão largo vazava sob o
+     texto ou era recortado pelo `Card`. */
+  position: absolute; inset: 30% -4% -14%; z-index: -1; pointer-events: none;
+  opacity: .85;
+  filter: blur(6px);
+  background: radial-gradient(closest-side, var(--luz), transparent);
 }
 .rosto-vidro {
   position: absolute; inset: 0; border-radius: inherit; overflow: hidden;

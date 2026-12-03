@@ -58,13 +58,14 @@ const lista = [nubank, semLimite, inativo]
 const tela = (somenteLeitura = false) => limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura })))
 
 describe("CartaoDaGrade", () => {
-    it("a luz atrás do rosto leva a cor do cartão; o cartão escuro, a tinta apagada fraca", () => {
+    it("a luz atrás do rosto leva a cor do cartão; o preto, a do banco; sem cor nenhuma, a tinta apagada", () => {
         const roxo = grade(nubank)
-        expect(roxo).toMatch(/data-slot="luz-do-cartao"[^>]*--luz:\s*(?!var)/)
+        expect(roxo).toMatch(/data-slot="luz-do-cartao"[^>]*--luz:\s*(?!color-mix)/)
         expect(roxo.indexOf("luz-do-cartao")).toBeLessThan(roxo.indexOf("rosto"))
         const preto = grade({ ...nubank, card: cartao("bra", "Bradesco Visa Infinite", "8231") })
-        expect(preto).toMatch(/--luz:\s*color-mix\(in oklab, var\(--muted-foreground\) 30%, transparent\)/)
-        // Também para o convidado: a luz é do cartão, não do que se pode fazer com ele.
+        expect(preto).toMatch(/--luz:\s*#cc092f/i)
+        const c6 = grade({ ...nubank, card: cartao("c6", "C6 Bank Carbon", "5521") })
+        expect(c6).toMatch(/--luz:\s*color-mix\(in oklab, var\(--muted-foreground\) 30%, transparent\)/)
         expect(grade(nubank, true)).toContain("luz-do-cartao")
     })
 
