@@ -18,19 +18,12 @@ function PainelSkeleton() {
     )
 }
 
-/** Um cartão da grade esperando: o rosto e as três linhas da legenda. */
+/** Um cartão da grade esperando: o rosto e a barra com a legenda. */
 function CartaoDaGradeSkeleton() {
     return (
         <div className="flex flex-col gap-3">
             <Skeleton shape="surface" className="aspect-[1.586] w-full" />
-            <div className="flex flex-col gap-2 px-1">
-                <div className="flex items-center justify-between gap-2">
-                    <Skeleton shape="text" className="w-32" />
-                    <Skeleton shape="pill" size="sm" />
-                </div>
-                <Skeleton className="h-7 w-36" />
-                <LimitBarSkeleton legend={false} group={false} />
-            </div>
+            <LimitBarSkeleton legend="values" group={false} />
         </div>
     )
 }

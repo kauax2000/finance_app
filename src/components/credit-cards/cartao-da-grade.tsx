@@ -56,52 +56,46 @@ function LuzDoCartao({ nome }: { nome: string }) {
     )
 }
 
-/** A ficha: o a pagar em foco com o selo, a fatura aberta numa linha e o limite com a barra. */
+const COR_DO_SELO: Record<TomDoSelo, string> = {
+    vermelho: "text-destructive",
+    ambar: "text-warning-muted-foreground",
+    verde: "text-muted-foreground",
+    neutro: "text-muted-foreground",
+}
+
+/** A ficha: uma barra só, e a legenda diz o a pagar (com o selo), a aberta e as parcelas. */
 function Ficha({ item }: { item: CartaoDaLista }) {
     const { faturas, principal, aberta, limite, card } = item
+    // Sem limite, o trilho é o em aberto: a fechada soma as faturas (nunca negativa) e não há parcelas.
+    const segmentos = limite?.segmentos ?? {
+        fechada: faturas.reduce((t, f) => t + Math.max(0, f.amount_estimated ?? 0), 0),
+        aberta,
+        parcelas: 0,
+    }
     return (
-        <div className="flex flex-col gap-3">
-            <div className="flex min-w-0 flex-col">
-                <span className="text-sm text-muted-foreground">A pagar</span>
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                    {faturas[0] ? (
-                        <>
-                            <MoneyDisplay value={faturas[0].amount_estimated} className="text-xl font-semibold" />
-                            {principal.selo ? (
-                                <Badge className="whitespace-nowrap" size="sm" variant="soft" tone={TOM_DO_SELO[principal.selo.tom]}>
-                                    {principal.selo.texto}
-                                </Badge>
-                            ) : null}
-                        </>
-                    ) : (
-                        <span className="text-xl font-semibold text-muted-foreground">Em dia</span>
-                    )}
-                </div>
-                <span className="text-sm text-muted-foreground">
-                    {`fatura aberta ${currencyBRL(aberta)} · fecha ${fechaEm(item)}`}
-                </span>
-            </div>
-            <div className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="text-muted-foreground">Limite</span>
-                    {limite ? (
-                        <span>{`${currencyBRL(limite.disponivel)} livres de ${currencyBRL(limite.limite)}`}</span>
-                    ) : (
-                        <span className="text-muted-foreground">não cadastrado</span>
-                    )}
-                </div>
-                {limite ? (
-                    <LimitBar
-                        size="sm"
-                        legend={false}
-                        segments={limite.segmentos}
-                        limite={limite.limite}
-                        disponivel={limite.disponivel}
-                        aria-label={`Limite do cartão ${card.name}`}
-                    />
-                ) : null}
-            </div>
-        </div>
+        <LimitBar
+            size="sm"
+            legend="values"
+            segments={segmentos}
+            limite={limite?.limite ?? null}
+            disponivel={limite?.disponivel ?? 0}
+            aria-label={`Limite do cartão ${card.name}`}
+            labels={{
+                fechada: (
+                    <>
+                        A pagar
+                        {principal.selo ? (
+                            <>
+                                {" · "}
+                                <span className={COR_DO_SELO[principal.selo.tom]}>{principal.selo.texto}</span>
+                            </>
+                        ) : null}
+                    </>
+                ),
+                aberta: `Aberta · fecha ${fechaEm(item)}`,
+                parcelas: "Parcelas futuras",
+            }}
+        />
     )
 }
 

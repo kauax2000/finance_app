@@ -88,27 +88,29 @@ describe("CartaoDaGrade", () => {
         expect(grade(nubank, true)).not.toContain("Ver fatura")
     })
 
-    it("a pagar: valor grande com o selo; fatura aberta numa linha; limite com a barra; sem fios", () => {
-        const html = grade(nubank)
-        expect(html).toContain("A pagar")
-        expect(html).toMatch(/text-xl font-semibold[^>]*>[^<]*R\$ 2\.184,30/)
-        expect(html).toContain("vence em 3 dias")
-        expect(html).toMatch(/fatura aberta R\$ 1\.150,00 · fecha 27\/\d{2}/)
-        expect(html).toContain("R$ 3.905,70 livres de R$ 8.000,00")
-        expect(html).toContain('data-slot="limit-bar"')
-        expect(html).not.toContain('data-divided="true"')
+    it("a ficha é uma barra só: disponível e uma linha por trecho com valor", () => {
+        const out = grade(nubank)
+        expect(out.match(/data-slot="limit-bar"/g)).toHaveLength(1)
+        expect(out).toContain("R$ 3.905,70 disponível")
+        expect(out.match(/limit-bar-legend-row/g)).toHaveLength(3)
+        expect(out).toMatch(/A pagar ·[\s\S]*vence em 3 dias/)
+        expect(out).toMatch(/text-warning-muted-foreground[^>]*>vence em 3 dias/)
+        expect(out).toMatch(/Aberta · fecha \d{2}\/\d{2}/)
+        expect(out).toContain("Parcelas futuras")
+        expect(out).not.toContain('data-slot="badge"')
     })
 
-    it("sem fatura fechada: Em dia, sem selo", () => {
-        const html = grade({ ...nubank, faturas: [] })
-        expect(html).toContain("Em dia")
-        expect(html).not.toContain(">vence em 3 dias<")
+    it("sem limite: a barra é o em aberto, sem parcelas e sem botão", () => {
+        const out = grade({ ...nubank, limite: null })
+        expect(out).toContain("sem limite cadastrado")
+        expect(out).toContain("em aberto")
+        expect(out).not.toContain("Parcelas futuras")
+        expect(out).not.toMatch(/<button/)
     })
 
-    it("sem limite: não cadastrado, sem barra", () => {
-        const html = grade({ ...nubank, limite: null })
-        expect(html).toContain("não cadastrado")
-        expect(html).not.toContain('data-slot="limit-bar"')
+    it("fatura vencida: o selo do rótulo vai ao vermelho", () => {
+        const out = grade({ ...nubank, principal: { ...nubank.principal, selo: { texto: "vencida", tom: "vermelho" } } })
+        expect(out).toMatch(/text-destructive[^>]*>vencida/)
     })
 
     it("o cartão e a legenda são um link só, com nome acessível próprio", () => {
@@ -118,12 +120,6 @@ describe("CartaoDaGrade", () => {
         expect(html).toContain(
             'aria-label="Abrir cartão Nubank Roxinho, final 4821. A pagar · vence 4 dez, vence em 3 dias, R$ 2.184,30. R$ 3.905,70 disponível de R$ 8.000,00."',
         )
-    })
-
-    it("cartão sem limite não tem a barra", () => {
-        const html = grade(semLimite)
-        expect(html).not.toContain('data-slot="limit-bar"')
-        expect(html).not.toMatch(/dispon[ií]vel|livres/)
     })
 
     it("o convidado lê o cartão sem link e sem barra", () => {
