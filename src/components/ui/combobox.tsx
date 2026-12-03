@@ -752,6 +752,7 @@ function ComboboxTextField({
   size = "lg",
   placeholder = "Buscar…",
   onKeyDown,
+  id,
   ...props
 }: Omit<
   React.ComponentProps<typeof CommandPrimitive.Input>,
@@ -762,6 +763,9 @@ function ComboboxTextField({
   const { open, setOpen, inputText, setInputText } = useCombobox("ComboboxTextField")
   return (
     <CommandPrimitive.Input
+      // O cmdk escreve o próprio `id` por cima do que chega; o filho `asChild`
+      // vence a fusão e deixa o `id` (e o `htmlFor` do rótulo) valerem.
+      asChild
       data-slot="combobox-text-field"
       data-size={size}
       value={inputText}
@@ -785,7 +789,9 @@ function ComboboxTextField({
         className
       )}
       {...props}
-    />
+    >
+      <input {...(id ? { id } : {})} />
+    </CommandPrimitive.Input>
   )
 }
 

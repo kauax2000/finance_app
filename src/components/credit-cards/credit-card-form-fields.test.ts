@@ -1,5 +1,6 @@
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { readFileSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 import {
     CreditCardFormFields,
@@ -85,6 +86,28 @@ describe("CreditCardFormFields", () => {
         expect(html).toContain("Nome do cartão")
         expect(html).toContain("0000")
         expect(checkedLabels(html)).toHaveLength(0)
+    })
+})
+
+describe("CreditCardFormFields: nome com lista inteligente", () => {
+    it("o Nome é um campo de digitar com rótulo, id, valor e placeholder", () => {
+        const html = render({ name: "Nubank" })
+        expect(html).toContain(">Nome<")
+        expect(html).toContain('id="t-name"')
+        expect(html).toContain('value="Nubank"')
+        expect(html).toContain('data-slot="combobox-text-field"')
+        expect(html).toContain('placeholder="Ex.: Nubank Roxinho"')
+    })
+
+    it("a fonte sugere por sugerir() e só preenche a bandeira quando ela está vazia", () => {
+        const src = readFileSync(
+            "src/components/credit-cards/credit-card-form-fields.tsx",
+            "utf8"
+        )
+        expect(src).toContain("sugerir(")
+        expect(src).not.toContain("ComboboxEmpty")
+        expect(src).toMatch(/!brand[\s\S]{0,120}bandeiraDoNome\(|bandeiraDoNome\([\s\S]{0,120}!brand/)
+        expect(src).toMatch(/onBrandChange\(/)
     })
 })
 

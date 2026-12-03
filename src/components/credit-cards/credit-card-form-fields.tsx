@@ -14,7 +14,17 @@ import {
     BANDEIRAS_DO_FORMULARIO,
     CREDIT_CARD_BRAND_UNIDENTIFIED,
 } from "@/lib/credit-card-number"
+import {
+    Combobox,
+    ComboboxClear,
+    ComboboxContent,
+    ComboboxField,
+    ComboboxItem,
+    ComboboxList,
+    ComboboxTextField,
+} from "@/components/ui/combobox"
 import { FormInput } from "@/components/ui/form"
+import { bandeiraDoNome, coresDoCartao, sugerir } from "@/lib/cartoes-catalogo"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
     Select,
@@ -155,16 +165,65 @@ export function CreditCardFormFields({
                 <FieldLegend variant="label" className="mb-3 text-foreground">
                     O cartão
                 </FieldLegend>
-                <FormInput
-                    id={`${idPrefix}-name`}
-                    fieldSize="sm"
-                    label="Nome"
-                    value={name}
-                    onChange={(e) => onNameChange(e.target.value)}
-                    placeholder="Ex.: Nubank Roxinho"
-                    className="text-sm"
-                    required
-                />
+                <Field size="sm">
+                    <FieldLabel>Nome</FieldLabel>
+                    <Combobox
+                        variant="input"
+                        value={name}
+                        // Escolher uma linha grava o produto; digitar não mexe na bandeira,
+                        // e uma bandeira já escolhida nunca é sobrescrita.
+                        onValueChange={(produto) => {
+                            onNameChange(produto)
+                            const sugerida = bandeiraDoNome(produto)
+                            if (!brand && sugerida) onBrandChange(sugerida)
+                        }}
+                        inputValue={name}
+                        onInputValueChange={onNameChange}
+                    >
+                        <ComboboxField>
+                            <FieldControl>
+                                <ComboboxTextField
+                                    id={`${idPrefix}-name`}
+                                    size="sm"
+                                    placeholder="Ex.: Nubank Roxinho"
+                                    required
+                                />
+                            </FieldControl>
+                            <ComboboxClear />
+                        </ComboboxField>
+                        {/* Sem item de "vazio": nome livre vale, e lista vazia só fecha. */}
+                        <ComboboxContent>
+                            <ComboboxList>
+                                {sugerir(name).map(({ produto, banco }) => {
+                                    const cor = coresDoCartao(produto)
+                                    return (
+                                        <ComboboxItem
+                                            key={produto}
+                                            value={produto}
+                                            textValue={produto}
+                                            // O `sugerir` já filtrou (inclusive pelo apelido do banco);
+                                            // o texto digitado entra como palavra-chave para o filtro
+                                            // do cmdk não esconder de novo uma linha válida.
+                                            keywords={[produto, banco.nome, ...banco.alias, name]}
+                                            description={banco.nome}
+                                            media={
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="size-5 rounded-full"
+                                                    style={{
+                                                        background: `linear-gradient(135deg, ${cor.c0}, ${cor.c2})`,
+                                                    }}
+                                                />
+                                            }
+                                        >
+                                            {produto}
+                                        </ComboboxItem>
+                                    )
+                                })}
+                            </ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
+                </Field>
                 <FieldRow stack={false}>
                     <FormInput
                         id={`${idPrefix}-last-four`}
