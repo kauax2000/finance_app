@@ -70,7 +70,13 @@ section{margin:0 0 56px}
 .meta{min-width:0;display:flex;flex-direction:column;gap:.6cqw}
 .nm{font-size:3.6cqw;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
 .num{font:500 3.6cqw "Geist Mono",monospace;letter-spacing:.06em;opacity:.8}
-.net{height:7.5cqw;display:flex;align-items:center;flex:none}
+.net{height:auto;display:flex;align-items:flex-end;flex:none}
+.lg{display:flex;flex-direction:column;align-items:flex-end;gap:.5cqw;line-height:1}
+.lg-visa{width:15cqw;height:auto;display:block}
+.lg-mc{width:12.5cqw;height:auto;display:block}
+.lg-v{font-size:2.5cqw;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.lg-visa+.lg-v{font-style:italic;letter-spacing:.06em;text-transform:none;font-size:3cqw;font-weight:500}
+.lg-mc+.lg-v{font-size:2.3cqw;letter-spacing:.14em}
 .visa{font:italic 800 6.6cqw/1 Inter;letter-spacing:-.03em}
 .mc{position:relative;width:11.5cqw;height:7cqw}.mc i{position:absolute;top:0;width:7cqw;height:7cqw;border-radius:50%}
 .mc i:first-child{left:0;background:#eb001b}.mc i:last-child{right:0;background:#f79e1b;mix-blend-mode:screen;opacity:.95}
@@ -226,7 +232,18 @@ function cores(nome){const e=entender(nome),p=paleta(e);const [h,s,l]=toHsl(p.c[
  const clara=p.ink!=='#fff';
  return{e,ink:clara?p.ink:'#fff',c0:hsl(h,S,L+.06),c1:hsl(h+12,S,L),c2:hsl(h+38,Math.min(.95,S+.05),L+.08),c3:hsl(h-28,S*.9,Math.min(.82,L+.22)),glow:hsl(h,S,L)}}
 /* ---------- desenho ---------- */
-function redeHTML(r){if(!r)return'';return r.id==='visa'?'<span class="visa">VISA</span>':r.id==='mc'?'<span class="mc"><i></i><i></i></span>':r.id==='elo'?'<span class="elo">elo</span>':'<span class="amex">AMEX</span>'}
+const VISA_D='M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z';
+const VISA_SVG=`<svg class="lg-visa" viewBox="0 8.2 24 7.8" aria-label="Visa"><path fill="currentColor" d="${VISA_D}"/></svg>`;
+const MC_SVG='<svg class="lg-mc" viewBox="77 67 626 366" aria-label="Mastercard"><path d="M305 250c0-58.5 26.8-110.7 68.7-145.1C343 81.5 303.2 67 260 67 158.8 67 77 148.8 77 250s81.8 183 183 183c43.2 0 83-14.5 113.7-37.9C331.8 360.7 305 308.5 305 250z" fill="#EB001B"/><path d="M703 250c0 101.2-81.8 183-183 183-43.2 0-83-14.5-113.7-37.9C448.2 360.7 475 308.5 475 250s-26.8-110.7-68.7-145.1C437 81.5 476.8 67 520 67c101.2 0 183 81.8 183 183z" fill="#F79E1B"/><path d="M406.3 104.9C448.2 139.3 475 191.5 475 250s-26.8 110.7-68.7 145.1C364.4 360.7 337.6 308.5 337.6 250s26.8-110.7 68.7-145.1z" fill="#FF5F00"/></svg>';
+/* o nome da versão que a bandeira imprime no cartão */
+function versaoDaRede(r,t){if(!r||!t)return'';
+ if(r.id==='visa')return{infinite:'Infinite',signature:'Signature',platinum:'Platinum',gold:'Gold',black:'Infinite',personnalite:'Infinite'}[t.id]||'';
+ if(r.id==='mc')return{black:'Black',ultravioleta:'Black',infinite:'Black',personnalite:'Black',platinum:'Platinum',gold:'Gold'}[t.id]||'';
+ if(r.id==='elo')return{black:'Nanquim',infinite:'Nanquim',personnalite:'Nanquim',platinum:'Grafite',gold:'Mais'}[t.id]||'';
+ return''}
+function redeHTML(r,t){if(!r)return'';const v=versaoDaRede(r,t);
+ const marca=r.id==='visa'?VISA_SVG:r.id==='mc'?MC_SVG:r.id==='elo'?'<span class="elo">elo</span>':'<span class="amex">AMEX</span>';
+ return `<span class="lg lg-${r.id}">${marca}${v?`<span class="lg-v">${v}</span>`:''}</span>`}
 function cartao(estilo,nome,fin='3063'){
  const k=cores(nome),e=k.e,dark=k.ink!=='#fff'&&estilo!=='glass';
  const vars=`--c0:${k.c0};--c1:${k.c1};--c2:${k.c2};--c3:${k.c3};--glow:${k.glow};--ink:${estilo==='glass'?'#fff':k.ink}`;
@@ -234,7 +251,7 @@ function cartao(estilo,nome,fin='3063'){
  const corpo=estilo==='hoje'
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div></div>
-   <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede)}</div></div></div>`;
+   <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede,e.tipo)}</div></div></div>`;
  return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
   ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
