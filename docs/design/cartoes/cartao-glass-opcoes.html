@@ -138,14 +138,16 @@ section{margin:0 0 56px}
 .grav .net .visa-svg,.grav-logo .net svg{filter:drop-shadow(var(--gx) calc(-.7px + var(--gy)) .2px rgba(0,0,0,.34)) drop-shadow(calc(var(--gx) * -1) calc(.7px - var(--gy)) .2px rgba(255,255,255,.32))}
 .grav .lg-rule{box-shadow:0 -.5px 0 rgba(0,0,0,.3),0 .5px 0 rgba(255,255,255,.3)}
 /* logo também gravado: sem cor, como o Mastercard da Apple Card */
-/* E2 refinado: sulco de verdade. A letra fica transparente; o fundo recortado nela é a parede do sulco, na sombra.
-   Uma "sombra" clara deslocada para baixo cobre o miolo da letra (o chão iluminado) e deixa à mostra só a faixa de cima,
-   escura: a borda superior do sulco. Fora da letra, a mesma sombra vira o lábio claro de baixo. Tudo anda com o ponteiro. */
-.grav-fundo .wm,.grav-fundo .tr,.grav-fundo .dg{color:transparent;background-color:rgba(0,0,0,.30);-webkit-background-clip:text;background-clip:text;
- text-shadow:calc(var(--gx) * -1) calc(1.1px - var(--gy)) .35px rgba(255,255,255,.5),0 0 .2px rgba(255,255,255,.08)}
-.grav-fundo .dg i{opacity:1}
-.grav-fundo .tr,.grav-fundo .dg{opacity:1}
-.grav-fundo .net .visa-svg{color:rgba(255,255,255,.5);filter:drop-shadow(var(--gx) calc(-.8px + var(--gy)) .25px rgba(0,0,0,.42)) drop-shadow(calc(var(--gx) * -1) calc(.8px - var(--gy)) .25px rgba(255,255,255,.4))}
+/* E2+ v2: letra sólida e clara (mais legível), bordas nítidas sem desfoque (nada borra ao mover),
+   deslocamento menor e travado em passos de 0.5px para o texto não "tremer" em subpixel durante a inclinação. */
+.grav-fundo{--gx2:calc((var(--px,.5) - .5) * -.8px);--gy2:calc((var(--py,.3) - .3) * -.6px)}
+@supports (width:round(1px,.5px)){.grav-fundo{--gx2:round(calc((var(--px,.5) - .5) * -.8px),.5px);--gy2:round(calc((var(--py,.3) - .3) * -.6px),.5px)}}
+.grav-fundo .content{-webkit-font-smoothing:antialiased}
+.grav-fundo .wm,.grav-fundo .tr,.grav-fundo .dg{color:rgba(255,255,255,.84);
+ text-shadow:var(--gx2) calc(-.6px + var(--gy2)) 0 rgba(0,0,0,.26),calc(var(--gx2) * -1) calc(.6px - var(--gy2)) 0 rgba(255,255,255,.55)}
+.grav-fundo .tr,.grav-fundo .dg{opacity:.92}
+.grav-fundo .dg i{opacity:.8}
+.grav-fundo .net .visa-svg{color:rgba(255,255,255,.84);filter:drop-shadow(var(--gx2) calc(-.6px + var(--gy2)) 0 rgba(0,0,0,.28)) drop-shadow(calc(var(--gx2) * -1) calc(.6px - var(--gy2)) 0 rgba(255,255,255,.5))}
 .grav-logo .mc-svg path:nth-child(1),.grav-logo .mc-svg path:nth-child(2){fill:rgba(255,255,255,.5)}
 .grav-logo .mc-svg path:nth-child(3){fill:rgba(255,255,255,.66)}
 .under{display:flex;gap:8px;align-items:baseline;font-size:13px;margin-top:2px}
@@ -194,8 +196,8 @@ section{margin:0 0 56px}
 <div class="tag" style="margin-top:22px"><b>E2</b> só o texto gravado · escolhida, já aplicada no G2</div>
 <p class="why" style="margin:0 0 8px">O Mastercard continua colorido (o Black, cinza); o Visa já é de uma cor só e grava junto.</p>
 <div class="stage" id="stE2"></div>
-<div class="tag" style="margin-top:22px"><b>E2+</b> o sulco refinado</div>
-<p class="why" style="margin:0 0 8px">Agora a letra é um buraco de verdade: o miolo é o fundo do sulco, iluminado; uma faixa fina escura no alto de cada letra é a parede que fica na sombra; e um lábio claro embaixo, por fora, é a borda que pega luz. As três partes trocam de lado com a inclinação. Compare com a E2 logo acima.</p>
+<div class="tag" style="margin-top:22px"><b>E2+</b> o sulco refinado (v2: mais nítido e legível)</div>
+<p class="why" style="margin:0 0 8px">A letra volta a ser sólida e mais clara, então lê melhor. A borda escura em cima e o lábio claro embaixo agora são linhas nítidas, sem desfoque, e andam menos e em passos de meio pixel com a inclinação, para o texto não borrar nem tremer enquanto o cartão se mexe. Compare com a E2 logo acima.</p>
 <div class="stage" id="stE2B"></div>
 </section>
 
