@@ -62,7 +62,7 @@ describe("as versões do Combobox", () => {
   })
 
   it("o campo que digita mora dentro da raiz do cmdk, e o painel não rouba o foco", () => {
-    expect(CODIGO).toContain('<Command filter={commandFilter} className="contents">')
+    expect(CODIGO).toMatch(/<Command\s+filter=\{commandFilter\}[\s\S]{0,400}className="contents"/)
     expect(CODIGO).toContain("onOpenAutoFocus={(e) => e.preventDefault()}")
   })
 

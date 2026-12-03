@@ -178,6 +178,10 @@ export function CreditCardFormFields({
                             if (!brand && sugerida) onBrandChange(sugerida)
                         }}
                         inputValue={name}
+                        // `sugerir` já filtra (inclusive pelo apelido do banco) e ordena.
+                        shouldFilter={false}
+                        // Quem digita o próprio apelido e dá Enter não troca pelo produto destacado.
+                        enterEscolheSoDepoisDeSetas
                         onInputValueChange={onNameChange}
                     >
                         <ComboboxField>
@@ -201,10 +205,6 @@ export function CreditCardFormFields({
                                             key={produto}
                                             value={produto}
                                             textValue={produto}
-                                            // O `sugerir` já filtrou (inclusive pelo apelido do banco);
-                                            // o texto digitado entra como palavra-chave para o filtro
-                                            // do cmdk não esconder de novo uma linha válida.
-                                            keywords={[produto, banco.nome, ...banco.alias, name]}
                                             description={banco.nome}
                                             media={
                                                 <span

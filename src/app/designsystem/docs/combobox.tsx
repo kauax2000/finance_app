@@ -202,7 +202,7 @@ export default function ComboboxDoc() {
 
       <DocSection
         title="Campo que digita"
-        description="variant=&quot;input&quot; com ComboboxTextField: o próprio campo é a busca. Digitar abre a lista embaixo, as setas andam por ela, Enter escolhe e o campo passa a mostrar o escolhido; Esc fecha. Uma escolha só. Com inputValue + onInputValueChange o texto é livre e controlado (aceita um nome fora da lista). A busca ignora acento — tente saude."
+        description="variant=&quot;input&quot; com ComboboxTextField: o próprio campo é a busca. Digitar abre a lista embaixo, as setas andam por ela, Enter escolhe e o campo passa a mostrar o escolhido; Esc fecha. Uma escolha só. Com inputValue + onInputValueChange o texto é livre e controlado (aceita um nome fora da lista). A busca ignora acento — tente saude. Com shouldFilter={false} a lista vem filtrada de quem chama; com enterEscolheSoDepoisDeSetas o Enter só escolhe a linha depois de as setas andarem (senão fecha e mantém o texto)."
         code={`<Combobox variant="input" value={value} onValueChange={setValue}>
   <ComboboxField>
     <ComboboxTextField placeholder="Digite uma categoria" />

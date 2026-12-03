@@ -147,6 +147,21 @@ type ComboboxProps = (
   inputValue?: string
   onInputValueChange?: (texto: string) => void
   /**
+   * Só `variant="input"`. `false` desliga o filtro do cmdk: quem chama já
+   * entrega a lista filtrada (busca no servidor ou própria). O cmdk guarda as
+   * `keywords` de uma linha só quando o `value` muda, então filtrar de novo
+   * esconderia linhas válidas.
+   */
+  shouldFilter?: boolean
+  /**
+   * Só `variant="input"`. Com texto livre, o cmdk já destaca a primeira linha, e
+   * um Enter que acabou de digitar um apelido o trocaria pelo produto
+   * destacado. Ligado, o Enter só escolhe uma linha depois de as setas terem
+   * andado desde a última mudança do texto; antes disso fecha o painel e deixa
+   * o que foi digitado.
+   */
+  enterEscolheSoDepoisDeSetas?: boolean
+  /**
    * Trava a rolagem de trás; o padrão é ligar no telefone (senão rolar a lista
    * arrasta a folha) e dentro de um `Dialog` ou `Sheet`: o painel é
    * portalizado, e a trava do diálogo engolia a roda do mouse na lista.
@@ -179,8 +194,11 @@ function Combobox(props: ComboboxProps) {
   const textoControlado = props.inputValue !== undefined
   const inputText = props.inputValue ?? textoInterno
   const onInputValueChange = props.onInputValueChange
+  // Dirigiu a lista com as setas desde a última mudança do texto?
+  const andouPelaLista = React.useRef(false)
   const setInputText = React.useCallback(
     (texto: string) => {
+      andouPelaLista.current = false
       if (!textoControlado) setTextoInterno(texto)
       onInputValueChange?.(texto)
     },
@@ -279,7 +297,21 @@ function Combobox(props: ComboboxProps) {
           // A raiz do cmdk envolve o campo e o painel: o teclado do campo só
           // chega ao `onKeyDown` dela se ele morar dentro no DOM (o contexto do
           // React atravessa o portal do painel).
-          <Command filter={commandFilter} className="contents">
+          <Command
+            filter={commandFilter}
+            shouldFilter={props.shouldFilter}
+            className="contents"
+            onKeyDown={(e) => {
+              if (!props.enterEscolheSoDepoisDeSetas) return
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                andouPelaLista.current = true
+              } else if (e.key === "Enter" && !andouPelaLista.current) {
+                // O cmdk respeita `defaultPrevented`: sem setas, o Enter não escolhe.
+                e.preventDefault()
+                setOpen(false)
+              }
+            }}
+          >
             {children}
           </Command>
         ) : (

@@ -34,4 +34,10 @@ describe("o texto livre controlado do Combobox variant=input", () => {
   it("o × continua limpando o texto, pelo mesmo setter", () => {
     expect(CODIGO).toMatch(/clear: \(\) => \{\s*commit\(\[\]\)\s*if \(variant === "input"\) setInputText\(""\)/)
   })
+
+  it("shouldFilter chega à raiz do cmdk e o Enter só escolhe depois das setas (opt-in)", () => {
+    expect(CODIGO).toContain("shouldFilter={props.shouldFilter}")
+    expect(CODIGO).toContain("enterEscolheSoDepoisDeSetas")
+    expect(CODIGO).toContain("e.preventDefault()")
+  })
 })
