@@ -24,7 +24,7 @@ import {
     formatSupabasePostgrestError,
     isPostgrestRelationMissingError,
 } from "@/lib/supabase-errors"
-import { toastError, toastSuccess, toastWarning } from "@/lib/toast"
+import { toastError, toastSuccess } from "@/lib/toast"
 import { CustomForm, FormCancel, FormSubmit } from "@/components/ui/form"
 import {
     Card,
@@ -55,7 +55,6 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -154,7 +153,8 @@ export default function CreditCardDetailPageClient() {
     const [cycleOffset, setCycleOffset] = useState(0)
 
     const [editName, setEditName] = useState("")
-    const [editCardNumber, setEditCardNumber] = useState("")
+    const [editLastFour, setEditLastFour] = useState("")
+    const [editBrand, setEditBrand] = useState<string | null>(null)
     const [editClosingDay, setEditClosingDay] = useState("")
     const [editDueDay, setEditDueDay] = useState("")
     const [editCreditLimit, setEditCreditLimit] = useState("")
@@ -165,7 +165,8 @@ export default function CreditCardDetailPageClient() {
     const openEdit = useCallback((c: CreditCard) => {
         setEditFormKey((k) => k + 1)
         setEditName(c.name)
-        setEditCardNumber("")
+        setEditLastFour(c.last_four)
+        setEditBrand(c.brand)
         setEditClosingDay(String(c.closing_day))
         setEditDueDay(String(c.due_day))
         setEditCreditLimit(
@@ -184,7 +185,8 @@ export default function CreditCardDetailPageClient() {
     const closeEdit = useCallback(() => {
         setEditingOpen(false)
         setEditName("")
-        setEditCardNumber("")
+        setEditLastFour("")
+        setEditBrand(null)
         setEditClosingDay("")
         setEditDueDay("")
         setEditCreditLimit("")
@@ -699,22 +701,10 @@ export default function CreditCardDetailPageClient() {
         e.preventDefault()
         if (!card || !user || !currentWorkspaceId) return
 
-        const resolved = resolveCreditCardForSave({
-            digits: editCardNumber,
-            mode: "edit",
-            existing: {
-                last_four: card.last_four,
-                brand: card.brand,
-            },
-        })
+        const resolved = resolveCreditCardForSave({ lastFour: editLastFour, brand: editBrand })
         if (!resolved.ok) {
             toastError(resolved.message, { id: "salvar-cartao" })
             return
-        }
-        if (resolved.luhnWarning) {
-            toastWarning(
-                "O número informado pode estar incorreto. Verifique os dígitos."
-            )
         }
         const closeN = parseInt(editClosingDay, 10)
         const dueN = parseInt(editDueDay, 10)
@@ -877,9 +867,6 @@ export default function CreditCardDetailPageClient() {
                 >
                     <DialogHeader>
                         <DialogTitle>Editar cartão</DialogTitle>
-                        <DialogDescription>
-                            Atualize os dados do cartão. O número completo não é armazenado.
-                        </DialogDescription>
                     </DialogHeader>
                     <DialogBody>
                         <div className="space-y-3 pb-2">
@@ -888,9 +875,10 @@ export default function CreditCardDetailPageClient() {
                                 idPrefix="cc-detail-edit"
                                 name={editName}
                                 onNameChange={setEditName}
-                                cardNumber={editCardNumber}
-                                onCardNumberChange={setEditCardNumber}
-                                savedLastFour={card.last_four}
+                                lastFour={editLastFour}
+                                onLastFourChange={setEditLastFour}
+                                brand={editBrand}
+                                onBrandChange={setEditBrand}
                                 closingDay={editClosingDay}
                                 onClosingDayChange={setEditClosingDay}
                                 dueDay={editDueDay}

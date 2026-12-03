@@ -8,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
 import { createCreditCard } from "@/lib/credit-cards/mutations"
-import { toastError, toastSuccess, toastWarning } from "@/lib/toast"
+import { toastError, toastSuccess } from "@/lib/toast"
 import { creditCardDetailPath } from "@/config/navigation"
 import { Alert, AlertAction, AlertActions, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CustomForm, FormCancel, FormSubmit } from "@/components/ui/form"
@@ -41,7 +41,6 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -92,7 +91,8 @@ export default function CreditCardsPageClient() {
     const isMobile = useIsMobile()
 
     const [name, setName] = useState("")
-    const [cardNumber, setCardNumber] = useState("")
+    const [lastFour, setLastFour] = useState("")
+    const [brand, setBrand] = useState<string | null>(null)
     const [closingDay, setClosingDay] = useState("")
     const [dueDay, setDueDay] = useState("")
     const [creditLimit, setCreditLimit] = useState("")
@@ -178,7 +178,8 @@ export default function CreditCardsPageClient() {
 
     const resetCreateForm = () => {
         setName("")
-        setCardNumber("")
+        setLastFour("")
+        setBrand(null)
         setClosingDay("")
         setDueDay("")
         setCreditLimit("")
@@ -191,18 +192,10 @@ export default function CreditCardsPageClient() {
         e.preventDefault()
         if (!user || !currentWorkspaceId) return
 
-        const resolved = resolveCreditCardForSave({
-            digits: cardNumber,
-            mode: "create",
-        })
+        const resolved = resolveCreditCardForSave({ lastFour, brand })
         if (!resolved.ok) {
             toastError(resolved.message, { id: CREATE_TOAST_ID })
             return
-        }
-        if (resolved.luhnWarning) {
-            toastWarning(
-                "O número informado pode estar incorreto. Verifique os dígitos."
-            )
         }
         const closeN = parseInt(closingDay, 10)
         const dueN = parseInt(dueDay, 10)
@@ -474,11 +467,7 @@ export default function CreditCardsPageClient() {
                         className="flex min-h-0 flex-1 flex-col"
                     >
                         <DialogHeader>
-                            <DialogTitle>Cadastro de cartão</DialogTitle>
-                            <DialogDescription>
-                                Dados para identificar o cartão nas despesas (não armazenamos o
-                                número completo).
-                            </DialogDescription>
+                            <DialogTitle>Novo cartão</DialogTitle>
                         </DialogHeader>
                         <DialogBody>
                             <div className="space-y-3 pb-2">
@@ -487,8 +476,10 @@ export default function CreditCardsPageClient() {
                                     idPrefix="cc-new"
                                     name={name}
                                     onNameChange={setName}
-                                    cardNumber={cardNumber}
-                                    onCardNumberChange={setCardNumber}
+                                    lastFour={lastFour}
+                                    onLastFourChange={setLastFour}
+                                    brand={brand}
+                                    onBrandChange={setBrand}
                                     closingDay={closingDay}
                                     onClosingDayChange={setClosingDay}
                                     dueDay={dueDay}
@@ -508,7 +499,7 @@ export default function CreditCardsPageClient() {
                             <DialogClose asChild>
                                 <FormCancel>Cancelar</FormCancel>
                             </DialogClose>
-                            <FormSubmit>Cadastrar</FormSubmit>
+                            <FormSubmit>Adicionar cartão</FormSubmit>
                         </DialogFooter>
                     </CustomForm>
                 </DialogContent>

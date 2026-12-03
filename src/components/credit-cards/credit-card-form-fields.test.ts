@@ -1,0 +1,88 @@
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
+import {
+    CreditCardFormFields,
+    type CreditCardFormFieldsProps,
+} from "@/components/credit-cards/credit-card-form-fields"
+
+vi.mock("@/lib/supabase", () => ({ supabase: {} }))
+
+const noop = () => {}
+
+function render(over: Partial<CreditCardFormFieldsProps> = {}): string {
+    return renderToStaticMarkup(
+        createElement(CreditCardFormFields, {
+            formKey: "t",
+            idPrefix: "t",
+            name: "",
+            onNameChange: noop,
+            lastFour: "",
+            onLastFourChange: noop,
+            brand: null,
+            onBrandChange: noop,
+            closingDay: "",
+            onClosingDayChange: noop,
+            dueDay: "",
+            onDueDayChange: noop,
+            creditLimit: "",
+            onCreditLimitChange: noop,
+            expiryMonth: "",
+            onExpiryMonthChange: noop,
+            expiryYear: "",
+            onExpiryYearChange: noop,
+            ...over,
+        })
+    )
+}
+
+function checkedLabels(html: string): string[] {
+    return [...html.matchAll(/<button[^>]*role="radio"[^>]*>/g)]
+        .filter((m) => m[0].includes('aria-checked="true"'))
+        .map((m) => m[0])
+}
+
+describe("CreditCardFormFields", () => {
+    it("tem o cartão ao vivo em cima, os grupos O cartão e A fatura, e não pede o número", () => {
+        const html = render({
+            name: "Nubank Roxinho",
+            lastFour: "4821",
+            brand: "Mastercard",
+            expiryMonth: "08",
+            expiryYear: "2032",
+        })
+        expect(html.toLowerCase()).toContain("nubank roxinho")
+        expect(html).toContain("4821")
+        expect(html.indexOf('data-slot="field-set"')).toBeGreaterThan(html.indexOf("4821"))
+        expect(html).toContain(">O cartão<")
+        expect(html).toContain(">A fatura<")
+        expect(html).toContain("Final")
+        expect(html).toContain('placeholder="MM/AA"')
+        expect(html).toContain('value="08/32"')
+        expect(html).not.toContain("Número do cartão")
+        expect(html).not.toContain("Entenda o ciclo")
+    })
+
+    it("as bandeiras são chips de escolha única, com a escolhida marcada", () => {
+        const html = render({ brand: "Mastercard" })
+        for (const r of ["Visa", "Mastercard", "Elo", "Amex", "Hipercard", "Outra"]) {
+            expect(html).toContain(`>${r}<`)
+        }
+        const marcados = checkedLabels(html)
+        expect(marcados).toHaveLength(1)
+        expect(marcados[0]).toContain('value="Mastercard"')
+    })
+
+    it("bandeira salva fora da lista marca Outra", () => {
+        const marcados = checkedLabels(render({ brand: "Diners Club" }))
+        expect(marcados).toHaveLength(1)
+        expect(marcados[0]).toContain('value="Bandeira não identificada"')
+    })
+
+    it("vazio não quebra: Nome do cartão, 0000 e nenhuma bandeira marcada", () => {
+        const html = render()
+        expect(html).toContain("Nome do cartão")
+        expect(html).toContain("0000")
+        expect(checkedLabels(html)).toHaveLength(0)
+    })
+})

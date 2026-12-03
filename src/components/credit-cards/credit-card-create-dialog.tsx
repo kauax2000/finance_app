@@ -10,14 +10,13 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
 import { CreditCardFormFields } from "@/components/credit-cards/credit-card-form-fields"
 import { parseExpiryFields } from "@/components/credit-cards/credit-card-form-shared"
-import { toastError, toastSuccess, toastWarning } from "@/lib/toast"
+import { toastError, toastSuccess } from "@/lib/toast"
 import { creditCardDetailPath } from "@/config/navigation"
 import { resolveCreditCardForSave } from "@/lib/credit-card-number"
 import { createCreditCard } from "@/lib/credit-cards/mutations"
@@ -44,7 +43,8 @@ export function CreditCardCreateDialog({
     const [saving, setSaving] = React.useState(false)
 
     const [name, setName] = React.useState("")
-    const [cardNumber, setCardNumber] = React.useState("")
+    const [lastFour, setLastFour] = React.useState("")
+    const [brand, setBrand] = React.useState<string | null>(null)
     const [closingDay, setClosingDay] = React.useState("")
     const [dueDay, setDueDay] = React.useState("")
     const [creditLimit, setCreditLimit] = React.useState("")
@@ -54,7 +54,8 @@ export function CreditCardCreateDialog({
 
     const resetCreateForm = React.useCallback(() => {
         setName("")
-        setCardNumber("")
+        setLastFour("")
+        setBrand(null)
         setClosingDay("")
         setDueDay("")
         setCreditLimit("")
@@ -73,18 +74,10 @@ export function CreditCardCreateDialog({
         e.preventDefault()
         if (!user || !workspaceId) return
 
-        const resolved = resolveCreditCardForSave({
-            digits: cardNumber,
-            mode: "create",
-        })
+        const resolved = resolveCreditCardForSave({ lastFour, brand })
         if (!resolved.ok) {
             toastError(resolved.message, { id: TOAST_ID })
             return
-        }
-        if (resolved.luhnWarning) {
-            toastWarning(
-                "O número informado pode estar incorreto. Verifique os dígitos."
-            )
         }
         const closeN = parseInt(closingDay, 10)
         const dueN = parseInt(dueDay, 10)
@@ -182,11 +175,7 @@ export function CreditCardCreateDialog({
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     <DialogHeader>
-                        <DialogTitle>Cadastro de cartão</DialogTitle>
-                        <DialogDescription>
-                            Dados para identificar o cartão nas despesas (não armazenamos o
-                            número completo).
-                        </DialogDescription>
+                        <DialogTitle>Novo cartão</DialogTitle>
                     </DialogHeader>
                     <DialogBody>
                         <div className="space-y-3 pb-2">
@@ -195,8 +184,10 @@ export function CreditCardCreateDialog({
                                 idPrefix="cc-global-new"
                                 name={name}
                                 onNameChange={setName}
-                                cardNumber={cardNumber}
-                                onCardNumberChange={setCardNumber}
+                                lastFour={lastFour}
+                                onLastFourChange={setLastFour}
+                                brand={brand}
+                                onBrandChange={setBrand}
                                 closingDay={closingDay}
                                 onClosingDayChange={setClosingDay}
                                 dueDay={dueDay}
@@ -216,7 +207,7 @@ export function CreditCardCreateDialog({
                         <DialogClose asChild>
                             <FormCancel>Cancelar</FormCancel>
                         </DialogClose>
-                        <FormSubmit>Cadastrar</FormSubmit>
+                        <FormSubmit>Adicionar cartão</FormSubmit>
                     </DialogFooter>
                 </CustomForm>
             </DialogContent>

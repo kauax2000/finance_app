@@ -1,6 +1,5 @@
 "use client"
 
-import { CalendarIcon } from "@heroicons/react/16/solid"
 import {
     Field,
     FieldControl,
@@ -10,19 +9,13 @@ import {
     FieldSet,
 } from "@/components/ui/field"
 import { CreditCardBillingFormPreview } from "@/components/credit-cards/credit-card-billing-form-preview"
-import { CreditCardBrandPreview } from "@/components/credit-cards/credit-card-brand-preview"
+import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
 import {
-    formatCardNumberGroups,
-    normalizeCardDigits,
+    BANDEIRAS_DO_FORMULARIO,
+    CREDIT_CARD_BRAND_UNIDENTIFIED,
 } from "@/lib/credit-card-number"
-import { CREDIT_CARD_BILLING_FORM } from "@/lib/credit-card-billing-copy"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleRow,
-} from "@/components/ui/collapsible"
 import { FormInput } from "@/components/ui/form"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
     Select,
     SelectContent,
@@ -31,6 +24,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { TitularDoCartaoWireframe } from "@/components/wireframe/titular-do-cartao-wireframe"
+
 const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => String(i + 1))
 
 const billingDaySelectTriggerClass = "w-full min-w-0"
@@ -41,10 +35,12 @@ export type CreditCardFormFieldsProps = {
     idPrefix: string
     name: string
     onNameChange: (v: string) => void
-    cardNumber: string
-    onCardNumberChange: (v: string) => void
-    /** When editing, shown if the number field is empty. */
-    savedLastFour?: string
+    /** Os 4 últimos dígitos; o número inteiro nunca é pedido. */
+    lastFour: string
+    onLastFourChange: (v: string) => void
+    /** A bandeira gravada (ou `null` enquanto a pessoa não escolheu). */
+    brand: string | null
+    onBrandChange: (v: string) => void
     closingDay: string
     onClosingDayChange: (v: string) => void
     dueDay: string
@@ -53,6 +49,7 @@ export type CreditCardFormFieldsProps = {
     onCreditLimitChange: (v: string) => void
     expiryMonth: string
     onExpiryMonthChange: (v: string) => void
+    /** Em 4 dígitos (2032); o campo mostra "MM/AA". */
     expiryYear: string
     onExpiryYearChange: (v: string) => void
     /** O titular (Bloco 7B); sem o `onHolderUserIdChange`, o campo não aparece. */
@@ -60,137 +57,48 @@ export type CreditCardFormFieldsProps = {
     onHolderUserIdChange?: (v: string | null) => void
 }
 
-function CreditCardBillingSection({
-    idPrefix,
-    closingDay,
-    onClosingDayChange,
-    dueDay,
-    onDueDayChange,
-}: Pick<
-    CreditCardFormFieldsProps,
-    "idPrefix" | "closingDay" | "onClosingDayChange" | "dueDay" | "onDueDayChange"
->) {
+function DaySelect({
+    id,
+    label,
+    value,
+    onChange,
+}: {
+    id: string
+    label: string
+    value: string
+    onChange: (v: string) => void
+}) {
     return (
-        // Fechamento e vencimento são um grupo com título: `fieldset` + `legend`,
-        // e não uma caixa pintada. A legenda tem de ser o primeiro filho.
-        <FieldSet size="sm" className="gap-3">
-            <FieldLegend variant="label" className="flex items-center gap-1.5 text-foreground">
-                <CalendarIcon
-                    className="size-3.5 shrink-0 text-muted-foreground"
-                    aria-hidden
-                />
-                {CREDIT_CARD_BILLING_FORM.sectionTitle}
-            </FieldLegend>
-            <p className="-mt-2 text-2xs leading-snug text-muted-foreground">
-                {CREDIT_CARD_BILLING_FORM.lead}
-            </p>
-
-            <div className="grid grid-cols-2 gap-3">
-                <Field size="sm">
-                    <FieldLabel>{CREDIT_CARD_BILLING_FORM.closing.label}</FieldLabel>
-                    <Select
-                        value={closingDay || undefined}
-                        onValueChange={onClosingDayChange}
-                        required
-                    >
-                        {/* O embrulho vai no gatilho, não na raiz do `Select`. */}
-                        <FieldControl>
-                            <SelectTrigger
-                                id={`${idPrefix}-close`}
-                                className={billingDaySelectTriggerClass}
-                            >
-                                <SelectValue
-                                    placeholder={CREDIT_CARD_BILLING_FORM.closing.placeholder}
-                                />
-                            </SelectTrigger>
-                        </FieldControl>
-                        <SelectContent
-                            align="start"
-                            sideOffset={6}
-                        >
-                            {DAY_OPTIONS.map((d) => (
-                                <SelectItem
-                                    key={d}
-                                    value={d}
-                                >
-                                    {d}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </Field>
-                <Field size="sm">
-                    <FieldLabel>{CREDIT_CARD_BILLING_FORM.due.label}</FieldLabel>
-                    <Select
-                        value={dueDay || undefined}
-                        onValueChange={onDueDayChange}
-                        required
-                    >
-                        {/* O embrulho vai no gatilho, não na raiz do `Select`. */}
-                        <FieldControl>
-                            <SelectTrigger
-                                id={`${idPrefix}-due`}
-                                className={billingDaySelectTriggerClass}
-                            >
-                                <SelectValue
-                                    placeholder={CREDIT_CARD_BILLING_FORM.due.placeholder}
-                                />
-                            </SelectTrigger>
-                        </FieldControl>
-                        <SelectContent
-                            align="start"
-                            sideOffset={6}
-                        >
-                            {DAY_OPTIONS.map((d) => (
-                                <SelectItem
-                                    key={d}
-                                    value={d}
-                                >
-                                    {d}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </Field>
-            </div>
-
-            <CreditCardBillingFormPreview closingDay={closingDay} dueDay={dueDay} />
-
-            <Collapsible className="pt-1">
-                <CollapsibleRow>
-                    {CREDIT_CARD_BILLING_FORM.collapsible.trigger}
-                </CollapsibleRow>
-                <CollapsibleContent findable className="space-y-3 pt-2">
-                    <div className="space-y-4 text-2xs leading-relaxed text-muted-foreground">
-                        {CREDIT_CARD_BILLING_FORM.collapsible.sections.map(
-                            (section) => (
-                                <div key={section.id} className="space-y-1.5">
-                                    <p className="text-xs font-medium text-foreground">
-                                        {section.title}
-                                    </p>
-                                    {section.paragraphs.map((paragraph) => (
-                                        <p key={paragraph}>{paragraph}</p>
-                                    ))}
-                                </div>
-                            )
-                        )}
-                    </div>
-                    <Alert tone="info" size="sm">
-                        <AlertTitle>
-                            {CREDIT_CARD_BILLING_FORM.results.title}
-                        </AlertTitle>
-                        <AlertDescription className="text-2xs leading-snug">
-                            <ul className="list-inside list-disc space-y-0.5">
-                                {CREDIT_CARD_BILLING_FORM.results.items.map((item) => (
-                                    <li key={item}>{item}</li>
-                                ))}
-                            </ul>
-                        </AlertDescription>
-                    </Alert>
-                </CollapsibleContent>
-            </Collapsible>
-        </FieldSet>
+        <Field size="sm">
+            <FieldLabel>{label}</FieldLabel>
+            <Select value={value || undefined} onValueChange={onChange} required>
+                {/* O embrulho vai no gatilho, não na raiz do `Select`. */}
+                <FieldControl>
+                    <SelectTrigger id={id} className={billingDaySelectTriggerClass}>
+                        <SelectValue placeholder="Dia" />
+                    </SelectTrigger>
+                </FieldControl>
+                <SelectContent align="start" sideOffset={6}>
+                    {DAY_OPTIONS.map((d) => (
+                        <SelectItem key={d} value={d}>
+                            {d}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </Field>
     )
+}
+
+/** "08" + "2032" → "08/32"; a barra só aparece com o ano começado, para o apagar não travar nela. */
+function formatExpiry(month: string, year: string): string {
+    const yy = year.length >= 4 ? year.slice(2) : year
+    return yy ? `${month}/${yy}` : month
+}
+
+function toInt(v: string): number | null {
+    const n = parseInt(v, 10)
+    return Number.isNaN(n) ? null : n
 }
 
 export function CreditCardFormFields({
@@ -198,9 +106,10 @@ export function CreditCardFormFields({
     idPrefix,
     name,
     onNameChange,
-    cardNumber,
-    onCardNumberChange,
-    savedLastFour,
+    lastFour,
+    onLastFourChange,
+    brand,
+    onBrandChange,
     closingDay,
     onClosingDayChange,
     dueDay,
@@ -214,76 +123,113 @@ export function CreditCardFormFields({
     holderUserId = null,
     onHolderUserIdChange,
 }: CreditCardFormFieldsProps) {
+    // Bandeira salva fora dos chips (Diners, Discover) aparece como "Outra".
+    const chipMarcado =
+        brand == null
+            ? ""
+            : BANDEIRAS_DO_FORMULARIO.some((b) => b.valor === brand)
+              ? brand
+              : CREDIT_CARD_BRAND_UNIDENTIFIED
+
     return (
         <>
-            <FormInput
-                id={`${idPrefix}-name`}
-                fieldSize="sm"
-                label="Nome no cartão / apelido"
-                value={name}
-                onChange={(e) => onNameChange(e.target.value)}
-                placeholder="Ex: Nubank Roxinho"
-                className="text-sm"
-                required
+            <RegisteredCreditCardFace
+                size="md"
+                showInactiveBadge={false}
+                card={{
+                    id: "novo",
+                    name: name || "Nome do cartão",
+                    last_four: lastFour.padEnd(4, "0"),
+                    brand,
+                    expiry_month: toInt(expiryMonth),
+                    expiry_year: expiryYear.length === 4 ? toInt(expiryYear) : null,
+                    is_active: true,
+                }}
             />
-            <div className="space-y-1.5">
-                <FormInput
-                    id={`${idPrefix}-pan`}
-                    fieldSize="sm"
-                    label="Número do cartão"
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    value={formatCardNumberGroups(cardNumber)}
-                    onChange={(e) =>
-                        onCardNumberChange(normalizeCardDigits(e.target.value))
-                    }
-                    placeholder="0000 0000 0000 0000"
-                    className="w-full min-w-0 text-sm tabular-nums"
-                    required={!savedLastFour}
-                    description={
-                        savedLastFour && normalizeCardDigits(cardNumber).length === 0
-                            ? `Final salvo: •••• ${savedLastFour}. Deixe em branco para manter ou informe o número completo para alterar.`
-                            : "O número completo não é salvo."
-                    }
-                />
-                <CreditCardBrandPreview cardNumber={cardNumber} />
-            </div>
-            {/* Mês e ano são um grupo com título: `fieldset` + `legend`, e não um
-                `<p>` solto que o leitor de tela não liga aos dois campos. */}
-            <FieldSet size="sm" className="gap-1.5">
+            <FieldSet size="sm" className="gap-3">
                 <FieldLegend variant="label" className="text-foreground">
-                    Validade do cartão
+                    O cartão
                 </FieldLegend>
+                <FormInput
+                    id={`${idPrefix}-name`}
+                    fieldSize="sm"
+                    label="Nome"
+                    value={name}
+                    onChange={(e) => onNameChange(e.target.value)}
+                    placeholder="Ex.: Nubank Roxinho"
+                    className="text-sm"
+                    required
+                />
                 <FieldRow stack={false}>
                     <FormInput
-                        id={`${idPrefix}-exp-m`}
-                        label="Mês"
-                        inputMode="numeric"
-                        maxLength={2}
-                        value={expiryMonth}
-                        onChange={(e) =>
-                            onExpiryMonthChange(
-                                e.target.value.replace(/\D/g, "").slice(0, 2)
-                            )
-                        }
-                        placeholder="MM"
-                        className="text-sm tabular-nums"
-                    />
-                    <FormInput
-                        id={`${idPrefix}-exp-y`}
-                        label="Ano"
+                        id={`${idPrefix}-last-four`}
+                        fieldSize="sm"
+                        label="Final"
                         inputMode="numeric"
                         maxLength={4}
-                        value={expiryYear}
+                        value={lastFour}
                         onChange={(e) =>
-                            onExpiryYearChange(
-                                e.target.value.replace(/\D/g, "").slice(0, 4)
-                            )
+                            onLastFourChange(e.target.value.replace(/\D/g, "").slice(0, 4))
                         }
-                        placeholder="AAAA"
+                        placeholder="4 dígitos"
+                        className="text-sm tabular-nums"
+                        required
+                    />
+                    <FormInput
+                        id={`${idPrefix}-expiry`}
+                        fieldSize="sm"
+                        label="Validade"
+                        optional
+                        inputMode="numeric"
+                        autoComplete="cc-exp"
+                        maxLength={5}
+                        value={formatExpiry(expiryMonth, expiryYear)}
+                        onChange={(e) => {
+                            const d = e.target.value.replace(/\D/g, "").slice(0, 4)
+                            const yy = d.slice(2)
+                            onExpiryMonthChange(d.slice(0, 2))
+                            onExpiryYearChange(yy.length === 2 ? `20${yy}` : yy)
+                        }}
+                        placeholder="MM/AA"
                         className="text-sm tabular-nums"
                     />
                 </FieldRow>
+                <FieldSet size="sm" className="gap-1.5">
+                    <FieldLegend variant="label" className="text-foreground">
+                        Bandeira
+                    </FieldLegend>
+                    <RadioGroup
+                        variant="chip"
+                        value={chipMarcado}
+                        onValueChange={onBrandChange}
+                    >
+                        {BANDEIRAS_DO_FORMULARIO.map((b) => (
+                            <RadioGroupItem key={b.valor} value={b.valor}>
+                                {b.rotulo}
+                            </RadioGroupItem>
+                        ))}
+                    </RadioGroup>
+                </FieldSet>
+            </FieldSet>
+            <FieldSet size="sm" className="gap-3">
+                <FieldLegend variant="label" className="text-foreground">
+                    A fatura
+                </FieldLegend>
+                <div className="grid grid-cols-2 gap-3">
+                    <DaySelect
+                        id={`${idPrefix}-close`}
+                        label="Fecha dia"
+                        value={closingDay}
+                        onChange={onClosingDayChange}
+                    />
+                    <DaySelect
+                        id={`${idPrefix}-due`}
+                        label="Vence dia"
+                        value={dueDay}
+                        onChange={onDueDayChange}
+                    />
+                </div>
+                <CreditCardBillingFormPreview closingDay={closingDay} dueDay={dueDay} />
             </FieldSet>
             <FormInput
                 money
@@ -293,13 +239,6 @@ export function CreditCardFormFields({
                 value={creditLimit}
                 onValueChange={onCreditLimitChange}
                 placeholder="0,00"
-            />
-            <CreditCardBillingSection
-                idPrefix={idPrefix}
-                closingDay={closingDay}
-                onClosingDayChange={onClosingDayChange}
-                dueDay={dueDay}
-                onDueDayChange={onDueDayChange}
             />
             {onHolderUserIdChange ? (
                 <TitularDoCartaoWireframe valor={holderUserId} onChange={onHolderUserIdChange} />
