@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import Link from "next/link"
 import type { User } from "@supabase/supabase-js"
 
@@ -31,7 +31,8 @@ import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import { faturaMaisAntiga, type GastoDosCartoes, type MesDaSerie } from "@/lib/credit-cards/painel"
 import { currencyBRL } from "@/lib/formatters"
-import { TILE_PALETTE, tileVividColor } from "@/lib/tile-palette"
+import { TILE_PALETTE } from "@/lib/tile-palette"
+import { cn } from "@/lib/utils"
 import { formatMonthLongPtBr, localYmdFromDate } from "@/lib/transaction-date"
 
 type Resumo = ReturnType<typeof resumoDosCartoes>
@@ -262,7 +263,8 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
 }
 
 const CONFIG_GASTO = {
-    valor: { label: "Fatura", color: `color-mix(in oklab, ${tileVividColor(corDaPaleta("violeta"))} 35%, transparent)` },
+    // A tinta do `tile-tonal` (na `CardAction`): violeta forte no claro, aceso no escuro.
+    valor: { label: "Fatura", color: "color-mix(in oklab, var(--tile-ink) 45%, transparent)" },
 } satisfies ChartConfig
 
 function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } | null {
@@ -302,14 +304,17 @@ export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: M
                 <CardTitle size="sm" className="self-center">Gasto</CardTitle>
                 {/* A miniatura mora no lugar da ação dos outros painéis: os três têm as mesmas três linhas. */}
                 {meses.length > 0 ? (
-                    <CardAction className={ACAO_QUEBRA}>
+                    <CardAction
+                        className={cn(ACAO_QUEBRA, "tile-tonal")}
+                        style={{ "--tile-color": corDaPaleta("violeta") } as CSSProperties}
+                    >
                     <ChartBars
                         config={CONFIG_GASTO}
                         data={meses.map((m) => ({ x: m.rotulo, valor: m.valor }))}
                         x="x"
                         format="currency"
                         selected={ultimaFechada?.rotulo ?? null}
-                        selectedColor={tileVividColor(corDaPaleta("violeta"))}
+                        selectedColor="var(--tile-ink)"
                         partial={aberta ? [aberta.rotulo] : undefined}
                         xAxis={false}
                         yAxis={false}

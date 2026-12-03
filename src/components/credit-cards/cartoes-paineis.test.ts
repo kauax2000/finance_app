@@ -205,6 +205,8 @@ describe("PainelGasto", () => {
         // A miniatura mora no cabeçalho, no lugar da ação dos outros painéis: os três têm as mesmas três linhas.
         expect(header(html)).toContain('data-slot="card-action"')
         expect(header(html)).toContain("h-8")
+        // As barras leem a tinta do tile-tonal: violeta forte no claro, acesa no escuro.
+        expect(header(html)).toMatch(/card-action[^>]*tile-tonal/)
     })
 
     it("sem meses: o ladrilho violeta continua e não há gráfico", () => {
