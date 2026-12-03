@@ -131,6 +131,15 @@ section{margin:0 0 56px}
 .stack{display:flex;flex-direction:column;gap:1.4cqw;min-width:0}
 .lay .lg-visa .visa-svg,.lay .visa-svg{width:12cqw}
 .lay .mc-svg{width:11cqw}
+/* gravado (baixo relevo): o texto é o vidro um pouco mais claro; a borda de cima do sulco fica na sombra e a de baixo pega luz.
+   A luz anda com o ponteiro (--px, --py), então o sulco "vira" quando o cartão inclina. */
+.grav{--gx:calc((var(--px,.5) - .5) * -1.4px);--gy:calc((var(--py,.3) - .3) * -1.2px)}
+.grav .wm,.grav .tr,.grav .dg,.grav .net{color:rgba(255,255,255,.6);text-shadow:calc(var(--gx) * 1) calc(-.7px + var(--gy)) .3px rgba(0,0,0,.34),calc(var(--gx) * -1) calc(.7px - var(--gy)) .3px rgba(255,255,255,.34)}
+.grav .net svg{filter:drop-shadow(var(--gx) calc(-.7px + var(--gy)) .2px rgba(0,0,0,.34)) drop-shadow(calc(var(--gx) * -1) calc(.7px - var(--gy)) .2px rgba(255,255,255,.32))}
+.grav .lg-rule{box-shadow:0 -.5px 0 rgba(0,0,0,.3),0 .5px 0 rgba(255,255,255,.3)}
+/* logo também gravado: sem cor, como o Mastercard da Apple Card */
+.grav-logo .mc-svg path:nth-child(1),.grav-logo .mc-svg path:nth-child(2){fill:rgba(255,255,255,.5)}
+.grav-logo .mc-svg path:nth-child(3){fill:rgba(255,255,255,.66)}
 .under{display:flex;gap:8px;align-items:baseline;font-size:13px;margin-top:2px}
 .under b{font-weight:600}.under span{color:var(--mfg);font-variant-numeric:tabular-nums}
 /* bordas refinadas: um fio só, luz que gira com o ponteiro, brilho fino no topo, bisel suave */
@@ -166,6 +175,18 @@ section{margin:0 0 56px}
   <div class="list" id="lista" role="listbox"></div><div class="det" id="det"></div></div>
  <div class="quick" id="quick"><label style="width:100%;margin:0 0 6px;font-weight:500;font-size:13px">Experimente</label></div>
 </div>
+
+<section>
+<div class="tag"><b>Rodada 4</b> gravado</div>
+<h2>Escrito no vidro, em baixo relevo</h2>
+<p class="why">Como a Apple Card, que tem o nome e a bandeira gravados a laser: o texto deixa de ser tinta branca por cima e vira um sulco no próprio vidro. A borda de cima do sulco fica na sombra e a de baixo pega luz, e as duas trocam um pouco de lado quando o cartão inclina (passe o mouse). Para comparar, o G2 de agora, com o texto pintado, está logo abaixo, na seção da rodada 3 e no G2.</p>
+<div class="tag" style="margin-top:6px"><b>E1</b> texto e logo gravados</div>
+<p class="why" style="margin:0 0 8px">A bandeira também perde a cor e vira gravação, como o Mastercard da Apple Card.</p>
+<div class="stage" id="stE1"></div>
+<div class="tag" style="margin-top:22px"><b>E2</b> só o texto gravado</div>
+<p class="why" style="margin:0 0 8px">O Mastercard continua colorido (o Black, cinza); o Visa já é de uma cor só e grava junto.</p>
+<div class="stage" id="stE2"></div>
+</section>
 
 <section>
 <div class="tag"><b>Rodada 3</b> o texto do cartão</div>
@@ -325,7 +346,7 @@ function rostoTexto(lay,nome,fin,e){
  if(lay==='discreto')return`<div class="content"><div class="top">${dg}${tier?`<span class="tr tr-it">${tier.toLowerCase()}</span>`:''}</div><div class="bot"><div class="caps">${marca}</div>${rede}</div></div>`;
  const prod=resto(nome,e.banco)||(e.banco?'':'');
  return`<div class="content"><div class="top"><div class="wm" style="font-size:5.4cqw">${marca}</div></div><div class="bot"><div class="stack">${prod?`<div class="prod">${prod}</div>`:''}${dg}</div>${rede}</div></div>`}
-function cartao(estilo,nome,fin='3063',lay=''){
+function cartao(estilo,nome,fin='3063',lay='',extra=''){
  const ref=estilo==='frostref';if(ref)estilo='frost';
  const k=cores(nome),e=k.e,dark=k.ink!=='#fff'&&estilo!=='glass'&&estilo!=='frost';
  const vars=`--c0:${k.c0};--c1:${k.c1};--c2:${k.c2};--c3:${k.c3};--glow:${k.glow};--ink:${estilo==='glass'||estilo==='frost'?'#fff':k.ink}`;
@@ -334,7 +355,7 @@ function cartao(estilo,nome,fin='3063',lay=''){
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede,e.tipo)}</div></div></div>`;
- return `<div class="scene" style="${vars}"><div class="cc ${estilo}${ref?' ref':''}${lay?' lay':''} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
+ return `<div class="scene" style="${vars}"><div class="cc ${estilo}${ref?' ref':''}${lay?' lay':''}${extra?' '+extra:''} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
   ${estilo==='glass'||estilo==='frost'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div>${estilo==='frost'?'<div class="edge"></div><div class="bevel"></div>'+(ref?'<div class="spec"></div>':''):''}<div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
@@ -351,6 +372,8 @@ function pintar(nome){
   ['F6','Outfit 600','Geométrica limpa e leve, a mais calma.','Outfit',600,'6.6cqw','-.03em'],
  ];
  document.getElementById('fontes').innerHTML=FONTES.map(([id,nm,why,f,w,s,t])=>`<div class="tag" style="margin-top:14px"><b>${id}</b> ${nm}</div><p class="why" style="margin:0 0 8px">${why}</p><div class="stage" style="--wm-f:${f.replace(/"/g,'&quot;')};--wm-w:${w};--wm-s:${s};--wm-t:${t}">${trio.map((n,i)=>`<div class="cell">${cartao('frostref',n,['3063','4821','0917'][i],'marca')}</div>`).join('')}</div>`).join('');
+ for(const [id,ex] of [['stE1','grav grav-logo'],['stE2','grav']])document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
+  return`<div class="cell">${cartao('frostref',n,f,'marca',ex)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
  for(const lay of ['marca','discreto','ficha'])document.getElementById('stT-'+lay).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
   return`<div class="cell">${cartao('frostref',n,f,lay)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
  fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frostref','marca');fill('stG2T','frostref');fill('stG2L','frostref','marca');fill('stG2A','frost');
