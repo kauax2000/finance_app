@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartão glass: opções</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ledger&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Ledger&family=Geist+Mono:wght@500&display=swap">
 <style>
 :root{--bg:#0e0e0d;--field:rgba(255,255,255,.06);--border:rgba(255,255,255,.10);--fg:#f4f4f2;--mfg:#9b9b97}
 *{box-sizing:border-box}
@@ -117,6 +117,22 @@ section{margin:0 0 56px}
 .frost .bevel{position:absolute;inset:1px;border-radius:inherit;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.10),inset 0 10px 22px rgba(255,255,255,.07);pointer-events:none}
 .frost .aura i{filter:blur(30px);opacity:.95}
 .frost .content{text-shadow:0 1px 2px rgba(0,0,0,.18)}
+/* ---------- rodada de tipografia: o texto do rosto ---------- */
+.lay .content{padding:7cqw 7.4cqw 6.4cqw;font-family:"Inter Tight",Inter,sans-serif;text-shadow:0 .5px 1px rgba(0,0,0,.14)}
+.lay .top,.lay .bot{align-items:flex-start}
+.lay .bot{align-items:flex-end}
+.wm{font-weight:600;font-size:6.4cqw;letter-spacing:-.035em;line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tr{font-size:2.5cqw;font-weight:500;letter-spacing:.22em;text-transform:uppercase;opacity:.72;white-space:nowrap}
+.tr-it{font-style:italic;font-weight:400;font-size:3.6cqw;letter-spacing:-.01em;text-transform:none;opacity:.85}
+.dg{font-weight:500;font-size:3.2cqw;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.78;white-space:nowrap}
+.dg i{font-style:normal;letter-spacing:.12em;opacity:.7;margin-right:.6cqw}
+.caps{font-weight:500;font-size:3.6cqw;letter-spacing:.3em;text-transform:uppercase;margin-right:-.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.prod{font-weight:400;font-size:4.6cqw;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stack{display:flex;flex-direction:column;gap:1.4cqw;min-width:0}
+.lay .lg-visa .visa-svg,.lay .visa-svg{width:12cqw}
+.lay .mc-svg{width:11cqw}
+.under{display:flex;gap:8px;align-items:baseline;font-size:13px;margin-top:2px}
+.under b{font-weight:600}.under span{color:var(--mfg);font-variant-numeric:tabular-nums}
 /* bordas refinadas: um fio só, luz que gira com o ponteiro, brilho fino no topo, bisel suave */
 .frost.ref{box-shadow:0 0 0 .5px rgba(0,0,0,.10)}
 .frost.ref .rim{display:none}
@@ -150,6 +166,23 @@ section{margin:0 0 56px}
   <div class="list" id="lista" role="listbox"></div><div class="det" id="det"></div></div>
  <div class="quick" id="quick"><label style="width:100%;margin:0 0 6px;font-weight:500;font-size:13px">Experimente</label></div>
 </div>
+
+<section>
+<div class="tag"><b>Rodada 3</b> o texto do cartão</div>
+<h2>Menos texto, cada coisa uma vez</h2>
+<p class="why">Nas referências quase nada está escrito no cartão. O da <a href="https://mobbin.com/screens/ff3449cf-10ef-4720-8825-4091de36f276" target="_blank">Wise</a> leva só a marca grande e a bandeira; nome e final ficam embaixo dele, no app. O do <a href="https://mobbin.com/screens/5babccdd-1a04-43f3-a255-a4d55fc6d7cc" target="_blank">TIDE</a>, a marca em maiúsculas espaçadas num canto e o plano em itálico no outro. O da <a href="https://mobbin.com/screens/f6094101-de0a-445d-bb32-19b0f938bdc3" target="_blank">Apple</a>, só o logo e a bandeira. Por isso, nas três: o banco aparece uma vez, o número vira só o final (sem a fonte mono de "cartão de mentira"), a validade sai do rosto, e o tipo só aparece quando a bandeira não o escreve (o Visa Infinite já diz INFINITE). A fonte é a Inter Tight, a Inter desenhada para títulos: mais fechada, menos cara de interface.</p>
+<div class="tag" style="margin-top:6px"><b>Atual</b> o G2 de agora</div>
+<div class="stage" id="stG2T"></div>
+<div class="tag" style="margin-top:22px"><b>T1</b> Marca, como a Wise</div>
+<p class="why">O banco grande no canto de cima, o tipo pequeno do outro lado, o final e a bandeira embaixo. O nome que você deu fica abaixo do cartão.</p>
+<div class="stage" id="stT-marca"></div>
+<div class="tag" style="margin-top:22px"><b>T2</b> Discreto, como o TIDE</div>
+<p class="why">O banco embaixo, em maiúsculas espaçadas; o tipo em itálico no canto de cima; o final pequeno no outro canto. O mais silencioso dos três.</p>
+<div class="stage" id="stT-discreto"></div>
+<div class="tag" style="margin-top:22px"><b>T3</b> Ficha</div>
+<p class="why">O banco em cima; embaixo, o resto do nome que você deu (Ultravioleta, Personnalité Black) sobre o final. Nada repete, e o seu nome continua no cartão.</p>
+<div class="stage" id="stT-ficha"></div>
+</section>
 
 <section>
 <div class="tag"><b>Hoje</b> para comparar</div>
@@ -271,21 +304,34 @@ function versaoDaRede(r,t){if(!r||!t)return'';
  if(r.id==='elo')return{black:'Nanquim',infinite:'Nanquim',personnalite:'Nanquim',platinum:'Grafite',gold:'Mais'}[t.id]||'';
  return''}
 const MC_BLACK=MC_SVG.replace('fill="#EB001B"','fill="#5c5c5c"').replace('fill="#F79E1B"','fill="#b3b3b3"').replace('fill="#FF5F00"','fill="#878787"');
-function redeHTML(r,t){if(!r)return'';let v=versaoDaRede(r,t);
+function redeHTML(r,t,semVersao){if(!r)return'';let v=versaoDaRede(r,t);
  /* Mastercard não escreve a versão: o Black é o logo em tons de cinza */
- const mcBlack=r.id==='mc'&&v==='Black';if(r.id==='mc')v='';
+ const mcBlack=r.id==='mc'&&v==='Black';if(r.id==='mc'||semVersao)v='';
  const marca=r.id==='visa'?VISA_SVG:r.id==='mc'?(mcBlack?MC_BLACK:MC_SVG):r.id==='elo'?'<span class="elo">elo</span>':'<span class="amex">AMEX</span>';
  return `<span class="lg lg-${r.id}${r.id==='mc'?' lg-mc-wrap':''}${v?' has-v':''}">${marca}${v?`${r.id==='visa'?'<span class="lg-rule"></span>':''}<span class="lg-v">${v}</span>`:''}</span>`}
-function cartao(estilo,nome,fin='3063'){
+/* o que sobra do nome depois de tirar o banco: "Nubank Ultravioleta" → "Ultravioleta" */
+function resto(nome,banco){if(!banco)return'';let t=nome.trim();
+ for(const a of [banco.nome,...banco.alias].sort((x,y)=>y.length-x.length)){const re=new RegExp('^'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');if(re.test(norm(t))){t=t.slice(a.length).trim();break}}
+ return t}
+/* a versão que vai no rosto só quando a bandeira não a imprime (Visa Infinite já diz "INFINITE") */
+function tierLivre(e){const v=versaoDaRede(e.rede,e.tipo);return e.tipo&&!(e.rede?.id==='visa'&&v)?e.tipo.rot:''}
+function rostoTexto(lay,nome,fin,e){
+ const marca=e.banco?.nome||nome||'Seu cartão',tier=tierLivre(e),rede=`<div class="net">${redeHTML(e.rede,e.tipo,lay==='ficha')}</div>`;
+ const dg=`<span class="dg"><i>••</i>${fin}</span>`;
+ if(lay==='marca')return`<div class="content"><div class="top"><div class="wm">${marca}</div>${tier?`<span class="tr">${tier}</span>`:''}</div><div class="bot">${dg}${rede}</div></div>`;
+ if(lay==='discreto')return`<div class="content"><div class="top">${dg}${tier?`<span class="tr tr-it">${tier.toLowerCase()}</span>`:''}</div><div class="bot"><div class="caps">${marca}</div>${rede}</div></div>`;
+ const prod=resto(nome,e.banco)||(e.banco?'':'');
+ return`<div class="content"><div class="top"><div class="wm" style="font-size:5.4cqw">${marca}</div></div><div class="bot"><div class="stack">${prod?`<div class="prod">${prod}</div>`:''}${dg}</div>${rede}</div></div>`}
+function cartao(estilo,nome,fin='3063',lay=''){
  const ref=estilo==='frostref';if(ref)estilo='frost';
  const k=cores(nome),e=k.e,dark=k.ink!=='#fff'&&estilo!=='glass'&&estilo!=='frost';
  const vars=`--c0:${k.c0};--c1:${k.c1};--c2:${k.c2};--c3:${k.c3};--glow:${k.glow};--ink:${estilo==='glass'||estilo==='frost'?'#fff':k.ink}`;
  const fundo={hoje:'',mesh:'<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>',glass:'',frost:'<div class="milk"></div><div class="ice"></div>',tex:'<div class="bg"></div><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="strokes"></div><div class="iri"></div>'}[estilo];
- const corpo=estilo==='hoje'
+ const corpo=lay?rostoTexto(lay,nome,fin,e):estilo==='hoje'
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede,e.tipo)}</div></div></div>`;
- return `<div class="scene" style="${vars}"><div class="cc ${estilo}${ref?' ref':''} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
+ return `<div class="scene" style="${vars}"><div class="cc ${estilo}${ref?' ref':''}${lay?' lay':''} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
   ${estilo==='glass'||estilo==='frost'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div>${estilo==='frost'?'<div class="edge"></div><div class="bevel"></div>'+(ref?'<div class="spec"></div>':''):''}<div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
@@ -293,7 +339,9 @@ function pintar(nome){
  const trio=[nome,...EXEMPLOS.filter(x=>norm(x)!==norm(nome)).slice(0,2)];
  const fill=(id,est)=>document.getElementById(id).innerHTML=trio.map((n,i)=>`<div class="cell">${cartao(est,n,['3063','4821','0917'][i])}<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span></div>`).join('');
  document.getElementById('stH').innerHTML=`<div class="cell">${cartao('hoje',nome)}<span class="cap">Hoje: mesma cor para todos</span></div>`;
- fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frostref');fill('stG2L','frostref');fill('stG2A','frost');
+ for(const lay of ['marca','discreto','ficha'])document.getElementById('stT-'+lay).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
+  return`<div class="cell">${cartao('frostref',n,f,lay)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
+ fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frostref');fill('stG2T','frostref');fill('stG2L','frostref');fill('stG2A','frost');
  const e=entender(nome);document.getElementById('det').innerHTML=[['Banco',e.banco?.nome],['Tipo',e.tipo?.rot],['Bandeira',e.rede?.rot]].map(([k,v])=>`<span class="pill">${k}: <b>${v||'—'}</b></span>`).join('');
  ligar();
 }
