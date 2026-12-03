@@ -124,7 +124,7 @@ function LimitBar({
         )}
       </p>
       {legend === "values" ? (
-        <ul aria-hidden data-slot="limit-bar-legend" className="flex flex-col gap-1 text-xs">
+        soma > 0 && <ul aria-hidden data-slot="limit-bar-legend" className="flex flex-col gap-1 text-xs">
           {ORDEM.filter((k) => segments[k] > 0).map((k) => (
             <li key={k} data-slot="limit-bar-legend-row" className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-1.5 text-muted-foreground">

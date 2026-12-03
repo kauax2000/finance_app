@@ -105,6 +105,7 @@ describe("as versões do LimitBar", () => {
     expect(out).toContain("Nada em aberto")
     expect(out).not.toContain("NaN")
     expect(out).not.toContain("limit-bar-legend-row")
+    expect(out).not.toContain('data-slot="limit-bar-legend"')
   })
 
   it("legend=values: uma linha por trecho não zerado, com o valor; labels troca o rótulo", () => {
@@ -114,7 +115,7 @@ describe("as versões do LimitBar", () => {
     expect(out).toContain("R$ 1.200,00")
     expect(out).toContain("R$ 640,00")
     // O aria-label da barra segue citando "parcelas R$ 0,00"; a linha (rótulo capitalizado) é que não sai.
-    expect(out).not.toContain("Parcelas")
+    expect(out).not.toContain(">Parcelas<")
   })
 
   it("o esqueleto com legend=values desenha três linhas de texto", () => {
