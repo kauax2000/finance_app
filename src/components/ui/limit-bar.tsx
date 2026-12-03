@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils"
  * pagar (âmbar, o `--warning`), a aberta (a tinta do texto) e as parcelas
  * futuras (tracejadas) — e quanto sobra, "R$ X disponível de R$ Y". O trilho
  * é o limite inteiro; o que fica vazio é o disponível
- * (`docs/design/cartoes/layout-opcoes-6.html`).
+ * (`docs/design/cartoes/layout-opcoes-6.html`). Com `limite={null}` (cartão sem
+ * limite cadastrado) o trilho é a soma dos trechos e o texto diz "em aberto";
+ * `legend="values"` troca os chips por uma linha de rótulo e valor por trecho.
  *
  * `ChartSplit` divide um total entre as partes (não sobra trilho vazio, e a cor
  * é chapada, sem tracejado); `Progress` desenha um preenchimento só. Por isso
@@ -49,12 +51,15 @@ export function larguraDosTrechos(segments: LimitBarSegments, limite: number): L
 
 type LimitBarProps = Omit<React.ComponentProps<"div">, "children"> & {
   segments: LimitBarSegments
-  limite: number
+  /** `null` é o cartão sem limite cadastrado: o trilho é a soma dos trechos e `disponivel` é ignorado. */
+  limite: number | null
   disponivel: number
   /** `sm` é a barra fina (6px) da legenda de um cartão na grade; `md` (8px) a do detalhe. */
   size?: "sm" | "md"
-  /** A legenda dos três trechos, embaixo. */
-  legend?: boolean
+  /** A legenda, embaixo: `true` são chips com o nome dos três trechos; `"values"` uma linha por trecho não zerado, com o valor à direita. */
+  legend?: boolean | "values"
+  /** Troca o rótulo de um trecho na legenda `"values"` (o padrão é o nome do trecho, capitalizado). */
+  labels?: Partial<Record<keyof LimitBarSegments, React.ReactNode>>
   /** O nome da barra; o texto alternativo soma a ele o disponível e os três valores. */
   "aria-label"?: string
 }
@@ -65,15 +70,22 @@ function LimitBar({
   disponivel,
   size = "md",
   legend = true,
+  labels,
   "aria-label": nome = "Limite",
   className,
   ...props
 }: LimitBarProps) {
-  const larguras = larguraDosTrechos(segments, limite)
-  const passou = disponivel < 0
-  const resumo = passou
-    ? `${currencyBRL(-disponivel)} acima do limite de ${currencyBRL(limite)}`
-    : `${currencyBRL(disponivel)} disponível de ${currencyBRL(limite)}`
+  const semLimite = limite === null
+  const soma = segments.fechada + segments.aberta + segments.parcelas
+  const larguras = larguraDosTrechos(segments, semLimite ? soma : limite)
+  const passou = !semLimite && disponivel < 0
+  const resumo = semLimite
+    ? soma > 0
+      ? `${currencyBRL(soma)} em aberto, sem limite cadastrado`
+      : "Nada em aberto"
+    : passou
+      ? `${currencyBRL(-disponivel)} acima do limite de ${currencyBRL(limite)}`
+      : `${currencyBRL(disponivel)} disponível de ${currencyBRL(limite)}`
   const textoAlternativo = `${nome}: ${resumo}. Fechada a pagar ${currencyBRL(segments.fechada)}, aberta ${currencyBRL(segments.aberta)}, parcelas ${currencyBRL(segments.parcelas)}`
 
   return (
@@ -91,14 +103,39 @@ function LimitBar({
         )}
       </div>
       <p aria-hidden data-slot="limit-bar-text" className="flex items-baseline justify-between gap-3 text-sm">
-        {passou ? (
-          <span className="nums font-medium text-destructive">{currencyBRL(-disponivel)} acima do limite</span>
+        {semLimite ? (
+          soma > 0 ? (
+            <>
+              <span className="nums font-medium text-foreground">{currencyBRL(soma)} em aberto</span>
+              <span className="text-muted-foreground">sem limite cadastrado</span>
+            </>
+          ) : (
+            <span className="font-medium text-foreground">Nada em aberto</span>
+          )
         ) : (
-          <span className="nums font-medium text-foreground">{currencyBRL(disponivel)} disponível</span>
+          <>
+            {passou ? (
+              <span className="nums font-medium text-destructive">{currencyBRL(-disponivel)} acima do limite</span>
+            ) : (
+              <span className="nums font-medium text-foreground">{currencyBRL(disponivel)} disponível</span>
+            )}
+            <span className="nums text-muted-foreground">de {currencyBRL(limite)}</span>
+          </>
         )}
-        <span className="nums text-muted-foreground">de {currencyBRL(limite)}</span>
       </p>
-      {legend ? (
+      {legend === "values" ? (
+        <ul aria-hidden data-slot="limit-bar-legend" className="flex flex-col gap-1 text-xs">
+          {ORDEM.filter((k) => segments[k] > 0).map((k) => (
+            <li key={k} data-slot="limit-bar-legend-row" className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className={cn("size-2 shrink-0 rounded-tile", TINTAS[k])} />
+                {labels?.[k] ?? NOMES[k].charAt(0).toUpperCase() + NOMES[k].slice(1)}
+              </span>
+              <span className={cn("nums", k === "parcelas" ? "text-muted-foreground" : "text-foreground")}>{currencyBRL(segments[k])}</span>
+            </li>
+          ))}
+        </ul>
+      ) : legend ? (
         <ul aria-hidden data-slot="limit-bar-legend" className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {ORDEM.map((k) => (
             <li key={k} data-slot="limit-bar-legend-item" className="flex items-center gap-1">
@@ -113,7 +150,7 @@ function LimitBar({
 }
 
 /** A barra esperando: o trilho e a linha do texto. `group={false}` dentro de um esqueleto de página. */
-function LimitBarSkeleton({ legend = true, group = true, className }: { legend?: boolean; group?: boolean; className?: string }) {
+function LimitBarSkeleton({ legend = true, group = true, className }: { legend?: boolean | "values"; group?: boolean; className?: string }) {
   const ossos = (
     <div data-slot="limit-bar-skeleton" aria-hidden className={cn("flex w-full flex-col gap-1.5", className)}>
       <Skeleton shape="pill" className="h-2 w-full" />
@@ -121,7 +158,18 @@ function LimitBarSkeleton({ legend = true, group = true, className }: { legend?:
         <Skeleton shape="text" className="w-32" />
         <Skeleton shape="text" className="w-20" />
       </div>
-      {legend ? <Skeleton shape="text" className="w-48" /> : null}
+      {legend === "values" ? (
+        <div className="flex flex-col gap-1">
+          {[0, 1, 2].map((i) => (
+            <div key={i} data-slot="limit-bar-skeleton-row" className="flex justify-between gap-3">
+              <Skeleton shape="text" className="w-28" />
+              <Skeleton shape="text" className="w-16" />
+            </div>
+          ))}
+        </div>
+      ) : legend ? (
+        <Skeleton shape="text" className="w-48" />
+      ) : null}
     </div>
   )
   return group ? <SkeletonGroup label="Carregando o limite…">{ossos}</SkeletonGroup> : ossos

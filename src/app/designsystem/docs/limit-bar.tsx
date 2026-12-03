@@ -84,6 +84,47 @@ export default function LimitBarDoc() {
         <DemoNaTela />
       </DocSection>
 
+      <DocSection
+        title="Sem limite"
+        description="Um cartão sem limite cadastrado: limite={null}. O trilho é a soma dos trechos, o texto diz quanto está em aberto e o disponível é ignorado. Sem nada em aberto, o trilho fica vazio e o texto diz Nada em aberto."
+        code={`<LimitBar
+  aria-label="Limite do Nubank Roxinho"
+  segments={{ fechada: 10816.28, aberta: 6646.27, parcelas: 0 }}
+  limite={null}
+  disponivel={0}
+/>`}
+        previewClassName="items-stretch"
+      >
+        <div className="mx-auto w-full max-w-sm">
+          <LimitBar aria-label="Limite do Nubank Roxinho" segments={{ fechada: 10816.28, aberta: 6646.27, parcelas: 0 }} limite={null} disponivel={0} />
+        </div>
+      </DocSection>
+
+      <DocSection
+        title="Legenda com valores"
+        description='legend="values": uma linha por trecho não zerado, com o rótulo à esquerda e o valor à direita. labels troca o rótulo de um trecho.'
+        code={`<LimitBar
+  aria-label="Limite do Nubank Roxinho"
+  legend="values"
+  labels={{ fechada: "A pagar · vence em 7 dias" }}
+  segments={limite.segmentos}
+  limite={limite.limite}
+  disponivel={limite.disponivel}
+/>`}
+        previewClassName="items-stretch"
+      >
+        <div className="mx-auto w-full max-w-sm">
+          <LimitBar
+            aria-label="Limite do Nubank Roxinho"
+            legend="values"
+            labels={{ fechada: "A pagar · vence em 7 dias" }}
+            segments={CARTOES.nubank.segments}
+            limite={CARTOES.nubank.limite}
+            disponivel={CARTOES.nubank.disponivel}
+          />
+        </div>
+      </DocSection>
+
       <DocNote title="As larguras do mockup">
         No Nubank do mockup (limite de R$ 8.000; fechada R$ 2.184,30, aberta R$ 1.150, parcelas R$ 760) os trechos medem 27,3%, 14,4% e 9,5% do trilho, com uma casa: <code>larguraDosTrechos</code>, exportada e testada.
       </DocNote>
@@ -118,9 +159,10 @@ export default function LimitBarDoc() {
         title="Props de LimitBar"
         rows={[
           { prop: "segments", type: "{ fechada: number; aberta: number; parcelas: number }", description: "Do que o limite é feito, em reais: o LimiteDoCartao['segmentos'] de lib/credit-cards/limite." },
-          { prop: "limite · disponivel", type: "number · number", description: "O limite inteiro e o que sobra. disponivel negativo diz quanto passou." },
+          { prop: "limite · disponivel", type: "number | null · number", description: "O limite inteiro e o que sobra. disponivel negativo diz quanto passou. limite null é o cartão sem limite cadastrado: o trilho é a soma dos trechos, o texto diz em aberto e disponivel é ignorado." },
           { prop: "size", type: '"sm" | "md"', default: '"md"', description: "A altura da barra: 6px (a legenda de um cartão na grade) ou 8px (o detalhe)." },
-          { prop: "legend", type: "boolean", default: "true", description: "A legenda dos três trechos, embaixo." },
+          { prop: "legend", type: 'boolean | "values"', default: "true", description: 'A legenda, embaixo: true são chips com o nome dos três trechos; "values" é uma linha por trecho não zerado, com o valor à direita.' },
+          { prop: "labels", type: "Partial<Record<keyof segments, ReactNode>>", description: 'Troca o rótulo de um trecho na legenda "values"; o padrão é o nome do trecho, capitalizado.' },
           { prop: "aria-label", type: "string", default: '"Limite"', description: "O nome da barra; o texto alternativo soma o disponível e os três valores." },
         ]}
       />
@@ -128,7 +170,7 @@ export default function LimitBarDoc() {
       <PropsTable
         title="Props de LimitBarSkeleton"
         rows={[
-          { prop: "legend · group", type: "boolean · boolean", default: "true · true", description: "A linha da legenda, e o SkeletonGroup em volta." },
+          { prop: "legend · group", type: 'boolean | "values" · boolean', default: "true · true", description: 'A linha da legenda ("values" desenha três linhas de texto), e o SkeletonGroup em volta.' },
         ]}
       />
     </>

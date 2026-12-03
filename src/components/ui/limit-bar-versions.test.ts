@@ -92,6 +92,36 @@ describe("as versões do LimitBar", () => {
     expect(renderToStaticMarkup(h(LimitBarSkeleton, { group: false }))).not.toContain('role="status"')
   })
 
+  it("sem limite: o trilho é a soma, o texto diz em aberto e sem limite cadastrado", () => {
+    const out = html({ limite: null, segments: { fechada: 10816.28, aberta: 6646.27, parcelas: 0 } })
+    expect(out).toContain("R$ 17.462,55 em aberto")
+    expect(out).toContain("sem limite cadastrado")
+    expect(out).not.toContain("disponível")
+    expect(out).toMatch(/limit-bar-fechada"[^>]*width:\s*61\.9%/)
+  })
+
+  it("sem limite e sem nada em aberto: trilho vazio e Nada em aberto", () => {
+    const out = html({ limite: null, segments: { fechada: 0, aberta: 0, parcelas: 0 }, legend: "values" })
+    expect(out).toContain("Nada em aberto")
+    expect(out).not.toContain("NaN")
+    expect(out).not.toContain("limit-bar-legend-row")
+  })
+
+  it("legend=values: uma linha por trecho não zerado, com o valor; labels troca o rótulo", () => {
+    const out = html({ legend: "values", labels: { fechada: "A pagar · vence em 7 dias" }, segments: { fechada: 1200, aberta: 640, parcelas: 0 } })
+    expect(out.match(/limit-bar-legend-row/g)).toHaveLength(2)
+    expect(out).toContain("A pagar · vence em 7 dias")
+    expect(out).toContain("R$ 1.200,00")
+    expect(out).toContain("R$ 640,00")
+    // O aria-label da barra segue citando "parcelas R$ 0,00"; a linha (rótulo capitalizado) é que não sai.
+    expect(out).not.toContain("Parcelas")
+  })
+
+  it("o esqueleto com legend=values desenha três linhas de texto", () => {
+    const out = renderToStaticMarkup(h(LimitBarSkeleton, { legend: "values", group: false }))
+    expect(out.match(/limit-bar-skeleton-row/g)).toHaveLength(3)
+  })
+
   it("a página de docs e o registry o citam", () => {
     expect(lerFonte("src/app/designsystem/docs/limit-bar.tsx")).toContain("<LimitBar")
     expect(lerFonte("src/app/designsystem/registry.ts")).toMatch(/entry\("limit-bar", "Limit Bar"/)
