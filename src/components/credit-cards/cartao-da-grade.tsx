@@ -42,17 +42,15 @@ function fechaEm(item: CartaoDaLista): string {
 
 /**
  * A cor do cartão numa luz redonda e borrada atrás da metade de baixo do rosto (`.rosto-luz`).
- * O preto, o grafite e a prata emprestam a cor do banco (`corDaLuz`); sem nenhuma (C6, XP), a
- * luz é a tinta apagada, fraca.
+ * O preto e o grafite ganham uma luz fria; a prata empresta a cor do banco (`corDaLuz`).
  */
 function LuzDoCartao({ nome }: { nome: string }) {
-    const cor = corDaLuz(nome) ?? "color-mix(in oklab, var(--muted-foreground) 30%, transparent)"
     return (
         <span
             aria-hidden="true"
             data-slot="luz-do-cartao"
             className="rosto-luz"
-            style={{ "--luz": cor } as CSSProperties}
+            style={{ "--luz": corDaLuz(nome) } as CSSProperties}
         />
     )
 }

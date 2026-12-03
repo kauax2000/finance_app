@@ -210,8 +210,11 @@ export function coresDoCartao(nome: string): CoresDoCartao {
   }
 }
 
-/* A cor viva de um cartão, para a luz atrás do rosto: a do próprio rosto, senão a do banco
-   (o preto, o grafite e a prata não têm cor a espalhar). `null` quando nem o banco tem (C6, XP). */
+/* A cor da luz atrás do rosto: a do próprio rosto, se viva; o cartão escuro (preto, grafite) sem
+   cor própria ganha uma luz fria, que combina com o preto (a do banco aparecia sem estar no
+   cartão: o Bradesco preto ficava com luz vermelha); a prata e o cinza claro emprestam a do banco. */
+export const LUZ_FRIA = "hsl(215 45% 62% / .6)"
+
 function satLum(c: string): [number, number] | null {
   if (c.startsWith("#")) {
     const [, s, l] = toHsl(c)
@@ -221,15 +224,17 @@ function satLum(c: string): [number, number] | null {
   return m ? [Number(m[1]) / 100, Number(m[2]) / 100] : null
 }
 
-export function corDaLuz(nome: string): string | null {
+export function corDaLuz(nome: string): string {
   const cores = coresDoCartao(nome)
+  const viva = (c: string | undefined) => {
+    const sl = c ? satLum(c) : null
+    return sl !== null && sl[0] > 0.25 && sl[1] > 0.25
+  }
+  const propria = [cores.c1, cores.c0].find(viva)
+  if (propria) return propria
+  if (cores.escuro) return LUZ_FRIA
   const banco = entender(nome).banco?.c ?? []
-  return (
-    [cores.c1, cores.c0, banco[1], banco[0]].find((c) => {
-      const sl = c ? satLum(c) : null
-      return sl !== null && sl[0] > 0.25 && sl[1] > 0.25
-    }) ?? null
-  )
+  return [banco[1], banco[0]].find(viva) ?? LUZ_FRIA
 }
 
 /* ---------- bandeira ---------- */

@@ -2,6 +2,7 @@ import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { LUZ_FRIA } from "@/lib/cartoes-catalogo"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import type { CreditCard } from "@/lib/supabase"
 import { lerFonte, semComentarios } from "@/test/fonte"
@@ -58,14 +59,14 @@ const lista = [nubank, semLimite, inativo]
 const tela = (somenteLeitura = false) => limpa(renderToStaticMarkup(h(CartoesGrade, { lista, somenteLeitura })))
 
 describe("CartaoDaGrade", () => {
-    it("a luz atrás do rosto leva a cor do cartão; o preto, a do banco; sem cor nenhuma, a tinta apagada", () => {
+    it("a luz atrás do rosto leva a cor do cartão; o preto, uma luz fria; a prata, a do banco", () => {
         const roxo = grade(nubank)
         expect(roxo).toMatch(/data-slot="luz-do-cartao"[^>]*--luz:\s*(?!color-mix)/)
         expect(roxo.indexOf("luz-do-cartao")).toBeLessThan(roxo.indexOf("rosto"))
         const preto = grade({ ...nubank, card: cartao("bra", "Bradesco Visa Infinite", "8231") })
-        expect(preto).toMatch(/--luz:\s*#cc092f/i)
-        const c6 = grade({ ...nubank, card: cartao("c6", "C6 Bank Carbon", "5521") })
-        expect(c6).toMatch(/--luz:\s*color-mix\(in oklab, var\(--muted-foreground\) 30%, transparent\)/)
+        expect(preto).toContain(`--luz:${LUZ_FRIA}`)
+        const prata = grade({ ...nubank, card: cartao("ita", "Itaú Click Platinum", "0912") })
+        expect(prata).toMatch(/--luz:\s*#ec7000/i)
         expect(grade(nubank, true)).toContain("luz-do-cartao")
     })
 
