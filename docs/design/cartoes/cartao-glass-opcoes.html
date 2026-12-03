@@ -120,10 +120,11 @@ section{margin:0 0 56px}
 /* bordas refinadas: um fio só, luz que gira com o ponteiro, brilho fino no topo, bisel suave */
 .frost.ref{box-shadow:0 0 0 .5px rgba(0,0,0,.10)}
 .frost.ref .rim{display:none}
-.frost.ref .edge{background:conic-gradient(from calc(200deg + (var(--px) - .5) * 40deg) at 50% 50%,rgba(255,255,255,.26),rgba(255,255,255,.08) 10%,rgba(255,255,255,.04) 40%,rgba(255,255,255,.10) 60%,rgba(255,255,255,.04) 80%,rgba(255,255,255,.26))}
-.frost.ref .bevel{box-shadow:inset 0 -6px 10px -9px rgba(0,0,0,.08)}
-.frost.ref .ice{opacity:.16}
-.frost.ref .milk{opacity:.45}
+.frost.ref .edge{background:conic-gradient(from calc(200deg + (var(--px) - .5) * 40deg) at 50% 50%,rgba(255,255,255,.16),rgba(255,255,255,.07) 12%,rgba(255,255,255,.05) 40%,rgba(255,255,255,.08) 60%,rgba(255,255,255,.05) 80%,rgba(255,255,255,.16));padding:.5px}
+.frost.ref .bevel{display:none}
+.frost.ref .spec{display:none}
+.frost.ref .ice{opacity:.1}
+.frost.ref .milk{opacity:.35}
 .frost.ref .spec{position:absolute;left:12%;right:12%;top:1px;height:1px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 28%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.8) 72%,transparent);opacity:.18;pointer-events:none;transform:translateX(calc((var(--px) - .5) * 18px))}
 
 
