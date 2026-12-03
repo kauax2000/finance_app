@@ -102,11 +102,11 @@ function LimitBar({
           ) : null
         )}
       </div>
-      <p aria-hidden data-slot="limit-bar-text" className="flex items-baseline justify-between gap-3 text-sm">
+      <p aria-hidden data-slot="limit-bar-text" className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
         {semLimite ? (
           soma > 0 ? (
             <>
-              <span className="nums font-medium text-foreground">{currencyBRL(soma)} em aberto</span>
+              <span className="nums whitespace-nowrap font-medium text-foreground">{currencyBRL(soma)} em aberto</span>
               <span className="text-muted-foreground">sem limite cadastrado</span>
             </>
           ) : (
@@ -127,11 +127,11 @@ function LimitBar({
         soma > 0 && <ul aria-hidden data-slot="limit-bar-legend" className="flex flex-col gap-1 text-xs">
           {ORDEM.filter((k) => segments[k] > 0).map((k) => (
             <li key={k} data-slot="limit-bar-legend-row" className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5 text-muted-foreground">
+              <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                 <span className={cn("size-2 shrink-0 rounded-tile", TINTAS[k])} />
-                {labels?.[k] ?? NOMES[k].charAt(0).toUpperCase() + NOMES[k].slice(1)}
+                <span className="min-w-0">{labels?.[k] ?? NOMES[k].charAt(0).toUpperCase() + NOMES[k].slice(1)}</span>
               </span>
-              <span className={cn("nums", k === "parcelas" ? "text-muted-foreground" : "text-foreground")}>{currencyBRL(segments[k])}</span>
+              <span className={cn("nums shrink-0", k === "parcelas" ? "text-muted-foreground" : "text-foreground")}>{currencyBRL(segments[k])}</span>
             </li>
           ))}
         </ul>

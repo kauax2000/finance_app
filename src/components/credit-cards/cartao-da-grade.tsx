@@ -101,7 +101,7 @@ function Ficha({ item }: { item: CartaoDaLista }) {
 
 /**
  * Um cartão da grade do desktop, no cartão da grade de Assinaturas e Categorias:
- * o nome e o final em cima, o rosto e, embaixo, a ficha (a pagar, fatura aberta e limite).
+ * o nome e o final em cima, o rosto e, embaixo, a ficha: uma barra de limite com o valor de cada trecho.
  * O cartão inteiro é o link e realça no cursor como os vizinhos; no cursor e no foco,
  * o "final NNNN" do canto dá lugar a "Ver fatura ›". O convidado
  * (`somenteLeitura`) lê sem link e sem limite.

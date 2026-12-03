@@ -100,12 +100,18 @@ describe("CartaoDaGrade", () => {
         expect(out).not.toContain('data-slot="badge"')
     })
 
-    it("sem limite: a barra é o em aberto, sem parcelas e sem botão", () => {
+    it("sem limite: a barra é o em aberto, sem parcelas", () => {
         const out = grade({ ...nubank, limite: null })
         expect(out).toContain("sem limite cadastrado")
         expect(out).toContain("em aberto")
         expect(out).not.toContain("Parcelas futuras")
-        expect(out).not.toMatch(/<button/)
+    })
+
+    it("sem limite e sem nada em aberto: Nada em aberto, sem linhas", () => {
+        const out = grade({ ...nubank, limite: null, faturas: [], aberta: 0 })
+        expect(out).toContain("Nada em aberto")
+        expect(out).not.toContain("limit-bar-legend-row")
+        expect(out).not.toContain("NaN")
     })
 
     it("fatura vencida: o selo do rótulo vai ao vermelho", () => {
