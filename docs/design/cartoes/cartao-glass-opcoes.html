@@ -89,7 +89,8 @@ section{margin:0 0 56px}
 
 /* G2 · Vidro sobre aurora */
 .aura{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.aura i{position:absolute;border-radius:50%;filter:blur(26px);opacity:.9}
+.aura b{position:absolute;inset:-6% -4%}
+.aura i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.9}
 .aura i:nth-child(1){width:60%;height:85%;left:-4%;top:-6%;background:var(--c0)}
 .aura i:nth-child(2){width:55%;height:80%;right:-4%;bottom:-8%;background:var(--c2)}
 .aura i:nth-child(3){width:40%;height:60%;left:34%;top:22%;background:var(--c3)}
@@ -234,7 +235,7 @@ function cartao(estilo,nome,fin='3063'){
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div><span class="chip"></span></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede)}</div></div></div>`;
- return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><i></i><i></i><i></i></div>':''}
+ return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
   ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
