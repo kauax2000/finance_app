@@ -136,6 +136,7 @@ function StatCardIcon({
   className,
   size = "sm",
   color,
+  tint = "tonal",
   style,
   ...props
 }: Omit<React.ComponentProps<"span">, "color"> & {
@@ -151,6 +152,12 @@ function StatCardIcon({
    * fica só no número. Para uma fileira de cartões que se distinguem pela cor.
    */
   color?: string | null
+  /**
+   * Só com `color`: `tonal` (o padrão) é o ladrilho suave no claro e fundo com o
+   * ícone aceso no escuro; `vivid` é o `ColorTile` vivo, a cor cheia com a tinta
+   * escura, para a fileira que quer o "pop" de Categorias.
+   */
+  tint?: "tonal" | "vivid"
 }) {
   const cor = color != null ? tileColorFor(color) : null
   return (
@@ -164,7 +171,7 @@ function StatCardIcon({
           ? "size-9 rounded-row [&_svg:not([class*='size-'])]:size-5"
           : "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3.5",
         cor
-          ? "tile-tonal bg-(--tile-surface) text-(--tile-ink)"
+          ? cn(tint === "vivid" ? "tile-vivid" : "tile-tonal", "bg-(--tile-surface) text-(--tile-ink)")
           : "bg-(--stat-tile) text-(--stat-tile-ink)",
         className
       )}

@@ -9,7 +9,7 @@ import {
   CreditCardIcon,
   ScaleIcon,
 } from "@heroicons/react/16/solid"
-import { CalendarDaysIcon, ReceiptPercentIcon, ShoppingBagIcon } from "@heroicons/react/20/solid"
+import { CalendarDaysIcon, ChartBarIcon, CreditCardIcon as CreditCardIcon20, ReceiptPercentIcon, ShoppingBagIcon } from "@heroicons/react/20/solid"
 
 import { Button } from "@/components/ui/button"
 import { MoneyDisplay } from "@/components/ui/money-display"
@@ -343,6 +343,33 @@ export default function StatCardDoc() {
         ))}
       </DocSection>
 
+      <DocSection
+        title="O mesmo ladrilho, vivo"
+        description="Com tint=&quot;vivid&quot; o ladrilho vira o ColorTile vivo (a cor cheia, tinta escura) em vez do suave. Use na fileira que quer o pop de Categorias — um painel de contas, de cartões; o tonal segue o padrão para o resumo discreto. Só vale com color."
+        code={`<StatCardIcon size="lg" color={corDaPaleta("âmbar")} tint="vivid">
+  <CalendarDaysIcon className="size-5" />
+</StatCardIcon>`}
+        previewClassName="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3"
+      >
+        {(
+          [
+            ["âmbar", CalendarDaysIcon, "Pagar", 1240],
+            ["azul", CreditCardIcon20, "Limite", 8500],
+            ["violeta", ChartBarIcon, "Gasto", 3120.4],
+          ] as const
+        ).map(([cor, Icone, rotulo, valor]) => (
+          <StatCard key={cor}>
+            <StatCardIcon size="lg" color={corDaPaleta(cor)} tint="vivid">
+              <Icone className="size-5" />
+            </StatCardIcon>
+            <StatCardHeader>
+              <StatCardLabel variant="plain">{rotulo}</StatCardLabel>
+            </StatCardHeader>
+            <StatCardValue value={valor} />
+          </StatCard>
+        ))}
+      </DocSection>
+
       <DocNote title="Rótulo e valor não levam gap">
         Rótulo sobre valor é par de identidade: quem os separa é a entrelinha. O respiro existe entre blocos diferentes — o cabeçalho, a nota, a faísca, a meta —, e quem o declara é o cartão, por degrau.
       </DocNote>
@@ -413,8 +440,8 @@ export default function StatCardDoc() {
           },
           {
             prop: "StatCardLabel / StatCardIcon",
-            type: '{ variant?: "eyebrow" | "plain" } / { size?: "sm" | "lg"; color?: string | null }',
-            description: "O rótulo em sobrancelha (plain: a frase em 12px); o ícone num ladrilho tonal — sm (24, 16/solid) dentro do rótulo, lg (36, 20/solid) em cima do cartão; color troca o tom pelo ColorTile suave daquele matiz.",
+            type: '{ variant?: "eyebrow" | "plain" } / { size?: "sm" | "lg"; color?: string | null; tint?: "tonal" | "vivid" }',
+            description: "O rótulo em sobrancelha (plain: a frase em 12px); o ícone num ladrilho tonal — sm (24, 16/solid) dentro do rótulo, lg (36, 20/solid) em cima do cartão; color troca o tom pelo ColorTile suave daquele matiz, e tint=\"vivid\" (só com color) o faz vivo.",
           },
           {
             prop: "StatCardValue",

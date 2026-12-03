@@ -105,6 +105,19 @@ describe("StatCardIcon lg com cor e StatCardLabel plain", () => {
     expect(out).not.toContain("bg-(--stat-tile)")
   })
 
+  it("tint vivid com cor vira o ColorTile vivo naquele matiz", () => {
+    const out = renderToStaticMarkup(h(StatCardIcon, { size: "lg", color: "#F5CB70", tint: "vivid" }, "i"))
+    expect(out).toContain("tile-vivid")
+    expect(out).not.toContain("tile-tonal")
+    expect(out).toMatch(/--tile-color:\s*#F5CB70/)
+  })
+
+  it("tint vivid sem cor segue o tom do cartão", () => {
+    const out = renderToStaticMarkup(h(StatCardIcon, { size: "lg", tint: "vivid" }, "i"))
+    expect(out).toContain("bg-(--stat-tile)")
+    expect(out).not.toContain("tile-vivid")
+  })
+
   it("sem cor e sem size, nada muda: 24px no tom do cartão", () => {
     const out = renderToStaticMarkup(h(StatCardIcon, null, "i"))
     expect(out).toContain("size-6")
