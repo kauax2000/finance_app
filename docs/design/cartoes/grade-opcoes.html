@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seus cartões: opções</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ledger&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#111110;--card:#1b1b1a;--muted:#262625;--border:rgba(255,255,255,.10);--fg:#f4f4f2;--mfg:#9b9b97;--dest:#f2716b;--warn:#f0c46c;--warn-bg:rgba(240,196,108,.16);--ok:#6fd39a;--ok-bg:rgba(111,211,154,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding:32px 16px 80px}
+.opt{max-width:1040px;margin:0 auto 56px}
+h1{font:400 34px/1.1 Ledger,serif;margin:0 0 6px}
+.lead{color:var(--mfg);max-width:80ch;margin:0 0 28px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mfg);margin-bottom:8px}
+.tag b{background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 10px}
+h2{font:400 24px/1.2 Ledger,serif;margin:0 0 4px}
+.why{color:var(--mfg);margin:0 0 14px;max-width:86ch}
+.why li{margin:2px 0}
+.stage{border:1px dashed rgba(255,255,255,.18);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:28px}
+.lbl{font-size:12px;color:var(--mfg);margin:0 0 8px}
+.sec{font-weight:600;font-size:16px;margin:0 0 12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.dash{border:1px dashed rgba(255,255,255,.18);border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mfg);font-weight:500;min-height:160px}
+.dash.row{min-height:0;padding:14px;border-radius:16px}
+/* rosto do cartão */
+.face{aspect-ratio:1.586;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;font-family:"Geist Mono",monospace;letter-spacing:.06em;font-size:13px;position:relative;overflow:hidden}
+.face.b{background:radial-gradient(120% 90% at 0 0,#3a4c86,#0d1320 60%),#0d1320}
+.face.n{background:radial-gradient(120% 90% at 0 0,#8a3fd1,#2a0d45 60%),#2a0d45}
+.face.i{background:radial-gradient(120% 90% at 0 0,#e46b2a,#3b1607 60%),#3b1607}
+.chip{width:34px;height:26px;border-radius:6px;background:linear-gradient(135deg,#d8d8d8,#8c8c8c)}
+.face .nm{font-family:Inter;font-weight:500;letter-spacing:.12em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face.sm{font-size:10px;padding:8px 10px;border-radius:10px}
+.face.sm .chip{width:18px;height:14px;border-radius:3px}
+.face.xs{width:56px;flex:none;padding:5px 6px;border-radius:7px;font-size:7px}
+.face.xs .chip{width:11px;height:8px;border-radius:2px}
+/* ficha */
+.dl{display:flex;flex-direction:column}
+.dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0;border-top:1px solid var(--border)}
+.dl>div:first-child{border-top:0;padding-top:0}
+.m{color:var(--mfg)}.w{color:var(--warn)}.d{color:var(--dest)}.s{font-size:12px}.xs{font-size:11px}
+.money{font-family:"Geist Mono",monospace;font-weight:500;white-space:nowrap}
+.big{font-size:20px;font-weight:600}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;font-size:12px;background:var(--muted);color:var(--mfg);white-space:nowrap}
+.pill.w{background:var(--warn-bg);color:var(--warn)}.pill.d{background:rgba(242,113,107,.16);color:var(--dest)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.bar{height:6px;border-radius:999px;background:var(--muted);display:flex;overflow:hidden}
+.bar i{display:block}.bar .f{background:var(--warn)}.bar .a{background:rgba(255,255,255,.6)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.hd .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* C lista */
+.list{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden}
+.lr{display:grid;grid-template-columns:56px minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 16px;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--border)}
+.lr:first-child{border-top:0}
+.lr.h{padding:8px 16px;font-size:12px;color:var(--mfg)}
+.chev{color:var(--mfg)}
+/* B horizontal */
+.hz{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.measure{font-size:11px;color:var(--mfg);text-align:right}
+.flag{font-size:12px;color:var(--warn);display:flex;gap:6px;margin-top:4px}.flag:before{content:"⚑"}
+@media (max-width:820px){.g3{grid-template-columns:1fr}.lr{grid-template-columns:56px 1fr 16px}.lr>.hide{display:none}}
+</style>
+</head>
+<body>
+
+<div class="opt">
+<h1>Seus cartões, a grade abaixo dos painéis</h1>
+<p class="lead">Seus dados de hoje (Bradesco, 1 cartão) e, para ver como cresce, o mesmo desenho com 3 cartões (Nubank e Inter inventados). Hoje, a A como você escolheu, e três melhorias dela. Cada uma mostra 1 e 3 cartões.</p>
+</div>
+
+<!-- HOJE -->
+<section class="opt">
+<div class="tag"><b>Hoje</b> para comparar</div>
+<ul class="why">
+<li class="flag">Com 1 cartão, a ficha repete os três painéis de cima: R$ 10.816,28, "vence em 8 dias", R$ 6.632,87, limite.</li>
+<li class="flag">O "Adicionar cartão" ocupa um cartão inteiro de 320px para um botão.</li>
+<li class="flag">O rosto ocupa ~60% do cartão; o nome corta ("BRADESCO VISA…") e o selo VISA mal se lê.</li>
+<li class="flag">"A pagar" sem data; "Fatura aberta" com a data em outra cor no meio.</li>
+</ul>
+<div class="stage">
+<div><p class="lbl">1 cartão</p><p class="sec">Seus cartões</p>
+<div class="g3">
+ <div class="card"><div class="face b"><div class="chip"></div><div>•••• •••• •••• 3063</div><div class="nm">BRADESCO VISA INFINITY</div></div>
+  <div class="dl"><div><span class="m">A pagar</span><span><span class="pill">vence em 8 dias</span> <span class="money">R$ 10.816,28</span></span></div>
+  <div><span class="m">Fatura aberta</span><span><span class="m s">fecha 26/12</span> <span class="money">R$ 6.632,87</span></span></div>
+  <div><span class="m">Limite</span><span class="m">não cadastrado</span></div></div></div>
+ <div class="dash" style="align-self:stretch">＋ Adicionar cartão</div>
+</div></div>
+<div><p class="lbl">3 cartões</p><p class="sec">Seus cartões</p>
+<div class="g3">
+ <div class="card"><div class="face b"><div class="chip"></div><div>•••• 3063</div><div class="nm">BRADESCO VISA INFINITY</div></div>
+  <div class="dl"><div><span class="m">A pagar</span><span><span class="pill">vence em 8 dias</span> <span class="money">R$ 10.816,28</span></span></div>
+  <div><span class="m">Fatura aberta</span><span><span class="m s">fecha 26/12</span> <span class="money">R$ 6.632,87</span></span></div>
+  <div><span class="m">Limite</span><span class="m">não cadastrado</span></div></div></div>
+ <div class="card"><div class="face n"><div class="chip"></div><div>•••• 8841</div><div class="nm">NUBANK ULTRAVIOLETA</div></div>
+  <div class="dl"><div><span class="m">A pagar</span><span><span class="pill w">vence em 2 dias</span> <span class="money">R$ 1.240,00</span></span></div>
+  <div><span class="m">Fatura aberta</span><span><span class="m s">fecha 08/12</span> <span class="money">R$ 980,10</span></span></div>
+  <div style="flex-wrap:wrap"><span class="m">Limite</span><span>R$ 5.780 livres de R$ 8.000</span><div class="bar" style="flex-basis:100%"><i class="f" style="width:15%"></i><i class="a" style="width:12%"></i></div></div></div></div>
+ <div class="card"><div class="face i"><div class="chip"></div><div>•••• 0207</div><div class="nm">INTER BLACK</div></div>
+  <div class="dl"><div><span class="m">A pagar</span><span class="m">nada a pagar</span></div>
+  <div><span class="m">Fatura aberta</span><span><span class="m s">fecha 15/12</span> <span class="money">R$ 312,40</span></span></div>
+  <div style="flex-wrap:wrap"><span class="m">Limite</span><span>R$ 14.688 livres de R$ 15.000</span><div class="bar" style="flex-basis:100%"><i class="a" style="width:2%"></i></div></div></div></div>
+ <div class="dash" style="align-self:stretch">＋ Adicionar cartão</div>
+</div></div>
+<div class="measure"></div>
+</div>
+</section>
+
+<!-- A -->
+<section class="opt">
+<div class="tag"><b>A</b> a escolhida, como estava</div>
+<h2>O rosto fica, a ficha diz só o que é deste cartão</h2>
+<p class="why">Mesma grade. A ficha vira duas linhas: <b>a fatura a pagar</b> (valor grande, selo com prazo e data) e uma linha miúda com a aberta e o limite. Sem fios. O "Adicionar cartão" vira um botão de linha no título da seção ("+ Adicionar"), e o tracejado sai. O nome inteiro do cartão vai para fora do rosto, sem cortar.</p>
+<div class="stage">
+<div><p class="lbl">1 cartão</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div>
+<div class="g3">
+ <div class="card"><div class="face b"><div class="chip"></div><div>•••• •••• •••• 3063</div><div></div></div>
+  <div><div class="hd"><span class="t">Bradesco Visa Infinity</span><span class="pill">10/12 · em 8 dias</span></div>
+  <div class="money big">R$ 10.816,28</div>
+  <div class="m s">aberta R$ 6.632,87 · fecha 26/12 · sem limite</div></div></div>
+</div></div>
+<div><p class="lbl">3 cartões</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div>
+<div class="g3">
+ <div class="card"><div class="face b"><div class="chip"></div><div>•••• 3063</div><div></div></div>
+  <div><div class="hd"><span class="t">Bradesco Visa Infinity</span><span class="pill">10/12 · em 8 dias</span></div>
+  <div class="money big">R$ 10.816,28</div><div class="m s">aberta R$ 6.632,87 · fecha 26/12 · sem limite</div></div></div>
+ <div class="card"><div class="face n"><div class="chip"></div><div>•••• 8841</div><div></div></div>
+  <div><div class="hd"><span class="t">Nubank Ultravioleta</span><span class="pill w">04/12 · em 2 dias</span></div>
+  <div class="money big">R$ 1.240,00</div><div class="m s">aberta R$ 980,10 · R$ 5.780 livres</div></div></div>
+ <div class="card"><div class="face i"><div class="chip"></div><div>•••• 0207</div><div></div></div>
+  <div><div class="hd"><span class="t">Inter Black</span><span class="pill ok">em dia</span></div>
+  <div class="money big m">—</div><div class="m s">aberta R$ 312,40 · R$ 14.688 livres</div></div></div>
+</div></div>
+<div class="measure"></div>
+</div>
+</section>
+
+<section class="opt"><div class="tag"><b>A2 · Nome em cima</b></div><h2>O nome é o título do cartão, e o limite ganha a barra</h2><p class="why">O nome inteiro e o final sobem acima do rosto, como título (no rosto fica só o número). Embaixo: "A pagar", o valor grande com o selo do prazo, e a fatura aberta numa linha miúda. O limite fica numa linha própria com a barra, como hoje, porque é o único dado que pede desenho.</p><div class="stage">
+<div><p class="lbl">1 cartão</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div><div class="g3"><div class="card"><div class="hd"><span class="t">Bradesco Visa Infinity</span><span class="m s">final 3063</span></div><div class="face b"><div class="chip"></div><div>•••• •••• •••• 3063</div><div></div></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span class="m s">A pagar</span><div class="hd"><span class="money big">R$ 10.816,28</span><span class="pill ">10/12 · em 8 dias</span></div><span class="m s">fatura aberta R$ 6.632,87 · fecha 26/12</span></div><div class="hd s"><span class="m">Limite</span><span class="m">não cadastrado</span></div></div></div></div>
+<div><p class="lbl">3 cartões</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div><div class="g3"><div class="card"><div class="hd"><span class="t">Bradesco Visa Infinity</span><span class="m s">final 3063</span></div><div class="face b"><div class="chip"></div><div>•••• 3063</div><div></div></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span class="m s">A pagar</span><div class="hd"><span class="money big">R$ 10.816,28</span><span class="pill ">10/12 · em 8 dias</span></div><span class="m s">fatura aberta R$ 6.632,87 · fecha 26/12</span></div><div class="hd s"><span class="m">Limite</span><span class="m">não cadastrado</span></div></div><div class="card"><div class="hd"><span class="t">Nubank Ultravioleta</span><span class="m s">final 8841</span></div><div class="face n"><div class="chip"></div><div>•••• 8841</div><div></div></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span class="m s">A pagar</span><div class="hd"><span class="money big">R$ 1.240,00</span><span class="pill w">04/12 · em 2 dias</span></div><span class="m s">fatura aberta R$ 980,10 · fecha 08/12</span></div><div style="display:flex;flex-direction:column;gap:6px"><div class="hd s"><span class="m">Limite</span><span>R$ 5.780 livres de R$ 8.000</span></div><div class="bar"><i class="f" style="width:15%"></i><i class="a" style="width:12%"></i></div></div></div><div class="card"><div class="hd"><span class="t">Inter Black</span><span class="m s">final 0207</span></div><div class="face i"><div class="chip"></div><div>•••• 0207</div><div></div></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span class="m s">A pagar</span><div class="hd"><span class="big m">Em dia</span><span class="pill ok">em dia</span></div><span class="m s">fatura aberta R$ 312,40 · fecha 15/12</span></div><div style="display:flex;flex-direction:column;gap:6px"><div class="hd s"><span class="m">Limite</span><span>R$ 14.688 livres de R$ 15.000</span></div><div class="bar"><i class="f" style="width:0%"></i><i class="a" style="width:2%"></i></div></div></div></div></div><div class="measure"></div></div></section><section class="opt"><div class="tag"><b>A3 · Dois números lado a lado</b></div><h2>A pagar e a fatura aberta com o mesmo peso</h2><p class="why">Abaixo do rosto e do nome, dois números em colunas: o que fechou (a pagar, com prazo) e o que está aberto (com o fechamento). Lê como os painéis de cima, só que por cartão. O limite fecha o cartão com a barra e o texto.</p><div class="stage">
+<div><p class="lbl">1 cartão</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div><div class="g3"><div class="card"><div class="face b"><div class="chip"></div><div>•••• •••• •••• 3063</div><div></div></div><div class="t" style="font-weight:500">Bradesco Visa Infinity</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="m s">A pagar</div><div class="money big">R$ 10.816,28</div><div class="s ">10/12 · em 8 dias</div></div><div><div class="m s">Fatura aberta</div><div class="money big">R$ 6.632,87</div><div class="s m">fecha 26/12</div></div></div><span class="m s">Limite não cadastrado</span></div></div></div>
+<div><p class="lbl">3 cartões</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div><div class="g3"><div class="card"><div class="face b"><div class="chip"></div><div>•••• 3063</div><div></div></div><div class="t" style="font-weight:500">Bradesco Visa Infinity</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="m s">A pagar</div><div class="money big">R$ 10.816,28</div><div class="s ">10/12 · em 8 dias</div></div><div><div class="m s">Fatura aberta</div><div class="money big">R$ 6.632,87</div><div class="s m">fecha 26/12</div></div></div><span class="m s">Limite não cadastrado</span></div><div class="card"><div class="face n"><div class="chip"></div><div>•••• 8841</div><div></div></div><div class="t" style="font-weight:500">Nubank Ultravioleta</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="m s">A pagar</div><div class="money big">R$ 1.240,00</div><div class="s w">04/12 · em 2 dias</div></div><div><div class="m s">Fatura aberta</div><div class="money big">R$ 980,10</div><div class="s m">fecha 08/12</div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div class="bar"><i class="f" style="width:15%"></i><i class="a" style="width:12%"></i></div><span class="m s">R$ 5.780 livres de R$ 8.000</span></div></div><div class="card"><div class="face i"><div class="chip"></div><div>•••• 0207</div><div></div></div><div class="t" style="font-weight:500">Inter Black</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="m s">A pagar</div><div class="big" style="color:var(--ok)">Em dia</div><div class="s m">nada a pagar</div></div><div><div class="m s">Fatura aberta</div><div class="money big">R$ 312,40</div><div class="s m">fecha 15/12</div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div class="bar"><i class="f" style="width:0%"></i><i class="a" style="width:2%"></i></div><span class="m s">R$ 14.688 livres de R$ 15.000</span></div></div></div></div><div class="measure"></div></div></section><section class="opt"><div class="tag"><b>A4 · Faixa de estado</b></div><h2>O estado do cartão numa faixa no topo</h2><p class="why">Uma faixa no alto do cartão diz o que importa agora: "A pagar R$ 1.240,00 · vence 04/12, em 2 dias", no tom do prazo (cinza longe, âmbar perto, vermelho vencida, verde em dia). O rosto vem depois, e embaixo o nome com uma linha miúda de aberta e limite. É a que mais chama atenção para a fatura que vence.</p><div class="stage">
+<div><p class="lbl">1 cartão</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div><div class="g3"><div class="card" style="padding-top:0;overflow:hidden"><div style="margin:0 -16px;padding:8px 16px;background:var(--muted);color:var(--mfg);font-size:12px;font-weight:500">A pagar R$ 10.816,28 · vence 10/12, em 8 dias</div><div class="face b"><div class="chip"></div><div>•••• •••• •••• 3063</div><div></div></div>
+<div><div class="hd"><span class="t">Bradesco Visa Infinity</span><span class="m s">final 3063</span></div><div class="m s">aberta R$ 6.632,87 · fecha 26/12 · sem limite · <u>cadastrar</u></div></div></div></div></div>
+<div><p class="lbl">3 cartões</p><div class="hd"><p class="sec" style="margin:0">Seus cartões</p><span class="pill">＋ Adicionar</span></div><div style="height:12px"></div><div class="g3"><div class="card" style="padding-top:0;overflow:hidden"><div style="margin:0 -16px;padding:8px 16px;background:var(--muted);color:var(--mfg);font-size:12px;font-weight:500">A pagar R$ 10.816,28 · vence 10/12, em 8 dias</div><div class="face b"><div class="chip"></div><div>•••• 3063</div><div></div></div>
+<div><div class="hd"><span class="t">Bradesco Visa Infinity</span><span class="m s">final 3063</span></div><div class="m s">aberta R$ 6.632,87 · fecha 26/12 · sem limite · <u>cadastrar</u></div></div></div><div class="card" style="padding-top:0;overflow:hidden"><div style="margin:0 -16px;padding:8px 16px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:500">A pagar R$ 1.240,00 · vence 04/12, em 2 dias</div><div class="face n"><div class="chip"></div><div>•••• 8841</div><div></div></div>
+<div><div class="hd"><span class="t">Nubank Ultravioleta</span><span class="m s">final 8841</span></div><div class="m s">aberta R$ 980,10 · fecha 08/12 · R$ 5.780 livres de R$ 8.000</div><div style="margin-top:8px"><div class="bar"><i class="f" style="width:15%"></i><i class="a" style="width:12%"></i></div></div></div></div><div class="card" style="padding-top:0;overflow:hidden"><div style="margin:0 -16px;padding:8px 16px;background:var(--ok-bg);color:var(--ok);font-size:12px;font-weight:500">Em dia · nenhuma fatura fechada</div><div class="face i"><div class="chip"></div><div>•••• 0207</div><div></div></div>
+<div><div class="hd"><span class="t">Inter Black</span><span class="m s">final 0207</span></div><div class="m s">aberta R$ 312,40 · fecha 15/12 · R$ 14.688 livres de R$ 15.000</div><div style="margin-top:8px"><div class="bar"><i class="f" style="width:0%"></i><i class="a" style="width:2%"></i></div></div></div></div></div></div><div class="measure"></div></div></section>
+<script>
+function medir(){document.querySelectorAll('.stage').forEach(st=>{const els=[...st.querySelectorAll('.g3,.list')];st.querySelector('.measure').textContent='altura da seção: '+els.map(e=>Math.round(e.getBoundingClientRect().height)+'px').join(' (1 cartão) · ')+' (3 cartões)'})}
+document.fonts.ready.then(medir);addEventListener('resize',medir);
+</script>
+</body>
+</html>
