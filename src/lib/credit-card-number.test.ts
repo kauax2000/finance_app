@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+    BANDEIRAS_DO_FORMULARIO,
     CREDIT_CARD_BRAND_UNIDENTIFIED,
     brandForDigits,
     detectCreditCardBrand,
@@ -71,56 +72,22 @@ describe("brandForDigits", () => {
 })
 
 describe("resolveCreditCardForSave", () => {
-    it("create requires valid length", () => {
-        const r = resolveCreditCardForSave({ digits: "4111", mode: "create" })
-        expect(r.ok).toBe(false)
-        if (!r.ok) expect(r.message).toContain("número completo")
+    it("aceita 4 dígitos e a bandeira", () => {
+        expect(resolveCreditCardForSave({ lastFour: "4821", brand: "Visa" })).toEqual({ ok: true, lastFour: "4821", brand: "Visa" })
     })
-
-    it("create extracts last four and brand", () => {
-        const r = resolveCreditCardForSave({
-            digits: "4111111111111111",
-            mode: "create",
-        })
-        expect(r).toEqual({
-            ok: true,
-            lastFour: "1111",
-            brand: "Visa",
-        })
+    it("final com menos de 4 dígitos é recusado", () => {
+        expect(resolveCreditCardForSave({ lastFour: "48", brand: "Visa" })).toEqual({ ok: false, message: "Informe os 4 últimos dígitos do cartão." })
     })
-
-    it("create uses unidentified brand when unknown", () => {
-        const r = resolveCreditCardForSave({
-            digits: "9999999999999999",
-            mode: "create",
-        })
-        expect(r.ok).toBe(true)
-        if (r.ok) {
-            expect(r.lastFour).toBe("9999")
-            expect(r.brand).toBe(CREDIT_CARD_BRAND_UNIDENTIFIED)
-        }
+    it("sem bandeira é recusado", () => {
+        expect(resolveCreditCardForSave({ lastFour: "4821", brand: null })).toEqual({ ok: false, message: "Escolha a bandeira do cartão." })
     })
-
-    it("edit with empty digits keeps existing", () => {
-        const r = resolveCreditCardForSave({
-            digits: "",
-            mode: "edit",
-            existing: { last_four: "4242", brand: "Visa" },
-        })
-        expect(r).toEqual({ ok: true, lastFour: "4242", brand: "Visa" })
+    it("bandeira fora da lista é mantida (cartão antigo)", () => {
+        expect(resolveCreditCardForSave({ lastFour: "4821", brand: "Diners Club" })).toMatchObject({ ok: true, brand: "Diners Club" })
     })
-
-    it("edit with new digits re-parses", () => {
-        const r = resolveCreditCardForSave({
-            digits: "5105105105105100",
-            mode: "edit",
-            existing: { last_four: "4242", brand: "Visa" },
-        })
-        expect(r.ok).toBe(true)
-        if (r.ok) {
-            expect(r.lastFour).toBe("5100")
-            expect(r.brand).toBe("Mastercard")
-        }
+    it("as bandeiras do formulário, na ordem, com Outra = não identificada", () => {
+        expect(BANDEIRAS_DO_FORMULARIO.map((b) => b.rotulo)).toEqual(["Visa", "Mastercard", "Elo", "Amex", "Hipercard", "Outra"])
+        expect(BANDEIRAS_DO_FORMULARIO.find((b) => b.rotulo === "Amex")!.valor).toBe("American Express")
+        expect(BANDEIRAS_DO_FORMULARIO.at(-1)!.valor).toBe(CREDIT_CARD_BRAND_UNIDENTIFIED)
     })
 })
 

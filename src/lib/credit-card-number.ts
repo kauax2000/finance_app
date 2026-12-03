@@ -116,51 +116,31 @@ export function brandForDigits(digits: string): string {
     return detectCreditCardBrand(digits) ?? CREDIT_CARD_BRAND_UNIDENTIFIED
 }
 
-export type ResolveCreditCardForSaveInput = {
-    digits: string
-    mode: "create" | "edit"
-    existing?: { last_four: string; brand: string | null }
-}
+/** Bandeiras oferecidas no formulário; "Outra" grava a bandeira não identificada. */
+export const BANDEIRAS_DO_FORMULARIO: readonly { rotulo: string; valor: string }[] = [
+    { rotulo: "Visa", valor: "Visa" },
+    { rotulo: "Mastercard", valor: "Mastercard" },
+    { rotulo: "Elo", valor: "Elo" },
+    { rotulo: "Amex", valor: "American Express" },
+    { rotulo: "Hipercard", valor: "Hipercard" },
+    { rotulo: "Outra", valor: CREDIT_CARD_BRAND_UNIDENTIFIED },
+]
+
+export type ResolveCreditCardForSaveInput = { lastFour: string; brand: string | null }
 
 export type ResolveCreditCardForSaveResult =
-    | { ok: true; lastFour: string; brand: string; luhnWarning?: boolean }
+    | { ok: true; lastFour: string; brand: string }
     | { ok: false; message: string }
 
 export function resolveCreditCardForSave(
     input: ResolveCreditCardForSaveInput
 ): ResolveCreditCardForSaveResult {
-    const digits = normalizeCardDigits(input.digits)
-
-    if (input.mode === "edit" && digits.length === 0) {
-        if (!input.existing?.last_four) {
-            return {
-                ok: false,
-                message: "Informe o número do cartão ou mantenha o cartão salvo.",
-            }
-        }
-        const lastFour = input.existing.last_four.replace(/\D/g, "").slice(-4)
-        if (lastFour.length !== 4) {
-            return { ok: false, message: "Cartão salvo inválido." }
-        }
-        const brand =
-            input.existing.brand?.trim() || CREDIT_CARD_BRAND_UNIDENTIFIED
-        return { ok: true, lastFour, brand }
+    const lastFour = input.lastFour.replace(/\D/g, "")
+    if (!/^\d{4}$/.test(lastFour)) {
+        return { ok: false, message: "Informe os 4 últimos dígitos do cartão." }
     }
-
-    if (!isValidCardLength(digits)) {
-        return {
-            ok: false,
-            message: `Informe o número completo do cartão (${MIN_CARD_DIGITS} a ${MAX_CARD_DIGITS} dígitos).`,
-        }
+    if (!input.brand) {
+        return { ok: false, message: "Escolha a bandeira do cartão." }
     }
-
-    const lastFour = extractLastFour(digits)
-    if (!lastFour || lastFour.length !== 4) {
-        return { ok: false, message: "Número do cartão inválido." }
-    }
-
-    const brand = brandForDigits(digits)
-    const luhnWarning = !passesLuhn(digits)
-
-    return { ok: true, lastFour, brand, ...(luhnWarning ? { luhnWarning: true } : {}) }
+    return { ok: true, lastFour, brand: input.brand }
 }
