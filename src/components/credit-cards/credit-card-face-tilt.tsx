@@ -87,6 +87,7 @@ export function CreditCardFaceTilt({
         return () => mq.removeEventListener("change", sync)
     }, [])
 
+    // `transform` só se escreve pelo ref; não ponha no `style` do React, que o sobrescreveria.
     const escrever = useCallback((s: EstadoDaMola) => {
         const el = innerRef.current
         if (!el) return
@@ -101,17 +102,21 @@ export function CreditCardFaceTilt({
         )
     }, [])
 
-    const passo = useCallback(() => {
-        rafRef.current = null
-        const s = passoDaMola(estadoRef.current, alvoRef.current)
-        estadoRef.current = s
-        escrever(s)
-        if (!emRepouso(s, alvoRef.current)) rafRef.current = requestAnimationFrame(passo)
+    // O laço vive num ref para o rAF poder chamá-lo sem a função citar a si mesma.
+    const loopRef = useRef<() => void>(() => {})
+    useEffect(() => {
+        loopRef.current = () => {
+            rafRef.current = null
+            const s = passoDaMola(estadoRef.current, alvoRef.current)
+            estadoRef.current = s
+            escrever(s)
+            if (!emRepouso(s, alvoRef.current)) rafRef.current = requestAnimationFrame(() => loopRef.current())
+        }
     }, [escrever])
 
     const acordar = useCallback(() => {
-        if (rafRef.current == null) rafRef.current = requestAnimationFrame(passo)
-    }, [passo])
+        if (rafRef.current == null) rafRef.current = requestAnimationFrame(() => loopRef.current())
+    }, [])
 
     useEffect(
         () => () => {
@@ -123,12 +128,15 @@ export function CreditCardFaceTilt({
 
     const ativo = !disabled && !reduceMotion
 
-    // Desligar no meio do gesto devolve o cartão ao neutro sem esperar a saída.
+    // Movimento reduzido e `disabled` não animam nada: o cartão cai no neutro de uma vez.
     useEffect(() => {
         if (ativo) return
+        if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+        rafRef.current = null
         alvoRef.current = NEUTRO
-        acordar()
-    }, [ativo, acordar])
+        estadoRef.current = PARADO
+        escrever(PARADO)
+    }, [ativo, escrever])
 
     const onMove = useCallback(
         (e: PointerEvent<HTMLDivElement>) => {
