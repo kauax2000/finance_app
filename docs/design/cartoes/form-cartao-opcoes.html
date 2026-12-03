@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novo cartão: opções</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ledger&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#111110;--card:#1b1b1a;--panel:#1d1d1c;--muted:#262625;--field:rgba(255,255,255,.06);--border:rgba(255,255,255,.10);--fg:#f4f4f2;--mfg:#9b9b97;--warn:#f0c46c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;padding:32px 16px 80px}
+.opt{max-width:1100px;margin:0 auto 56px}
+h1{font:400 34px/1.1 Ledger,serif;margin:0 0 6px}
+.lead{color:var(--mfg);max-width:84ch;margin:0 0 20px}
+.note{border:1px solid var(--border);border-radius:16px;padding:14px 16px;max-width:84ch;margin:0 0 32px;color:var(--mfg)}
+.note b{color:var(--fg)}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mfg);margin-bottom:8px}
+.tag b{background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 10px}
+h2{font:400 24px/1.2 Ledger,serif;margin:0 0 4px}
+.why{color:var(--mfg);margin:0 0 14px;max-width:88ch}
+.stage{border:1px dashed rgba(255,255,255,.18);border-radius:28px;padding:24px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.dlg{width:448px;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px;position:relative}
+.dlg.wide{width:760px}
+.x{position:absolute;right:20px;top:18px;color:var(--mfg)}
+.dt{font-size:18px;font-weight:500}.dd{color:var(--mfg);margin-top:2px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f label{font-weight:500;font-size:13px}.f label i{font-style:normal;color:var(--mfg);font-weight:400}
+.in{height:40px;border-radius:999px;background:var(--field);border:1px solid var(--border);padding:0 16px;display:flex;align-items:center;color:var(--fg);font:inherit;width:100%;outline:none}
+.in::placeholder{color:var(--mfg)}
+.in:focus{border-color:rgba(255,255,255,.4)}
+.hint{font-size:12px;color:var(--mfg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.sec{font-weight:600;font-size:13px;color:var(--mfg);text-transform:none;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;background:transparent;color:var(--fg)}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.btn{border-radius:999px;padding:9px 18px;font-weight:500}
+.btn.p{background:var(--fg);color:var(--bg)}.btn.t{color:var(--fg)}
+.wf{border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:10px 12px;font-family:"Geist Mono",monospace;font-size:12px;color:var(--mfg)}
+.ciclo{border-radius:16px;background:var(--muted);padding:12px 14px;font-size:13px}
+.ciclo .tl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--mfg)}
+.tl i{flex:1;height:2px;background:rgba(255,255,255,.2)}
+.tl b{color:var(--fg);font-weight:500}
+.steps{display:flex;gap:6px}.steps i{height:4px;flex:1;border-radius:4px;background:var(--muted)}.steps i.on{background:var(--fg)}
+/* cartão ao vivo */
+.face{aspect-ratio:1.586;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 0 0,var(--a,#3a4c86),var(--b,#0d1320) 62%),var(--b,#0d1320);border:1px solid rgba(255,255,255,.14);transition:background .3s}
+.face .top{display:flex;justify-content:space-between;align-items:center}
+.chipc{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#e4e4e4,#8c8c8c)}
+.brand{font:700 italic 16px Inter;letter-spacing:.02em;opacity:.95}
+.pan{font-family:"Geist Mono",monospace;letter-spacing:.14em;font-size:15px}
+.bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.nm{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val{text-align:right;font-size:9px;opacity:.6;letter-spacing:.1em}.val b{display:block;font:500 13px "Geist Mono";opacity:1;letter-spacing:.06em}
+.face.small{width:220px;flex:none}
+.flag{font-size:12px;color:var(--warn);display:flex;gap:6px}.flag:before{content:"⚑"}
+.flags{display:flex;flex-direction:column;gap:4px;max-width:340px}
+.side{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.side{grid-template-columns:1fr}.dlg.wide{width:448px}}
+</style>
+</head>
+<body>
+
+<div class="opt">
+<h1>Novo cartão</h1>
+<p class="lead">O formulário de hoje e três jeitos de refazê-lo, sem o número do cartão. Os campos funcionam: digite e veja o cartão mudar.</p>
+<div class="note"><b>Antes de tirar o número: os 4 últimos dígitos são usados.</b> O app só guarda o final (o número inteiro nunca é salvo), e o final é obrigatório no banco. Ele é o "final 3063" de todas as telas, e é por ele que o Atalho do iPhone e a frase do lançamento inteligente acham o cartão ("cartão 3063"). Ao digitar o número, o app também descobre a bandeira. Por isso as três opções trocam o número de 16 dígitos por <b>"Final" (4 dígitos)</b> e um <b>seletor de bandeira</b>.</div>
+</div>
+
+<section class="opt">
+<div class="tag"><b>Hoje</b> para comparar</div>
+<div class="stage">
+<div class="dlg"><span class="x">✕</span>
+<div><div class="dt">Cadastro de cartão</div><div class="dd">Dados para identificar o cartão nas despesas (não armazenamos o número completo).</div></div>
+<div class="f"><label>Nome no cartão / apelido</label><input class="in" placeholder="Ex: Nubank Roxinho"></div>
+<div class="f"><label>Número do cartão</label><input class="in" placeholder="0000 0000 0000 0000"><span class="hint">O número completo não é salvo.</span></div>
+<div class="f"><label>Validade do cartão</label><div class="row"><div class="f"><label>Mês</label><input class="in" placeholder="MM"></div><div class="f"><label>Ano</label><input class="in" placeholder="AAAA"></div></div></div>
+<div class="f"><label>Limite <i>(opcional)</i></label><input class="in" placeholder="0,00"></div>
+<div class="f"><label>🗓 Ciclo da fatura</label><span class="hint">Informe o dia de fechamento e o dia de vencimento da sua fatura que constam no app ou no contrato do cartão.</span>
+<div class="row"><div class="f"><label>Dia de fechamento</label><div class="in" style="color:var(--mfg)">Ex.: 10 ⌄</div></div><div class="f"><label>Dia de vencimento</label><div class="in" style="color:var(--mfg)">Ex.: 15 ⌄</div></div></div></div>
+<div style="display:flex;justify-content:space-between"><span>Entenda o ciclo</span><span class="m">⌄</span></div>
+<div class="wf">WIREFRAME · Bloco 7 · Titular do cartão<br>Titular [Cartão da casa (sem titular) ⌄]</div>
+<div class="foot"><span class="btn t">Cancelar</span><span class="btn p">Cadastrar</span></div>
+</div>
+<div class="flags">
+<span class="flag">Nada mostra o cartão que está sendo criado.</span>
+<span class="flag">Pede o número inteiro para guardar só 4 dígitos (e assusta: "não armazenamos").</span>
+<span class="flag">"Validade do cartão" e "Mês" empilhados sem respiro: dois rótulos seguidos.</span>
+<span class="flag">"Ciclo da fatura" encosta no texto de baixo (sobreposição no print).</span>
+<span class="flag">O ciclo é explicado num texto longo e num "Entenda o ciclo" fechado, em vez de mostrar o efeito.</span>
+<span class="flag">O rodapé passa por cima do bloco do titular.</span>
+</div>
+</div>
+</section>
+
+<section class="opt">
+<div class="tag"><b>A</b> Cartão em cima, uma tela só</div>
+<h2>O cartão se monta enquanto você digita</h2>
+<p class="why">O cartão fica no topo e mostra o nome, o final, a validade e a bandeira conforme a pessoa preenche. Embaixo, os campos em dois grupos: <b>O cartão</b> (nome; final e bandeira; validade num campo MM/AA) e <b>A fatura</b> (fechamento e vencimento lado a lado, com uma frase que diz o efeito: "Compras até 26/12 entram na fatura que vence em 04/01"). Depois, limite e titular. O "Entenda o ciclo" sai: a frase faz o papel dele.</p>
+<div class="stage">
+<div class="dlg" data-form><span class="x">✕</span>
+<div><div class="dt">Novo cartão</div></div>
+<div class="face" data-face><div class="top"><div class="chipc"></div><span class="brand" data-o="brand">VISA</span></div><div class="pan">•••• <span data-o="fin">0000</span></div><div class="bot"><span class="nm" data-o="nm">Nome do cartão</span><span class="val">VALIDADE<b data-o="val">MM/AA</b></span></div></div>
+<div class="sec">O cartão</div>
+<div class="f"><label>Nome</label><input class="in" data-i="nm" placeholder="Ex.: Nubank Roxinho"></div>
+<div class="row"><div class="f"><label>Final</label><input class="in" data-i="fin" inputmode="numeric" maxlength="4" placeholder="4 dígitos"></div><div class="f"><label>Validade</label><input class="in" data-i="val" maxlength="5" placeholder="MM/AA"></div></div>
+<div class="f"><label>Bandeira</label><div class="chips" data-chips><button class="chip on">Visa</button><button class="chip">Mastercard</button><button class="chip">Elo</button><button class="chip">Amex</button><button class="chip">Outra</button></div></div>
+<div class="sec">A fatura</div>
+<div class="row"><div class="f"><label>Fecha dia</label><input class="in" data-i="fe" placeholder="Ex.: 26"></div><div class="f"><label>Vence dia</label><input class="in" data-i="ve" placeholder="Ex.: 4"></div></div>
+<div class="ciclo" data-ciclo>Compras até o fechamento entram na fatura daquele mês.</div>
+<div class="f"><label>Limite <i>(opcional)</i></label><input class="in" placeholder="R$ 0,00"></div>
+<div class="f"><label>Titular</label><div class="in">Cartão da casa (sem titular) ⌄</div></div>
+<div class="foot"><span class="btn t">Cancelar</span><span class="btn p">Adicionar cartão</span></div>
+</div>
+</div>
+</section>
+
+<section class="opt">
+<div class="tag"><b>B</b> Dois passos</div>
+<h2>Primeiro o cartão, depois a fatura</h2>
+<p class="why">Passo 1, <b>O cartão</b>: o cartão em cima e só nome, final, validade e bandeira. Passo 2, <b>A fatura</b>: o cartão encolhe para uma faixa, e vêm fechamento e vencimento com uma linha do tempo do ciclo, limite e titular. Menos campos por vez, mas um toque a mais e o "Voltar".</p>
+<div class="stage">
+<div class="dlg" data-form><span class="x">✕</span>
+<div class="steps"><i class="on"></i><i></i></div>
+<div><div class="dt">Novo cartão</div><div class="dd">1 de 2 · O cartão</div></div>
+<div class="face" data-face><div class="top"><div class="chipc"></div><span class="brand" data-o="brand">VISA</span></div><div class="pan">•••• <span data-o="fin">0000</span></div><div class="bot"><span class="nm" data-o="nm">Nome do cartão</span><span class="val">VALIDADE<b data-o="val">MM/AA</b></span></div></div>
+<div class="f"><label>Nome</label><input class="in" data-i="nm" placeholder="Ex.: Nubank Roxinho"></div>
+<div class="row"><div class="f"><label>Final</label><input class="in" data-i="fin" maxlength="4" placeholder="4 dígitos"></div><div class="f"><label>Validade</label><input class="in" data-i="val" maxlength="5" placeholder="MM/AA"></div></div>
+<div class="f"><label>Bandeira</label><div class="chips" data-chips><button class="chip on">Visa</button><button class="chip">Mastercard</button><button class="chip">Elo</button><button class="chip">Amex</button><button class="chip">Outra</button></div></div>
+<div class="foot"><span class="btn t">Cancelar</span><span class="btn p">Continuar</span></div>
+</div>
+<div class="dlg"><span class="x">✕</span>
+<div class="steps"><i class="on"></i><i class="on"></i></div>
+<div><div class="dt">Novo cartão</div><div class="dd">2 de 2 · A fatura</div></div>
+<div style="display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:16px;padding:10px"><div class="face" style="width:64px;padding:5px;border-radius:7px;font-size:0"><div class="chipc" style="width:12px;height:9px;border-radius:2px"></div></div><div><div style="font-weight:500">Nubank Roxinho</div><div class="hint">Visa · final 4821 · 08/32</div></div></div>
+<div class="row"><div class="f"><label>Fecha dia</label><input class="in" value="26"></div><div class="f"><label>Vence dia</label><input class="in" value="4"></div></div>
+<div class="ciclo">Como fica a fatura de dezembro<div class="tl"><span>27/11</span><i></i><b>fecha 26/12</b><i></i><b>vence 04/01</b></div></div>
+<div class="f"><label>Limite <i>(opcional)</i></label><input class="in" placeholder="R$ 0,00"></div>
+<div class="f"><label>Titular</label><div class="in">Cartão da casa (sem titular) ⌄</div></div>
+<div class="foot"><span class="btn t">Voltar</span><span class="btn p">Adicionar cartão</span></div>
+</div>
+</div>
+</section>
+
+<section class="opt">
+<div class="tag"><b>C</b> Cartão ao lado</div>
+<h2>Diálogo largo: o cartão fica parado à esquerda</h2>
+<p class="why">No desktop o diálogo fica largo (~760px): o cartão e o resumo do ciclo à esquerda, sempre à vista; os campos à direita, numa tela só. No telefone vira a A (cartão em cima). Usa melhor a tela grande, mas o diálogo é maior que os outros do app.</p>
+<div class="stage">
+<div class="dlg wide" data-form><span class="x">✕</span>
+<div><div class="dt">Novo cartão</div></div>
+<div class="side">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="face" data-face><div class="top"><div class="chipc"></div><span class="brand" data-o="brand">VISA</span></div><div class="pan">•••• <span data-o="fin">0000</span></div><div class="bot"><span class="nm" data-o="nm">Nome do cartão</span><span class="val">VALIDADE<b data-o="val">MM/AA</b></span></div></div>
+<div class="ciclo" data-ciclo>Compras até o fechamento entram na fatura daquele mês.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="f"><label>Nome</label><input class="in" data-i="nm" placeholder="Ex.: Nubank Roxinho"></div>
+<div class="row"><div class="f"><label>Final</label><input class="in" data-i="fin" maxlength="4" placeholder="4 dígitos"></div><div class="f"><label>Validade</label><input class="in" data-i="val" maxlength="5" placeholder="MM/AA"></div></div>
+<div class="f"><label>Bandeira</label><div class="chips" data-chips><button class="chip on">Visa</button><button class="chip">Mastercard</button><button class="chip">Elo</button><button class="chip">Amex</button><button class="chip">Outra</button></div></div>
+<div class="row"><div class="f"><label>Fecha dia</label><input class="in" data-i="fe" placeholder="Ex.: 26"></div><div class="f"><label>Vence dia</label><input class="in" data-i="ve" placeholder="Ex.: 4"></div></div>
+<div class="row"><div class="f"><label>Limite <i>(opcional)</i></label><input class="in" placeholder="R$ 0,00"></div><div class="f"><label>Titular</label><div class="in">Da casa ⌄</div></div></div>
+</div></div>
+<div class="foot"><span class="btn t">Cancelar</span><span class="btn p">Adicionar cartão</span></div>
+</div>
+</div>
+</section>
+
+<script>
+const PAL={Visa:['#3a4c86','#0d1320'],Mastercard:['#d1593f','#2a0f0a'],Elo:['#2f8f6b','#0a231a'],Amex:['#3f86c9','#0a1b2c'],Outra:['#5a5a5a','#161616']};
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+document.querySelectorAll('[data-form]').forEach(f=>{
+ const face=f.querySelector('[data-face]'),o=k=>f.querySelector(`[data-o="${k}"]`),i=k=>f.querySelector(`[data-i="${k}"]`);
+ const upd=()=>{
+  o('nm').textContent=i('nm')?.value||'Nome do cartão';
+  o('fin').textContent=(i('fin')?.value||'').padEnd(4,'0').slice(0,4);
+  o('val').textContent=i('val')?.value||'MM/AA';
+  const c=f.querySelector('[data-ciclo]'),fe=+i('fe')?.value,ve=+i('ve')?.value;
+  if(c&&fe&&ve){const h=new Date(),m=h.getMonth(),fm=h.getDate()>fe?(m+1)%12:m,vm=ve<=fe?(fm+1)%12:fm;
+   c.innerHTML=`Compras até <b>${String(fe).padStart(2,'0')}/${String(fm+1).padStart(2,'0')}</b> entram na fatura que vence em <b>${String(ve).padStart(2,'0')}/${String(vm+1).padStart(2,'0')}</b>.`}
+ };
+ f.querySelectorAll('input').forEach(x=>x.addEventListener('input',e=>{if(x.dataset.i==='fin')x.value=x.value.replace(/\D/g,'');if(x.dataset.i==='val'){let d=x.value.replace(/\D/g,'').slice(0,4);x.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d}upd()}));
+ f.querySelectorAll('[data-chips] .chip').forEach(b=>b.addEventListener('click',()=>{b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');const p=PAL[b.textContent];face.style.setProperty('--a',p[0]);face.style.setProperty('--b',p[1]);o('brand').textContent=b.textContent==='Outra'?'':b.textContent.toUpperCase()}));
+});
+</script>
+</body>
+</html>
