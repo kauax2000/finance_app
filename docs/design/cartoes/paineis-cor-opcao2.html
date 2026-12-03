@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartões · opção 2, versões</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<style>
+  :root {
+    --bg: #0b0b0c; --card: #161617; --border: rgba(255,255,255,.1); --fg: #f5f5f5; --muted: #9a9a9e; --chip: rgba(255,255,255,.12);
+    --warning: #f5b54a;
+    /* paleta: um matiz por painel */
+    --p: #f2a93b; --p-ink: #2a1800;   /* Pagar */
+    --l: #4c8dff; --l-ink: #071a3a;   /* Limite */
+    --g: #a77bff; --g-ink: #1c0b40;   /* Gasto */
+  }
+  body[data-paleta="b"] { --p: #ff7a59; --p-ink: #3a0e02; --l: #2ec4b6; --l-ink: #032b27; --g: #7c7cff; --g-ink: #0e0e3d; }
+  body[data-paleta="c"] { --p: #f5c542; --p-ink: #2e2300; --l: #4fd18b; --l-ink: #032614; --g: #ff6fae; --g-ink: #3b0420; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 Inter, system-ui, sans-serif; padding: 32px max(16px, 4vw) 64px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 75ch; }
+  .paletas { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 32px; position: sticky; top: 0; padding: 10px 0; background: var(--bg); z-index: 5; align-items: center; }
+  .paletas span { color: var(--muted); font-size: 12px; margin-right: 4px; }
+  .paletas button { font: 500 12px Inter, sans-serif; color: var(--fg); background: var(--chip); border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .paletas button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .paletas i { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
+  .versao { margin-bottom: 44px; }
+  .versao h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; display: flex; gap: 8px; align-items: baseline; }
+  .versao h2 .tag { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--chip); }
+  .versao p { color: var(--muted); margin: 0 0 12px; max-width: 85ch; }
+  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 860px) { .grade { grid-template-columns: 1fr; } }
+  .painel { --c: var(--p); --ink: var(--p-ink); background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; position: relative; overflow: hidden; isolation: isolate; }
+  .painel.l { --c: var(--l); --ink: var(--l-ink); }
+  .painel.g { --c: var(--g); --ink: var(--g-ink); }
+  .cab { display: flex; align-items: center; gap: 12px; }
+  .cab .nome { font-weight: 500; flex: 1; }
+  .acao { font-size: 12px; font-weight: 500; background: var(--chip); padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+  .ladrilho { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .ladrilho svg { width: 20px; height: 20px; }
+  .valor { font: 500 26px/1.1 "Geist Mono", ui-monospace, monospace; letter-spacing: -.02em; }
+  .nota { color: var(--muted); font-size: 13px; }
+  .acima { color: var(--warning); }
+  .barras { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+  .barras i { width: 5px; border-radius: 2px; background: color-mix(in oklab, var(--c) 35%, transparent); }
+  .barras i.atual { background: var(--c); }
+  .trilho { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .trilho i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
+
+  /* tratamentos do ladrilho */
+  .t-viva .ladrilho { background: var(--c); color: var(--ink); }
+  .t-tonal .ladrilho { background: color-mix(in oklab, var(--c) 18%, var(--card)); color: var(--c); }
+  .t-anel .ladrilho { background: transparent; color: var(--c); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c) 55%, transparent); }
+  .t-brilho .ladrilho { background: linear-gradient(150deg, color-mix(in oklab, var(--c) 100%, white 25%), var(--c) 55%, color-mix(in oklab, var(--c) 80%, black)); color: var(--ink); box-shadow: 0 6px 18px -6px color-mix(in oklab, var(--c) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35); }
+
+  /* tratamentos do painel */
+  .p-veu { background: linear-gradient(180deg, color-mix(in oklab, var(--c) 16%, transparent), transparent 65%), var(--card); }
+  .p-luz::before { content: ""; position: absolute; z-index: -1; width: 180px; height: 180px; left: -50px; top: -70px; border-radius: 50%; background: var(--c); opacity: .28; filter: blur(50px); }
+  .p-fio { border-color: color-mix(in oklab, var(--c) 40%, transparent); }
+  .p-faixa::after { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); }
+  .p-suave { background: color-mix(in oklab, var(--c) 12%, var(--card)); border-color: color-mix(in oklab, var(--c) 22%, transparent); }
+  .p-cheio { background: var(--c); border-color: transparent; color: var(--ink); }
+  .p-cheio .nota, .p-cheio .acima { color: color-mix(in oklab, var(--ink) 75%, transparent); }
+  .p-cheio .acao { background: color-mix(in oklab, var(--ink) 14%, transparent); }
+  .p-cheio .ladrilho { background: color-mix(in oklab, var(--ink) 14%, transparent); color: var(--ink); }
+  .p-cheio .barras i { background: color-mix(in oklab, var(--ink) 25%, transparent); } .p-cheio .barras i.atual { background: var(--ink); }
+  .p-cheio .trilho { background: color-mix(in oklab, var(--ink) 15%, transparent); } .p-cheio .trilho i { background: var(--ink); }
+  .marca-dagua { position: absolute; right: -18px; bottom: -22px; width: 120px; height: 120px; color: var(--c); opacity: .14; z-index: -1; }
+  .anel { width: 36px; height: 36px; flex: none; }
+  .v-cor { color: var(--c); }
+</style>
+</head>
+<body>
+<h1>Opção 2 · uma cor fixa por painel, em sete versões</h1>
+<p class="lead">Mesmos dados de hoje (1 cartão, o Bradesco Visa Infinity). Cada versão muda <b>onde</b> a cor aparece, do mais discreto ao mais forte. A paleta de cima vale para todas: troque para ver cada uma em outras cores.</p>
+
+<div class="paletas" role="group" aria-label="Paleta">
+  <span>Paleta</span>
+  <button data-p="a" aria-pressed="true"><i style="background:#f2a93b"></i><i style="background:#4c8dff"></i><i style="background:#a77bff"></i>Âmbar · azul · violeta</button>
+  <button data-p="b" aria-pressed="false"><i style="background:#ff7a59"></i><i style="background:#2ec4b6"></i><i style="background:#7c7cff"></i>Coral · turquesa · índigo</button>
+  <button data-p="c" aria-pressed="false"><i style="background:#f5c542"></i><i style="background:#4fd18b"></i><i style="background:#ff6fae"></i>Amarelo · verde · rosa</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cal" viewBox="0 0 20 20"><path fill="currentColor" d="M5.25 2a.75.75 0 0 1 .75.75V4h8V2.75a.75.75 0 0 1 1.5 0V4h.25A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18H4.25A2.25 2.25 0 0 1 2 15.75v-9.5A2.25 2.25 0 0 1 4.25 4H4.5V2.75A.75.75 0 0 1 5.25 2ZM3.5 8.5v7.25c0 .414.336.75.75.75h11.5a.75.75 0 0 0 .75-.75V8.5h-13Z"/></symbol>
+  <symbol id="card" viewBox="0 0 20 20"><path fill="currentColor" d="M2.5 4A1.5 1.5 0 0 0 1 5.5V6h18v-.5A1.5 1.5 0 0 0 17.5 4h-15ZM19 8.5H1v6A1.5 1.5 0 0 0 2.5 16h15a1.5 1.5 0 0 0 1.5-1.5v-6ZM3 13.25a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75Zm4.75-.75a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-3.5Z"/></symbol>
+  <symbol id="bar" viewBox="0 0 20 20"><path fill="currentColor" d="M15.5 2A1.5 1.5 0 0 0 14 3.5v13a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 16.5 2h-1ZM9.5 6A1.5 1.5 0 0 0 8 7.5v9A1.5 1.5 0 0 0 9.5 18h1a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 10.5 6h-1ZM3.5 10A1.5 1.5 0 0 0 2 11.5v5A1.5 1.5 0 0 0 3.5 18h1A1.5 1.5 0 0 0 6 16.5v-5A1.5 1.5 0 0 0 4.5 10h-1Z"/></symbol>
+</svg>
+
+<template id="tpl">
+  <div class="grade">
+    <div class="painel p">
+      <div class="cab"><span class="ladrilho"><svg><use href="#cal"/></svg></span><span class="nome">Pagar</span><span class="acao">Já paguei</span></div>
+      <div class="valor">R$ 10.816,28</div>
+      <div class="extra-p"></div>
+      <div class="nota">Bradesco Visa Infinity · vence em 7 dias, 10/12</div>
+    </div>
+    <div class="painel l">
+      <div class="cab"><span class="ladrilho"><svg><use href="#card"/></svg></span><span class="nome">Limite</span><span class="acao">Cadastrar limite</span></div>
+      <div class="valor">—</div>
+      <div class="extra-l"></div>
+      <div class="nota">Nenhum cartão com limite cadastrado</div>
+    </div>
+    <div class="painel g">
+      <div class="cab"><span class="ladrilho"><svg><use href="#bar"/></svg></span><span class="nome">Gasto</span>
+        <span class="barras"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:58%"></i><i style="height:64%"></i><i class="atual" style="height:100%"></i></span></div>
+      <div class="valor">R$ 6.646,27</div>
+      <div class="nota">fecham até 26/12 · <span class="acima">55% acima de nov.</span></div>
+    </div>
+  </div>
+</template>
+
+<section class="versao" data-t="t-tonal">
+  <h2>2A · Ladrilho tonal</h2>
+  <p>O ladrilho do <code>StatCardIcon</code> que o app já tem no escuro: fundo fundo na cor, ícone aceso. O mais discreto; a cor só mora no ícone e nas barras.</p>
+</section>
+
+<section class="versao" data-t="t-viva">
+  <h2>2B · Ladrilho vivo <span class="tag">a de antes</span></h2>
+  <p>O <code>ColorTile</code> vivo, como em Categorias. Pop forte num ponto só.</p>
+</section>
+
+<section class="versao" data-t="t-viva" data-p="p-luz" data-extra="1">
+  <h2>2C · Vivo + luz no canto <span class="tag">minha escolha</span></h2>
+  <p>O ladrilho vivo solta uma luz borrada atrás dele, e cada painel ganha um sinal na cor: a contagem até o vencimento no Pagar, o trilho no Limite. Mais vida sem pintar texto.</p>
+</section>
+
+<section class="versao" data-t="t-tonal" data-p="p-veu p-fio" data-extra="1">
+  <h2>2D · Véu do topo + fio na cor</h2>
+  <p>Tonal, com um véu que desce do topo (o do <code>Card tinted</code>) e a borda tingida. O painel inteiro tem a cor, mas fraca.</p>
+</section>
+
+<section class="versao" data-t="t-brilho" data-p="p-faixa" data-extra="1" data-agua="1">
+  <h2>2E · Ladrilho com volume + marca d'água</h2>
+  <p>O ladrilho ganha degradê e sombra na cor, uma faixa curta no topo do painel e o ícone grande, apagado, no canto de baixo. A mais "ilustrada".</p>
+</section>
+
+<section class="versao" data-t="t-viva" data-p="p-suave" data-extra="1" data-valor="1">
+  <h2>2F · Painel suave na cor</h2>
+  <p>O fundo do painel inteiro é a versão suave da cor, e o valor sai na cor. A mais colorida sem virar bloco chapado.</p>
+</section>
+
+<section class="versao" data-t="t-viva" data-p="p-cheio" data-extra="1">
+  <h2>2G · Painel cheio (o extremo)</h2>
+  <p>Só para comparar o teto: o painel inteiro na cor viva, como os widgets do iOS. Grita; provavelmente demais para três lado a lado.</p>
+</section>
+
+<script>
+  const tpl = document.getElementById('tpl');
+  document.querySelectorAll('.versao').forEach((s) => {
+    const g = tpl.content.cloneNode(true);
+    s.append(g);
+    const grade = s.querySelector('.grade');
+    grade.classList.add(s.dataset.t);
+    grade.querySelectorAll('.painel').forEach((p) => {
+      if (s.dataset.p) p.classList.add(...s.dataset.p.split(' '));
+      if (s.dataset.valor) p.querySelector('.valor').classList.add('v-cor');
+      if (s.dataset.agua) { const u = p.querySelector('.ladrilho use').getAttribute('href'); p.insertAdjacentHTML('beforeend', `<svg class="marca-dagua"><use href="${u}"/></svg>`); }
+    });
+    if (s.dataset.extra) {
+      const p = grade.querySelector('.extra-p');
+      p.outerHTML = `<div class="trilho" title="7 de 30 dias"><i style="width:77%;margin-left:auto"></i></div>`;
+      grade.querySelector('.extra-l').outerHTML = `<div class="trilho"><i style="width:0"></i></div>`;
+    } else {
+      grade.querySelectorAll('.extra-p, .extra-l').forEach((e) => e.remove());
+    }
+  });
+  document.querySelectorAll('.paletas button').forEach((b) => b.addEventListener('click', () => {
+    document.body.dataset.paleta = b.dataset.p;
+    document.querySelectorAll('.paletas button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  }));
+</script>
+</body>
+</html>

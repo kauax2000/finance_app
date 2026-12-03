@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartões · cor nos painéis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@500&family=Sora:wght@600&display=swap">
+<style>
+  :root {
+    --bg: #0b0b0c; --card: #161617; --border: rgba(255,255,255,.1); --fg: #f5f5f5; --muted: #9a9a9e;
+    --chip: rgba(255,255,255,.12);
+    --warning: #f5b54a; --warning-muted: rgba(245,181,74,.16);
+    --success: #4cc38a; --success-muted: rgba(76,195,138,.16);
+    --destructive: #f06a6a; --destructive-muted: rgba(240,106,106,.16);
+    --info: #6aa8ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 Inter, system-ui, sans-serif; padding: 32px max(16px, 4vw) 64px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 32px; max-width: 70ch; }
+  .opcao { margin-bottom: 48px; }
+  .opcao h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; display: flex; gap: 8px; align-items: baseline; }
+  .opcao h2 .tag { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--fg); }
+  .opcao p { color: var(--muted); margin: 0 0 12px; max-width: 80ch; }
+  .cenario { color: var(--muted); font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+  .titulo { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .titulo span { color: var(--muted); font-weight: 400; }
+  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 860px) { .grade { grid-template-columns: 1fr; } }
+  .painel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; position: relative; overflow: hidden; }
+  .cab { display: flex; align-items: center; gap: 12px; }
+  .cab .nome { font-weight: 500; flex: 1; }
+  .acao { font-size: 12px; font-weight: 500; background: var(--chip); padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+  .ladrilho { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; background: rgba(255,255,255,.08); color: var(--muted); }
+  .ladrilho svg { width: 20px; height: 20px; }
+  .valor { font: 500 26px/1.1 "Geist Mono", ui-monospace, monospace; letter-spacing: -.02em; }
+  .nota { color: var(--muted); font-size: 13px; }
+  .nota b { font-weight: 500; }
+  .barras { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+  .barras i { width: 5px; border-radius: 2px; background: rgba(255,255,255,.25); display: flex; flex-direction: column-reverse; overflow: hidden; }
+  .barras i.atual { background: var(--fg); }
+  .barras i > b { display: block; }
+
+  /* mini-cartão: o rosto em miniatura, nas cores do cartão */
+  .mini { width: 46px; height: 29px; border-radius: 7px; flex: none; position: relative; overflow: hidden;
+          background: radial-gradient(60% 90% at 10% 0%, var(--c0), transparent 70%), radial-gradient(60% 90% at 100% 100%, var(--c2), transparent 70%), var(--c1);
+          box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25), 0 2px 6px rgba(0,0,0,.4); }
+  .mini::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, rgba(255,255,255,.18), rgba(255,255,255,.04)); }
+  .mini.esc::after { background: linear-gradient(170deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); }
+  .pilha-mini { display: flex; flex: none; }
+  .pilha-mini .mini + .mini { margin-left: -30px; }
+  /* aura do cartão por trás do painel */
+  .aura::before { content: ""; position: absolute; inset: -40% 40% 40% -30%; background: radial-gradient(closest-side, var(--c-aura), transparent); opacity: .35; filter: blur(20px); pointer-events: none; }
+  .aura > * { position: relative; }
+  .segmentos { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .segmentos i { display: block; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+
+  /* opção 2: ladrilhos vivos fixos */
+  .viva-ambar { background: #f2a93b; color: #2a1800; }
+  .viva-azul { background: #4c8dff; color: #071a3a; }
+  .viva-violeta { background: #a77bff; color: #1c0b40; }
+  .barras.violeta i { background: rgba(167,123,255,.35); } .barras.violeta i.atual { background: #a77bff; }
+  .trilho { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .trilho i { display: block; height: 100%; border-radius: 99px; }
+
+  /* opção 3: estado forte */
+  .estado-aviso { border-color: rgba(245,181,74,.45); background: linear-gradient(180deg, rgba(245,181,74,.12), transparent 60%), var(--card); }
+  .estado-aviso .ladrilho { background: #f2a93b; color: #2a1800; }
+  .estado-perigo { border-color: rgba(240,106,106,.5); background: linear-gradient(180deg, rgba(240,106,106,.13), transparent 60%), var(--card); }
+  .estado-perigo .ladrilho { background: #f06a6a; color: #330606; }
+  .estado-ok .ladrilho { background: #4cc38a; color: #04240f; }
+  .acima { color: var(--warning); }
+</style>
+</head>
+<body>
+<h1>Cartões · de onde vem a cor dos painéis</h1>
+<p class="lead">As três opções para a faixa "Todos os cartões" (Pagar, Limite, Gasto). Os valores são os seus de hoje (1 cartão, o Bradesco Visa Infinity). Na opção 1 também há um cenário com 3 cartões, porque ela muda com os cartões que você tem.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cal" viewBox="0 0 20 20"><path fill="currentColor" d="M5.25 2a.75.75 0 0 1 .75.75V4h8V2.75a.75.75 0 0 1 1.5 0V4h.25A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18H4.25A2.25 2.25 0 0 1 2 15.75v-9.5A2.25 2.25 0 0 1 4.25 4H4.5V2.75A.75.75 0 0 1 5.25 2ZM3.5 8.5v7.25c0 .414.336.75.75.75h11.5a.75.75 0 0 0 .75-.75V8.5h-13Z"/></symbol>
+  <symbol id="card" viewBox="0 0 20 20"><path fill="currentColor" d="M2.5 4A1.5 1.5 0 0 0 1 5.5V6h18v-.5A1.5 1.5 0 0 0 17.5 4h-15ZM19 8.5H1v6A1.5 1.5 0 0 0 2.5 16h15a1.5 1.5 0 0 0 1.5-1.5v-6ZM3 13.25a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75Zm4.75-.75a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-3.5Z"/></symbol>
+  <symbol id="bar" viewBox="0 0 20 20"><path fill="currentColor" d="M15.5 2A1.5 1.5 0 0 0 14 3.5v13a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 16.5 2h-1ZM9.5 6A1.5 1.5 0 0 0 8 7.5v9A1.5 1.5 0 0 0 9.5 18h1a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 10.5 6h-1ZM3.5 10A1.5 1.5 0 0 0 2 11.5v5A1.5 1.5 0 0 0 3.5 18h1A1.5 1.5 0 0 0 6 16.5v-5A1.5 1.5 0 0 0 4.5 10h-1Z"/></symbol>
+</svg>
+
+<!-- ============ OPÇÃO 1 ============ -->
+<section class="opcao">
+  <h2>1 · A cor dos seus cartões <span class="tag">minha escolha</span></h2>
+  <p>O mini-cartão ocupa o lugar do ícone cinza. O Pagar ganha a aura do cartão que vence. O Gasto vira uma barra dividida na cor de cada cartão, e o Limite também, quando houver limite. Ninguém mais no app tem essa cor: ela é da tela.</p>
+
+  <div class="cenario">Hoje · 1 cartão (Bradesco Infinite, preto)</div>
+  <div class="titulo">Todos os cartões <span>1 cartão</span></div>
+  <div class="grade">
+    <div class="painel aura" style="--c-aura:#3a3d44">
+      <div class="cab"><span class="mini esc" style="--c0:#202124;--c1:#111214;--c2:#26282c"></span><span class="nome">Pagar</span><span class="acao">Já paguei</span></div>
+      <div class="valor">R$ 10.816,28</div>
+      <div class="nota">Bradesco Visa Infinity · vence em 7 dias, 10/12</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="mini esc" style="--c0:#202124;--c1:#111214;--c2:#26282c"></span><span class="nome">Limite</span><span class="acao">Cadastrar limite</span></div>
+      <div class="valor">—</div>
+      <div class="nota">Nenhum cartão com limite cadastrado</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="mini esc" style="--c0:#202124;--c1:#111214;--c2:#26282c"></span><span class="nome">Gasto</span></div>
+      <div class="valor">R$ 6.646,27</div>
+      <div class="segmentos"><i style="flex:1;background:linear-gradient(90deg,#3a3d44,#202124)"></i></div>
+      <div class="nota">fecham até 26/12 · <span class="acima">55% acima de nov.</span></div>
+    </div>
+  </div>
+
+  <div class="cenario">Com 3 cartões (Bradesco preto, Nubank roxo, Itaú laranja)</div>
+  <div class="titulo">Todos os cartões <span>3 cartões</span></div>
+  <div class="grade">
+    <div class="painel aura" style="--c-aura:#8a2be2">
+      <div class="cab"><span class="mini" style="--c0:#9b4dff;--c1:#4a1180;--c2:#2b0752"></span><span class="nome">Pagar</span><span class="acao">Já paguei</span></div>
+      <div class="valor">R$ 3.402,10</div>
+      <div class="nota">Nubank Ultravioleta · vence em 3 dias, 06/12</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="pilha-mini"><span class="mini esc" style="--c0:#202124;--c1:#111214;--c2:#26282c"></span><span class="mini" style="--c0:#9b4dff;--c1:#4a1180;--c2:#2b0752"></span><span class="mini" style="--c0:#ffa043;--c1:#ec7000;--c2:#b85400"></span></span><span class="nome">Limite</span></div>
+      <div class="valor">R$ 18.240,00</div>
+      <div class="segmentos"><i style="flex:5;background:#3a3d44"></i><i style="flex:3;background:#7b2fd0"></i><i style="flex:2;background:#ec7000"></i><i style="flex:6;background:rgba(255,255,255,.08)"></i></div>
+      <div class="nota">disponível de R$ 50.000,00</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="pilha-mini"><span class="mini esc" style="--c0:#202124;--c1:#111214;--c2:#26282c"></span><span class="mini" style="--c0:#9b4dff;--c1:#4a1180;--c2:#2b0752"></span><span class="mini" style="--c0:#ffa043;--c1:#ec7000;--c2:#b85400"></span></span><span class="nome">Gasto</span></div>
+      <div class="valor">R$ 9.118,40</div>
+      <div class="segmentos"><i style="flex:66;background:#3a3d44"></i><i style="flex:22;background:#7b2fd0"></i><i style="flex:12;background:#ec7000"></i></div>
+      <div class="legenda"><span><i style="background:#3a3d44"></i>Bradesco 66%</span><span><i style="background:#7b2fd0"></i>Nubank 22%</span><span><i style="background:#ec7000"></i>Itaú 12%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OPÇÃO 2 ============ -->
+<section class="opcao">
+  <h2>2 · Uma cor fixa por painel</h2>
+  <p>O ladrilho fica vivo como em Categorias: Pagar âmbar, Limite azul, Gasto violeta, e o gráfico do Gasto leva o violeta. O pop vem sempre, mas a cor só diz "este é o painel X", nada sobre os cartões.</p>
+  <div class="titulo">Todos os cartões <span>1 cartão</span></div>
+  <div class="grade">
+    <div class="painel">
+      <div class="cab"><span class="ladrilho viva-ambar"><svg><use href="#cal"/></svg></span><span class="nome">Pagar</span><span class="acao">Já paguei</span></div>
+      <div class="valor">R$ 10.816,28</div>
+      <div class="nota">Bradesco Visa Infinity · vence em 7 dias, 10/12</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="ladrilho viva-azul"><svg><use href="#card"/></svg></span><span class="nome">Limite</span><span class="acao">Cadastrar limite</span></div>
+      <div class="valor">—</div>
+      <div class="nota">Nenhum cartão com limite cadastrado</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="ladrilho viva-violeta"><svg><use href="#bar"/></svg></span><span class="nome">Gasto</span>
+        <span class="barras violeta"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:58%"></i><i style="height:64%"></i><i class="atual" style="height:100%"></i></span></div>
+      <div class="valor">R$ 6.646,27</div>
+      <div class="nota">fecham até 26/12 · <span class="acima">55% acima de nov.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OPÇÃO 3 ============ -->
+<section class="opcao">
+  <h2>3 · A cor do estado, mais forte</h2>
+  <p>Só ganha cor o que pede ação agora: a fatura que vence perto acende âmbar (borda e um véu no topo), a atrasada acende vermelho, a paga fica verde. Com tudo em dia, a faixa volta a ser cinza.</p>
+  <div class="cenario">Hoje · vence em 7 dias</div>
+  <div class="grade">
+    <div class="painel estado-aviso">
+      <div class="cab"><span class="ladrilho"><svg><use href="#cal"/></svg></span><span class="nome">Pagar</span><span class="acao">Já paguei</span></div>
+      <div class="valor">R$ 10.816,28</div>
+      <div class="nota">Bradesco Visa Infinity · <b style="color:var(--warning)">vence em 7 dias</b>, 10/12</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="ladrilho"><svg><use href="#card"/></svg></span><span class="nome">Limite</span><span class="acao">Cadastrar limite</span></div>
+      <div class="valor">—</div>
+      <div class="nota">Nenhum cartão com limite cadastrado</div>
+    </div>
+    <div class="painel">
+      <div class="cab"><span class="ladrilho"><svg><use href="#bar"/></svg></span><span class="nome">Gasto</span></div>
+      <div class="valor">R$ 6.646,27</div>
+      <div class="nota">fecham até 26/12 · <span class="acima">55% acima de nov.</span></div>
+    </div>
+  </div>
+  <div class="cenario">Atrasada · e depois de pagar</div>
+  <div class="grade">
+    <div class="painel estado-perigo">
+      <div class="cab"><span class="ladrilho"><svg><use href="#cal"/></svg></span><span class="nome">Pagar</span><span class="acao">Já paguei</span></div>
+      <div class="valor">R$ 10.816,28</div>
+      <div class="nota"><b style="color:var(--destructive)">venceu há 2 dias</b>, 10/12</div>
+    </div>
+    <div class="painel estado-ok">
+      <div class="cab"><span class="ladrilho"><svg><use href="#cal"/></svg></span><span class="nome">Pagar</span></div>
+      <div class="valor">R$ 0,00</div>
+      <div class="nota">Tudo pago · próxima fatura fecha 26/12</div>
+    </div>
+    <div></div>
+  </div>
+</section>
+</body>
+</html>
