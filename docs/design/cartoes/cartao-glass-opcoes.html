@@ -108,6 +108,15 @@ section{margin:0 0 56px}
 .glass .clip{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(255,255,255,.03));backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5)}
 .glass .rim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08)}
 .glass{--ink:#fff}
+/* G2 fosco: vidro leitoso, borrão maior, gelo granulado, borda que pega luz */
+.frost{z-index:1;--ink:#fff}
+.frost .clip{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.10) 45%,rgba(255,255,255,.06));backdrop-filter:blur(40px) saturate(1.35) brightness(1.04);-webkit-backdrop-filter:blur(40px) saturate(1.35) brightness(1.04)}
+.frost .ice{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:soft-light;opacity:.55}
+.frost .milk{background:radial-gradient(140% 90% at 50% -20%,rgba(255,255,255,.22),transparent 60%)}
+.frost .edge{position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.18) 30%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.frost .bevel{position:absolute;inset:1px;border-radius:inherit;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.10),inset 0 10px 22px rgba(255,255,255,.07);pointer-events:none}
+.frost .aura i{filter:blur(30px);opacity:.95}
+.frost .content{text-shadow:0 1px 2px rgba(0,0,0,.18)}
 
 
 @media (prefers-reduced-motion:reduce){.mesh .blob{transform:none!important}}
@@ -143,10 +152,12 @@ section{margin:0 0 56px}
 
 <section>
 <div class="tag"><b>G2</b> Vidro sobre aurora</div>
-<h2>Um vidro fosco com a luz do banco por trás</h2>
-<p class="why">O cartão é uma placa de vidro de verdade (o borrão do fundo, como os menus do app), e a cor do banco é uma luz que brilha atrás do vidro, presa no formato do cartão. É o que mais conversa com o vidro que o app já usa nas barras e nos menus.</p>
+<h2>Vidro fosco, com a luz do banco por trás</h2>
+<p class="why">Agora fosco de verdade: o borrão por trás é maior, o vidro é levemente leitoso (mais claro em cima), tem o granulado fino do gelo, uma borda que pega luz no canto de cima e escurece embaixo, e um bisel interno que dá espessura. A cor do banco continua presa dentro do cartão.</p>
 <div class="stage" id="stG2"></div>
 <div class="stage light" id="stG2L" style="margin-top:14px"></div>
+<p class="why" style="margin-top:18px">Para comparar, o G2 de antes:</p>
+<div class="stage" id="stG2A"></div>
 </section>
 
 <section>
@@ -252,22 +263,22 @@ function redeHTML(r,t){if(!r)return'';let v=versaoDaRede(r,t);
  const marca=r.id==='visa'?VISA_SVG:r.id==='mc'?(mcBlack?MC_BLACK:MC_SVG):r.id==='elo'?'<span class="elo">elo</span>':'<span class="amex">AMEX</span>';
  return `<span class="lg lg-${r.id}${r.id==='mc'?' lg-mc-wrap':''}${v?' has-v':''}">${marca}${v?`${r.id==='visa'?'<span class="lg-rule"></span>':''}<span class="lg-v">${v}</span>`:''}</span>`}
 function cartao(estilo,nome,fin='3063'){
- const k=cores(nome),e=k.e,dark=k.ink!=='#fff'&&estilo!=='glass';
- const vars=`--c0:${k.c0};--c1:${k.c1};--c2:${k.c2};--c3:${k.c3};--glow:${k.glow};--ink:${estilo==='glass'?'#fff':k.ink}`;
- const fundo={hoje:'',mesh:'<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>',glass:'',tex:'<div class="bg"></div><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="strokes"></div><div class="iri"></div>'}[estilo];
+ const k=cores(nome),e=k.e,dark=k.ink!=='#fff'&&estilo!=='glass'&&estilo!=='frost';
+ const vars=`--c0:${k.c0};--c1:${k.c1};--c2:${k.c2};--c3:${k.c3};--glow:${k.glow};--ink:${estilo==='glass'||estilo==='frost'?'#fff':k.ink}`;
+ const fundo={hoje:'',mesh:'<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>',glass:'',frost:'<div class="milk"></div><div class="ice"></div>',tex:'<div class="bg"></div><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="strokes"></div><div class="iri"></div>'}[estilo];
  const corpo=estilo==='hoje'
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede,e.tipo)}</div></div></div>`;
- return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
-  ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
+ return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
+  ${estilo==='glass'||estilo==='frost'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div>${estilo==='frost'?'<div class="edge"></div><div class="bevel"></div>':''}<div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
 function pintar(nome){
  const trio=[nome,...EXEMPLOS.filter(x=>norm(x)!==norm(nome)).slice(0,2)];
  const fill=(id,est)=>document.getElementById(id).innerHTML=trio.map((n,i)=>`<div class="cell">${cartao(est,n,['3063','4821','0917'][i])}<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span></div>`).join('');
  document.getElementById('stH').innerHTML=`<div class="cell">${cartao('hoje',nome)}<span class="cap">Hoje: mesma cor para todos</span></div>`;
- fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','glass');fill('stG2L','glass');
+ fill('stG1','mesh');fill('stG1L','mesh');fill('stG2','frost');fill('stG2L','frost');fill('stG2A','glass');
  const e=entender(nome);document.getElementById('det').innerHTML=[['Banco',e.banco?.nome],['Tipo',e.tipo?.rot],['Bandeira',e.rede?.rot]].map(([k,v])=>`<span class="pill">${k}: <b>${v||'—'}</b></span>`).join('');
  ligar();
 }
