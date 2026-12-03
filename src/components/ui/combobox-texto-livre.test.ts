@@ -39,5 +39,7 @@ describe("o texto livre controlado do Combobox variant=input", () => {
     expect(CODIGO).toContain("shouldFilter={props.shouldFilter}")
     expect(CODIGO).toContain("enterEscolheSoDepoisDeSetas")
     expect(CODIGO).toContain("e.preventDefault()")
+    // O destaque do cmdk nasce vazio depois de digitar: a 1ª seta cai na linha 1.
+    expect(CODIGO).toContain("nenhuma-")
   })
 })

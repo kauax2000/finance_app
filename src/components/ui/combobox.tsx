@@ -196,6 +196,13 @@ function Combobox(props: ComboboxProps) {
   const onInputValueChange = props.onInputValueChange
   // Dirigiu a lista com as setas desde a última mudança do texto?
   const andouPelaLista = React.useRef(false)
+  // Destaque controlado do cmdk, só com `enterEscolheSoDepoisDeSetas`: depois de
+  // uma mudança do texto o cmdk destaca a 1ª linha sozinho, e a 1ª seta pularia
+  // para a 2ª. Sem setas nem ponteiro, o destaque dele vira um valor que não é
+  // linha nenhuma (um novo a cada vez, para o efeito do cmdk rodar), e a 1ª seta
+  // cai na linha 1.
+  const [destaque, setDestaque] = React.useState("")
+  const nenhumas = React.useRef(0)
   const setInputText = React.useCallback(
     (texto: string) => {
       andouPelaLista.current = false
@@ -300,6 +307,19 @@ function Combobox(props: ComboboxProps) {
           <Command
             filter={commandFilter}
             shouldFilter={props.shouldFilter}
+            {...(props.enterEscolheSoDepoisDeSetas
+              ? {
+                  value: destaque,
+                  onValueChange: (v: string) =>
+                    setDestaque(
+                      andouPelaLista.current ? v : `\u0001nenhuma-${++nenhumas.current}`
+                    ),
+                  // O ponteiro também dirige a lista (passar o mouse e clicar valem).
+                  onPointerMoveCapture: () => {
+                    andouPelaLista.current = true
+                  },
+                }
+              : {})}
             className="contents"
             onKeyDown={(e) => {
               if (!props.enterEscolheSoDepoisDeSetas) return
