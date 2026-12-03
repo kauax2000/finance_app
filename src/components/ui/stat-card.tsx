@@ -129,7 +129,7 @@ function StatCardHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * O ícone num ladrilho tonal (o primeiro lugar do tom). Recebe um Heroicon
+ * O ícone num ladrilho, tonal por padrão e vivo com `tint="vivid"` (o primeiro lugar do tom). Recebe um Heroicon
  * `16/solid`; na linha compacta o ladrilho cresce e o ícone não.
  */
 function StatCardIcon({
@@ -148,8 +148,8 @@ function StatCardIcon({
   size?: "sm" | "lg"
   /**
    * Uma cor da paleta de ladrilhos (`TILE_PALETTE`, ou a de uma categoria): o
-   * ladrilho vira o `ColorTile tint="tonal"` naquele matiz (quase branco no claro, fundo no escuro), e o tom do cartão
-   * fica só no número. Para uma fileira de cartões que se distinguem pela cor.
+   * ladrilho vira o `ColorTile` naquele matiz: tonal por padrão (quase branco no claro, fundo no escuro) e vivo com
+   * `tint="vivid"`; o tom do cartão fica só no número. Para uma fileira de cartões que se distinguem pela cor.
    */
   color?: string | null
   /**

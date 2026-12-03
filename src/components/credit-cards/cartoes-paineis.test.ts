@@ -116,7 +116,7 @@ describe("PainelPagar", () => {
         expect(html).toContain("text-warning-muted-foreground")
     })
 
-    it("vencida: triângulo, número e ladrilho de perigo", () => {
+    it("vencida: triângulo e número de perigo, ladrilho âmbar", () => {
         const html = pagar([{ ...base, faturas: [fatura("2020-01-01")] }])
         expect(html).toContain('data-icon="alerta"')
         expect(html).toContain('data-slot="stat-card-icon"')
@@ -126,7 +126,7 @@ describe("PainelPagar", () => {
         expect(html).toContain("pointer-coarse:after:h-11")
     })
 
-    it("sem fatura: Em dia, ladrilho de sucesso e nenhum botão", () => {
+    it("sem fatura: Em dia, ladrilho âmbar e nenhum botão", () => {
         const html = pagar([base])
         expect(html).toContain("Em dia")
         expect(html).toContain("Nenhuma fatura fechada para pagar")
@@ -205,6 +205,14 @@ describe("PainelGasto", () => {
         // A miniatura mora no cabeçalho, no lugar da ação dos outros painéis: os três têm as mesmas três linhas.
         expect(header(html)).toContain('data-slot="card-action"')
         expect(header(html)).toContain("h-8")
+    })
+
+    it("sem meses: o ladrilho violeta continua e não há gráfico", () => {
+        const html = gasto({}, [])
+        expect(html).toContain("tile-vivid")
+        expect(html).toMatch(/--tile-color:\s*#D0C4FF/)
+        expect(html).not.toContain("h-8")
+        expect(html).not.toContain('data-slot="card-action"')
     })
 
     it("fechamento e comparação numa linha só", () => {
