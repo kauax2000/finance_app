@@ -86,18 +86,13 @@ section{margin:0 0 56px}
 .mesh .b3{width:55%;height:70%;left:35%;top:10%;background:var(--c3);opacity:.7;transform:translate(calc((var(--px) - .5) * 10px),0)}
 
 /* G2 · Vidro sobre aurora */
-.aura{position:absolute;inset:6% 8%;z-index:0;pointer-events:none}
+.aura{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 .aura i{position:absolute;border-radius:50%;filter:blur(26px);opacity:.9}
 .aura i:nth-child(1){width:60%;height:85%;left:-4%;top:-6%;background:var(--c0)}
 .aura i:nth-child(2){width:55%;height:80%;right:-4%;bottom:-8%;background:var(--c2)}
 .aura i:nth-child(3){width:40%;height:60%;left:34%;top:22%;background:var(--c3)}
 .glass{z-index:1}
-.glass .tint{background:var(--c1);opacity:.55}
-.glass .aurain i{position:absolute;border-radius:50%;filter:blur(30px)}
-.glass .aurain i:nth-child(1){width:70%;height:110%;left:-18%;top:-40%;background:var(--c0);transform:translate(calc((var(--px) - .5) * 12px),0)}
-.glass .aurain i:nth-child(2){width:70%;height:110%;right:-22%;bottom:-50%;background:var(--c2);transform:translate(calc((var(--px) - .5) * -12px),0)}
-.glass .aurain i:nth-child(3){width:45%;height:70%;left:32%;top:18%;background:var(--c3);opacity:.6}
-.glass .frost{background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 42%,rgba(255,255,255,.05));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.glass .clip{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(255,255,255,.03));backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5)}
 .glass .rim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08)}
 .glass{--ink:#fff}
 
@@ -147,7 +142,7 @@ section{margin:0 0 56px}
 <section>
 <div class="tag"><b>G2</b> Vidro sobre aurora</div>
 <h2>Um vidro fosco com a luz do banco por trás</h2>
-<p class="why">O cartão é uma placa de vidro fosco, e a cor do banco é uma luz presa dentro dele, por baixo do vidro. Nada vaza para fora e não há sombra atrás. É o que mais conversa com o vidro que o app já usa nas barras e nos menus.</p>
+<p class="why">O cartão é uma placa de vidro de verdade (o borrão do fundo, como os menus do app), e a cor do banco é uma luz que brilha atrás do vidro, presa no formato do cartão. É o que mais conversa com o vidro que o app já usa nas barras e nos menus.</p>
 <div class="stage" id="stG2"></div>
 <div class="stage light" id="stG2L" style="margin-top:14px"></div>
 </section>
@@ -251,12 +246,12 @@ function redeHTML(r){if(!r)return'';return r.id==='visa'?'<span class="visa">VIS
 function cartao(estilo,nome,fin='3063'){
  const k=cores(nome),e=k.e,dark=k.ink!=='#fff'&&estilo!=='glass';
  const vars=`--c0:${k.c0};--c1:${k.c1};--c2:${k.c2};--c3:${k.c3};--glow:${k.glow};--ink:${estilo==='glass'?'#fff':k.ink}`;
- const fundo={hoje:'',mesh:'<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>',glass:'<div class="tint"></div><div class="aurain"><i></i><i></i><i></i></div><div class="frost"></div>',tex:'<div class="bg"></div><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="strokes"></div><div class="iri"></div>'}[estilo];
+ const fundo={hoje:'',mesh:'<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>',glass:'',tex:'<div class="bg"></div><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="strokes"></div><div class="iri"></div>'}[estilo];
  const corpo=estilo==='hoje'
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div><span class="chip"></span></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede)}</div></div></div>`;
- return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">
+ return `<div class="scene" style="${vars}"><div class="cc ${estilo} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'?'<div class="aura"><i></i><i></i><i></i></div>':''}
   ${estilo==='glass'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div><div class="sweep"></div></div><div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
