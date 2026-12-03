@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react"
 import Link from "next/link"
+import { ChevronRightIcon } from "@heroicons/react/16/solid"
 
 import { creditCardDetailPath } from "@/config/navigation"
 import { CreditCardFaceTilt } from "@/components/credit-cards/credit-card-face-tilt"
@@ -107,7 +108,8 @@ function Ficha({ item }: { item: CartaoDaLista }) {
 /**
  * Um cartão da grade do desktop, no cartão da grade de Assinaturas e Categorias:
  * o nome e o final em cima, o rosto e, embaixo, a ficha (a pagar, fatura aberta e limite).
- * O cartão inteiro é o link e realça no cursor como os vizinhos. O convidado
+ * O cartão inteiro é o link e realça no cursor como os vizinhos; no cursor e no foco,
+ * o "final NNNN" do canto dá lugar a "Ver fatura ›". O convidado
  * (`somenteLeitura`) lê sem link e sem limite.
  */
 export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; somenteLeitura: boolean }) {
@@ -116,7 +118,23 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
         <CardContent className="flex flex-col gap-4">
             <div className="flex min-w-0 items-baseline justify-between gap-2">
                 <span className="truncate font-medium">{card.name}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">final {card.last_four}</span>
+                {somenteLeitura ? (
+                    <span className="shrink-0 text-sm text-muted-foreground">final {card.last_four}</span>
+                ) : (
+                    // As duas etiquetas dividem a mesma célula: a linha não muda de largura na troca.
+                    <span className="grid shrink-0 justify-items-end text-sm">
+                        <span className="col-start-1 row-start-1 text-muted-foreground transition-opacity duration-(--duration-fast) group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0">
+                            final {card.last_four}
+                        </span>
+                        <span
+                            aria-hidden="true"
+                            className="col-start-1 row-start-1 inline-flex -translate-x-1 items-center text-foreground opacity-0 transition-[opacity,translate] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-active:translate-x-0 group-active:opacity-100"
+                        >
+                            Ver fatura
+                            <ChevronRightIcon className="size-4 shrink-0" />
+                        </span>
+                    </span>
+                )}
             </div>
             <div className="relative isolate">
                 <LuzDoCartao nome={card.name} />
@@ -163,7 +181,7 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
             interactive
             asChild
             inactive={inativo}
-            className="h-full gap-4 text-inherit no-underline hover:border-foreground/20 hover:bg-muted/40 hover:shadow-none active:shadow-none md:active:border-foreground/20 md:active:bg-muted/40"
+            className="group h-full gap-4 text-inherit no-underline hover:border-foreground/20 hover:bg-muted/40 hover:shadow-none active:shadow-none md:active:border-foreground/20 md:active:bg-muted/40"
         >
             <Link href={creditCardDetailPath(card.id)} aria-label={nomeDoLink(item)}>
                 {conteudo}

@@ -78,6 +78,16 @@ describe("CartaoDaGrade", () => {
         expect(html.match(/Nubank Roxinho</g)).toHaveLength(1)
     })
 
+    it("no cursor e no foco, o final dá lugar a \"Ver fatura ›\"; o convidado não tem", () => {
+        const html = grade(nubank)
+        expect(html).toMatch(/<a[^>]*class="[^"]*\bgroup\b/)
+        expect(html).toMatch(/aria-hidden="true"[^>]*>Ver fatura/)
+        expect(html).toContain("group-hover:opacity-100")
+        expect(html).toContain("group-focus-visible:opacity-100")
+        expect(html).toContain("final 4821")
+        expect(grade(nubank, true)).not.toContain("Ver fatura")
+    })
+
     it("a pagar: valor grande com o selo; fatura aberta numa linha; limite com a barra; sem fios", () => {
         const html = grade(nubank)
         expect(html).toContain("A pagar")
