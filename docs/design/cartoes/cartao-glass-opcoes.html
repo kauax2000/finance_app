@@ -98,7 +98,7 @@ section{margin:0 0 56px}
 .mesh .b3{width:55%;height:70%;left:35%;top:10%;background:var(--c3);opacity:.7;transform:translate(calc((var(--px) - .5) * 10px),0)}
 
 /* G2 · Vidro sobre aurora */
-.aura{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.aura{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;background:var(--c1)}
 .aura b{position:absolute;inset:-6% -4%}
 .aura i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.9}
 .aura i:nth-child(1){width:60%;height:85%;left:-4%;top:-6%;background:var(--c0)}
@@ -151,6 +151,9 @@ section{margin:0 0 56px}
 .grav-fundo .net .visa-svg{color:rgba(255,255,255,.86);filter:drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)))}
 /* LUZ fixa no ambiente (em cima, um pouco à esquerda). --tx/--ty = inclinação de -1 a 1. */
 .grav-fundo{--tx:0;--ty:0;--la:1}
+/* cartões pretos e escuros: véu leitoso bem mais fino, senão o preto vira cinza */
+.frost.ref.escuro .clip{background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.035) 50%,rgba(255,255,255,.02));backdrop-filter:blur(48px) saturate(1.1);-webkit-backdrop-filter:blur(48px) saturate(1.1)}
+.frost.ref.escuro .milk{opacity:.22}
 /* L2 (escolhida) só a aresta: a borda acende do lado virado para a luz */
 .frost.ref.luz-borda .edge{padding:.75px;background:linear-gradient(calc(140deg + var(--tx) * 50deg - var(--ty) * 35deg),
  rgba(255,255,255,calc(var(--la) * (.30 + var(--lift,0) * .40))) 0%,rgba(255,255,255,calc(var(--la) * .12)) 22%,rgba(255,255,255,.04) 50%,rgba(255,255,255,calc(var(--la) * .06)) 78%,rgba(255,255,255,calc(var(--la) * (.10 + var(--lift,0) * .14))) 100%)}
@@ -203,7 +206,7 @@ section{margin:0 0 56px}
 </section>
 
 <section>
-<div class="tag"><b>Lista</b> os 21 bancos</div>
+<div class="tag"><b>Lista</b> todos os cartões da lista inteligente, com a cor de cada um</div>
 <div class="stage" id="catalogo" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px"></div>
 </section>
 </div>
@@ -282,7 +285,25 @@ function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const
 function toHsl(hex){let [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
 const hsl=(h,s,l)=>`hsl(${((h%360)+360)%360} ${Math.round(s*100)}% ${Math.round(l*100)}%)`;
-function cores(nome){const e=entender(nome),p=paleta(e);const [h,s,l]=toHsl(p.c[1]);
+/* Cores reais por cartão (fotos oficiais e de clientes). c0 canto de cima, c1 base, c2 canto de baixo, c3 reflexo do meio. */
+const CARTOES={
+ 'nubank ultravioleta':['#5a2a8a','#2a0f45','#0f0218','#6b3aa0'],   // metal roxo bem escuro, quase preto nas bordas
+ 'nubank':['#9b3fe0','#820ad1','#5b0a96','#b26cf0'],'nubank gold':['#9b3fe0','#820ad1','#5b0a96','#b26cf0'],'nubank platinum':['#9b3fe0','#820ad1','#5b0a96','#b26cf0'],
+ 'itau personnalite black':['#1d2433','#101318','#07080b','#272d3a'], // Personnalité: preto com fundo azul-grafite
+ 'itau uniclass signature':['#2a3f7a','#14234a','#0a1328','#3c5aa0'], // azul-marinho do Uniclass
+ 'azul itaucard infinite':['#1e4f9a','#0c2a5c','#061633','#2f6fc4'],
+ 'btg ultrablue':['#1f5fd6','#0b3a9c','#06215e','#3f86ff'],
+ 'bradesco neo platinum':null,'santander select platinum':null,       // seguem a regra do Platinum (prata)
+};
+/* Black, Infinite, Nanquim, Unique, Prime, Personnalité: na prática são pretos, com só um traço da cor do banco */
+const PRETOS=['black','infinite','personnalite','ultravioleta'];
+function preto(b){const t=b?.c?.[1]||'#3b3f46';return{c0:mix(t,'#1b1b1e',.86),c1:'#111113',c2:'#08080a',c3:mix(t,'#2c2c31',.92)}}
+const escura=hex=>toHsl(hex)[2]<.2;
+function cores(nome){const e=entender(nome),key=norm(nome);
+ const esp=CARTOES[key];
+ if(esp){return{e,ink:'#fff',c0:esp[0],c1:esp[1],c2:esp[2],c3:esp[3],glow:esp[1],escuro:escura(esp[1])}}
+ if(e.tipo&&PRETOS.includes(e.tipo.id)){const k=preto(e.banco);return{e,ink:'#fff',...k,glow:'#1a1a1d',escuro:true}}
+ const p=paleta(e);const [h,s,l]=toHsl(p.c[1]);
  if(s<.12){// grafite, prata: neutros com um toque frio
   const L=Math.max(.18,Math.min(.62,l+.06));return{e,ink:l>.55?'#14171c':'#fff',c0:hsl(220,.06,L+.14),c1:hsl(220,.05,L),c2:hsl(260,.08,L-.08),c3:hsl(200,.10,L+.24),glow:hsl(220,.05,L)}}
  const S=Math.min(.9,Math.max(.55,s)),L=Math.min(.62,Math.max(.45,l));
@@ -326,7 +347,7 @@ function cartao(estilo,nome,fin='3063',lay='',extra=''){
   ?`<div class="content"><div class="top"><span class="chip" style="width:12cqw"></span><span style="font-size:3cqw;border:1px solid rgba(255,255,255,.3);border-radius:1.4cqw;padding:1cqw 1.6cqw">▭</span></div><div class="meta"><div class="num" style="font-size:5cqw;letter-spacing:.12em">•••• •••• •••• ${fin}</div><div class="nm" style="text-transform:uppercase;letter-spacing:.14em;font-weight:600">${nome||'Nome do cartão'}</div></div></div>`
   :`<div class="content"><div class="top"><div style="min-width:0"><div class="bank">${e.banco?.nome||nome||'Seu cartão'}</div>${e.tipo?`<div class="tier">${e.tipo.rot}</div>`:''}</div></div>
    <div class="bot"><div class="meta"><div class="nm">${nome||'Nome do cartão'}</div><div class="num">•••• ${fin} · 08/32</div></div><div class="net">${redeHTML(e.rede,e.tipo)}</div></div></div>`;
- return `<div class="scene" style="${vars}"><div class="cc ${estilo}${ref?' ref':''}${lay?' lay':''}${extra?' '+extra:''} ${dark?'ink-dark':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
+ return `<div class="scene" style="${vars}"><div class="cc ${estilo}${ref?' ref':''}${lay?' lay':''}${extra?' '+extra:''} ${dark?'ink-dark':''}${k.escuro?' escuro':''}" data-tilt="leve">${estilo==='glass'||estilo==='frost'?'<div class="aura"><b><i></i><i></i><i></i></b></div>':''}
   ${estilo==='glass'||estilo==='frost'||estilo==='hoje'?'':'<div class="shadowc"></div>'}<div class="clip">${fundo}<div class="grain"></div>${estilo==='mesh'?'':'<div class="sweep"></div>'}</div>${estilo==='frost'?'<div class="edge"></div><div class="bevel"></div>'+(ref?'<div class="spec"></div>':''):''}<div class="clip rim" style="overflow:visible"></div>${corpo}</div></div>`;
 }
 const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','Santander Unique','PicPay Card'];
@@ -372,7 +393,7 @@ lista.addEventListener('mousedown',e=>{const o=e.target.closest('[data-i]');if(o
 document.addEventListener('click',e=>{if(!e.target.closest('.combo'))lista.classList.remove('open')});
 const q=document.getElementById('quick');for(const n of ['Bradesco Visa Infinite',...EXEMPLOS,'C6 Carbon','Banco do Brasil Ourocard','PicPay Card','Meu cartão']){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{inp.value=n;pintar(n)};q.appendChild(b)}
 
-document.getElementById('catalogo').innerHTML=BANCOS.map(b=>`<div class="cell">${cartao('frostref',b.nome,'0000','marca','grav grav-fundo luz-borda')}<span class="cap">${b.nome}</span></div>`).join('');
+document.getElementById('catalogo').innerHTML=TODOS.map(({p})=>`<div class="cell">${cartao('frostref',p,'0000','marca','grav grav-fundo luz-borda')}<span class="cap">${p}</span></div>`).join('');
 pintar(inp.value);
 </script>
 </body>
