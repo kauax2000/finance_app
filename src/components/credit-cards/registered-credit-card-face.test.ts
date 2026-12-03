@@ -37,6 +37,19 @@ describe("RegisteredCreditCardFace", () => {
         expect(html).not.toContain('data-rede="mc"')
     })
 
+    it("bandeira não identificada conta como vazia: o nome deduz", () => {
+        expect(rosto({ name: "Nubank", brand: "Bandeira não identificada" })).toContain('data-rede="mc"')
+    })
+
+    it("Mastercard de tipo premium fica cinza", () => {
+        expect(rosto({ name: "Itaú Personnalité Mastercard", brand: null })).toContain("data-cinza")
+    })
+
+    it("Amex e Elo são marcas em texto", () => {
+        expect(rosto({ name: "Meu cartão", brand: "American Express" })).toContain(">AMEX<")
+        expect(rosto({ name: "Meu cartão", brand: "Elo" })).toContain(">elo<")
+    })
+
     it("nome livre aparece e fica sem bandeira", () => {
         const html = rosto({ name: "Meu cartão", brand: null })
         expect(html).toContain("Meu cartão")
@@ -56,6 +69,8 @@ describe("o CSS do rosto (fonte)", () => {
         expect(bloco).toContain("rgba(255,255,255,.86)")
         expect(bloco).toContain("0 -.6px 0")
         expect(bloco).toContain("blur(48px)")
+        expect(bloco).toContain("rgba(255,255,255,.07)")
+        expect(bloco).toContain("calc(140deg + var(--tx, 0) * 50deg - var(--ty, 0) * 35deg)")
     })
 
     it("o rosto é o mesmo nos dois temas: nenhum backdrop-filter dentro de .dark", () => {

@@ -4882,23 +4882,30 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
 }
 .rosto-lockup { display: flex; flex-direction: column; align-items: flex-end; gap: .5cqw; line-height: 1; }
 .rosto-lockup[data-versao] { align-items: center; }
-/* Bandeira numa cor só, gravada junto com o texto: o fundo de chip das marcas sai. */
-.rosto-rede svg {
-  display: block; height: 5cqw; width: auto; max-width: 14cqw;
+/* Visa numa cor só, gravado junto com o texto, com o mesmo par de bordas como `drop-shadow`. */
+.rosto-rede[data-rede="visa"] svg {
+  display: block; width: 12cqw; height: auto;
   color: rgba(255,255,255,.86);
   filter: drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)));
 }
-.rosto-rede:not([data-rede="mc"]) svg * { fill: currentColor; }
-.rosto-rede svg rect { display: none; }
-.rosto-rede[data-rede="visa"] svg { width: 12cqw; height: auto; max-width: none; }
 /* O Mastercard fica colorido; o viewBox dele tem folga, que a margem negativa desconta. */
-.rosto-rede[data-rede="mc"] svg { width: 13.7cqw; height: auto; max-width: none; margin: -1.18cqw -1.35cqw; filter: none; }
+.rosto-rede[data-rede="mc"] svg { display: block; width: 13.7cqw; height: auto; margin: -1.18cqw -1.35cqw; filter: none; }
 .rosto-rede[data-rede="mc"][data-cinza] svg { filter: grayscale(1); }
+/* As outras marcas são palavras gravadas, como o texto do rosto. */
+.rosto-amex, .rosto-elo, .rosto-palavra, .rosto-iniciais {
+  font-family: var(--font-cartao), var(--font-sans), sans-serif;
+  color: rgba(255,255,255,.86);
+  text-shadow: 0 -.6px 0 rgba(0,0,0,var(--sh)), 0 .6px 0 rgba(255,255,255,var(--hl));
+  white-space: nowrap;
+}
+.rosto-amex { font-weight: 800; font-size: 2.8cqw; line-height: 1; letter-spacing: .08em; border: .35cqw solid currentColor; padding: 1cqw 1.4cqw; border-radius: 1cqw; }
+.rosto-elo { font-weight: 800; font-size: 5.8cqw; line-height: 1; letter-spacing: -.02em; }
+.rosto-palavra { font-weight: 800; font-size: 3.2cqw; line-height: 1; letter-spacing: .02em; }
 .rosto-regra {
   width: 100%; height: 1px; background: currentColor; opacity: .55; margin: .6cqw 0 .2cqw;
   box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3);
 }
 .rosto-versao { font-size: 2.5cqw; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
 .rosto-rede[data-rede="visa"] .rosto-versao { font-size: 2cqw; font-weight: 500; letter-spacing: .32em; margin-right: -.32em; }
-.rosto-iniciais { font-weight: 600; font-size: 3.6cqw; letter-spacing: .08em; }
+.rosto-iniciais { font-weight: 600; font-size: 3.6cqw; line-height: 1; letter-spacing: .08em; }
 /* Fim do rosto do cartão */

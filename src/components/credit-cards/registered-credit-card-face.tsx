@@ -1,16 +1,7 @@
 "use client"
 
-import type { ComponentType } from "react"
 import type React from "react"
-import {
-    LogoAmericanExpress,
-    LogoDinersClub,
-    LogoDiscover,
-    LogoElo,
-    LogoHipercard,
-    LogoMastercard,
-    type BrandLogoVariant,
-} from "@/components/credit-cards/credit-card-brand-logos"
+import { LogoMastercard } from "@/components/credit-cards/credit-card-brand-logos"
 import { matchPresetBrand } from "@/components/credit-cards/credit-card-brand-theme"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -33,16 +24,14 @@ export type RegisteredCreditCardFaceCard = {
     is_active: boolean
 }
 
-const LOGO_BY_PRESET: Record<
-    string,
-    ComponentType<{ className?: string; variant?: BrandLogoVariant }>
-> = {
-    "American Express": LogoAmericanExpress,
-    Elo: LogoElo,
-    Mastercard: LogoMastercard,
-    Hipercard: LogoHipercard,
-    "Diners Club": LogoDinersClub,
-    Discover: LogoDiscover,
+// Numa cor só, os SVGs de chip dessas marcas viravam borrões ilegíveis: elas são texto gravado,
+// como no mockup.
+const MARCA_EM_TEXTO: Record<string, { texto: string; classe: string }> = {
+    "American Express": { texto: "AMEX", classe: "rosto-amex" },
+    Elo: { texto: "elo", classe: "rosto-elo" },
+    "Diners Club": { texto: "Diners Club", classe: "rosto-palavra" },
+    Discover: { texto: "DISCOVER", classe: "rosto-palavra" },
+    Hipercard: { texto: "Hipercard", classe: "rosto-palavra" },
 }
 
 // O Visa do mockup: o `LogoVisa` tem viewBox quadrado (24×24) com folga em cima e embaixo,
@@ -88,7 +77,7 @@ export function RegisteredCreditCardFace({
     // O lockup do Visa já escreve a versão (INFINITE): o tipo pequeno não a repete.
     const tipoPequeno = tipo && !(rede?.id === "visa" && versao) ? tipo.rot : ""
     const preset = matchPresetBrand(bandeira)
-    const Logo = preset ? LOGO_BY_PRESET[preset] : undefined
+    const emTexto = preset ? MARCA_EM_TEXTO[preset] : undefined
     const comSelo = showInactiveBadge && !card.is_active
 
     let marca: React.ReactNode = null
@@ -104,13 +93,14 @@ export function RegisteredCreditCardFace({
                 ) : null}
             </span>
         )
-    } else if (Logo) {
+    } else if (rede?.id === "mc") {
         // O Mastercard não escreve a versão: o Black dele é o logo em cinza.
-        const versaoEscrita = rede && rede.id !== "mc" ? versao : ""
+        marca = <LogoMastercard variant="mark" />
+    } else if (emTexto) {
         marca = (
-            <span className="rosto-lockup" data-versao={versaoEscrita ? "" : undefined}>
-                <Logo variant="mark" />
-                {versaoEscrita ? <span className="rosto-versao">{versaoEscrita}</span> : null}
+            <span className="rosto-lockup" data-versao={versao ? "" : undefined}>
+                <span className={emTexto.classe}>{emTexto.texto}</span>
+                {versao ? <span className="rosto-versao">{versao}</span> : null}
             </span>
         )
     } else if (bandeira) {
@@ -174,7 +164,7 @@ export function RegisteredCreditCardFace({
                     {marca ? (
                         <div
                             className="rosto-rede"
-                            data-rede={rede?.id ?? (Logo ? "outra" : "livre")}
+                            data-rede={rede?.id ?? (emTexto ? "outra" : "livre")}
                             data-cinza={rede?.id === "mc" && versao === "Black" ? "" : undefined}
                         >
                             {marca}
