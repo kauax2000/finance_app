@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartões · a ficha do cartão da grade</title>
+<style>
+  :root { --bg:#0b0b0c; --card:#161618; --fg:#f4f4f5; --mut:#9a9aa1; --border:rgba(255,255,255,.1); --fill:rgba(255,255,255,.08);
+          --warn:#f5cb70; --warn-bg:rgba(245,203,112,.14); --danger:#ff8a80; --sec:rgba(255,255,255,.12) }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 Inter,-apple-system,system-ui,sans-serif; padding:32px max(16px,4vw) 64px }
+  h1 { font-size:22px; margin:0 0 4px } .sub { color:var(--mut); margin:0 0 28px; max-width:70ch }
+  section { margin-bottom:44px } section > h2 { font-size:16px; margin:0 0 2px } section > p { color:var(--mut); margin:0 0 14px; max-width:75ch; font-size:13px }
+  .row { display:flex; gap:20px; flex-wrap:wrap }
+  .c { width:290px; display:flex; flex-direction:column; gap:16px; padding:20px; border-radius:22px; background:var(--card); border:1px solid var(--border) }
+  .top { display:flex; justify-content:space-between; align-items:baseline } .top b { font-weight:500 } .top span { color:var(--mut); font-size:13px }
+  .face { aspect-ratio:1.586; border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; font-weight:600 }
+  .face small { opacity:.7; font-weight:400; font-size:11px }
+  .nu { background:linear-gradient(135deg,#9a2bdc,#6a0dad 55%,#3e0670) } .br { background:linear-gradient(135deg,#2a2b2e,#141517) }
+  .mut { color:var(--mut) } .sm { font-size:13px } .xs { font-size:12px } .big { font-size:20px; font-weight:600 } .med { font-size:15px; font-weight:600 }
+  .nums { font-variant-numeric:tabular-nums }
+  .badge { font-size:12px; border-radius:99px; padding:1px 8px; white-space:nowrap; background:var(--fill); color:var(--mut) }
+  .badge.w { background:var(--warn-bg); color:var(--warn) }
+  .sp { display:flex; justify-content:space-between; align-items:baseline; gap:8px }
+  .col { display:flex; flex-direction:column } .g2 { gap:2px } .g6 { gap:6px } .g8 { gap:8px } .g12 { gap:12px }
+  .bar { position:relative; height:6px; border-radius:99px; background:var(--fill); overflow:hidden; display:flex }
+  .bar i { display:block; height:100% } .f { background:var(--warn) } .a { background:rgba(255,255,255,.6) } .p { background:repeating-linear-gradient(135deg,var(--mut) 0 2px,transparent 2px 4px) }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; padding:0 14px; border-radius:99px; font-size:13px; font-weight:500; border:0; color:var(--fg); background:var(--sec) }
+  .btn.t { background:transparent; padding:0; height:auto; color:var(--mut) } .btn.t:hover { color:var(--fg) }
+  .hr { height:1px; background:var(--border) }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+  .dot { width:8px; height:8px; border-radius:99px; display:inline-block; margin-right:6px; vertical-align:1px }
+  .tag { font-size:11px; color:var(--mut); border:1px solid var(--border); border-radius:99px; padding:1px 8px; margin-left:6px; font-weight:400 }
+</style>
+</head>
+<body>
+<h1>A ficha do cartão da grade</h1>
+<p class="sub">Cada opção em dois cartões: com limite (Nubank) e sem limite (Bradesco). Os números são os mesmos em todas.</p>
+
+<section>
+  <h2>0 · Hoje</h2>
+  <p>A linha da fatura aberta quebra em duas. Os dois valores não dizem qual é qual, e "não cadastrado" não leva a nada.</p>
+  <div class="row">
+    <div class="c"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face nu">Nubank<small>•• 4821</small></div>
+      <div class="col g12"><div class="col"><span class="sm mut">A pagar</span><div class="sp"><span class="big nums">R$ 1.200,00</span><span class="badge">vence em 7 dias</span></div><span class="sm mut">fatura aberta R$ 640,00 · fecha 27/12</span></div>
+      <div class="col g8"><div class="sp sm"><span class="mut">Limite</span><span>R$ 5.860,00 livres de R$ 8.000,00</span></div><div class="bar"><i class="f" style="width:15%"></i><i class="a" style="width:8%"></i><i class="p" style="width:4%"></i></div></div></div></div>
+    <div class="c"><div class="top"><b>Bradesco Visa Infinity</b><span>final 3063</span></div><div class="face br">Bradesco<small>•• 3063</small></div>
+      <div class="col g12"><div class="col"><span class="sm mut">A pagar</span><div class="sp"><span class="big nums">R$ 10.816,28</span><span class="badge">vence em 7 dias</span></div><span class="sm mut">fatura aberta R$ 6.646,27 · fecha 26/12</span></div>
+      <div class="sp sm"><span class="mut">Limite</span><span class="mut">não cadastrado</span></div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>A · Duas faturas lado a lado <span class="tag">recomendada</span></h2>
+  <p>Fechada e aberta em duas colunas, cada uma com o próprio rótulo e a data. O limite vira uma linha curta com a barra; sem limite, um link discreto "Cadastrar limite".</p>
+  <div class="row">
+    <div class="c"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face nu">Nubank<small>•• 4821</small></div>
+      <div class="grid2">
+        <div class="col g2"><span class="xs mut">Fatura fechada</span><span class="med nums">R$ 1.200,00</span><span class="badge w" style="align-self:start">vence em 7 dias</span></div>
+        <div class="col g2"><span class="xs mut">Fatura aberta</span><span class="med nums">R$ 640,00</span><span class="xs mut">fecha 27/12</span></div>
+      </div>
+      <div class="hr"></div>
+      <div class="col g6"><div class="sp xs"><span class="mut">Limite livre</span><span class="nums"><b style="font-weight:500">R$ 5.860</b> <span class="mut">de 8.000</span></span></div><div class="bar"><i class="f" style="width:15%"></i><i class="a" style="width:8%"></i><i class="p" style="width:4%"></i></div></div></div>
+    <div class="c"><div class="top"><b>Bradesco Visa Infinity</b><span>final 3063</span></div><div class="face br">Bradesco<small>•• 3063</small></div>
+      <div class="grid2">
+        <div class="col g2"><span class="xs mut">Fatura fechada</span><span class="med nums">R$ 10.816,28</span><span class="badge w" style="align-self:start">vence em 7 dias</span></div>
+        <div class="col g2"><span class="xs mut">Fatura aberta</span><span class="med nums">R$ 6.646,27</span><span class="xs mut">fecha 26/12</span></div>
+      </div>
+      <div class="hr"></div>
+      <div class="sp xs"><span class="mut">Limite</span><button class="btn t xs">+ Cadastrar limite</button></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>B · Lista de três linhas</h2>
+  <p>Cada linha é rótulo à esquerda e valor à direita, alinhados como um extrato. O mais compacto; nada quebra. O selo vira texto colorido no rótulo.</p>
+  <div class="row">
+    <div class="c"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face nu">Nubank<small>•• 4821</small></div>
+      <div class="col g8 sm">
+        <div class="sp"><span class="col"><span>A pagar</span><span class="xs" style="color:var(--warn)">vence em 7 dias</span></span><span class="med nums">R$ 1.200,00</span></div>
+        <div class="hr"></div>
+        <div class="sp"><span class="col"><span>Fatura aberta</span><span class="xs mut">fecha 27/12</span></span><span class="nums">R$ 640,00</span></div>
+        <div class="hr"></div>
+        <div class="sp"><span>Limite livre</span><span class="nums">R$ 5.860 <span class="mut">/ 8.000</span></span></div>
+        <div class="bar"><i class="f" style="width:15%"></i><i class="a" style="width:8%"></i><i class="p" style="width:4%"></i></div>
+      </div></div>
+    <div class="c"><div class="top"><b>Bradesco Visa Infinity</b><span>final 3063</span></div><div class="face br">Bradesco<small>•• 3063</small></div>
+      <div class="col g8 sm">
+        <div class="sp"><span class="col"><span>A pagar</span><span class="xs" style="color:var(--warn)">vence em 7 dias</span></span><span class="med nums">R$ 10.816,28</span></div>
+        <div class="hr"></div>
+        <div class="sp"><span class="col"><span>Fatura aberta</span><span class="xs mut">fecha 26/12</span></span><span class="nums">R$ 6.646,27</span></div>
+        <div class="hr"></div>
+        <div class="sp"><span>Limite</span><button class="btn t sm">Cadastrar</button></div>
+      </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>C · O que pagar, com a ação</h2>
+  <p>O valor a pagar manda, e o botão "Já paguei" mora no cartão (o resto do cartão continua abrindo a fatura). A aberta e o limite descem para uma legenda de uma linha cada.</p>
+  <div class="row">
+    <div class="c"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face nu">Nubank<small>•• 4821</small></div>
+      <div class="col g12"><div class="col g2"><span class="sm mut">A pagar até 10/12</span><span class="big nums">R$ 1.200,00</span></div>
+        <div class="col g2 xs mut"><span>Aberta <span style="color:var(--fg)">R$ 640,00</span> · fecha 27/12</span><span>Livre <span style="color:var(--fg)">R$ 5.860</span> de 8.000</span></div>
+        <div class="sp"><span class="badge w">vence em 7 dias</span><button class="btn">Já paguei</button></div></div></div>
+    <div class="c"><div class="top"><b>Bradesco Visa Infinity</b><span>final 3063</span></div><div class="face br">Bradesco<small>•• 3063</small></div>
+      <div class="col g12"><div class="col g2"><span class="sm mut">A pagar até 10/12</span><span class="big nums">R$ 10.816,28</span></div>
+        <div class="col g2 xs mut"><span>Aberta <span style="color:var(--fg)">R$ 6.646,27</span> · fecha 26/12</span><span>Limite não cadastrado</span></div>
+        <div class="sp"><span class="badge w">vence em 7 dias</span><button class="btn">Já paguei</button></div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>D · Uma barra conta tudo</h2>
+  <p>A barra do limite já tem fechada, aberta e parcelas: ela vira a peça principal, com a legenda colorida embaixo. Sem limite, a barra mostra só a divisão entre fechada e aberta.</p>
+  <div class="row">
+    <div class="c"><div class="top"><b>Nubank Roxinho</b><span>final 4821</span></div><div class="face nu">Nubank<small>•• 4821</small></div>
+      <div class="col g8"><div class="sp"><span class="sm mut">Limite livre</span><span class="med nums">R$ 5.860 <span class="xs mut" style="font-weight:400">de 8.000</span></span></div>
+        <div class="bar" style="height:8px"><i class="f" style="width:15%"></i><i class="a" style="width:8%"></i><i class="p" style="width:4%"></i></div>
+        <div class="col g2 xs"><div class="sp"><span><i class="dot f"></i>A pagar · vence em 7 dias</span><span class="nums">R$ 1.200,00</span></div><div class="sp"><span><i class="dot a"></i>Aberta · fecha 27/12</span><span class="nums">R$ 640,00</span></div><div class="sp mut"><span><i class="dot p"></i>Parcelas futuras</span><span class="nums">R$ 300,00</span></div></div></div></div>
+    <div class="c"><div class="top"><b>Bradesco Visa Infinity</b><span>final 3063</span></div><div class="face br">Bradesco<small>•• 3063</small></div>
+      <div class="col g8"><div class="sp"><span class="sm mut">Em aberto</span><span class="med nums">R$ 17.462,55</span></div>
+        <div class="bar" style="height:8px"><i class="f" style="width:62%"></i><i class="a" style="width:38%"></i></div>
+        <div class="col g2 xs"><div class="sp"><span><i class="dot f"></i>A pagar · vence em 7 dias</span><span class="nums">R$ 10.816,28</span></div><div class="sp"><span><i class="dot a"></i>Aberta · fecha 26/12</span><span class="nums">R$ 6.646,27</span></div><div class="sp mut"><span>Sem limite cadastrado</span><button class="btn t xs">Cadastrar</button></div></div></div></div>
+  </div>
+</section>
+</body>
+</html>
