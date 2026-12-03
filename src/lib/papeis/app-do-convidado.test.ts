@@ -82,8 +82,8 @@ describe("só leitura para quem não é adulto (Ruling 8)", () => {
         expect(f).toMatch(/\{podeEscrever && frase \? \(\s*<PageHeaderDescription>/)
         expect(f).toContain("onAddCard={podeEscrever ? () => setCreateOpen(true) : undefined}")
         expect(f).toContain("somenteLeitura={!podeEscrever}")
-        // Os painéis somam só as compras dele: o convidado não os vê, no telefone nem no desktop, e a grade não ganha o tracejado.
-        expect(f).toMatch(/podeEscrever && gasto && serie \? \(\s*<CartoesPaineis/)
+        // Os painéis somam só as compras dele: o convidado não os vê, no telefone nem no desktop, e a grade não tem o tracejado.
+        expect(f).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSection>[\s\S]*?<CartoesPaineis/)
         expect(f.match(/<CartoesPaineis\b/g)).toHaveLength(1)
         expect(f).not.toContain("onAdicionar")
         const grade = fonte("src/components/credit-cards/cartao-da-grade.tsx")
