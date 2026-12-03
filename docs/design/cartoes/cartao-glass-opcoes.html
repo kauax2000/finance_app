@@ -292,15 +292,14 @@ const hsl=(h,s,l)=>`hsl(${((h%360)+360)%360} ${Math.round(s*100)}% ${Math.round(
 const CARTOES={
  'nubank ultravioleta':['#5a2a8a','#2a0f45','#0f0218','#6b3aa0'],   // metal roxo bem escuro, quase preto nas bordas
  'nubank':['#9b3fe0','#820ad1','#5b0a96','#b26cf0'],'nubank gold':['#9b3fe0','#820ad1','#5b0a96','#b26cf0'],'nubank platinum':['#9b3fe0','#820ad1','#5b0a96','#b26cf0'],
- 'itau personnalite black':['#1d2433','#101318','#07080b','#272d3a'], // Personnalité: preto com fundo azul-grafite
  'itau uniclass signature':['#2a3f7a','#14234a','#0a1328','#3c5aa0'], // azul-marinho do Uniclass
  'azul itaucard infinite':['#1e4f9a','#0c2a5c','#061633','#2f6fc4'],
  'btg ultrablue':['#1f5fd6','#0b3a9c','#06215e','#3f86ff'],
  'bradesco neo platinum':null,'santander select platinum':null,       // seguem a regra do Platinum (prata)
 };
-/* Black, Infinite, Nanquim, Unique, Prime, Personnalité: na prática são pretos, com só um traço da cor do banco */
+/* Black, Infinite, Nanquim, Unique, Prime, Personnalité: pretos de verdade, sem cor do banco; só um cinza-grafite frio onde a luz bate */
 const PRETOS=['black','infinite','personnalite','ultravioleta'];
-function preto(b){const t=b?.c?.[1]||'#3b3f46';return{c0:mix(t,'#1b1b1e',.86),c1:'#111113',c2:'#08080a',c3:mix(t,'#2c2c31',.92)}}
+function preto(){return{c0:'#202124',c1:'#111214',c2:'#08090a',c3:'#26282c'}}
 const escura=hex=>toHsl(hex)[2]<.2;
 function cores(nome){const e=entender(nome),key=norm(nome);
  const esp=CARTOES[key];
