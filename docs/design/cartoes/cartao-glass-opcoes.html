@@ -151,18 +151,9 @@ section{margin:0 0 56px}
 .grav-fundo .net .visa-svg{color:rgba(255,255,255,.86);filter:drop-shadow(0 -.6px 0 rgba(0,0,0,var(--sh))) drop-shadow(0 .6px 0 rgba(255,255,255,var(--hl)))}
 /* LUZ fixa no ambiente (em cima, um pouco à esquerda). --tx/--ty = inclinação de -1 a 1. */
 .grav-fundo{--tx:0;--ty:0;--la:1}
-.grav-fundo.luz-leve{--la:.6}
-/* L1 reflexo de janela: faixa larga + fio fino, deslizam com o ângulo; parado, quase fora do cartão */
-.luz-faixa::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
- --b:calc(22% + var(--tx) * 38% - var(--ty) * 16% + var(--lift,0) * 12%);
- background:
-  linear-gradient(112deg,transparent calc(var(--b) - 20%),rgba(255,255,255,calc(var(--la) * (.05 + var(--lift,0) * .09))) calc(var(--b) - 6%),rgba(255,255,255,calc(var(--la) * (.08 + var(--lift,0) * .14))) var(--b),rgba(255,255,255,calc(var(--la) * (.05 + var(--lift,0) * .09))) calc(var(--b) + 6%),transparent calc(var(--b) + 20%)),
-  linear-gradient(112deg,transparent calc(var(--b) + 15%),rgba(255,255,255,calc(var(--la) * (.03 + var(--lift,0) * .08))) calc(var(--b) + 17%),transparent calc(var(--b) + 19.5%));
- mix-blend-mode:screen}
-/* L2 só a aresta: a borda acende do lado virado para a luz */
+/* L2 (escolhida) só a aresta: a borda acende do lado virado para a luz */
 .frost.ref.luz-borda .edge{padding:.75px;background:linear-gradient(calc(140deg + var(--tx) * 50deg - var(--ty) * 35deg),
  rgba(255,255,255,calc(var(--la) * (.30 + var(--lift,0) * .40))) 0%,rgba(255,255,255,calc(var(--la) * .12)) 22%,rgba(255,255,255,.04) 50%,rgba(255,255,255,calc(var(--la) * .06)) 78%,rgba(255,255,255,calc(var(--la) * (.10 + var(--lift,0) * .14))) 100%)}
-.luz-leve.luz-borda .edge{--la:.75}
 /* sombra no chão: anda ao contrário da luz e abre um pouco quando o cartão sobe */
 .frost.ref.grav-fundo{box-shadow:0 0 0 .5px rgba(0,0,0,.10),calc((var(--px,.5) - .5) * -14px) calc(10px + var(--lift,0) * 8px + (var(--py,.3) - .3) * -8px) calc(26px + var(--lift,0) * 12px) -8px rgba(0,0,0,calc(.16 + var(--lift,0) * .08))}
 .grav-logo .mc-svg path:nth-child(1),.grav-logo .mc-svg path:nth-child(2){fill:rgba(255,255,255,.5)}
@@ -205,18 +196,10 @@ section{margin:0 0 56px}
 </div>
 
 <section>
-<div class="tag"><b>Luz</b> três jeitos, sem o brilho redondo</div>
+<div class="tag"><b>E2+</b> com a luz L2</div>
 <h2>A luz fica parada; quem se move é o cartão</h2>
-<p class="why">Antes um ponto de brilho seguia o ponteiro, efeito de cartão antigo. Agora a luz é fixa no ambiente, como uma janela acima de você, e o que muda é o ângulo do cartão: o reflexo desliza pelo vidro e a aresta pega luz conforme você inclina. Mesmo movimento nos três, muda só a luz.</p>
-<div class="tag" style="margin-top:6px"><b>L1</b> reflexo de janela</div>
-<p class="why" style="margin:0 0 8px">Uma faixa larga e macia atravessa o vidro na diagonal, com um fio mais fino ao lado, como uma janela refletida. Parado, ela fica quase sumida no canto.</p>
-<div class="stage" id="stL1"></div>
-<div class="tag" style="margin-top:22px"><b>L2</b> só a aresta</div>
-<p class="why" style="margin:0 0 8px">A face fica limpa; só a borda de vidro acende do lado virado para a luz e apaga do outro, como o vidro do iOS novo.</p>
-<div class="stage" id="stL2"></div>
-<div class="tag" style="margin-top:22px"><b>L3</b> reflexo e aresta juntos, bem leves</div>
-<p class="why" style="margin:0 0 8px">Os dois, cada um mais fraco que sozinho.</p>
-<div class="stage" id="stL3"></div>
+<p class="why">A face fica limpa; só a borda de vidro acende do lado virado para a luz e apaga do outro, como o vidro do iOS novo. O texto é gravado: bordas do sulco nítidas, que aprofundam e acendem com a inclinação.</p>
+<div class="stage" id="stE"></div>
 </section>
 
 <section>
@@ -350,7 +333,7 @@ const EXEMPLOS=['Nubank Ultravioleta','Itaú Personnalité Black','Inter Gold','
 function pintar(nome){
  const trio=[nome,...EXEMPLOS.filter(x=>norm(x)!==norm(nome)).slice(0,2)];
  const fill=(id,est,lay='',ex='')=>document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];return`<div class="cell">${cartao(est,n,f,lay,ex)}${lay?`<div class="under"><b>${n}</b><span>•• ${f}</span></div>`:`<span class="cap">${i?'Exemplo: ':'O seu: '}${n}</span>`}</div>`}).join('');
- for(const [id,ex] of [['stL1','grav grav-fundo luz-faixa'],['stL2','grav grav-fundo luz-borda'],['stL3','grav grav-fundo luz-faixa luz-borda luz-leve']])document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
+ for(const [id,ex] of [['stE','grav grav-fundo luz-borda']])document.getElementById(id).innerHTML=trio.map((n,i)=>{const f=['3063','4821','0917'][i];
   return`<div class="cell">${cartao('frostref',n,f,'marca',ex)}<div class="under"><b>${n}</b><span>•• ${f}</span></div></div>`}).join('');
  const e=entender(nome);document.getElementById('det').innerHTML=[['Banco',e.banco?.nome],['Tipo',e.tipo?.rot],['Bandeira',e.rede?.rot]].map(([k,v])=>`<span class="pill">${k}: <b>${v||'—'}</b></span>`).join('');
  ligar();
@@ -389,7 +372,7 @@ lista.addEventListener('mousedown',e=>{const o=e.target.closest('[data-i]');if(o
 document.addEventListener('click',e=>{if(!e.target.closest('.combo'))lista.classList.remove('open')});
 const q=document.getElementById('quick');for(const n of ['Bradesco Visa Infinite',...EXEMPLOS,'C6 Carbon','Banco do Brasil Ourocard','PicPay Card','Meu cartão']){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{inp.value=n;pintar(n)};q.appendChild(b)}
 
-document.getElementById('catalogo').innerHTML=BANCOS.map(b=>`<div class="cell">${cartao('frostref',b.nome,'0000','marca','grav grav-fundo luz-faixa luz-borda luz-leve')}<span class="cap">${b.nome}</span></div>`).join('');
+document.getElementById('catalogo').innerHTML=BANCOS.map(b=>`<div class="cell">${cartao('frostref',b.nome,'0000','marca','grav grav-fundo luz-borda')}<span class="cap">${b.nome}</span></div>`).join('');
 pintar(inp.value);
 </script>
 </body>
