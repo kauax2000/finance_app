@@ -100,7 +100,7 @@ export function CreditCardCreateDialog({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        const envio = acaoDoEnvio(etapa, { lastFour, brand, expiryMonth, expiryYear })
+        const envio = acaoDoEnvio(etapa, { name, lastFour, brand, expiryMonth, expiryYear })
         if (envio.acao === "erro") {
             toastError(envio.message, { id: TOAST_ID })
         } else if (envio.acao === "avancar") {
@@ -220,6 +220,8 @@ export function CreditCardCreateDialog({
                         </DialogTitle>
                         <DialogSteps
                             variant="dots"
+                            fit
+                            className="justify-start"
                             current={etapa}
                             total={2}
                             labels={["O cartão", "A fatura"]}

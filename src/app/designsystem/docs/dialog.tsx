@@ -412,6 +412,13 @@ const [tituloRef, docked] = useDialogHeaderDock<HTMLHeadingElement>()
               "dots: pontos centrados, sem barra nem texto à vista; o Passo N de M fica no nome acessível. Vai depois da descrição.",
           },
           {
+            prop: "DialogSteps fit",
+            type: "boolean",
+            default: "false",
+            description:
+              "O fixed não trava a altura nem o teto de 36rem: a janela segue cada passo até o teto da tela, com a animação de altura na troca. Para passos de alturas diferentes (o Novo cartão).",
+          },
+          {
             prop: "DialogHeaderRow",
             type: "div · endAdornment",
             description:

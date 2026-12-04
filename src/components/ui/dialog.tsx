@@ -406,7 +406,8 @@ const dialogContentVariants = cva(
           "flex max-h-(--dialog-max-h) flex-col gap-0 overflow-hidden p-0 [--dialog-bleed:0px]",
           // Com passos a janela tem altura fixa (não pula de um passo para outro) e
           // quem rola é o corpo; o teto dela fica nos 36rem, e não na janela inteira.
-          "has-[[data-slot=dialog-steps]]:h-(--dialog-max-h) has-[[data-slot=dialog-steps]]:[--dialog-max-h:min(90dvh,36rem)]",
+          // Passos com `fit` ficam de fora: a janela segue a altura de cada passo.
+          "has-[[data-slot=dialog-steps]:not([data-fit])]:h-(--dialog-max-h) has-[[data-slot=dialog-steps]:not([data-fit])]:[--dialog-max-h:min(90dvh,36rem)]",
         ].join(" "),
       },
     },
@@ -1070,12 +1071,14 @@ function DialogMedia({
  * `dots`: uma fileira de pílulas centrada, sem barra nem texto à vista (o
  * "Passo N de M · nome" fica como nome acessível), e vai DEPOIS da descrição
  * num `DialogHeader align="center"`.
+ * `fit`: o `fixed` não trava a altura; a janela segue cada passo até o teto da tela.
  */
 function DialogSteps({
   current,
   total,
   labels,
   variant = "bar",
+  fit = false,
   className,
 }: {
   /** O passo atual, a partir de 0. */
@@ -1084,6 +1087,8 @@ function DialogSteps({
   /** O nome de cada passo, mostrado ao lado da contagem. */
   labels?: string[]
   variant?: "bar" | "dots"
+  /** A janela segue a altura de cada passo, em vez de travar no teto de 36rem. */
+  fit?: boolean
   className?: string
 }) {
   const nome = labels?.[current]
@@ -1093,6 +1098,7 @@ function DialogSteps({
       <div
         data-slot="dialog-steps"
         data-variant="dots"
+        data-fit={fit ? "" : undefined}
         role="img"
         aria-label={texto}
         className={cn("flex items-center justify-center gap-1.5 pt-3", className)}
@@ -1113,6 +1119,7 @@ function DialogSteps({
     <div
       data-slot="dialog-steps"
       data-variant="bar"
+      data-fit={fit ? "" : undefined}
       // Desvia do × como o título: a barra é a primeira linha do cabeçalho.
       className={cn("flex flex-col gap-1.5 pb-3", DIALOG_CLOSE_RESERVE, className)}
     >

@@ -31,10 +31,12 @@ export type EtapaDoCartao = 0 | 1
 /** O que o envio do Novo cartão faz em cada etapa: a 1ª só valida o cartão, a 2ª salva. */
 export function acaoDoEnvio(
     etapa: EtapaDoCartao,
-    dados: { lastFour: string; brand: string | null; expiryMonth: string; expiryYear: string }
+    dados: { name: string; lastFour: string; brand: string | null; expiryMonth: string; expiryYear: string }
 ): { acao: "avancar" } | { acao: "salvar" } | { acao: "erro"; message: string } {
     // A validação completa continua no salvar; aqui só o que a etapa 1 mostra.
     if (etapa === 1) return { acao: "salvar" }
+    // O `required` nativo deixa passar um nome só de espaços.
+    if (!dados.name.trim()) return { acao: "erro", message: "Dê um nome ao cartão." }
     const cartao = resolveCreditCardForSave({ lastFour: dados.lastFour, brand: dados.brand })
     if (!cartao.ok) return { acao: "erro", message: cartao.message }
     const validade = parseExpiryFields(dados.expiryMonth, dados.expiryYear)

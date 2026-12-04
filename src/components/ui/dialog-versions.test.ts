@@ -93,9 +93,18 @@ describe("as versões do Dialog", () => {
     expect(passos).toContain("Passo 2 de 3 · B")
     expect(passos).toContain("pe-[max(0px,calc(var(--dialog-close)-var(--dialog-px)))]")
     // Com passos, o `fixed` ocupa o teto e não pula de um passo para outro.
-    expect(CODIGO).toContain("has-[[data-slot=dialog-steps]]:h-(--dialog-max-h) has-[[data-slot=dialog-steps]]:[--dialog-max-h:min(90dvh,36rem)]")
+    expect(CODIGO).toContain("has-[[data-slot=dialog-steps]:not([data-fit])]:h-(--dialog-max-h) has-[[data-slot=dialog-steps]:not([data-fit])]:[--dialog-max-h:min(90dvh,36rem)]")
     // Sem passos, o teto é a janela: o diálogo só rola com conteúdo maior que a tela.
     expect(CODIGO).toContain("[--dialog-max-h:calc(100dvh-4rem)]")
+  })
+
+  it("passos com fit: a janela segue a altura de cada passo, até o teto da tela", () => {
+    expect(renderToStaticMarkup(h(DialogSteps, { variant: "dots", fit: true, current: 0, total: 2 }))).toContain('data-fit=""')
+    expect(renderToStaticMarkup(h(DialogSteps, { fit: true, current: 0, total: 2 }))).toContain('data-fit=""')
+    expect(renderToStaticMarkup(h(DialogSteps, { current: 0, total: 2 }))).not.toContain("data-fit")
+    // O teto de 36rem e a altura travada só valem para passos sem fit.
+    expect(semComentarios(CODIGO)).not.toContain("has-[[data-slot=dialog-steps]]:h-(--dialog-max-h)")
+    expect(semComentarios(CODIGO)).not.toContain("has-[[data-slot=dialog-steps]]:[--dialog-max-h")
   })
 
   it("no telefone, a gaveta com passos só trava na altura alta no fixed", () => {
