@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { lerFonte, semComentarios } from "@/test/fonte"
 
-import { DialogFooter, DialogHeader, DialogHeaderRow, DialogMedia, DialogSteps } from "./dialog"
+import { DialogFooter, DialogHeader, DialogHeaderRow, DialogMedia, DialogFitContext, DialogSteps, gavetaPreenche } from "./dialog"
 
 /** As versões do `Dialog`. */
 
@@ -71,7 +71,7 @@ describe("as versões do Dialog", () => {
 
   it("no telefone, com surface auto, o conteúdo é a gaveta do Sheet", () => {
     expect(CODIGO).toContain('const gaveta = surface === "auto" && isMobile')
-    expect(CODIGO).toMatch(/if \(gaveta\) \{\s*return \(\s*<SheetContent\s*ref=\{ref\}\s*onClickCapture=\{onClickCapture\}\s*fillMobileViewport=\{layout === "fixed" \|\| size === "full"\}/)
+    expect(CODIGO).toMatch(/if \(gaveta\) \{\s*return \(\s*<DialogFitContext\.Provider value=\{fit\}>\s*<SheetContent\s*ref=\{ref\}\s*onClickCapture=\{onClickCapture\}\s*fillMobileViewport=\{gavetaPreenche\(\{ layout, size, fit \}\)\}/)
   })
 
   it("a pergunta de descartar não importa o AlertDialog da casa — ele importa este arquivo", () => {
@@ -105,6 +105,23 @@ describe("as versões do Dialog", () => {
     // O teto de 36rem e a altura travada só valem para passos sem fit.
     expect(semComentarios(CODIGO)).not.toContain("has-[[data-slot=dialog-steps]]:h-(--dialog-max-h)")
     expect(semComentarios(CODIGO)).not.toContain("has-[[data-slot=dialog-steps]]:[--dialog-max-h")
+  })
+
+  it("fit chega à gaveta do telefone: o fixed com fit mede o conteúdo, sem preencher", () => {
+    expect(gavetaPreenche({ layout: "fixed" })).toBe(true)
+    expect(gavetaPreenche({ layout: "fixed", fit: true })).toBe(false)
+    expect(gavetaPreenche({ size: "full", fit: true })).toBe(true)
+    expect(gavetaPreenche({ layout: "auto" })).toBe(false)
+    expect(CODIGO).toContain("fillMobileViewport={gavetaPreenche({ layout, size, fit })}")
+    // Os passos herdam o `fit` do conteúdo, e o próprio vence.
+    const herdado = renderToStaticMarkup(
+      h(DialogFitContext.Provider, { value: true }, h(DialogSteps, { variant: "dots", current: 0, total: 2 }))
+    )
+    expect(herdado).toContain('data-fit=""')
+    const vencido = renderToStaticMarkup(
+      h(DialogFitContext.Provider, { value: true }, h(DialogSteps, { fit: false, current: 0, total: 2 }))
+    )
+    expect(vencido).not.toContain("data-fit")
   })
 
   it("no telefone, a gaveta com passos só trava na altura alta no fixed", () => {

@@ -200,15 +200,24 @@ export function CreditCardCreateDialog({
 
     if (!user || !workspaceId) return null
 
+    // Qualquer coisa digitada (ou a segunda etapa) é rascunho: fechar pergunta antes.
+    const dirty =
+        etapa === 1 ||
+        [name, lastFour, closingDay, dueDay, creditLimit, expiryMonth, expiryYear].some((v) => v.trim() !== "") ||
+        brand !== null ||
+        holderUserId !== null
+
     // Diálogo no desktop, gaveta alta no telefone (`surface="auto"`).
     return (
         <Dialog
             surface="auto"
             pending={saving}
+            dirty={dirty}
+            confirmDiscard
             open={open}
             onOpenChange={handleDismiss}
         >
-            <DialogContent layout="fixed">
+            <DialogContent layout="fixed" fit>
                 <CustomForm
                     pending={saving}
                     onSubmit={handleSubmit}
@@ -220,7 +229,6 @@ export function CreditCardCreateDialog({
                         </DialogTitle>
                         <DialogSteps
                             variant="dots"
-                            fit
                             className="justify-start"
                             current={etapa}
                             total={2}

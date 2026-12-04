@@ -69,6 +69,25 @@ type NavegarFechando = (href: string, casco: HTMLElement) => void
 
 const NavegarFechandoContext = React.createContext<NavegarFechando | null>(null)
 
+/** O `fit` do `DialogContent`, que os `DialogSteps` de dentro herdam. */
+const DialogFitContext = React.createContext(false)
+
+/**
+ * A gaveta do telefone preenche a altura alta (`--drawer-h`) no `fixed` e na tela
+ * cheia; com `fit` ela mede o conteúdo e cresce até a altura alta antes de o meio rolar.
+ */
+function gavetaPreenche({
+  layout,
+  size,
+  fit,
+}: {
+  layout?: "auto" | "fixed" | null
+  size?: "sm" | "md" | "lg" | "xl" | "full" | null
+  fit?: boolean
+}) {
+  return (layout === "fixed" && !fit) || size === "full"
+}
+
 /**
  * O `onClickCapture` do casco: pega o clique simples num link interno (também de
  * um seletor portalizado, porque o evento do React sobe pela árvore) antes do
@@ -453,6 +472,7 @@ function DialogContent({
   size,
   layout,
   showCloseButton = true,
+  fit = false,
   ref,
   onClickCapture,
   onAnimationEnd,
@@ -461,6 +481,11 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> &
   VariantProps<typeof dialogContentVariants> & {
     showCloseButton?: boolean
+    /**
+     * Passos de alturas diferentes: a janela e a gaveta seguem cada passo, até o
+     * teto da tela. Os `DialogSteps` de dentro herdam o `fit`.
+     */
+    fit?: boolean
   }) {
   const { gaveta, pending } = React.useContext(DialogEstadoContext)
   const aoClicarLink = useLinkQueFecha(onClickCapture)
@@ -478,13 +503,14 @@ function DialogContent({
   // do formulário (`fixed`) e a da tela cheia; com passos, só no `fixed` ela
   // trava na altura alta (por classe, porque só o DOM sabe que há passos). No
   // `auto` a gaveta com passos mede cada passo e anda entre eles, como a placa
-  // do desktop.
+  // do desktop. Com `fit`, o `fixed` também mede (`gavetaPreenche`).
   if (gaveta) {
     return (
+      <DialogFitContext.Provider value={fit}>
       <SheetContent
         ref={ref}
         onClickCapture={onClickCapture}
-        fillMobileViewport={layout === "fixed" || size === "full"}
+        fillMobileViewport={gavetaPreenche({ layout, size, fit })}
         onAnimationEnd={onAnimationEnd}
         onInteractOutside={(e) => {
           ignorarToqueNoToast(e)
@@ -500,6 +526,7 @@ function DialogContent({
         {children}
         {showCloseButton ? <DialogCloseButton /> : null}
       </SheetContent>
+      </DialogFitContext.Provider>
     )
   }
 
@@ -528,7 +555,7 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
+        <DialogFitContext.Provider value={fit}>{children}</DialogFitContext.Provider>
         {showCloseButton ? <DialogCloseButton /> : null}
       </DialogPrimitive.Content>
     </DialogPortal>
@@ -1071,14 +1098,15 @@ function DialogMedia({
  * `dots`: uma fileira de pílulas centrada, sem barra nem texto à vista (o
  * "Passo N de M · nome" fica como nome acessível), e vai DEPOIS da descrição
  * num `DialogHeader align="center"`.
- * `fit`: o `fixed` não trava a altura; a janela e a gaveta seguem cada passo até o teto da tela.
+ * `fit`: o `fixed` não trava a altura; a janela segue cada passo até o teto da tela. Para a
+ * gaveta do telefone também medir, o `fit` vai no `DialogContent` (os passos o herdam).
  */
 function DialogSteps({
   current,
   total,
   labels,
   variant = "bar",
-  fit = false,
+  fit: fitProprio,
   className,
 }: {
   /** O passo atual, a partir de 0. */
@@ -1091,6 +1119,8 @@ function DialogSteps({
   fit?: boolean
   className?: string
 }) {
+  const fitHerdado = React.useContext(DialogFitContext)
+  const fit = fitProprio ?? fitHerdado
   const nome = labels?.[current]
   const texto = `Passo ${current + 1} de ${total}${nome ? ` · ${nome}` : ""}`
   if (variant === "dots") {
@@ -1155,6 +1185,8 @@ export {
   DialogPortal,
   DialogSteps,
   DialogTitle,
+  gavetaPreenche,
+  DialogFitContext,
   DialogTrigger,
   DIALOG_OVERLAY_CLASS,
   overlayClassName,

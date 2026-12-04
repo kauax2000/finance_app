@@ -367,6 +367,13 @@ const [tituloRef, docked] = useDialogHeaderDock<HTMLHeadingElement>()
             description:
               "O × no canto; desligue quando o cabeçalho tiver o próprio fechar.",
           },
+          {
+            prop: "fit",
+            type: "boolean",
+            default: "false",
+            description:
+              "Para passos de alturas diferentes (o Novo cartão). No telefone, o fixed deixa de preencher a gaveta: ela mede cada passo e cresce até a altura alta antes de o corpo rolar, com o rodapé no pé. Os DialogSteps de dentro herdam o fit, que no desktop solta a altura travada.",
+          },
         ]}
       />
 
@@ -416,7 +423,7 @@ const [tituloRef, docked] = useDialogHeaderDock<HTMLHeadingElement>()
             type: "boolean",
             default: "false",
             description:
-              "O fixed não trava a altura nem o teto de 36rem: a janela (e a gaveta, no telefone) segue cada passo até o teto da tela, com a animação de altura na troca. Para passos de alturas diferentes (o Novo cartão).",
+              "O fixed não trava a altura nem o teto de 36rem: a janela segue cada passo até o teto da tela, com a animação de altura na troca. Sozinho vale só no desktop; para a gaveta do telefone também medir, use fit no DialogContent, que os passos herdam.",
           },
           {
             prop: "DialogHeaderRow",

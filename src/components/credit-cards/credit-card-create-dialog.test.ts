@@ -8,4 +8,11 @@ describe("Novo cartão compartilhado", () => {
     expect(src).not.toContain("CreditCardFormFields")
     expect(src).not.toContain("handleCreate")
   })
+
+  it("o fit vai no conteúdo (a gaveta mede cada etapa) e fechar com rascunho pergunta", () => {
+    const src = lerFonte("src/components/credit-cards/credit-card-create-dialog.tsx")
+    expect(src).toContain('<DialogContent layout="fixed" fit>')
+    expect(src).toContain("dirty={dirty}")
+    expect(src).toContain("confirmDiscard")
+  })
 })
