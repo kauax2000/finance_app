@@ -62,20 +62,16 @@ O shader do protótipo A é a receita do movimento:
 
 ## As opções do cartão (em avaliação)
 
-O dono ainda não aprovou o rosto do cartão (04/12/2026). As seis opções estão em
+O dono ainda não aprovou o rosto do cartão. Em 04/12/2026 ficaram três opções, em
 [`docs/design/cartoes/well-finance-cartao-opcoes.html`](../cartoes/well-finance-cartao-opcoes.html),
 com o botão de tema claro e escuro:
 
 - **A · Faixas da borda**: está no app hoje, como rascunho.
-- **B · Ondas da bandeira**: anéis finos saindo da bandeira, com escuro entre eles.
-- **C · Topografia**: manchas lidas em faixas discretas, com o fio de contorno (`feConvolveMatrix`).
-- **D · Monograma derretido**: o W da marca borrado e lido pela rampa.
-- **E · Fio neon**: o cartão escuro, com seis arcos finos e acesos.
+- **D · Monograma derretido**: o W da marca, borrado e lido pela rampa. O `feComponentTransfer` não
+  aceita `var()`: no app, ele pede a cor resolvida em tempo de execução, ou uma tabela por tema.
 - **F · Correnteza**: faixas diagonais onduladas atravessando o cartão.
 
-Todas usam só as paradas `--brand-*` e ficam paradas. C e D leem os tokens por JavaScript, porque o
-`feComponentTransfer` não aceita `var()`. No app, isso pede a cor resolvida em tempo de execução, ou
-uma tabela por tema.
+O dono descartou B (Ondas da bandeira), C (Topografia) e E (Fio neon).
 
 ## O que já está no app (rascunho, opção A)
 
