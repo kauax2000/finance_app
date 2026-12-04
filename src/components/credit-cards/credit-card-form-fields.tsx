@@ -31,7 +31,7 @@ import { TitularDoCartaoField } from "@/components/credit-cards/titular-do-carta
 
 /** Por que pedimos o Final: aparece no primeiro foco do campo. */
 export const POR_QUE_O_FINAL =
-    "Só os 4 últimos dígitos, nunca o número inteiro. Eles separam este cartão dos outros nas listas e acham a compra certa quando você lança pelo iPhone."
+    "Nunca pedimos o número completo. O final só serve para reconhecer este cartão nas suas compras."
 
 const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => String(i + 1))
 

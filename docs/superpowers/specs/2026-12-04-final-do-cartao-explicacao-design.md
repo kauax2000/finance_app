@@ -30,8 +30,7 @@ momento da dúvida.
 - **Onde:** em `CreditCardFormFields` (`src/components/credit-cards/credit-card-form-fields.tsx`),
   logo abaixo da linha Final/Validade, na largura inteira. O mesmo componente serve o Novo
   cartão e a edição na tela do cartão; a nota vale nos dois.
-- **Texto:** "Só os 4 últimos dígitos, nunca o número inteiro. Eles separam este cartão dos
-  outros nas listas e acham a compra certa quando você lança pelo iPhone."
+- **Texto:** "Nunca pedimos o número completo. O final só serve para reconhecer este cartão nas suas compras." (encurtada pelo dono em 04/12/2026: o rótulo já diz "Últimos 4 dígitos"; a frase tranquiliza primeiro e diz o uso depois.)
 - **Forma:** o ícone `LockClosedIcon` (`@heroicons/react/16/solid`) à esquerda, na tinta
   apagada, e o texto em `Caption`, sem caixa nem fundo.
 - **Quando aparece:** só com o campo Final em foco; ao sair do campo, some (decisão do dono, 04/12/2026, revendo a primeira versão, em que ela ficava).
