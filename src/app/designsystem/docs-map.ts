@@ -11,6 +11,7 @@ import AvatarGroupDoc from "./docs/avatar-group"
 import BadgeDoc from "./docs/badge"
 import BottomBarDoc from "./docs/bottom-bar"
 import BrandDoc from "./docs/brand"
+import BrandLiquidDoc from "./docs/brand-liquid"
 import BreadcrumbDoc from "./docs/breadcrumb"
 import ButtonDoc from "./docs/button"
 import ButtonGroupDoc from "./docs/button-group"
@@ -107,6 +108,7 @@ export const DOCS: Record<string, ComponentType> = {
   "badge": BadgeDoc,
   "bottom-bar": BottomBarDoc,
   "brand": BrandDoc,
+  "brand-liquid": BrandLiquidDoc,
   "breadcrumb": BreadcrumbDoc,
   "button": ButtonDoc,
   "button-group": ButtonGroupDoc,

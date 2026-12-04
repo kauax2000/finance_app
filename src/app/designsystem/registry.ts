@@ -151,6 +151,8 @@ export const REGISTRY: RegistryEntry[] = [
     /** Um objeto. Imagem e fallback são estados dele, não partes. */
     entry("avatar", "Avatar", "Imagem ou iniciais, em cinco tamanhos, com o canto e o editar.", ui("avatar"), "Avatar, AvatarImage, AvatarFallback, AvatarBadge"),
     entry("badge", "Badge", "Rótulo compacto de status ou contagem.", ui("badge"), "Badge, BadgeDot"),
+    /** O SVG das faixas, o ruído e o grão são anatomia de um fundo só; nenhum import de `ui/`. */
+    entry("brand-liquid", "Brand Liquid", "O líquido da marca: faixas do arco-íris sobre o índigo, paradas, para fundos de marca.", ui("brand-liquid"), "BrandLiquid"),
     entry("button", "Button", "A ação clicável, em degraus de peso e tamanho.", ui("button"), "Button"),
     entry("checkbox", "Checkbox", "Escolha booleana em formulários e listas.", ui("checkbox"), "Checkbox"),
     entry("code", "Code", "Identificador literal dentro do texto.", ui("code"), "Code"),

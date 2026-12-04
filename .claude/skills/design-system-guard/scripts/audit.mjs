@@ -141,6 +141,8 @@ const DRAWN_SVG_FILES = [
   // O símbolo do PIX: marca de outra pessoa, como as bandeiras; o Heroicons não tem.
   "pix-icon",
   "registered-credit-card-face",
+  // O líquido da marca: faixas e ruído desenhados (um gradiente e um filtro), não ícone.
+  "components/ui/brand-liquid",
   "spinner",
   // O anel do `ProgressRing`: a geometria do traço é o valor.
   "components/ui/progress",

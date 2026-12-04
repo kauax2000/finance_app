@@ -260,6 +260,8 @@
   --brand-coral: oklch(0.66 0.2 35);
   --brand-amber: oklch(0.78 0.17 85);
   --brand-green: oklch(0.78 0.18 130);
+  /* O fundo do líquido da marca (`BrandLiquid`): um índigo quase preto, o mesmo nos dois temas. */
+  --brand-liquid-base: oklch(0.16 0.06 275);
   /* A força do degradê do `Button brandColorful` no cursor. É por tema porque o
      rótulo muda de lado: no claro é branco e o teal e o azul são as paradas claras;
      a 0,70 o pior ponto sob o rótulo mede 5,09 (piso 4,5). */
@@ -658,6 +660,7 @@
   --brand-coral: oklch(0.75 0.18 38);
   --brand-amber: oklch(0.88 0.17 90);
   --brand-green: oklch(0.88 0.18 130);
+  --brand-liquid-base: oklch(0.16 0.06 275);
   /* No escuro o rótulo é escuro sobre paradas claras: a 0,80 da referência o
      pior ponto mede 7,70. */
   --button-colorful-opacity: 0.8;
@@ -2275,6 +2278,17 @@
     radial-gradient(circle at top center, #000, transparent);
   mask-composite: intersect;
   animation: brand-flow 20s linear infinite;
+}
+
+/* O líquido da marca (`BrandLiquid`): preenche o pai, no raio dele, sobre o fundo índigo, com o grão. */
+@utility brand-liquid {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  border-radius: inherit; background-color: var(--brand-liquid-base);
+  & > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  &::after {
+    content: ""; position: absolute; inset: 0; background-image: var(--brand-grain);
+    background-size: 180px; mix-blend-mode: overlay; opacity: .4;
+  }
 }
 
 /* A subida das cascatas: sobe e aparece, um keyframe só; quem usa declara
@@ -4801,20 +4815,8 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
   position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   border-radius: inherit; background: var(--c1);
 }
-/* O líquido Well Finance: o rosto do cartão sem banco (`coresDoCartao().well`). O fundo é o fim
-   da rampa, um índigo quase preto; o grão é o da marca. */
-.rosto-liquido {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  border-radius: inherit; background: oklch(0.16 0.06 275);
-}
-.rosto-liquido svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.rosto-liquido-fundo { stop-color: oklch(0.16 0.06 275); }
-/* O vidro de 48px apagaria as faixas: no líquido ele só amacia a borda delas. */
+/* O vidro de 48px apagaria as faixas do líquido (`BrandLiquid`) no cartão Well Finance: ali ele só amacia a borda delas. */
 .rosto.rosto-well .rosto-vidro { -webkit-backdrop-filter: blur(3px) saturate(1.1); backdrop-filter: blur(3px) saturate(1.1); }
-.rosto-liquido::after {
-  content: ""; position: absolute; inset: 0; background-image: var(--brand-grain);
-  background-size: 180px; mix-blend-mode: overlay; opacity: .4;
-}
 .rosto-aura > span { position: absolute; inset: -6% -4%; }
 .rosto-aura i { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .95; }
 .rosto-aura i:nth-child(1) { width: 60%; height: 85%; left: -4%; top: -6%; background: var(--c0); }

@@ -60,9 +60,28 @@ O shader do protótipo A é a receita do movimento:
 - Talvez o EffectCraft (instalado em `/Applications/EffectCraft.app`) sirva para as peças de
   movimento da marca. As ferramentas de geração de imagem (PhotoCraft e outras) também valem.
 
-## As opções do cartão (em avaliação)
+## Decisão do cartão: F2 (04/12/2026)
 
-O dono ainda não aprovou o rosto do cartão. Em 04/12/2026 ficaram três opções, em
+O dono escolheu a **F2 · Correnteza, nova** para o cartão Well Finance. Pediu também para guardar
+dois efeitos no design system, para outras peças da marca:
+
+- a **correnteza nova (F2)**;
+- a **faixa da borda original (A0)**.
+
+Os dois viraram o átomo `BrandLiquid`:
+
+- código em `src/components/ui/brand-liquid.tsx`;
+- página no DS em `/designsystem/brand-liquid`;
+- `variant="current"` é a correnteza (F2), e é o padrão;
+- `variant="edge"` é a faixa da borda original (A0): duas paradas por cor, radial em `cx 320 · cy 80 ·
+  r 300`;
+- `seed` recebe o nome do cartão, para dois fundos não saírem iguais;
+- o fundo é o token `--brand-liquid-base` (`oklch(0.16 0.06 275)`), igual nos dois temas;
+- o grão e o preenchimento do pai ficam na utility `brand-liquid`, em `src/app/globals.css`.
+
+## As opções do cartão (histórico)
+
+Em 04/12/2026 o dono avaliou as opções em
 [`docs/design/cartoes/well-finance-cartao-opcoes.html`](../cartoes/well-finance-cartao-opcoes.html),
 com o botão de tema claro e escuro:
 
@@ -85,23 +104,23 @@ com o botão de tema claro e escuro:
 
 O dono descartou B (Ondas da bandeira), C (Topografia) e E (Fio neon).
 
-## O que já está no app (rascunho, opção A)
+## O que está no app (F2)
 
 O cartão **Well Finance** é o rosto de todo cartão cujo nome não tem banco reconhecido:
-`coresDoCartao().well`, em `src/lib/cartoes-catalogo.ts`.
+`coresDoCartao().well`, em `src/lib/cartoes-catalogo.ts`. Ele veste
+`<BrandLiquid variant="current" seed={card.name} />`.
 
-- **A rampa usa as paradas da marca**, do núcleo para fora: `--brand-green` → `--brand-amber` →
-  `--brand-coral` → `--brand-magenta` → `--brand-violet` → `--brand-indigo` → fundo índigo quase preto
-  (`oklch(0.16 0.06 275)`).
-- **As faixas são concêntricas.** O centro fica fora do cartão, na borda direita (`cx 320 · cy 112 · r
-  300`, num quadro de 317×200).
-- **Um ruído parado deforma as faixas**: `feTurbulence` 0,007 com 2 oitavas, e `feDisplacementMap`
-  com escala 90. A semente vem do nome do cartão, para dois cartões Well Finance não saírem iguais.
+- **A rampa usa as paradas da marca**, do frio ao quente: fundo → `--brand-indigo` → `--brand-violet`
+  → `--brand-magenta` → `--brand-coral` → `--brand-amber` → `--brand-green`.
+- **As faixas são diagonais** (`linearGradient` de `0·55` a `317·195`, num quadro de 317×200).
+- **Um ruído parado deforma as faixas**: `feTurbulence` `0.006 0.014` com 2 oitavas,
+  `feDisplacementMap` com escala 110 e um borrão de 2px. A semente vem do nome do cartão.
 - **O grão é o `--brand-grain`**, em `overlay` a 40%.
 - **O vidro do rosto borra só 3px nele.** Os 48px dos outros cartões apagariam as faixas.
 - **O texto fica no lado escuro.** O nome e o final ficam à esquerda, sobre o índigo e o fundo. É
   uma exceção consciente à regra "arco-íris sob texto": o núcleo quente fica longe do texto.
 - **A faixa da pilha e a luz** leem `c0..c3` do índigo ao coral e a luz violeta.
 
-Código: `RostoLiquido` em `src/components/credit-cards/registered-credit-card-face.tsx`, e
-`.rosto-liquido` em `src/app/globals.css`.
+Código: `BrandLiquid` em `src/components/ui/brand-liquid.tsx`, montado em
+`src/components/credit-cards/registered-credit-card-face.tsx`; o vidro de 3px é
+`.rosto.rosto-well .rosto-vidro`, em `src/app/globals.css`.
