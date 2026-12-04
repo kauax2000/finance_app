@@ -37,7 +37,7 @@ describe("DialogFooter translúcido (rodada 382, 17/11/2026)", () => {
     expect(u).not.toMatch(/animation-timeline:/)
     expect(DIALOG).toContain('const acesa = sobra > 1 && (lado === "topo" || corpo.scrollTop < sobra - 24)')
     expect(u).toContain("padding-bottom: calc(var(--dialog-footer-h, 0px) + var(--spacing) * 2)")
-    expect(u).toContain("height: calc(100% - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over))")
+    expect(u).toContain("height: calc(100% - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over) + 1px)")
     expect(u).toContain("bottom: calc(100% - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over))")
   })
 

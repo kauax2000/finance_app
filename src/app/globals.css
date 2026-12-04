@@ -4599,9 +4599,11 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
     /* A sombra mora dentro da faixa do cabeçalho e termina na borda dele (rodada 388): a placa
        cheia para 56px antes, e o degradê ocupa esses 56px. Sem linha reta na borda, e nada abaixo
        do cabeçalho escurece. */
+    /* A placa passa 1px por baixo do degradê: lado a lado, num pixel fracionado ficava uma fresta
+       e a borda clara do que rola por baixo aparecia como linha (03/12/2026). */
     &::before {
       top: 0;
-      height: var(--dialog-header-solid);
+      height: calc(var(--dialog-header-solid) + 1px);
       background-color: var(--dialog-header-tint);
     }
     &::after {
@@ -4647,7 +4649,7 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
     :not([data-vaul-drawer-direction="top"]) > [data-slot="drag-handle"] + * > :first-child > &:first-child {
       &::before {
         top: calc(var(--drawer-handle-h) * -1);
-        height: calc(var(--dialog-header-solid) + var(--drawer-handle-h));
+        height: calc(var(--dialog-header-solid) + var(--drawer-handle-h) + 1px);
       }
       & + [data-slot="dialog-body"],
       & + form > [data-slot="dialog-body"]:first-child,
@@ -4710,7 +4712,8 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
        no fim da rolagem: o recuo do corpo deixa a última linha acima dele, sem linha reta. */
     &::before {
       bottom: 0;
-      height: calc(100% - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over));
+      /* 1px a mais por baixo do degradê: sem fresta entre os dois (como no cabeçalho). */
+      height: calc(100% - var(--dialog-footer-fade-h) + var(--dialog-footer-fade-over) + 1px);
       background-color: var(--dialog-footer-tint);
     }
     &::after {

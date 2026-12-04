@@ -36,7 +36,7 @@ describe("DialogHeader translúcido (B3, 13/11/2026)", () => {
     // A sombra mora dentro da faixa e termina na borda do cabeçalho (rodada 388): sem linha reta.
     // A placa cheia vai até 56px antes da borda ou até o fim do texto, o que for mais baixo (19/11/2026).
     expect(u).toMatch(/--dialog-header-solid: max\(\s*calc\(100% - var\(--dialog-header-fade-h\) \+ var\(--dialog-header-fade-over\)\),\s*calc\(100% - var\(--spacing\) \* 4\)\s*\)/)
-    expect(u).toContain("height: var(--dialog-header-solid)")
+    expect(u).toContain("height: calc(var(--dialog-header-solid) + 1px)")
     expect(u).toContain("--dialog-header-fade-over: calc(var(--spacing) * 4)")
     expect(u).toContain("top: var(--dialog-header-solid)")
     expect(u).not.toContain("animation-range")
