@@ -188,7 +188,6 @@ export function CreditCardFormFields({
                             <FieldControl>
                                 <ComboboxTextField
                                     id={`${idPrefix}-name`}
-                                    size="sm"
                                     placeholder="Ex.: Nubank Roxinho"
                                     required
                                 />
