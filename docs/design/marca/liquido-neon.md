@@ -1,0 +1,82 @@
+# O líquido neon · material para a identidade da marca
+
+Pesquisa e decisões de 04/12/2026. O dono quer usar este material na definição da marca Well
+Finance, que vem depois. Guarde aqui tudo o que for feito com este efeito.
+
+## Origem
+
+A referência é o Spotify Wrapped 2026 (a "Retrospectiva 2026"). O dono gostou do efeito "meio
+líquido, meio luzes neon" e pediu o mesmo efeito com o nosso arco-íris.
+
+Fontes consultadas:
+
+- Imprensa do Spotify: `newsroom.spotify.com/media-kit/2026-wrapped-media-kit/`.
+- GIFs do media kit: `listener_experience/intro.gif`, Sound Status, Top Song Journey e Listening Age.
+- Creative Review, "Spotify launches Wrapped 2026 with global campaign". O texto descreve a direção de
+  arte como "psychedelic art direction and a neon colour palette".
+- Fast Company, "Inside the design of Spotify Wrapped 2026".
+
+## O que compõe o efeito
+
+1. **Não são linhas desenhadas.** O Wrapped desenha formas em branco sobre preto, borradas forte:
+   texto, logo e gotas.
+2. **Um mapa de gradiente em faixas lê o brilho.** Cada pixel escolhe uma cor numa rampa
+   "térmica": preto → índigo/violeta → periwinkle → ciano → fio verde-oliva → menta → núcleo
+   amarelo/laranja. As faixas são largas e macias.
+3. **Há um fio de contorno entre as faixas.** É fino e verde-oliva, e lê como topografia.
+4. **Arcos concêntricos saem de um ponto**, a logo, como ondas de rádio.
+5. **Tem grão**, fino e monocromático, por cima de tudo.
+6. **O movimento:**
+   - os arcos pulsam na batida da música;
+   - as formas derretem e seguem o dedo;
+   - o texto aparece "derretido" no campo.
+
+## Como fazer na web
+
+Os protótipos estão em [`docs/design/cartoes/well-finance-liquido-opcoes.html`](../cartoes/well-finance-liquido-opcoes.html),
+um ao lado do outro.
+
+| Técnica | Fidelidade | Custo | Onde serve |
+| --- | --- | --- | --- |
+| **A · Shader WebGL** | Alta: faixas, fio, arcos, grão, movimento e ponteiro | GPU em quadro contínuo; ~16 contextos por página | Hero, abertura, campo de marca, telas de vitrine |
+| **B · Filtro SVG** (`feGaussianBlur` + `feComponentTransfer type="discrete"`) | Faixas fiéis; sem o fio nem o ponteiro | Animado pesa no iPhone; parado é barato | Imagens paradas, ilustrações |
+| **C · Manchas CSS** com grão | Degradê macio, sem as faixas | Quase zero | Fundo discreto em quantidade |
+| **D · Degradê radial em faixas + `feDisplacementMap`** (o escolhido para o cartão) | Faixas líquidas paradas, nas cores dos tokens | Um filtro parado por peça | Cartão, superfícies paradas |
+
+O shader do protótipo A é a receita do movimento:
+
+- um ruído fbm deformado por outro fbm;
+- os arcos `sin(d*26 - t*1.6)` a partir do emissor;
+- uma mancha no ponteiro;
+- 7 faixas com 55% de suavidade dentro de cada faixa;
+- o fio oliva onde uma faixa vira a outra;
+- grão de ±3,5%.
+
+## Decisões do dono
+
+- **O cartão não tem movimento** (04/12/2026). Fica o líquido parado.
+- **O movimento fica para outros lugares** da marca. O shader A é o ponto de partida.
+- **As cores são as do kit da marca do design system**, `--brand-*`, e não os hex do Wrapped.
+- Talvez o EffectCraft (instalado em `/Applications/EffectCraft.app`) sirva para as peças de
+  movimento da marca. As ferramentas de geração de imagem (PhotoCraft e outras) também valem.
+
+## O que já está no app
+
+O cartão **Well Finance** é o rosto de todo cartão cujo nome não tem banco reconhecido:
+`coresDoCartao().well`, em `src/lib/cartoes-catalogo.ts`.
+
+- **A rampa usa as paradas da marca**, do núcleo para fora: `--brand-green` → `--brand-amber` →
+  `--brand-coral` → `--brand-magenta` → `--brand-violet` → `--brand-indigo` → fundo índigo quase preto
+  (`oklch(0.16 0.06 275)`).
+- **As faixas são concêntricas.** O centro fica fora do cartão, na borda direita (`cx 320 · cy 80 · r
+  300`, num quadro de 317×200).
+- **Um ruído parado deforma as faixas**: `feTurbulence` 0,007 com 2 oitavas, e `feDisplacementMap`
+  com escala 90. A semente vem do nome do cartão, para dois cartões Well Finance não saírem iguais.
+- **O grão é o `--brand-grain`**, em `overlay` a 40%.
+- **O vidro do rosto borra só 3px nele.** Os 48px dos outros cartões apagariam as faixas.
+- **O texto fica no lado escuro.** O nome e o final ficam à esquerda, sobre o índigo e o fundo. É
+  uma exceção consciente à regra "arco-íris sob texto": o núcleo quente fica longe do texto.
+- **A faixa da pilha e a luz** leem `c0..c3` do índigo ao coral e a luz violeta.
+
+Código: `RostoLiquido` em `src/components/credit-cards/registered-credit-card-face.tsx`, e
+`.rosto-liquido` em `src/app/globals.css`.

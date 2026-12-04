@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartão Well Finance · líquido neon</title>
+<style>
+  :root { --bg:#0b0b0c; --fg:#f4f4f5; --mut:#9a9aa1; --line:rgba(255,255,255,.1) }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 Inter,-apple-system,system-ui,sans-serif; padding:32px max(16px,4vw) 64px }
+  h1 { font-size:22px; margin:0 0 4px } .sub { color:var(--mut); margin:0 0 28px; max-width:80ch }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:28px }
+  .opt h2 { font-size:16px; margin:12px 0 2px } .opt p { color:var(--mut); font-size:13px; margin:0 0 6px; max-width:60ch }
+  .opt ul { color:var(--mut); font-size:12.5px; margin:4px 0 0; padding-left:18px }
+  .tag { font-size:11px; color:var(--mut); border:1px solid var(--line); border-radius:99px; padding:1px 8px; margin-left:6px; font-weight:400 }
+  .card { position:relative; aspect-ratio:1.586; border-radius:18px; overflow:hidden; isolation:isolate; background:#07060c; box-shadow:0 18px 40px -14px rgba(0,0,0,.7), 0 0 0 .5px rgba(255,255,255,.08) }
+  .card canvas, .card svg.fx { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0 }
+  .face { position:absolute; inset:0; z-index:2; padding:6% 6.5%; display:flex; flex-direction:column; justify-content:space-between; color:rgba(255,255,255,.92); text-shadow:0 1px 2px rgba(0,0,0,.35); pointer-events:none }
+  .face .top { display:flex; justify-content:space-between; align-items:flex-start }
+  .face b { font-weight:600; font-size:clamp(15px,4.4cqw,20px); letter-spacing:-.01em }
+  .face small { font-size:12px; opacity:.8 }
+  .face .bot { display:flex; justify-content:space-between; align-items:flex-end; font-variant-numeric:tabular-nums }
+  .face .net { font:italic 800 22px/1 system-ui; letter-spacing:-.02em }
+  .grain { position:absolute; inset:0; z-index:1; pointer-events:none; mix-blend-mode:overlay; opacity:.55;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E") }
+  .strip { margin-top:10px; aspect-ratio:auto; height:84px; }
+  .ref { display:flex; gap:12px; flex-wrap:wrap; margin:0 0 30px }
+  .ref .sw { width:44px; height:44px; border-radius:10px }
+  .note { color:var(--mut); font-size:13px; max-width:85ch; border-top:1px solid var(--line); margin-top:36px; padding-top:16px }
+  .note b { color:var(--fg); font-weight:500 }
+  /* C · CSS */
+  .css-blobs { position:absolute; inset:-10%; z-index:0; filter:blur(28px) saturate(1.3); background:#120a2a }
+  .css-blobs i { position:absolute; border-radius:50%; mix-blend-mode:screen; animation:drift 14s ease-in-out infinite alternate }
+  .css-blobs i:nth-child(1){ width:70%; height:90%; left:-10%; top:-20%; background:oklch(.56 .21 262) }
+  .css-blobs i:nth-child(2){ width:55%; height:75%; right:-8%; top:-5%; background:oklch(.62 .28 335); animation-duration:11s }
+  .css-blobs i:nth-child(3){ width:45%; height:60%; left:30%; bottom:-20%; background:oklch(.78 .17 85); animation-duration:17s }
+  .css-blobs i:nth-child(4){ width:35%; height:45%; left:8%; bottom:-5%; background:oklch(.72 .13 195); animation-duration:9s }
+  @keyframes drift { to { transform:translate(12%,8%) scale(1.15) } }
+  @media (prefers-reduced-motion: reduce) { .css-blobs i { animation:none } }
+</style>
+</head>
+<body>
+<h1>Cartão Well Finance · o líquido neon</h1>
+<p class="sub">O cartão que não foi identificado ganha a cor do app. A referência é o Wrapped 2026 do Spotify: formas brancas borradas sobre preto, passadas num <b>mapa de gradiente em faixas</b> (o "térmico": escuro → índigo → violeta → magenta → coral → âmbar → núcleo claro), com um <b>fio de contorno</b> entre as faixas, <b>grão fino</b> por cima e <b>arcos concêntricos</b> que pulsam de um ponto (no Wrapped, da logo). Aqui a paleta é o nosso arco-íris. Passe o mouse sobre os cartões: o campo segue o ponteiro.</p>
+<div class="ref" aria-label="Paleta da rampa">
+  <span class="sw" style="background:#07060c"></span>
+  <span class="sw" style="background:oklch(.56 .21 262)"></span>
+  <span class="sw" style="background:oklch(.55 .22 290)"></span>
+  <span class="sw" style="background:oklch(.62 .28 335)"></span>
+  <span class="sw" style="background:oklch(.66 .2 35)"></span>
+  <span class="sw" style="background:oklch(.78 .17 85)"></span>
+  <span class="sw" style="background:oklch(.9 .14 130)"></span>
+</div>
+
+<div class="grid">
+  <section class="opt">
+    <div class="card" data-gl="1"><canvas></canvas><div class="grain" style="opacity:.35"></div>
+      <div class="face"><div class="top"><b>Well Finance</b><small>Crédito</small></div><div class="bot"><span>•• 4821 &nbsp; 08/31</span><span class="net">VISA</span></div></div></div>
+    <div class="card strip" data-gl="1"><canvas></canvas><div class="grain" style="opacity:.35"></div>
+      <div class="face" style="justify-content:center"><div class="top"><b>Well Finance</b><small>•• 4821</small></div></div></div>
+    <h2>A · Shader (WebGL) <span class="tag">mais fiel</span></h2>
+    <p>Um campo de ruído deformado, as faixas térmicas com o fio entre elas, os arcos saindo da bandeira e o grão. Move-se devagar e acende onde o ponteiro passa.</p>
+    <ul><li>O mais próximo do Wrapped, inclusive no movimento.</li><li>Custo: GPU em quadro contínuo. O navegador limita ~16 contextos WebGL por página: com muitos cartões, um canvas só desenha todos, ou o quadro vira imagem parada fora do detalhe.</li><li>Movimento reduzido: um quadro parado.</li></ul>
+  </section>
+
+  <section class="opt">
+    <div class="card"><svg class="fx" viewBox="0 0 317 200" preserveAspectRatio="xMidYMid slice">
+      <defs><filter id="thermal" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="16"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.03 0.10 0.25 0.45 0.85 0.95 0.98 0.80 0.75"/>
+          <feFuncG type="discrete" tableValues="0.02 0.12 0.20 0.18 0.15 0.40 0.70 0.86 0.95"/>
+          <feFuncB type="discrete" tableValues="0.05 0.40 0.88 0.85 0.70 0.30 0.15 0.30 0.55"/>
+        </feComponentTransfer></filter></defs>
+      <rect width="317" height="200" fill="#000"/>
+      <g filter="url(#thermal)">
+        <rect width="317" height="200" fill="#000"/>
+        <circle cx="90" cy="70" r="60" fill="#fff" opacity=".8"><animate attributeName="cx" values="80;150;80" dur="13s" repeatCount="indefinite"/><animate attributeName="cy" values="60;110;60" dur="17s" repeatCount="indefinite"/></circle>
+        <circle cx="240" cy="150" r="70" fill="#fff" opacity=".95"><animate attributeName="r" values="55;80;55" dur="3.2s" repeatCount="indefinite"/></circle>
+        <circle cx="220" cy="50" r="40" fill="#fff" opacity=".55"><animate attributeName="cx" values="230;170;230" dur="11s" repeatCount="indefinite"/></circle>
+        <ellipse cx="60" cy="170" rx="80" ry="30" fill="#fff" opacity=".45"><animate attributeName="cx" values="40;120;40" dur="15s" repeatCount="indefinite"/></ellipse>
+      </g></svg>
+      <div class="grain"></div>
+      <div class="face"><div class="top"><b>Well Finance</b><small>Crédito</small></div><div class="bot"><span>•• 4821 &nbsp; 08/31</span><span class="net">VISA</span></div></div></div>
+    <h2>B · Filtro SVG (mapa de gradiente) <span class="tag">meio-termo</span></h2>
+    <p>A mesma receita do Wrapped feita no navegador sem GPU dedicada: manchas brancas borradas, e um <code>feComponentTransfer</code> discreto troca cada brilho por uma faixa da rampa.</p>
+    <ul><li>Faixas e núcleo quente fiéis; sem o fio de contorno fino nem o ponteiro.</li><li>Funciona em qualquer navegador. Borrar o filtro a cada quadro pesa no iPhone: parado, ou animado só no cartão aberto.</li></ul>
+  </section>
+
+  <section class="opt">
+    <div class="card"><div class="css-blobs"><i></i><i></i><i></i><i></i></div><div class="grain"></div>
+      <div class="face"><div class="top"><b>Well Finance</b><small>Crédito</small></div><div class="bot"><span>•• 4821 &nbsp; 08/31</span><span class="net">VISA</span></div></div></div>
+    <h2>C · Manchas CSS com grão <span class="tag">mais barato</span></h2>
+    <p>O que o rosto já faz com a <code>.rosto-aura</code>: manchas borradas que derivam, agora com as cores do arco-íris e o grão.</p>
+    <ul><li>Custo quase zero; serve para a grade e a pilha inteiras.</li><li>Lê como degradê macio, não como o neon em faixas do Wrapped.</li></ul>
+  </section>
+</div>
+
+<p class="note"><b>O que compõe as ondas do Wrapped:</b> não são linhas desenhadas. São formas (texto, logo, gotas) em branco sobre preto, borradas forte, e o brilho de cada pixel escolhe uma cor numa rampa de faixas. Onde duas faixas se encontram aparece o fio fino de contorno (verde-oliva no Wrapped). O grão é real, fino e monocromático. O movimento: os arcos pulsam na batida da música, e as formas derretem e seguem o dedo. No cartão, a "batida" pode ser um pulso lento, e o "dedo", o ponteiro ou a inclinação que o rosto já lê.</p>
+
+<script>
+const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
+const FS = `precision highp float;
+uniform vec2 r; uniform float t; uniform vec2 m; uniform float mi;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<3;i++){ v+=a*n(p); p*=2.02; a*=.5; } return v; }
+vec3 ramp(float x){
+  vec3 c0=vec3(.03,.02,.06), c1=vec3(.20,.30,.88), c2=vec3(.42,.26,.86), c3=vec3(.86,.14,.68),
+       c4=vec3(.93,.36,.24), c5=vec3(.92,.70,.15), c6=vec3(.80,.94,.55);
+  x=clamp(x,0.,1.)*6.;
+  if(x<1.) return mix(c0,c1,x); if(x<2.) return mix(c1,c2,x-1.); if(x<3.) return mix(c2,c3,x-2.);
+  if(x<4.) return mix(c3,c4,x-3.); if(x<5.) return mix(c4,c5,x-4.); return mix(c5,c6,x-5.);
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/r; float a=r.x/r.y; vec2 p=vec2(uv.x*a,uv.y);
+  vec2 w=vec2(fbm(p*.9+t*.05), fbm(p*.9-t*.04+3.1));
+  float f=fbm(p*.75+w*1.1+vec2(t*.025,0.));
+  vec2 e=vec2(a*.86,.16); float d=length(p-e);
+  float rings=(.5+.5*sin(d*26.-t*1.6))*smoothstep(1.1,.05,d);
+  vec2 mp=vec2(m.x*a,m.y); float pm=exp(-dot(p-mp,p-mp)*7.)*mi;
+  float v=clamp((f-.3)*1.6 + rings*.22 + smoothstep(.55,0.,d)*.35 + pm*.45, 0., 1.);
+  float N=7.; float b=v*N; float q=floor(b)/N; float fr=fract(b);
+  vec3 col=ramp(mix(q,v,.55));
+  float line=1.-smoothstep(0.,.035,fr)*smoothstep(1.,.965,fr);
+  col=mix(col, vec3(.55,.62,.25), line*.4*step(.15,v));
+  col+= (h(gl_FragCoord.xy+fract(t)*91.)-.5)*.07;
+  gl_FragColor=vec4(col,1.);
+}`;
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('[data-gl] canvas').forEach(cv => {
+  const gl = cv.getContext('webgl'); if (!gl) return;
+  const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = k => gl.getUniformLocation(pr, k);
+  const card = cv.parentElement; let mx = .5, my = .5, mi = 0, alvo = 0;
+  card.addEventListener('pointermove', e => { const b = card.getBoundingClientRect(); mx = (e.clientX-b.left)/b.width; my = 1-(e.clientY-b.top)/b.height; alvo = 1; });
+  card.addEventListener('pointerleave', () => alvo = 0);
+  const t0 = performance.now();
+  const quadro = () => {
+    const dpr = Math.min(devicePixelRatio, 2), w = cv.clientWidth*dpr|0, hh = cv.clientHeight*dpr|0;
+    if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0,0,w,hh); }
+    mi += (alvo-mi)*.06;
+    gl.uniform2f(U('r'), w, hh); gl.uniform1f(U('t'), reduz ? 4 : (performance.now()-t0)/1000);
+    gl.uniform2f(U('m'), mx, my); gl.uniform1f(U('mi'), mi);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (!reduz) requestAnimationFrame(quadro);
+  };
+  quadro();
+});
+</script>
+</body>
+</html>

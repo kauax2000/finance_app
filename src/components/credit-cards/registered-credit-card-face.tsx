@@ -1,6 +1,6 @@
 "use client"
 
-import type React from "react"
+import * as React from "react"
 import {
     LogoAmericanExpress,
     LogoDinersClub,
@@ -54,6 +54,49 @@ function VisaMarca() {
                 d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"
             />
         </svg>
+    )
+}
+
+/* O líquido Well Finance (o cartão sem banco reconhecido): faixas concêntricas das paradas da marca,
+   do núcleo claro na borda direita ao índigo, deformadas por um ruído parado. A receita veio do
+   Wrapped 2026 (docs/design/marca/liquido-neon.md): um campo de brilho lido numa rampa em faixas,
+   com grão. Parado de propósito; o movimento fica para a marca. O ruído muda com o nome, para dois
+   cartões Well Finance não saírem iguais. */
+const FAIXAS: [number, string][] = [
+    [0, "--brand-green"], [0.09, "--brand-green"],
+    [0.12, "--brand-amber"], [0.21, "--brand-amber"],
+    [0.25, "--brand-coral"], [0.36, "--brand-coral"],
+    [0.4, "--brand-magenta"], [0.52, "--brand-magenta"],
+    [0.56, "--brand-violet"], [0.68, "--brand-violet"],
+    [0.72, "--brand-indigo"], [0.82, "--brand-indigo"],
+]
+
+function semente(nome: string): number {
+    let h = 7
+    for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) % 997
+    return h
+}
+
+function RostoLiquido({ nome }: { nome: string }) {
+    const id = React.useId().replace(/:/g, "")
+    return (
+        <div className="rosto-liquido">
+            <svg viewBox="0 0 317 200" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx="320" cy="80" r="300">
+                        {FAIXAS.map(([o, cor]) => (
+                            <stop key={o} offset={o} style={{ stopColor: `var(${cor})` }} />
+                        ))}
+                        <stop offset={0.9} className="rosto-liquido-fundo" />
+                    </radialGradient>
+                    <filter id={`${id}-f`} x="-20%" y="-20%" width="140%" height="140%">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves={2} seed={semente(nome)} />
+                        <feDisplacementMap in="SourceGraphic" scale={90} xChannelSelector="R" yChannelSelector="G" />
+                    </filter>
+                </defs>
+                <rect x={-50} y={-50} width={417} height={300} fill={`url(#${id}-g)`} filter={`url(#${id}-f)`} />
+            </svg>
+        </div>
     )
 }
 
@@ -122,6 +165,7 @@ export function RegisteredCreditCardFace({
             className={cn(
                 "rosto @container relative isolate aspect-[1.586] w-full rounded-2xl",
                 cores.escuro && "rosto-escuro",
+                cores.well && "rosto-well",
                 className
             )}
             style={
@@ -134,13 +178,17 @@ export function RegisteredCreditCardFace({
             }
             aria-hidden
         >
-            <div className="rosto-aura">
-                <span>
-                    <i />
-                    <i />
-                    <i />
-                </span>
-            </div>
+            {cores.well ? (
+                <RostoLiquido nome={card.name} />
+            ) : (
+                <div className="rosto-aura">
+                    <span>
+                        <i />
+                        <i />
+                        <i />
+                    </span>
+                </div>
+            )}
             <div className="rosto-vidro">
                 <div className="rosto-leite" />
                 <div className="rosto-gelo" />

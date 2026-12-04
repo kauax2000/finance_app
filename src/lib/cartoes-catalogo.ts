@@ -12,7 +12,8 @@ export type Tipo = {
 }
 export type Rede = { id: "visa" | "mc" | "elo" | "amex"; rot: string }
 export type Entendido = { banco: Banco | null; tipo: Tipo | null; rede: Rede | null }
-export type CoresDoCartao = { c0: string; c1: string; c2: string; c3: string; escuro: boolean }
+/** `well`: nenhum banco foi reconhecido no nome, e o rosto veste a cor do app (o líquido Well Finance). */
+export type CoresDoCartao = { c0: string; c1: string; c2: string; c3: string; escuro: boolean; well?: true }
 export type Sugestao = { produto: string; banco: Banco }
 
 type TipoDef = Tipo & { kw: string[]; over?: string[]; ink?: string; dark?: number }
@@ -181,11 +182,23 @@ const hsl = (h: number, s: number, l: number) =>
 const PRETOS: Tipo["id"][] = ["black", "infinite", "personnalite", "ultravioleta"]
 const PRETO: CoresDoCartao = { c0: "#202124", c1: "#111214", c2: "#08090a", c3: "#26282c", escuro: true }
 
+/* Sem banco no nome, o cartão é Well Finance: as paradas da marca (`--brand-*`), do índigo ao coral.
+   O rosto desenha o líquido com elas; a faixa da pilha e a luz leem estas quatro. */
+const WELL: CoresDoCartao = {
+  c0: "var(--brand-indigo)",
+  c1: "var(--brand-violet)",
+  c2: "var(--brand-magenta)",
+  c3: "var(--brand-coral)",
+  escuro: true,
+  well: true,
+}
+
 export function coresDoCartao(nome: string): CoresDoCartao {
   const e = entender(nome)
   const esp = especifico(norm(nome))
   if (esp) return { c0: esp[0], c1: esp[1], c2: esp[2], c3: esp[3], escuro: toHsl(esp[1])[2] < 0.2 }
   if (e.tipo && PRETOS.includes(e.tipo.id)) return { ...PRETO }
+  if (!e.banco) return { ...WELL }
   const p = paleta(e)
   const [h, s, l] = toHsl(p.c[1])
   if (s < 0.12) {
@@ -226,6 +239,7 @@ function satLum(c: string): [number, number] | null {
 
 export function corDaLuz(nome: string): string {
   const cores = coresDoCartao(nome)
+  if (cores.well) return "color-mix(in oklch, var(--brand-violet) 60%, transparent)"
   const viva = (c: string | undefined) => {
     const sl = c ? satLum(c) : null
     return sl !== null && sl[0] > 0.25 && sl[1] > 0.25

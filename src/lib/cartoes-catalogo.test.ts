@@ -3,6 +3,7 @@ import { lerFonte, semComentarios } from "@/test/fonte"
 
 import {
   bandeiraDoNome,
+  corDaLuz,
   coresDoCartao,
   entender,
   redeDaBandeira,
@@ -42,16 +43,22 @@ describe("catálogo de cartões", () => {
     }
   })
 
-  it("nome desconhecido é grafite (saturação baixa) e não é preto", () => {
-    const c = coresDoCartao("Meu cartão")
-    expect(c.c1).toMatch(/^hsl\(220 /)
-    expect(c.escuro).toBe(false)
+  it("nome sem banco é Well Finance: as paradas da marca, e não um cinza", () => {
+    for (const n of ["Meu cartão", "Cartão da viagem", "Platinum"]) {
+      const c = coresDoCartao(n)
+      expect(c.well).toBe(true)
+      expect(c.c0).toBe("var(--brand-indigo)")
+      expect(c.escuro).toBe(true)
+    }
+    expect(coresDoCartao("Nubank").well).toBeUndefined()
+    expect(coresDoCartao("Bradesco Visa Infinite").well).toBeUndefined()
+    expect(corDaLuz("Meu cartão")).toContain("--brand-violet")
   })
 
-  it("nome igual a propriedade de Object não quebra e vira grafite", () => {
+  it("nome igual a propriedade de Object não quebra e vira Well Finance", () => {
     for (const n of ["constructor", "toString"]) {
       expect(entender(n)).toEqual({ banco: null, tipo: null, rede: null })
-      expect(coresDoCartao(n).c1).toMatch(/^hsl\(220 /)
+      expect(coresDoCartao(n).well).toBe(true)
     }
   })
 
