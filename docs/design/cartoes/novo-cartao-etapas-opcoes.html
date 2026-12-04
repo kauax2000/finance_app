@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Novo cartão · duas etapas</title>
+<style>
+  :root { --bg:#0b0b0c; --card:#161618; --fg:#f4f4f5; --mut:#9a9aa1; --border:rgba(255,255,255,.1); --fill:rgba(255,255,255,.08); --sec:rgba(255,255,255,.12) }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 Inter,-apple-system,system-ui,sans-serif; padding:32px max(16px,4vw) 64px }
+  h1 { font-size:22px; margin:0 0 4px } .sub { color:var(--mut); margin:0 0 28px; max-width:75ch }
+  section { margin-bottom:48px } section > h2 { font-size:16px; margin:0 0 2px } section > p { color:var(--mut); margin:0 0 14px; max-width:80ch; font-size:13px }
+  .row { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start }
+  .lbl { font-size:12px; color:var(--mut); margin:0 0 6px }
+  .dlg { width:380px; border-radius:28px; background:var(--card); border:1px solid var(--border); padding:20px 24px; display:flex; flex-direction:column; gap:14px }
+  .hd { display:flex; justify-content:space-between; align-items:center } .hd b { font-weight:600; font-size:16px } .x { color:var(--mut) }
+  .desc { color:var(--mut); font-size:13px; margin-top:-8px }
+  .dots { display:flex; gap:6px; align-items:center } .dots i { width:6px; height:6px; border-radius:9px; background:var(--sec) } .dots i.on { width:18px; background:var(--fg) }
+  .face { border-radius:14px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; font-weight:600; background:linear-gradient(135deg,#9a2bdc,#6a0dad 55%,#3e0670) }
+  .face small { opacity:.75; font-weight:500; font-size:10px } .face.empty { background:linear-gradient(135deg,#4a4b50,#26272a) }
+  .f-lg { aspect-ratio:1.586 } .f-md { width:150px; aspect-ratio:1.586; font-size:12px } .f-sm { width:72px; aspect-ratio:1.586; padding:6px; font-size:8px; border-radius:8px }
+  .f-sm small { font-size:7px }
+  .field { display:flex; flex-direction:column; gap:6px } .field span { font-size:13px; font-weight:500 } .field em { color:var(--mut); font-style:normal; font-weight:400 }
+  .in { height:36px; border-radius:99px; background:var(--fill); padding:0 14px; display:flex; align-items:center; color:var(--mut); font-size:14px } .in.v { color:var(--fg) }
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+  .chips { display:flex; gap:6px; flex-wrap:wrap } .chip { font-size:12px; border-radius:99px; padding:4px 10px; background:var(--fill); color:var(--mut) } .chip.on { background:var(--fg); color:#000 }
+  .note { font-size:12px; color:var(--mut); border-radius:12px; background:var(--fill); padding:8px 10px } .note b { color:var(--fg); font-weight:500 }
+  .ft { display:flex; justify-content:flex-end; gap:10px; margin-top:6px } .ft.sp { justify-content:space-between }
+  .btn { height:36px; padding:0 16px; border-radius:99px; display:inline-flex; align-items:center; font-size:14px; font-weight:500 }
+  .btn.p { background:var(--fg); color:#000 } .btn.t { color:var(--fg) } .btn.s { background:var(--sec) }
+  .sum { display:flex; gap:12px; align-items:center; padding:8px; border-radius:16px; background:var(--fill) } .sum .col { display:flex; flex-direction:column; flex:1 } .sum a { color:var(--mut); font-size:13px }
+  .hero { display:flex; gap:14px; align-items:center }
+  .tag { font-size:11px; color:var(--mut); border:1px solid var(--border); border-radius:99px; padding:1px 8px; margin-left:6px; font-weight:400 }
+  .arrow { align-self:center; color:var(--mut); font-size:22px }
+</style>
+</head>
+<body>
+<h1>Novo cartão em duas etapas</h1>
+<p class="sub">Hoje é um formulário só: o cartão grande no topo, mais nove campos, e o corpo rola. Em todas as opções abaixo a etapa 1 é <b>o cartão</b> (nome, final, validade, bandeira) e a etapa 2 é <b>a fatura</b> (fecha, vence, limite, titular). Os pontos no cabeçalho mostram a etapa. "Voltar" na etapa 2 não perde nada. A diferença entre as opções está no tamanho do cartão e no lugar dele.</p>
+
+<section>
+  <h2>A · O cartão médio ao lado do nome, e um resumo na etapa 2 <span class="tag">recomendada</span></h2>
+  <p>O cartão encolhe para 150px e fica no topo, à esquerda dos pontos e de uma frase. Ele continua se montando enquanto a pessoa digita. Na etapa 2 o cartão vira uma linha de resumo com "Editar", e o diálogo fica curto, sem rolagem.</p>
+  <div class="row">
+    <div><p class="lbl">Etapa 1 · O cartão</p>
+    <div class="dlg">
+      <div class="hd"><b>Novo cartão</b><span class="x">✕</span></div>
+      <div class="hero"><div class="face f-md"><span>Nubank Roxinho</span><small>•• 4821 · 08/31</small></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div class="dots"><i class="on"></i><i></i></div><span class="desc" style="margin:0">Etapa 1 de 2<br>O cartão</span></div></div>
+      <label class="field"><span>Nome</span><div class="in v">Nubank Roxinho</div></label>
+      <div class="g2"><label class="field"><span>Final</span><div class="in v">4821</div></label><label class="field"><span>Validade <em>(opcional)</em></span><div class="in v">08/31</div></label></div>
+      <div class="field"><span>Bandeira</span><div class="chips"><span class="chip">Visa</span><span class="chip on">Mastercard</span><span class="chip">Elo</span><span class="chip">Amex</span><span class="chip">Hipercard</span><span class="chip">Outra</span></div></div>
+      <div class="ft"><span class="btn t">Cancelar</span><span class="btn p">Continuar</span></div>
+    </div></div>
+    <span class="arrow">→</span>
+    <div><p class="lbl">Etapa 2 · A fatura</p>
+    <div class="dlg">
+      <div class="hd"><b>Novo cartão</b><span class="x">✕</span></div>
+      <div class="dots"><i></i><i class="on"></i></div>
+      <div class="sum"><div class="face f-sm"><span>Nubank</span><small>•• 4821</small></div><div class="col"><b style="font-weight:500">Nubank Roxinho</b><span class="desc" style="margin:0">Mastercard · final 4821</span></div><a>Editar</a></div>
+      <div class="g2"><label class="field"><span>Fecha dia</span><div class="in v">3</div></label><label class="field"><span>Vence dia</span><div class="in v">10</div></label></div>
+      <div class="note"><b>Próxima fatura:</b> fecha em 03/01/2027; vence em 10/01/2027.</div>
+      <label class="field"><span>Limite <em>(opcional)</em></span><div class="in">0,00</div></label>
+      <label class="field"><span>Titular</span><div class="in v">Cartão da casa</div></label>
+      <div class="ft sp"><span class="btn t">Voltar</span><span style="display:flex;gap:10px"><span class="btn s">Cancelar</span><span class="btn p">Adicionar cartão</span></span></div>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>B · O cartão grande só na etapa 1, sem resumo na etapa 2</h2>
+  <p>A etapa 1 guarda o cartão grande de hoje, porque ali ele é o assunto. A etapa 2 não mostra o cartão: só o título "Fatura do Nubank Roxinho". As duas etapas mudam de altura.</p>
+  <div class="row">
+    <div><p class="lbl">Etapa 1 · O cartão</p>
+    <div class="dlg">
+      <div class="hd"><b>Novo cartão</b><span class="x">✕</span></div>
+      <div class="dots"><i class="on"></i><i></i></div>
+      <div class="face f-lg"><span style="font-size:20px">Nubank Roxinho</span><small>•• 4821 · 08/31</small></div>
+      <label class="field"><span>Nome</span><div class="in v">Nubank Roxinho</div></label>
+      <div class="g2"><label class="field"><span>Final</span><div class="in v">4821</div></label><label class="field"><span>Validade <em>(opcional)</em></span><div class="in v">08/31</div></label></div>
+      <div class="field"><span>Bandeira</span><div class="chips"><span class="chip">Visa</span><span class="chip on">Mastercard</span><span class="chip">Elo</span><span class="chip">Amex</span><span class="chip">Hipercard</span><span class="chip">Outra</span></div></div>
+      <div class="ft"><span class="btn t">Cancelar</span><span class="btn p">Continuar</span></div>
+    </div></div>
+    <span class="arrow">→</span>
+    <div><p class="lbl">Etapa 2 · A fatura</p>
+    <div class="dlg">
+      <div class="hd"><b>Fatura do Nubank Roxinho</b><span class="x">✕</span></div>
+      <div class="dots"><i></i><i class="on"></i></div>
+      <div class="g2"><label class="field"><span>Fecha dia</span><div class="in v">3</div></label><label class="field"><span>Vence dia</span><div class="in v">10</div></label></div>
+      <div class="note"><b>Próxima fatura:</b> fecha em 03/01/2027; vence em 10/01/2027.</div>
+      <label class="field"><span>Limite <em>(opcional)</em></span><div class="in">0,00</div></label>
+      <label class="field"><span>Titular</span><div class="in v">Cartão da casa</div></label>
+      <div class="ft sp"><span class="btn t">Voltar</span><span style="display:flex;gap:10px"><span class="btn s">Cancelar</span><span class="btn p">Adicionar cartão</span></span></div>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>C · Sem cartão nas etapas, e o cartão aparece só no fim</h2>
+  <p>As duas etapas são só campos, o mais curto possível. O cartão montado aparece na etapa 2, pequeno, acima do botão, como a confirmação do que vai ser salvo.</p>
+  <div class="row">
+    <div><p class="lbl">Etapa 1 · O cartão</p>
+    <div class="dlg">
+      <div class="hd"><b>Novo cartão</b><span class="x">✕</span></div>
+      <div class="dots"><i class="on"></i><i></i></div>
+      <label class="field"><span>Nome</span><div class="in v">Nubank Roxinho</div></label>
+      <div class="g2"><label class="field"><span>Final</span><div class="in v">4821</div></label><label class="field"><span>Validade <em>(opcional)</em></span><div class="in v">08/31</div></label></div>
+      <div class="field"><span>Bandeira</span><div class="chips"><span class="chip">Visa</span><span class="chip on">Mastercard</span><span class="chip">Elo</span><span class="chip">Amex</span><span class="chip">Hipercard</span><span class="chip">Outra</span></div></div>
+      <div class="ft"><span class="btn t">Cancelar</span><span class="btn p">Continuar</span></div>
+    </div></div>
+    <span class="arrow">→</span>
+    <div><p class="lbl">Etapa 2 · A fatura</p>
+    <div class="dlg">
+      <div class="hd"><b>Novo cartão</b><span class="x">✕</span></div>
+      <div class="dots"><i></i><i class="on"></i></div>
+      <div class="g2"><label class="field"><span>Fecha dia</span><div class="in v">3</div></label><label class="field"><span>Vence dia</span><div class="in v">10</div></label></div>
+      <div class="note"><b>Próxima fatura:</b> fecha em 03/01/2027; vence em 10/01/2027.</div>
+      <label class="field"><span>Limite <em>(opcional)</em></span><div class="in">0,00</div></label>
+      <label class="field"><span>Titular</span><div class="in v">Cartão da casa</div></label>
+      <div class="hero"><div class="face f-md"><span>Nubank Roxinho</span><small>•• 4821 · 08/31</small></div><span class="desc" style="margin:0">É este o cartão<br>que vai ser salvo.</span></div>
+      <div class="ft sp"><span class="btn t">Voltar</span><span style="display:flex;gap:10px"><span class="btn s">Cancelar</span><span class="btn p">Adicionar cartão</span></span></div>
+    </div></div>
+  </div>
+</section>
+</body>
+</html>
