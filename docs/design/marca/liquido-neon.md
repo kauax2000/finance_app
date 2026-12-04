@@ -74,9 +74,14 @@ com o botão de tema claro e escuro:
   e puxa a cor da vizinha do lado de fora, sem branco. O vão é sempre o mesmo escuro frio (índigo a 30%
   sobre o fundo). A
   deformação é leve (escala 30) e o borrão é de 4,5px. Uma máscara apaga o lado do texto.
+- **A0 · Faixas da borda, original**: a primeira versão, guardada na página para comparar com a A.
+  Tem duas paradas por cor, o índigo cortando para o fundo e o foco a 40% da altura.
 - **D · Monograma derretido**: o W da marca, borrado e lido pela rampa. O `feComponentTransfer` não
   aceita `var()`: no app, ele pede a cor resolvida em tempo de execução, ou uma tabela por tema.
-- **F · Correnteza**: faixas diagonais onduladas atravessando o cartão.
+- **F · Correnteza, original**: faixas diagonais onduladas atravessando o cartão.
+- **F2 · Correnteza, nova** (04/12/2026): os efeitos da faixa nova aplicados à F. Tem uma parada por
+  cor, e o índigo se dissolve no fundo em dois passos (a 40% em 0,22). A linha do degradê desce
+  (`0·55 → 317·195`), e o calor vai ao canto de baixo, à direita.
 
 O dono descartou B (Ondas da bandeira), C (Topografia) e E (Fio neon).
 
