@@ -2,16 +2,18 @@
 
 import type { CSSProperties } from "react"
 import Link from "next/link"
-import { ChevronRightIcon } from "@heroicons/react/16/solid"
+import { CheckIcon, ChevronRightIcon } from "@heroicons/react/16/solid"
 
 import { creditCardDetailPath } from "@/config/navigation"
 import { CreditCardFaceTilt } from "@/components/credit-cards/credit-card-face-tilt"
 import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardLink } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui/collapsible"
+import { useGlobalShellDialogsOptional } from "@/components/layout/global-shell-dialogs-provider"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
+import { Caption } from "@/components/ui/typography"
 import { corDaLuz } from "@/lib/cartoes-catalogo"
 import { buildCardCycleSnapshot } from "@/lib/credit-card-billing"
 import { currencyBRL } from "@/lib/formatters"
@@ -99,6 +101,70 @@ function Ficha({ item }: { item: CartaoDaLista }) {
     )
 }
 
+const PASSO = "relative z-10 flex w-full items-center gap-3 px-3 py-2.5 text-left"
+const PASSO_VIVO = "transition-colors duration-(--duration-fast) hover:bg-foreground/9 active:bg-foreground/15"
+
+function Marca({ feito }: { feito?: boolean }) {
+    return feito ? (
+        <span className="grid size-5.5 shrink-0 place-items-center rounded-full bg-foreground text-background">
+            <CheckIcon className="size-3.5" />
+        </span>
+    ) : (
+        <span className="size-5.5 shrink-0 rounded-full border-[1.5px] border-dashed border-muted-foreground" />
+    )
+}
+
+function Texto({ titulo, sub, feito }: { titulo: string; sub?: string; feito?: boolean }) {
+    return (
+        <span className="flex min-w-0 flex-1 flex-col">
+            <span className={feito ? "text-sm font-medium text-muted-foreground line-through" : "text-sm font-medium"}>
+                {titulo}
+            </span>
+            {sub ? <Caption>{sub}</Caption> : null}
+        </span>
+    )
+}
+
+/** Dois primeiros passos no lugar da barra vazia: lançar a primeira compra e cadastrar o limite. */
+function PrimeirosPassos({ item }: { item: CartaoDaLista }) {
+    const { card, limite } = item
+    const dialogs = useGlobalShellDialogsOptional()
+    return (
+        <div
+            data-slot="primeiros-passos"
+            className="relative z-10 flex flex-col divide-y divide-border overflow-hidden rounded-row-lg border border-border bg-card bg-clip-padding"
+        >
+            {dialogs ? (
+                <button
+                    type="button"
+                    className={`${PASSO} ${PASSO_VIVO}`}
+                    onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        dialogs.openTransactionCreate("expense", { cartaoId: card.id })
+                    }}
+                >
+                    <Marca />
+                    <Texto titulo="Lançar a primeira compra" sub="Para a fatura começar a contar" />
+                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                </button>
+            ) : null}
+            {limite ? (
+                <div className={PASSO}>
+                    <Marca feito />
+                    <Texto titulo="Cadastrar o limite" feito />
+                </div>
+            ) : (
+                <Link href={`${creditCardDetailPath(card.id)}?editar=1`} className={`${PASSO} ${PASSO_VIVO}`}>
+                    <Marca />
+                    <Texto titulo="Cadastrar o limite" sub="Para ver quanto ainda dá para gastar" />
+                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                </Link>
+            )}
+        </div>
+    )
+}
+
 /**
  * Um cartão da grade do desktop, no cartão da grade de Assinaturas e Categorias:
  * o nome e o final em cima, o rosto e, embaixo, a ficha: uma barra de limite com o valor de cada trecho.
@@ -111,18 +177,26 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
     const conteudo = (
         <CardContent className="flex flex-col gap-4">
             <div className="flex min-w-0 items-baseline justify-between gap-2">
-                <span className="truncate font-medium">{card.name}</span>
+                {somenteLeitura ? (
+                    <span className="truncate font-medium">{card.name}</span>
+                ) : (
+                    <CardLink asChild className="truncate font-medium">
+                        <Link href={creditCardDetailPath(card.id)} aria-label={nomeDoLink(item)}>
+                            {card.name}
+                        </Link>
+                    </CardLink>
+                )}
                 {somenteLeitura ? (
                     <span className="shrink-0 text-sm text-muted-foreground">final {card.last_four}</span>
                 ) : (
                     // As duas etiquetas dividem a mesma célula: a linha não muda de largura na troca.
                     <span className="grid shrink-0 justify-items-end text-sm">
-                        <span className="col-start-1 row-start-1 text-muted-foreground transition-[opacity,translate,color] duration-(--duration-fast) group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0">
+                        <span className="col-start-1 row-start-1 text-muted-foreground transition-[opacity,translate,color] duration-(--duration-fast) group-hover:opacity-0 group-has-[[data-slot=card-link]:focus-visible]:opacity-0 group-active:opacity-0">
                             final {card.last_four}
                         </span>
                         <span
                             aria-hidden="true"
-                            className="col-start-1 row-start-1 inline-flex -translate-x-1 items-center text-foreground opacity-0 transition-[opacity,translate,color] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-active:translate-x-0 group-active:opacity-100"
+                            className="col-start-1 row-start-1 inline-flex -translate-x-1 items-center text-foreground opacity-0 transition-[opacity,translate,color] duration-(--duration-fast) group-hover:translate-x-0 group-hover:opacity-100 group-has-[[data-slot=card-link]:focus-visible]:translate-x-0 group-has-[[data-slot=card-link]:focus-visible]:opacity-100 group-active:translate-x-0 group-active:opacity-100"
                         >
                             Ver fatura
                             <ChevronRightIcon className="size-4 shrink-0" />
@@ -151,6 +225,8 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
                         <MoneyDisplay value={principal.valor} className="text-xl font-semibold" />
                     ) : null}
                 </div>
+            ) : item.semCompras ? (
+                <PrimeirosPassos item={item} />
             ) : (
                 <Ficha item={item} />
             )}
@@ -172,14 +248,10 @@ export function CartaoDaGrade({ item, somenteLeitura }: { item: CartaoDaLista; s
     }
     return (
         <Card
-            interactive
-            asChild
             inactive={inativo}
-            className="group h-full gap-4 text-inherit no-underline hover:border-foreground/20 hover:bg-muted/40 hover:shadow-none active:shadow-none md:active:border-foreground/20 md:active:bg-muted/40"
+            className="group h-full gap-4 hover:border-foreground/20 hover:bg-muted/40 hover:shadow-none active:shadow-none md:active:border-foreground/20 md:active:bg-muted/40"
         >
-            <Link href={creditCardDetailPath(card.id)} aria-label={nomeDoLink(item)}>
-                {conteudo}
-            </Link>
+            {conteudo}
         </Card>
     )
 }

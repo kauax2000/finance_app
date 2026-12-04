@@ -1,11 +1,15 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { LUZ_FRIA } from "@/lib/cartoes-catalogo"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import type { CreditCard } from "@/lib/supabase"
 import { lerFonte, semComentarios } from "@/test/fonte"
+
+vi.mock("@/lib/supabase", () => ({ supabase: {} }))
+const dialogs = vi.hoisted(() => ({ ctx: { openTransactionCreate: () => {} } as unknown }))
+vi.mock("@/components/layout/global-shell-dialogs-provider", () => ({ useGlobalShellDialogsOptional: () => dialogs.ctx }))
 
 import { CartaoDaGrade, CartoesGrade } from "./cartao-da-grade"
 
@@ -35,6 +39,7 @@ const nubank: CartaoDaLista = {
     limite: { limite: 8000, disponivel: 3905.7, segmentos: { fechada: 2184.3, aberta: 1150, parcelas: 760 }, usoPct: 51.2 },
     aberta: 1150,
     inativo: false,
+    semCompras: false,
 }
 
 const semLimite: CartaoDaLista = {
@@ -80,10 +85,10 @@ describe("CartaoDaGrade", () => {
 
     it("no cursor e no foco, o final dá lugar a \"Ver fatura ›\"; o convidado não tem", () => {
         const html = grade(nubank)
-        expect(html).toMatch(/<a[^>]*class="(?:[^"]*\s)?group(?:\s|")/)
+        expect(html).toMatch(/<div[^>]*class="(?:[^"]*\s)?group(?:\s|")/)
         expect(html).toMatch(/aria-hidden="true"[^>]*>Ver fatura/)
         expect(html).toContain("group-hover:opacity-100")
-        expect(html).toContain("group-focus-visible:opacity-100")
+        expect(html).toContain("group-has-[[data-slot=card-link]:focus-visible]:opacity-100")
         expect(html).toContain("final 4821")
         expect(grade(nubank, true)).not.toContain("Ver fatura")
     })
@@ -154,11 +159,11 @@ describe("CartaoDaGrade", () => {
     it("é o cartão da grade de Assinaturas: casco com borda que realça no cursor, sem sombra", () => {
         const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-da-grade.tsx"))
         expect(fonte).toContain('className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"')
-        const link = grade(nubank).match(/<a [^>]*>/)![0]
+        const link = grade(nubank).match(/<div [^>]*>/)![0]
         expect(link).toContain('data-slot="card"')
         expect(link).toContain("hover:border-foreground/20")
         expect(link).toContain("hover:shadow-none")
-        expect(link).toContain("focus-visible:ring-3")
+        expect(link).toContain("[data-slot=card-link]:focus-visible]:ring-3")
         expect(grade(nubank)).toContain('data-slot="card-content"')
     })
 
@@ -187,5 +192,52 @@ describe("CartoesGrade", () => {
         expect(grupo).toContain("Cartões inativos · 1")
         expect(grupo).toContain('data-state="closed"')
         expect(grupo).toContain("Velho C6")
+    })
+
+    describe("cartão sem compras", () => {
+        const vazio: CartaoDaLista = { ...nubank, faturas: [], limite: null, aberta: 0, semCompras: true }
+
+        it("sem limite: dois passos clicáveis no lugar da barra", () => {
+            const html = grade(vazio)
+            expect(html).toContain("Lançar a primeira compra")
+            expect(html).toContain("Para a fatura começar a contar")
+            expect(html).toContain("Cadastrar o limite")
+            expect(html).toContain("Para ver quanto ainda dá para gastar")
+            expect(html).toMatch(/href="[^"]*\?editar=1"/)
+            expect(html).not.toContain('data-slot="limit-bar"')
+        })
+
+        it("com limite: o passo do limite fica feito, riscado e sem link", () => {
+            const html = grade({ ...vazio, limite: nubank.limite })
+            expect(html).toContain("Cadastrar o limite")
+            expect(html).not.toContain("Para ver quanto ainda dá para gastar")
+            expect(html).not.toContain("?editar=1")
+            expect(html).toContain("line-through")
+        })
+
+        it("com compras: a barra de sempre", () => {
+            const html = grade(nubank)
+            expect(html).toContain('data-slot="limit-bar"')
+            expect(html).not.toContain("Lançar a primeira compra")
+        })
+
+        it("sem o contexto dos diálogos, o passo de lançar some e o do limite fica", () => {
+            dialogs.ctx = null
+            try {
+                const html = grade(vazio)
+                expect(html).not.toContain("Lançar a primeira compra")
+                expect(html).toContain("Cadastrar o limite")
+            } finally {
+                dialogs.ctx = { openTransactionCreate: () => {} }
+            }
+        })
+
+        it("o convidado não vê os passos", () => {
+            expect(grade(vazio, true)).not.toContain("Lançar a primeira compra")
+        })
+
+        it("o cartão usa o CardLink", () => {
+            expect(semComentarios(lerFonte("src/components/credit-cards/cartao-da-grade.tsx"))).toContain("CardLink")
+        })
     })
 })

@@ -31,6 +31,8 @@ export type CartaoDaLista = {
     /** O comprometido da fatura aberta (`committedOpenTotal`). */
     aberta: number
     inativo: boolean
+    /** Nenhuma compra no cartão, nem lançada nem em plano parcelado ativo. */
+    semCompras: boolean
 }
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
@@ -78,6 +80,7 @@ export function montarCartoesDaLista(args: {
             installmentPlans: plansDoCartao(installmentPlans, card.id),
         })
         const nextCloseYmd = localYmdFromDate(snap.nextClose)
+        const semCompras = cardTx.length === 0 && plansDoCartao(installmentPlans, card.id).length === 0
         // O convidado não lê `credit_card_invoice_payments` (RLS só de adulto): sem eles,
         // toda fechada pareceria não paga. Ele vê só o ciclo, sem valor, selo nem faturas.
         if (somenteLeitura) {
@@ -89,6 +92,7 @@ export function montarCartoesDaLista(args: {
                 limite: null,
                 aberta: 0,
                 inativo: !card.is_active,
+                semCompras,
             }
             return { item, nextCloseYmd }
         }
@@ -132,7 +136,7 @@ export function montarCartoesDaLista(args: {
             }),
         })
 
-        const item: CartaoDaLista = { card, faturas: doCartao, estagio, principal, limite, aberta, inativo: !card.is_active }
+        const item: CartaoDaLista = { card, faturas: doCartao, estagio, principal, limite, aberta, inativo: !card.is_active, semCompras }
         return { item, nextCloseYmd }
     })
 

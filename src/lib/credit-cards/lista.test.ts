@@ -197,6 +197,17 @@ describe("montarCartoesDaLista", () => {
     })
 })
 
+describe("semCompras", () => {
+    const so = (over: Partial<Parameters<typeof montarCartoesDaLista>[0]>) =>
+        montar({ cards: [inter], ccRows: [], installmentPlans: [], ...over })[0].semCompras
+
+    it("é true sem compras nem plano ativo", () => expect(so({})).toBe(true))
+    it("é false com uma compra do cartão", () => expect(so({ ccRows: [compra("inter", "2026-11-10", 50)] })).toBe(false))
+    it("é false só com plano parcelado ativo", () =>
+        expect(so({ installmentPlans: [plano("p1", "inter", 3, 100, "2026-12-09", 9)] })).toBe(false))
+    it("vale para o convidado também", () => expect(so({ somenteLeitura: true })).toBe(true))
+})
+
 describe("resumoDosCartoes", () => {
     it("números do mockup", () => {
         expect(resumoDosCartoes(montar())).toEqual({

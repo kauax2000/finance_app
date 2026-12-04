@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartão vazio · opções</title>
+<style>
+  :root { --bg:#f6f6f7; --fg:#111; --muted:#6b6b72; --card:#fff; --ring:rgba(0,0,0,.08); --sec:rgba(0,0,0,.07); --trail:rgba(0,0,0,.08); --row:rgba(0,0,0,.04) }
+  :root[data-theme="dark"] { --bg:#0b0b0c; --fg:#f5f5f6; --muted:#9a9aa2; --card:#161618; --ring:rgba(255,255,255,.1); --sec:rgba(255,255,255,.12); --trail:rgba(255,255,255,.1); --row:rgba(255,255,255,.05); color-scheme:dark }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 Inter, system-ui, sans-serif; padding:24px max(16px, env(safe-area-inset-left)) }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap }
+  h1 { font-size:18px; margin:0 } .sub { color:var(--muted); margin:0 0 20px }
+  button.t { background:var(--sec); color:var(--fg); border:0; border-radius:999px; padding:8px 14px; cursor:pointer }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:24px; align-items:start }
+  .col { display:flex; flex-direction:column; gap:10px; min-width:0 }
+  .col h2 { font-size:15px; margin:0 } .col p { color:var(--muted); margin:0; font-size:13px }
+  .rec { font-size:11px; background:var(--fg); color:var(--bg); border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:2px }
+  .card { background:var(--card); border:1px solid var(--ring); border-radius:22px; padding:16px; display:flex; flex-direction:column; gap:16px }
+  .top { display:flex; justify-content:space-between; gap:8px } .top span:last-child { color:var(--muted) }
+  .face { aspect-ratio:317/200; border-radius:16px; background:linear-gradient(135deg,#6a3fa0,#3d1f6b 60%,#241238); color:#fff; padding:18px; display:flex; flex-direction:column; justify-content:space-between; font-weight:600 }
+  .face .b { font-size:22px } .face small { font-weight:500; opacity:.8 }
+  .btns { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap }
+  .btn { height:32px; padding:0 14px; border-radius:999px; border:0; font:inherit; font-weight:500; display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:var(--fg); background:transparent }
+  .btn.sec { background:var(--sec) }
+  .steps { display:flex; flex-direction:column; border:1px solid var(--ring); border-radius:16px; overflow:hidden }
+  .step { display:flex; align-items:center; gap:12px; padding:10px 12px; cursor:pointer }
+  .step + .step { border-top:1px solid var(--ring) }
+  .step:hover { background:var(--row) }
+  .dot { width:22px; height:22px; border-radius:50%; border:1.5px dashed var(--muted); flex:none; display:grid; place-items:center; font-size:12px }
+  .dot.ok { border:0; background:var(--fg); color:var(--bg) }
+  .step .tx { display:flex; flex-direction:column; flex:1; min-width:0 } .step small { color:var(--muted); font-size:12px }
+  .step .done { color:var(--muted); text-decoration:line-through }
+  .chev { color:var(--muted) }
+  .trail { height:6px; border-radius:99px; border:1.5px dashed var(--trail) }
+  .line { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--muted) }
+  .line a { color:var(--fg); font-weight:500; text-decoration:none; border-bottom:1px solid currentColor }
+  .tag { font-size:12px; color:var(--muted) }
+  .state { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-top:6px }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cartão sem compras e sem limite · como levar à ação</h1>
+  <button class="t" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Claro / escuro</button>
+</header>
+<p class="sub">Cada coluna mostra o cartão novo e, embaixo, o mesmo cartão depois de cadastrar o limite (ainda sem compra).</p>
+<div class="grid" id="g"></div>
+<script>
+const face = `<div class="face"><span class="b">Nubank <small style="float:right;letter-spacing:.15em;font-size:10px">ULTRAVIOLETA</small></span><small>•• 4821</small></div>`;
+const top = `<div class="top"><span>Nubank Ultravioleta</span><span>final 4821</span></div>`;
+const card = (body) => `<div class="card">${top}${face}${body}</div>`;
+const A1 = `<div class="line"><span>Nenhuma compra ainda</span></div><div class="btns"><button class="btn">Cadastrar limite</button><button class="btn sec">＋ Lançar compra</button></div>`;
+const A2 = `<div class="trail" style="border-style:solid;background:var(--trail)"></div><div class="line"><span style="color:var(--fg);font-weight:500">R$ 5.000,00 disponível</span><span>de R$ 5.000,00</span></div><div class="btns"><button class="btn sec">＋ Lançar compra</button></div>`;
+const step = (ok, t, s) => `<div class="step"><span class="dot${ok?' ok':''}">${ok?'✓':''}</span><span class="tx"><span class="${ok?'done':''}">${t}</span>${ok?'':`<small>${s}</small>`}</span>${ok?'':'<span class="chev">›</span>'}</div>`;
+const B1 = `<div class="steps">${step(false,'Lançar a primeira compra','Para a fatura começar a contar')}${step(false,'Cadastrar o limite','Para ver quanto ainda dá para gastar')}</div>`;
+const B2 = `<div class="steps">${step(false,'Lançar a primeira compra','Para a fatura começar a contar')}${step(true,'Cadastrar o limite')}</div>`;
+const C1 = `<div class="trail"></div><div class="line"><span>Nenhuma compra · <a href="#">Lançar</a></span><span>Sem limite · <a href="#">Cadastrar</a></span></div>`;
+const C2 = `<div class="trail" style="border-style:solid;background:var(--trail)"></div><div class="line"><span>Nenhuma compra · <a href="#">Lançar</a></span><span>R$ 5.000,00 disponível</span></div>`;
+const opts = [
+  { t:'A · Dois botões no pé', rec:false, p:'A barra vazia sai. No lugar, "Nenhuma compra ainda" e os botões: Lançar compra (com fundo) e Cadastrar limite (sem fundo). Com limite, sobra só o Lançar compra.', a:A1, b:A2 },
+  { t:'B · Primeiros passos', rec:true, p:'Uma lista curta de dois passos, cada linha clicável. O passo feito ganha o tique e fica riscado; quando os dois estão feitos, a lista some e volta a barra de limite de sempre.', a:B1, b:B2 },
+  { t:'C · Barra tracejada com links', rec:false, p:'Mantém a barra (tracejada, "ainda sem dado") e a legenda vira dois links curtos. O mais discreto: menos convite, menos espaço.', a:C1, b:C2 },
+];
+document.getElementById('g').innerHTML = opts.map(o => `<section class="col"><h2>${o.t}${o.rec?'<span class="rec">recomendada</span>':''}</h2><p>${o.p}</p><div class="state">Cartão novo</div>${card(o.a)}<div class="state">Com limite, sem compra</div>${card(o.b)}</section>`).join('');
+document.documentElement.dataset.theme = 'dark';
+</script>
+</body>
+</html>

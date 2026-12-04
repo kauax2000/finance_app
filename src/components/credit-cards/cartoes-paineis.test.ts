@@ -47,6 +47,7 @@ const base: CartaoDaLista = {
     limite: { limite: 8000, disponivel: 3000, segmentos: { fechada: 1000, aberta: 2000, parcelas: 2000 }, usoPct: 62 },
     aberta: 0,
     inativo: false,
+    semCompras: false,
 }
 const semLimite = (id: string, name: string): CartaoDaLista => ({ ...base, card: cartao(id, name, null), limite: null })
 

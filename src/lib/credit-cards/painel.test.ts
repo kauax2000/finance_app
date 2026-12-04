@@ -152,6 +152,7 @@ function bill(cardId: string, due: string, valor = 100): VirtualCreditCardBill {
 }
 function item(id: string, faturas: VirtualCreditCardBill[], over: Partial<CartaoDaLista> = {}): CartaoDaLista {
     return {
+        semCompras: false,
         card: cartao(id, 27, 4),
         faturas,
         estagio: null,
