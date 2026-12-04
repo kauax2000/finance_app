@@ -37,7 +37,7 @@ export type GlobalShellDialogsContextValue = {
      */
     openTransactionCreate: (
         mode: NewTransactionMode,
-        opts?: { frase?: string; fotoInicial?: File }
+        opts?: { frase?: string; fotoInicial?: File; cartaoId?: string }
     ) => void
     openCategoryCreate: () => void
     /** `kind` abre o formulário já em despesa (o padrão) ou em receita. */
@@ -76,6 +76,7 @@ export function GlobalShellDialogsProvider({
         React.useState<TransactionFormKind>("expense")
     const [txSaving, setTxSaving] = React.useState(false)
     const [createFrase, setCreateFrase] = React.useState<string | undefined>()
+    const [createCartao, setCreateCartao] = React.useState<string | undefined>()
     const [createFoto, setCreateFoto] = React.useState<File | undefined>()
 
     const [categoryOpen, setCategoryOpen] = React.useState(false)
@@ -103,10 +104,14 @@ export function GlobalShellDialogsProvider({
     }, [])
 
     const openTransactionCreate = React.useCallback(
-        (mode: NewTransactionMode, opts?: { frase?: string; fotoInicial?: File }) => {
+        (
+            mode: NewTransactionMode,
+            opts?: { frase?: string; fotoInicial?: File; cartaoId?: string },
+        ) => {
             setCreateLaunchKind(modeToLaunchKind(mode))
             setCreateFrase(opts?.frase)
             setCreateFoto(opts?.fotoInicial)
+            setCreateCartao(opts?.cartaoId)
             setTxOpen(true)
         },
         [],
@@ -118,6 +123,7 @@ export function GlobalShellDialogsProvider({
         if (!open) {
             setCreateFrase(undefined)
             setCreateFoto(undefined)
+            setCreateCartao(undefined)
         }
     }, [])
 
@@ -260,6 +266,7 @@ export function GlobalShellDialogsProvider({
                 onSave={handleTxSave}
                 onSaveInstallmentPlan={handleTxSaveInstallmentPlan}
                 fraseInicial={createFrase}
+                cartaoInicial={createCartao}
                 fotoInicial={createFoto}
             />
             <CategoryCreateDialog

@@ -55,6 +55,8 @@ type TransactionFormDialogProps = {
     fraseInicial?: string
     /** Na criação, a foto que a paleta lê ao abrir (o compartilhar do Android). */
     fotoInicial?: File
+    /** Na criação de despesa, abre no crédito com este cartão escolhido (sem paleta). */
+    cartaoInicial?: string
 }
 
 export function TransactionFormDialog({
@@ -72,6 +74,7 @@ export function TransactionFormDialog({
     onUpdateInstallmentPlan,
     fraseInicial,
     fotoInicial,
+    cartaoInicial,
 }: TransactionFormDialogProps) {
     const isMobile = useIsMobile()
 
@@ -80,6 +83,7 @@ export function TransactionFormDialog({
         saving,
         editingTransaction,
         defaultLaunchKind,
+        cartaoInicial,
         categories,
         creditCards,
         categoriesHref,
@@ -110,6 +114,7 @@ export function TransactionFormDialog({
         isMobile &&
         ((ligado && defaultLaunchKind === "expense") || Boolean(fraseInicial || fotoInicial)) &&
         !usarFormulario &&
+        !cartaoInicial &&
         !cotaEsgotadaHoje()
 
     // Estáveis: cada troca relê a frase.

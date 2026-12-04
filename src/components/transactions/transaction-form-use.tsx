@@ -188,6 +188,8 @@ export type UseTransactionFormArgs = {
     onSuccess?: () => void
     /** Escopo com que a edição de parcela abre; `"plan"` já traz os campos do plano. */
     initialInstallmentEditScope?: "slice" | "plan"
+    /** Na criação de despesa, abre no crédito com este cartão já escolhido. */
+    cartaoInicial?: string
 }
 
 export function useTransactionForm({
@@ -206,6 +208,7 @@ export function useTransactionForm({
     onClose,
     onSuccess,
     initialInstallmentEditScope = "slice",
+    cartaoInicial,
 }: UseTransactionFormArgs) {
     const [categoryPopoverOpen, setCategoryPopoverOpen] = useState(false)
     const [creditCardPopoverOpen, setCreditCardPopoverOpen] = useState(false)
@@ -324,8 +327,8 @@ export function useTransactionForm({
                   // A forma começa vazia em todo tipo, a parcelada inclusive: a
                   // pessoa escolhe, e ao tocar em Crédito o cartão vem escolhido
                   // (`preEscolherCartao`, nos campos).
-                  paymentMethod: null,
-                  paymentCreditCardId: "",
+                  paymentMethod: kindInicial !== "expense" ? null : cartaoInicial ? "credit_card" : null,
+                  paymentCreditCardId: kindInicial === "expense" ? (cartaoInicial ?? "") : "",
                   estornoCartaoId: null,
                   installmentValueMode: "total",
                   installmentTotal: "",
@@ -369,7 +372,7 @@ export function useTransactionForm({
         setDuvidasDaFrase(null)
         setFotoDoRecibo(null)
         setSnapshot(v)
-    }, [active, editingTransaction, kindInicial, initialInstallmentEditScope])
+    }, [active, editingTransaction, kindInicial, initialInstallmentEditScope, cartaoInicial])
     /* eslint-enable react-hooks/set-state-in-effect */
 
     /* eslint-disable react-hooks/set-state-in-effect -- sync form type/panels with launch kind and active state */
