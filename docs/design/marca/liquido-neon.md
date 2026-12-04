@@ -41,7 +41,7 @@ um ao lado do outro.
 | **A · Shader WebGL** | Alta: faixas, fio, arcos, grão, movimento e ponteiro | GPU em quadro contínuo; ~16 contextos por página | Hero, abertura, campo de marca, telas de vitrine |
 | **B · Filtro SVG** (`feGaussianBlur` + `feComponentTransfer type="discrete"`) | Faixas fiéis; sem o fio nem o ponteiro | Animado pesa no iPhone; parado é barato | Imagens paradas, ilustrações |
 | **C · Manchas CSS** com grão | Degradê macio, sem as faixas | Quase zero | Fundo discreto em quantidade |
-| **D · Degradê radial em faixas + `feDisplacementMap`** (o escolhido para o cartão) | Faixas líquidas paradas, nas cores dos tokens | Um filtro parado por peça | Cartão, superfícies paradas |
+| **D · Degradê radial em faixas + `feDisplacementMap`** (a opção A do cartão) | Faixas líquidas paradas, nas cores dos tokens | Um filtro parado por peça | Cartão, superfícies paradas |
 
 O shader do protótipo A é a receita do movimento:
 
@@ -60,7 +60,24 @@ O shader do protótipo A é a receita do movimento:
 - Talvez o EffectCraft (instalado em `/Applications/EffectCraft.app`) sirva para as peças de
   movimento da marca. As ferramentas de geração de imagem (PhotoCraft e outras) também valem.
 
-## O que já está no app
+## As opções do cartão (em avaliação)
+
+O dono ainda não aprovou o rosto do cartão (04/12/2026). As seis opções estão em
+[`docs/design/cartoes/well-finance-cartao-opcoes.html`](../cartoes/well-finance-cartao-opcoes.html),
+com o botão de tema claro e escuro:
+
+- **A · Faixas da borda**: está no app hoje, como rascunho.
+- **B · Ondas da bandeira**: anéis finos saindo da bandeira, com escuro entre eles.
+- **C · Topografia**: manchas lidas em faixas discretas, com o fio de contorno (`feConvolveMatrix`).
+- **D · Monograma derretido**: o W da marca borrado e lido pela rampa.
+- **E · Fio neon**: o cartão escuro, com seis arcos finos e acesos.
+- **F · Correnteza**: faixas diagonais onduladas atravessando o cartão.
+
+Todas usam só as paradas `--brand-*` e ficam paradas. C e D leem os tokens por JavaScript, porque o
+`feComponentTransfer` não aceita `var()`. No app, isso pede a cor resolvida em tempo de execução, ou
+uma tabela por tema.
+
+## O que já está no app (rascunho, opção A)
 
 O cartão **Well Finance** é o rosto de todo cartão cujo nome não tem banco reconhecido:
 `coresDoCartao().well`, em `src/lib/cartoes-catalogo.ts`.
