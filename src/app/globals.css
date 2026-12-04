@@ -4910,18 +4910,17 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
 /* O Mastercard fica colorido; o viewBox dele tem folga, que a margem negativa desconta. */
 .rosto-rede[data-rede="mc"] svg { display: block; width: calc(13.7 * var(--rosto-u)); height: auto; margin: calc(-1.18 * var(--rosto-u)) calc(-1.35 * var(--rosto-u)); filter: none; }
 .rosto-rede[data-rede="mc"][data-cinza] svg { filter: grayscale(1); }
-/* As outras marcas são palavras gravadas, como o texto do rosto. */
-.rosto-amex, .rosto-elo, .rosto-palavra, .rosto-iniciais {
+/* As outras bandeiras levam o logo oficial, na cor delas; o que o desenho deixa sem cor (a
+   palavra da Elo e da Discover) vai à tinta do rosto. */
+.rosto-rede[data-logo] svg { display: block; width: auto; height: calc(6 * var(--rosto-u)); max-width: calc(15 * var(--rosto-u)); filter: none; }
+.rosto-rede[data-logo] svg path:not([fill]) { fill: rgba(255,255,255,.86); }
+/* As iniciais da bandeira livre são gravadas, como o texto do rosto. */
+.rosto-iniciais {
   font-family: var(--font-cartao), var(--font-sans), sans-serif;
   color: rgba(255,255,255,.86);
   text-shadow: 0 -.6px 0 rgba(0,0,0,var(--sh)), 0 .6px 0 rgba(255,255,255,var(--hl));
   white-space: nowrap;
 }
-.rosto-amex { font-weight: 800; font-size: calc(2.8 * var(--rosto-u)); line-height: 1; letter-spacing: .08em; border: calc(.35 * var(--rosto-u)) solid currentColor; padding: calc(1 * var(--rosto-u)) calc(1.4 * var(--rosto-u)); border-radius: var(--rosto-u);
-  /* A moldura grava como a regra do Visa: sombra em cima e lábio claro embaixo, por fora e por dentro. */
-  box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3), inset 0 .5px 0 rgba(0,0,0,.3), inset 0 -.5px 0 rgba(255,255,255,.3); }
-.rosto-elo { font-weight: 800; font-size: calc(5.8 * var(--rosto-u)); line-height: 1; letter-spacing: -.02em; }
-.rosto-palavra { font-weight: 800; font-size: calc(3.2 * var(--rosto-u)); line-height: 1; letter-spacing: .02em; }
 .rosto-regra {
   width: 100%; height: 1px; background: currentColor; opacity: .55; margin: .6cqw 0 .2cqw;
   box-shadow: 0 -.5px 0 rgba(0,0,0,.3), 0 .5px 0 rgba(255,255,255,.3);

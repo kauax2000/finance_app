@@ -9,7 +9,9 @@ import {
     LogoDiscover,
     LogoElo,
     LogoHipercard,
+    LogoJcb,
     LogoMastercard,
+    LogoUnionPay,
     LogoVisa,
 } from "@/components/credit-cards/credit-card-brand-logos"
 import { Input } from "@/components/ui/input"
@@ -32,6 +34,8 @@ export const CREDIT_CARD_BRAND_PRESETS = [
     "Hipercard",
     "Diners Club",
     "Discover",
+    "JCB",
+    "UnionPay",
 ] as const
 
 const SELECT_NONE = "__none__"
@@ -76,6 +80,8 @@ const PRESET_ROWS: {
     { value: "Hipercard", label: "Hipercard", Logo: LogoHipercard },
     { value: "Diners Club", label: "Diners Club", Logo: LogoDinersClub },
     { value: "Discover", label: "Discover", Logo: LogoDiscover },
+    { value: "JCB", label: "JCB", Logo: LogoJcb },
+    { value: "UnionPay", label: "UnionPay", Logo: LogoUnionPay },
 ]
 
 function BrandRow({

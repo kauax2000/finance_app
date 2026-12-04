@@ -85,7 +85,7 @@ describe("resolveCreditCardForSave", () => {
         expect(resolveCreditCardForSave({ lastFour: "4821", brand: "Diners Club" })).toMatchObject({ ok: true, brand: "Diners Club" })
     })
     it("as bandeiras do formulário, na ordem, com Outra = não identificada", () => {
-        expect(BANDEIRAS_DO_FORMULARIO.map((b) => b.rotulo)).toEqual(["Visa", "Mastercard", "Elo", "Amex", "Hipercard", "Outra"])
+        expect(BANDEIRAS_DO_FORMULARIO.map((b) => b.rotulo)).toEqual(["Visa", "Mastercard", "Elo", "Amex", "Hipercard", "Diners", "Discover", "JCB", "UnionPay", "Outra"])
         expect(BANDEIRAS_DO_FORMULARIO.find((b) => b.rotulo === "Amex")!.valor).toBe("American Express")
         expect(BANDEIRAS_DO_FORMULARIO.at(-1)!.valor).toBe(CREDIT_CARD_BRAND_UNIDENTIFIED)
     })

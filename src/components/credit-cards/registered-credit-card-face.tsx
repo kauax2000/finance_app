@@ -1,7 +1,16 @@
 "use client"
 
 import type React from "react"
-import { LogoMastercard } from "@/components/credit-cards/credit-card-brand-logos"
+import {
+    LogoAmericanExpress,
+    LogoDinersClub,
+    LogoDiscover,
+    LogoElo,
+    LogoHipercard,
+    LogoJcb,
+    LogoMastercard,
+    LogoUnionPay,
+} from "@/components/credit-cards/credit-card-brand-logos"
 import { matchPresetBrand } from "@/components/credit-cards/credit-card-brand-theme"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -24,14 +33,15 @@ export type RegisteredCreditCardFaceCard = {
     is_active: boolean
 }
 
-// Numa cor só, os SVGs de chip dessas marcas viravam borrões ilegíveis: elas são texto gravado,
-// como no mockup.
-const MARCA_EM_TEXTO: Record<string, { texto: string; classe: string }> = {
-    "American Express": { texto: "AMEX", classe: "rosto-amex" },
-    Elo: { texto: "elo", classe: "rosto-elo" },
-    "Diners Club": { texto: "Diners Club", classe: "rosto-palavra" },
-    Discover: { texto: "DISCOVER", classe: "rosto-palavra" },
-    Hipercard: { texto: "Hipercard", classe: "rosto-palavra" },
+// O logo oficial de cada bandeira, na cor dela. O Visa e o Mastercard têm o desenho próprio abaixo.
+const LOGO_NO_ROSTO: Record<string, React.ComponentType<{ variant?: "chip" | "mark" }>> = {
+    "American Express": LogoAmericanExpress,
+    Elo: LogoElo,
+    "Diners Club": LogoDinersClub,
+    Discover: LogoDiscover,
+    Hipercard: LogoHipercard,
+    JCB: LogoJcb,
+    UnionPay: LogoUnionPay,
 }
 
 // O Visa do mockup: o `LogoVisa` tem viewBox quadrado (24×24) com folga em cima e embaixo,
@@ -77,7 +87,7 @@ export function RegisteredCreditCardFace({
     // O lockup do Visa já escreve a versão (INFINITE): o tipo pequeno não a repete.
     const tipoPequeno = tipo && !(rede?.id === "visa" && versao) ? tipo.rot : ""
     const preset = matchPresetBrand(bandeira)
-    const emTexto = preset ? MARCA_EM_TEXTO[preset] : undefined
+    const Logo = preset ? LOGO_NO_ROSTO[preset] : undefined
     const comSelo = showInactiveBadge && !card.is_active
 
     let marca: React.ReactNode = null
@@ -96,10 +106,10 @@ export function RegisteredCreditCardFace({
     } else if (rede?.id === "mc") {
         // O Mastercard não escreve a versão: o Black dele é o logo em cinza.
         marca = <LogoMastercard variant="mark" />
-    } else if (emTexto) {
+    } else if (Logo) {
         marca = (
             <span className="rosto-lockup" data-versao={versao ? "" : undefined}>
-                <span className={emTexto.classe}>{emTexto.texto}</span>
+                <Logo variant="mark" />
                 {versao ? <span className="rosto-versao">{versao}</span> : null}
             </span>
         )
@@ -164,7 +174,8 @@ export function RegisteredCreditCardFace({
                     {marca ? (
                         <div
                             className="rosto-rede"
-                            data-rede={rede?.id ?? (emTexto ? "outra" : "livre")}
+                            data-rede={rede?.id ?? (Logo ? "outra" : "livre")}
+                            data-logo={Logo ? "" : undefined}
                             data-cinza={rede?.id === "mc" && versao === "Black" ? "" : undefined}
                         >
                             {marca}

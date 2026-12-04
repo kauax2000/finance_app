@@ -123,6 +123,10 @@ export const BANDEIRAS_DO_FORMULARIO: readonly { rotulo: string; valor: string }
     { rotulo: "Elo", valor: "Elo" },
     { rotulo: "Amex", valor: "American Express" },
     { rotulo: "Hipercard", valor: "Hipercard" },
+    { rotulo: "Diners", valor: "Diners Club" },
+    { rotulo: "Discover", valor: "Discover" },
+    { rotulo: "JCB", valor: "JCB" },
+    { rotulo: "UnionPay", valor: "UnionPay" },
     { rotulo: "Outra", valor: CREDIT_CARD_BRAND_UNIDENTIFIED },
 ]
 

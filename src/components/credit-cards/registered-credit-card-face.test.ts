@@ -45,9 +45,12 @@ describe("RegisteredCreditCardFace", () => {
         expect(rosto({ name: "Itaú Personnalité Mastercard", brand: null })).toContain("data-cinza")
     })
 
-    it("Amex e Elo são marcas em texto", () => {
-        expect(rosto({ name: "Meu cartão", brand: "American Express" })).toContain(">AMEX<")
-        expect(rosto({ name: "Meu cartão", brand: "Elo" })).toContain(">elo<")
+    it("as outras bandeiras levam o logo oficial", () => {
+        const amex = rosto({ name: "Meu cartão", brand: "American Express" })
+        expect(amex).toContain("data-logo")
+        expect(amex).toContain('viewBox="0 103 780 294"')
+        expect(rosto({ name: "Meu cartão", brand: "Elo" })).toContain('viewBox="62 123 657 253"')
+        expect(rosto({ name: "Meu cartão", brand: "JCB" })).toContain('viewBox="138 53 504 393"')
     })
 
     it("nome livre aparece e fica sem bandeira", () => {
@@ -82,9 +85,8 @@ describe("o CSS do rosto (fonte)", () => {
         expect(bloco).toContain("--rosto-u: max(1cqw, 3.125px)")
         // 3.2 × 3,125px = 10px de final no mínimo; a 320px (o md) o 1cqw vence.
         expect(bloco).toMatch(/\.rosto-final\s*\{[^}]*font-size:\s*calc\(3\.2 \* var\(--rosto-u\)\)/)
-        for (const classe of ["rosto-elo", "rosto-palavra", "rosto-iniciais", "rosto-amex"]) {
-            expect(bloco).toMatch(new RegExp(`\\.${classe}\\s*\\{[^}]*font-size:\\s*calc\\([\\d.]+ \\* var\\(--rosto-u\\)\\)`))
-        }
+        expect(bloco).toMatch(/\.rosto-iniciais\s*\{[^}]*font-size:\s*calc\([\d.]+ \* var\(--rosto-u\)\)/)
+        expect(bloco).toMatch(/\.rosto-rede\[data-logo\] svg\s*\{[^}]*height:\s*calc\([\d.]+ \* var\(--rosto-u\)\)/)
         expect(bloco).toMatch(/@container \(max-width: 220px\)\s*\{\s*\.rosto-tipo, \.rosto-versao, \.rosto-regra \{ display: none; \}/)
     })
 

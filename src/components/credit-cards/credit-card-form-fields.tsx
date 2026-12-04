@@ -142,7 +142,7 @@ export function CreditCardCardFields({
     expiryYear,
     onExpiryYearChange,
 }: CreditCardCardFieldsProps) {
-    // Bandeira salva fora dos chips (Diners, Discover) aparece como "Outra".
+    // Bandeira salva fora das fichas (texto livre antigo) aparece como "Outra".
     const chipMarcado =
         brand == null
             ? ""

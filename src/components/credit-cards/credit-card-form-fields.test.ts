@@ -78,7 +78,7 @@ describe("CreditCardFormFields", () => {
     })
 
     it("bandeira salva fora da lista marca Outra", () => {
-        const marcados = checkedLabels(render({ brand: "Diners Club" }))
+        const marcados = checkedLabels(render({ brand: "Cabal" }))
         expect(marcados).toHaveLength(1)
         expect(marcados[0]).toContain('value="Bandeira não identificada"')
     })

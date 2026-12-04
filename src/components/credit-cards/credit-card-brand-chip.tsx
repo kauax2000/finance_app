@@ -9,7 +9,9 @@ import {
     LogoDiscover,
     LogoElo,
     LogoHipercard,
+    LogoJcb,
     LogoMastercard,
+    LogoUnionPay,
     LogoVisa,
 } from "@/components/credit-cards/credit-card-brand-logos"
 import { matchPresetBrand } from "@/components/credit-cards/credit-card-brand-theme"
@@ -23,6 +25,8 @@ const LOGO: Record<string, ComponentType<{ className?: string }>> = {
     Hipercard: LogoHipercard,
     "Diners Club": LogoDinersClub,
     Discover: LogoDiscover,
+    JCB: LogoJcb,
+    UnionPay: LogoUnionPay,
 }
 
 /**
@@ -40,10 +44,7 @@ export function CreditCardBrandChip({
     // A moldura dos logos mede 28 × 54; aqui ela desce a 20 × 32, o corpo de um
     // ícone de linha, e o logo de dentro encolhe junto (`[&>svg]`).
     const compacta = "h-5 w-8 p-0.5 shadow-none [&>svg]:h-4"
-    // Placa branca nos dois temas: as cores das bandeiras são da marca de cada
-    // uma, desenhadas para o branco (o azul da Visa sumia no `zinc-900`).
-    const placa = "dark:border-transparent dark:bg-white"
-    if (Logo) return <Logo className={cn(compacta, placa, className)} />
+    if (Logo) return <Logo className={cn(compacta, className)} />
     return (
         <span
             className={cn(brandLogoFrameClass, compacta, "text-muted-foreground", className)}
