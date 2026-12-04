@@ -12,9 +12,9 @@ describe("DialogFooter translúcido (rodada 382, 17/11/2026)", () => {
     expect(DIALOG).toContain('"--dialog-footer-h"')
   })
 
-  it("placa a 95% sem desfoque, e a borda sobe num degradê de 56px, sem linha", () => {
+  it("placa opaca sem desfoque, e a borda sobe num degradê de 56px, sem linha", () => {
     const u = blocoCss(CSS, "@utility dialog-footer-translucent")
-    expect(u).toContain("--dialog-footer-tint: color-mix(in oklab, var(--background) 95%, transparent)")
+    expect(u).toContain("--dialog-footer-tint: var(--background);")
     expect(u).toContain("--dialog-footer-fade-h: calc(var(--spacing) * 14)")
     expect(u).not.toContain("backdrop-filter")
     expect(u).toContain("--dialog-footer-fade-over: var(--dialog-footer-fade-h)")

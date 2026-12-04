@@ -4570,8 +4570,10 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
       + [data-slot="dialog-description"].sr-only + [data-slot="dialog-body"],
       + [data-slot="dialog-description"].sr-only + form > [data-slot="dialog-body"]:first-child
     ) {
-    /* O fundo da página, um degrau abaixo da placa: o cabeçalho lê mais escuro (13/11). */
-    --dialog-header-tint: color-mix(in oklab, var(--background) 95%, transparent);
+    /* O fundo da página, um degrau abaixo da placa: o cabeçalho lê mais escuro (13/11). Opaca: a
+       95%, a borda clara do que rola por baixo (o rosto do Novo cartão) vazava como uma linha
+       cruzando o cabeçalho (03/12/2026). */
+    --dialog-header-tint: var(--background);
     --dialog-header-fade-h: calc(var(--spacing) * 14);
     /* Quanto do degradê passa da borda: a ponta mais clara cobre o que passa logo sob as abas (rodada 389). */
     --dialog-header-fade-over: calc(var(--spacing) * 4);
@@ -4585,10 +4587,6 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
     );
     position: relative;
     z-index: 10;
-
-    @media (prefers-reduced-transparency: reduce) {
-      --dialog-header-tint: var(--background);
-    }
 
     &::before,
     &::after {
@@ -4688,21 +4686,17 @@ html[data-subtela] :is([data-subtela-conteudo], [data-subtela-copia]) [data-slot
 
 
 /* O espelho do cabeçalho, virado para cima (rodada 382, 17/11/2026): o corpo rola por trás do
-   rodapé, que fica com a mesma placa a 95% e o mesmo degradê de 56px, subindo. O corpo vem
+   rodapé, que fica com a mesma placa opaca e o mesmo degradê de 56px, subindo. O corpo vem
    antes: irmão, ou os dois dentro do mesmo `form` (o Importar). */
 @utility dialog-footer-translucent {
   [data-layout="fixed"] [data-slot="dialog-body"] + & {
-    --dialog-footer-tint: color-mix(in oklab, var(--background) 95%, transparent);
+    --dialog-footer-tint: var(--background);
     --dialog-footer-fade-h: calc(var(--spacing) * 14);
     /* O degradê inteiro passa da borda de cima (rodada 393): o rodapé tem texto no alto (o Total
        do Importar), e a placa cheia fica atrás dele todo. */
     --dialog-footer-fade-over: var(--dialog-footer-fade-h);
     position: relative;
     z-index: 10;
-
-    @media (prefers-reduced-transparency: reduce) {
-      --dialog-footer-tint: var(--background);
-    }
 
     &::before,
     &::after {
