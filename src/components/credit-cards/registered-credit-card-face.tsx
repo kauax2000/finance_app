@@ -63,12 +63,12 @@ function VisaMarca() {
    com grão. Parado de propósito; o movimento fica para a marca. O ruído muda com o nome, para dois
    cartões Well Finance não saírem iguais. */
 const FAIXAS: [number, string][] = [
-    [0, "--brand-green"], [0.09, "--brand-green"],
-    [0.12, "--brand-amber"], [0.21, "--brand-amber"],
-    [0.25, "--brand-coral"], [0.36, "--brand-coral"],
-    [0.4, "--brand-magenta"], [0.52, "--brand-magenta"],
-    [0.56, "--brand-violet"], [0.68, "--brand-violet"],
-    [0.72, "--brand-indigo"], [0.82, "--brand-indigo"],
+    [0, "var(--brand-green)"], [0.06, "var(--brand-green)"],
+    [0.17, "var(--brand-amber)"], [0.29, "var(--brand-coral)"],
+    [0.41, "var(--brand-magenta)"], [0.53, "var(--brand-violet)"],
+    [0.65, "var(--brand-indigo)"],
+    // O índigo desce ao fundo em dois passos, sem a borda da última faixa.
+    [0.78, "color-mix(in oklch, var(--brand-indigo) 40%, oklch(0.16 0.06 275))"],
 ]
 
 function semente(nome: string): number {
@@ -85,9 +85,9 @@ function RostoLiquido({ nome }: { nome: string }) {
                 <defs>
                     <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx="320" cy="80" r="300">
                         {FAIXAS.map(([o, cor]) => (
-                            <stop key={o} offset={o} style={{ stopColor: `var(${cor})` }} />
+                            <stop key={o} offset={o} style={{ stopColor: cor }} />
                         ))}
-                        <stop offset={0.9} className="rosto-liquido-fundo" />
+                        <stop offset={0.92} className="rosto-liquido-fundo" />
                     </radialGradient>
                     <filter id={`${id}-f`} x="-20%" y="-20%" width="140%" height="140%">
                         <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves={2} seed={semente(nome)} />

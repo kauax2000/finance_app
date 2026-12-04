@@ -66,11 +66,14 @@ O dono ainda não aprovou o rosto do cartão. Em 04/12/2026 ficaram três opçõ
 [`docs/design/cartoes/well-finance-cartao-opcoes.html`](../cartoes/well-finance-cartao-opcoes.html),
 com o botão de tema claro e escuro:
 
-- **A · Faixas da borda**: está no app hoje, como rascunho.
+- **A · Faixas da borda**: está no app hoje, como rascunho. Refinada em 04/12/2026: cada cor tem uma
+  parada só, com o fade inteiro entre elas. O índigo desce ao fundo em dois passos (a 40% do fundo em
+  0,78, e o fundo em 0,92), sem a borda da última faixa.
 - **A2 · Faixas da borda em ondas** (pedida em 04/12/2026): a faixa da borda feita das ondas do
-  Wrapped. São cinco arcos (`radialGradient` achatado a 0,82, centro em 310·100, r 400). Cada arco tem
-  o próprio brilho, com a borda índigo, a cor e o miolo a 45% de branco, e escuro entre eles. A
-  deformação é leve (escala 30) e o borrão é de 3px. Uma máscara apaga o lado do texto.
+  Wrapped. São cinco arcos (`radialGradient` achatado a 0,82, centro em 310·100, r 400). Refinada no mesmo dia, com cores mais suaves: cada arco tem a cor no miolo, cai ao índigo nas bordas
+  e puxa a cor da vizinha do lado de fora, sem branco. O vão é sempre o mesmo escuro frio (índigo a 30%
+  sobre o fundo). A
+  deformação é leve (escala 30) e o borrão é de 4,5px. Uma máscara apaga o lado do texto.
 - **D · Monograma derretido**: o W da marca, borrado e lido pela rampa. O `feComponentTransfer` não
   aceita `var()`: no app, ele pede a cor resolvida em tempo de execução, ou uma tabela por tema.
 - **F · Correnteza**: faixas diagonais onduladas atravessando o cartão.
