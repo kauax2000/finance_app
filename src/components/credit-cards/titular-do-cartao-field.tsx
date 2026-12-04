@@ -31,14 +31,14 @@ function nomeDoMembro(m: Pick<MemberDirectoryRow, "full_name" | "email"> | undef
     return m?.email?.trim().split("@")[0] || "Membro"
 }
 
-/** O `focus:**:text-accent-foreground` do item repintaria as iniciais: a tinta fica presa (`!`). */
+/** O `focus:**:text-accent-foreground` do item repintaria as iniciais: a tinta do tom fica presa (`!`). */
 function AvatarDoMembro({ linha, nome }: { linha: MemberDirectoryRow | undefined; nome: string }) {
     const tom = identityToneFor(linha?.avatar_color, nome)
     const foto = linha?.avatar_url?.trim() || null
     return (
         <Avatar size="xs">
             {foto ? <AvatarImage src={foto} alt="" loading="lazy" /> : null}
-            <AvatarFallback aria-hidden className={`font-semibold ${tom.surface} ${tom.ink} text-identity-foreground!`}>
+            <AvatarFallback aria-hidden className={`font-semibold ${tom.surface} text-identity-foreground!`}>
                 {getInitials(nome)}
             </AvatarFallback>
         </Avatar>
@@ -100,8 +100,8 @@ export function TitularDoCartaoField({
                 </FieldControl>
                 <SelectContent align="start" sideOffset={6}>
                     <SelectItem value={CASA}>
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary" aria-hidden>
-                            <HomeIcon />
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted" aria-hidden>
+                            <HomeIcon className="size-3.5 text-muted-foreground!" />
                         </span>
                         <span>Cartão da casa</span>
                     </SelectItem>

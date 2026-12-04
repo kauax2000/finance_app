@@ -8,6 +8,8 @@ describe("Titular do cartão: avatar e grupo", () => {
     expect(SRC).toContain(">Cartão da casa<")
     expect(SRC).not.toContain("(sem titular)")
     expect(SRC).toContain("HomeIcon")
+    expect(SRC).toMatch(/rounded-full bg-muted/)
+    expect(SRC).toContain("size-3.5 text-muted-foreground")
     expect(SRC.indexOf("Cartão da casa")).toBeLessThan(SRC.indexOf("<SelectSeparator"))
   })
 
