@@ -166,14 +166,13 @@ export function CreditCardCardFields({
                 }}
             />
             <FieldSet size="sm" className="gap-3">
-                <FieldLegend variant="label" className="mb-3 text-foreground">
-                    O cartão
-                </FieldLegend>
+                {/* O rosto acima já diz que o grupo é o cartão: o nome fica só para o leitor de tela. */}
+                <FieldLegend className="sr-only">O cartão</FieldLegend>
                 {/* O nome é texto livre: o rosto acima deduz banco, cor e bandeira dele. */}
                 <FormInput
                     id={`${idPrefix}-name`}
                     fieldSize="sm"
-                    label="Nome"
+                    label="Nome do cartão"
                     value={name}
                     onChange={(e) => onNameChange(e.target.value)}
                     // Ao sair do campo, a bandeira que o nome diz marca a ficha, se nenhuma foi escolhida.
@@ -189,7 +188,7 @@ export function CreditCardCardFields({
                     <FormInput
                         id={`${idPrefix}-last-four`}
                         fieldSize="sm"
-                        label="Final"
+                        label="Últimos 4 dígitos"
                         inputMode="numeric"
                         value={lastFour}
                         onChange={(e) =>
@@ -197,7 +196,7 @@ export function CreditCardCardFields({
                         }
                         onFocus={() => setFinalExplicado(true)}
                         aria-describedby={`${idPrefix}-last-four-why`}
-                        placeholder="4 dígitos"
+                        placeholder="Ex.: 4821"
                         className="text-sm tabular-nums"
                         required
                     />
@@ -275,13 +274,13 @@ export function CreditCardBillingFields({
                 <div className="grid grid-cols-2 gap-3">
                     <DaySelect
                         id={`${idPrefix}-close`}
-                        label="Fecha dia"
+                        label="Fecha no dia"
                         value={closingDay}
                         onChange={onClosingDayChange}
                     />
                     <DaySelect
                         id={`${idPrefix}-due`}
-                        label="Vence dia"
+                        label="Vence no dia"
                         value={dueDay}
                         onChange={onDueDayChange}
                     />
@@ -291,7 +290,7 @@ export function CreditCardBillingFields({
             <FormInput
                 money
                 fieldSize="sm"
-                label="Limite"
+                label="Limite do cartão"
                 optional
                 value={creditLimit}
                 onValueChange={onCreditLimitChange}

@@ -84,9 +84,9 @@ describe("CreditCardFormFields", () => {
         expect(html.toLowerCase()).toContain("nubank roxinho")
         expect(html).toContain("4821")
         expect(html.indexOf('data-slot="field-set"')).toBeGreaterThan(html.indexOf("4821"))
-        expect(html).toContain(">O cartão<")
+        expect(html).toMatch(/<legend[^>]*class="[^"]*sr-only[^"]*"[^>]*>O cartão</)
         expect(html).toContain(">A fatura<")
-        expect(html).toContain("Final")
+        expect(html).toContain("Últimos 4 dígitos")
         expect(html).toContain('placeholder="MM/AA"')
         expect(html).toContain('value="08/32"')
         expect(html).not.toContain("Número do cartão")
@@ -120,7 +120,7 @@ describe("CreditCardFormFields", () => {
 describe("CreditCardFormFields: nome livre", () => {
     it("o Nome é um campo de digitar com rótulo, id, valor e placeholder", () => {
         const html = render({ name: "Nubank" })
-        expect(html).toContain(">Nome<")
+        expect(html).toContain(">Nome do cartão<")
         expect(html).toContain('id="t-name"')
         expect(html).toContain('value="Nubank"')
         expect(html).not.toContain('data-slot="combobox')
@@ -161,7 +161,7 @@ describe("as duas metades", () => {
         expect(html).toContain("Nubank Roxinho")
         expect(html).toContain('id="t-last-four"')
         expect(html).toContain("Bandeira")
-        expect(html).not.toContain("Fecha dia")
+        expect(html).not.toContain("Fecha no dia")
         expect(html).not.toContain("Limite")
     })
 
@@ -170,8 +170,8 @@ describe("as duas metades", () => {
             idPrefix: "t", closingDay: "", onClosingDayChange: noop, dueDay: "", onDueDayChange: noop,
             creditLimit: "", onCreditLimitChange: noop,
         }))
-        expect(html).toContain("Fecha dia")
-        expect(html).toContain("Vence dia")
+        expect(html).toContain("Fecha no dia")
+        expect(html).toContain("Vence no dia")
         expect(html).toContain("Limite")
         expect(html).not.toContain("Bandeira")
         expect(html).not.toContain('id="t-name"')
@@ -179,6 +179,6 @@ describe("as duas metades", () => {
 
     it("CreditCardFormFields continua sendo as duas metades, na mesma ordem", () => {
         const html = render()
-        expect(html.indexOf("Bandeira")).toBeLessThan(html.indexOf("Fecha dia"))
+        expect(html.indexOf("Bandeira")).toBeLessThan(html.indexOf("Fecha no dia"))
     })
 })
