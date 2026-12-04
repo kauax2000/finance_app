@@ -34,11 +34,7 @@ momento da dúvida.
   outros nas listas e acham a compra certa quando você lança pelo iPhone."
 - **Forma:** o ícone `LockClosedIcon` (`@heroicons/react/16/solid`) à esquerda, na tinta
   apagada, e o texto em `Caption`, sem caixa nem fundo.
-- **Quando aparece:**
-  - surge no primeiro foco do campo Final;
-  - depois disso **fica**, até o diálogo fechar (decisão minha: sumir no blur faria o
-    formulário pular a cada troca de campo);
-  - com o Final já preenchido ao abrir (edição), não aparece até o foco.
+- **Quando aparece:** só com o campo Final em foco; ao sair do campo, some (decisão do dono, 04/12/2026, revendo a primeira versão, em que ela ficava).
 - **Movimento:** a frase sobe com o gesto de divulgação do sistema (`disclosure-reveal`). O
   diálogo já anima a própria altura (`useAlturaAnimada`). Com movimento reduzido, aparece na
   hora.
@@ -58,5 +54,5 @@ O teste de `credit-card-form-fields` deve conferir quatro coisas:
 
 - antes do foco, a frase existe só para o leitor de tela (`sr-only`);
 - ela aparece no foco;
-- ela continua na tela depois do blur;
+- ela some no blur;
 - o campo Final aponta para ela por `aria-describedby`.

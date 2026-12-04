@@ -66,10 +66,10 @@ describe("CreditCardFormFields", () => {
         )
     })
 
-    it("a frase aparece no primeiro foco e não some no blur", () => {
+    it("a frase aparece no foco e some no blur", () => {
         const fonte = readFileSync("src/components/credit-cards/credit-card-form-fields.tsx", "utf8")
-        expect(fonte).toMatch(/onFocus=\{\(\) => setFinalExplicado\(true\)\}/)
-        expect(fonte).not.toMatch(/setFinalExplicado\(false\)/)
+        expect(fonte).toMatch(/onFocus=\{\(\) => setFinalEmFoco\(true\)\}/)
+        expect(fonte).toMatch(/onBlur=\{\(\) => setFinalEmFoco\(false\)\}/)
         expect(fonte).toContain("disclosure-reveal")
     })
 

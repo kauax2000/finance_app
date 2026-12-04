@@ -140,8 +140,8 @@ export function CreditCardCardFields({
     expiryYear,
     onExpiryYearChange,
 }: CreditCardCardFieldsProps) {
-    // Depois do primeiro foco a frase fica: sumir no blur faria o formulário pular.
-    const [finalExplicado, setFinalExplicado] = React.useState(false)
+    // A frase do Final só aparece com o campo em foco (decisão do dono, 04/12/2026).
+    const [finalEmFoco, setFinalEmFoco] = React.useState(false)
     // Bandeira salva fora das fichas (texto livre antigo) aparece como "Outra".
     const chipMarcado =
         brand == null
@@ -194,7 +194,8 @@ export function CreditCardCardFields({
                         onChange={(e) =>
                             onLastFourChange(e.target.value.replace(/\D/g, "").slice(0, 4))
                         }
-                        onFocus={() => setFinalExplicado(true)}
+                        onFocus={() => setFinalEmFoco(true)}
+                        onBlur={() => setFinalEmFoco(false)}
                         aria-describedby={`${idPrefix}-last-four-why`}
                         placeholder="Ex.: 4821"
                         className="text-sm tabular-nums"
@@ -221,7 +222,7 @@ export function CreditCardCardFields({
                 <div
                     id={`${idPrefix}-last-four-why`}
                     className={
-                        finalExplicado
+                        finalEmFoco
                             ? "disclosure-reveal flex items-start gap-2"
                             : "sr-only"
                     }
