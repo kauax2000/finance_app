@@ -77,14 +77,17 @@ export function CreditCardCreateDialog({
         setExpiryYear("")
         setHolderUserId(null)
         setEtapa(0)
+        setCreateFormKey((k) => k + 1)
     }, [])
 
-    React.useEffect(() => {
-        if (open) {
-            setCreateFormKey((k) => k + 1)
-            setEtapa(0)
-        }
-    }, [open])
+    // Limpa ao abrir, nunca ao fechar: limpar no fechar re-renderizava a etapa 0 de nome
+    // vazio durante a saída, e o rosto piscava o cartão Well Finance (04/12/2026).
+    // Ajuste no render (e não em efeito), para o primeiro quadro aberto já vir limpo.
+    const [abertoAntes, setAbertoAntes] = React.useState(open)
+    if (open !== abertoAntes) {
+        setAbertoAntes(open)
+        if (open) resetCreateForm()
+    }
 
     // Ao abrir, o autofoco do diálogo já cuida; só a troca de etapa move o foco.
     const etapaAnterior = React.useRef<EtapaDoCartao>(0)
@@ -186,7 +189,6 @@ export function CreditCardCreateDialog({
             })
         }
         onCreated?.()
-        resetCreateForm()
         onOpenChange(false)
         dispatchFinanceCreditCardsMutated()
         router.refresh()
@@ -195,7 +197,6 @@ export function CreditCardCreateDialog({
     // Enquanto salva, o `pending` do `Dialog` já segura todo pedido de fechar.
     const handleDismiss = (next: boolean) => {
         onOpenChange(next)
-        if (!next) resetCreateForm()
     }
 
     if (!user || !workspaceId) return null

@@ -21,4 +21,13 @@ describe("Novo cartão compartilhado", () => {
     expect(src).not.toMatch(/<DialogFooter[^>]*start=/)
     expect(src).toMatch(/etapa === 1 \? \([\s\S]*?Voltar[\s\S]*?\) : \([\s\S]*?<FormCancel>Cancelar<\/FormCancel>/)
   })
+
+  it("limpa ao abrir, nunca ao fechar: a saída anima com o cartão que foi salvo", () => {
+    const src = lerFonte("src/components/credit-cards/credit-card-create-dialog.tsx")
+    const criar = src.slice(src.indexOf("const handleCreate"), src.indexOf("const handleDismiss"))
+    const fechar = src.slice(src.indexOf("const handleDismiss"), src.indexOf("if (!user || !workspaceId) return null"))
+    expect(criar).not.toContain("resetCreateForm()")
+    expect(fechar).not.toContain("resetCreateForm()")
+    expect(src).toMatch(/if \(open !== abertoAntes\)[\s\S]{0,200}if \(open\) resetCreateForm\(\)/)
+  })
 })
