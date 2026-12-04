@@ -54,6 +54,11 @@ describe("CreditCardFormFields", () => {
         expect(html).toMatch(/id="t-last-four-why"[^>]*class="[^"]*sr-only|class="[^"]*sr-only[^"]*"[^>]*id="t-last-four-why"/)
     })
 
+    it("o cadeado da frase tem corpo próprio (size-4)", () => {
+        const html = render()
+        expect(html).toMatch(/<svg[^>]*class="[^"]*size-4[^"]*"[^>]*aria-hidden="true"|<svg[^>]*aria-hidden="true"[^>]*class="[^"]*size-4/)
+    })
+
     it("o campo Final cita a frase no aria-describedby, junto da própria ajuda", () => {
         const html = render()
         expect(html).toMatch(

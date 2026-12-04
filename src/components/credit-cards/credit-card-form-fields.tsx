@@ -229,9 +229,9 @@ export function CreditCardCardFields({
                 >
                     <LockClosedIcon
                         aria-hidden="true"
-                        className="mt-0.5 shrink-0 text-muted-foreground"
+                        className="mt-px size-4 shrink-0 text-muted-foreground"
                     />
-                    <Caption>{POR_QUE_O_FINAL}</Caption>
+                    <Caption className="min-w-0 flex-1">{POR_QUE_O_FINAL}</Caption>
                 </div>
                 <FieldSet size="sm" className="gap-1.5">
                     <FieldLegend variant="label" className="mb-1.5 text-foreground">
