@@ -1015,13 +1015,18 @@ flowchart TD
     list --> largura{"Largura da tela"}
     largura -->|"telefone, abaixo do md"| pilha(["Abaixo dos painéis, a pilha Wallet: cartão atrás mostra a faixa com nome, prazo e valor; o de baixo, o rosto; inativos recolhidos"])
     largura -->|"desktop"| tiles(["Abaixo dos painéis, a grade: o rosto de cada cartão e a ficha de 3 linhas (A pagar, Fatura aberta, Limite), mais o tracejado Adicionar cartão"])
-    list -->|"Novo cartão, estado vazio ou ?new=1"| newCard(["Cadastro em duas etapas: o cartão (apelido, final, validade, bandeira) e a fatura (fechamento, vencimento, limite, titular)"])
-    newCard -->|"Salvar"| valid{"Dias 1 a 31 e validade ok?"}
-    valid -->|"não"| newCard
-    valid -->|"sim"| created(["Cartão cadastrado"]) --> list
+    list -->|"Novo cartão, estado vazio ou ?new=1"| newCard(["Novo cartão, etapa 1, o cartão: apelido, final, validade, bandeira"])
+    newCard -->|"Continuar"| cardOk{"Apelido, final e validade ok?"}
+    cardOk -->|"não: toast de erro"| newCard
+    cardOk -->|"sim"| billStep(["Etapa 2, a fatura: fechamento, vencimento, limite, titular"])
+    billStep -->|"Voltar"| newCard
+    billStep -->|"Adicionar cartão"| billOk{"Dias 1 a 31 ok?"}
+    billOk -->|"não: toast de erro"| billStep
+    billOk -->|"sim"| created(["Cartão cadastrado"]) --> list
     created -->|"Ver, só online"| detail
-    newCard -->|"Cancelar"| list
-    newCard -.->|"só o dono: titular do cartão"| G17(("G17 Titular do cartão"))
+    newCard -->|"Cancelar, ×; com algo digitado pergunta Descartar alterações?"| list
+    billStep -->|"Cancelar, ×: pergunta Descartar alterações?"| list
+    billStep -.->|"só o dono: titular do cartão"| G17(("G17 Titular do cartão"))
     pilha -->|"tocar no cartão: só adulto, o convidado só lê"| detail["/credit-cards/id"]
     tiles -->|"cartão, só adulto"| detail
     G4(("G4 Painel: Faturas a pagar")) -.->|"Ver fatura, ?fatura=AAAA-MM-DD do fechamento"| detail
