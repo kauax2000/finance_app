@@ -1,12 +1,25 @@
 "use client"
 
+import { HomeIcon } from "@heroicons/react/16/solid"
 import { useQuery } from "@tanstack/react-query"
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Field, FieldControl, FieldDescription, FieldLabel } from "@/components/ui/field"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectSeparator,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import { useWorkspace } from "@/components/workspace-provider"
 import { useMemberDirectoryQuery, type MemberDirectoryRow } from "@/lib/queries/use-member-directory"
+import { identityToneFor } from "@/lib/avatar"
 import { supabase } from "@/lib/supabase"
+import { getInitials } from "@/lib/utils"
 
 /** O `Select` não aceita valor vazio: o "cartão da casa" (titular nulo) é esta chave. */
 const CASA = "casa"
@@ -16,6 +29,20 @@ function nomeDoMembro(m: Pick<MemberDirectoryRow, "full_name" | "email"> | undef
     const nome = m?.full_name?.trim()
     if (nome) return nome
     return m?.email?.trim().split("@")[0] || "Membro"
+}
+
+/** O `focus:**:text-accent-foreground` do item repintaria as iniciais: a tinta fica presa (`!`). */
+function AvatarDoMembro({ linha, nome }: { linha: MemberDirectoryRow | undefined; nome: string }) {
+    const tom = identityToneFor(linha?.avatar_color, nome)
+    const foto = linha?.avatar_url?.trim() || null
+    return (
+        <Avatar size="xs">
+            {foto ? <AvatarImage src={foto} alt="" loading="lazy" /> : null}
+            <AvatarFallback aria-hidden className={`font-semibold ${tom.surface} ${tom.ink} text-identity-foreground!`}>
+                {getInitials(nome)}
+            </AvatarFallback>
+        </Avatar>
+    )
 }
 
 /**
@@ -51,9 +78,11 @@ export function TitularDoCartaoField({
     })
     if (!dono) return null
 
-    const nome = (uid: string) => nomeDoMembro(diretorio.data?.find((m) => m.user_id === uid))
+    const linha = (uid: string) => diretorio.data?.find((m) => m.user_id === uid)
+    const nome = (uid: string) => nomeDoMembro(linha(uid))
     const ids = adultos.data ?? []
     const foraDaCarteira = Boolean(valor && !adultos.isPending && !ids.includes(valor))
+    const temPessoas = ids.length > 0 || foraDaCarteira
 
     return (
         <Field size="sm">
@@ -70,14 +99,31 @@ export function TitularDoCartaoField({
                     </SelectTrigger>
                 </FieldControl>
                 <SelectContent align="start" sideOffset={6}>
-                    <SelectItem value={CASA}>Cartão da casa (sem titular)</SelectItem>
-                    {ids.map((uid) => (
-                        <SelectItem key={uid} value={uid}>
-                            {nome(uid)}
-                        </SelectItem>
-                    ))}
-                    {foraDaCarteira && valor ? (
-                        <SelectItem value={valor}>{nome(valor)} (fora da carteira)</SelectItem>
+                    <SelectItem value={CASA}>
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary" aria-hidden>
+                            <HomeIcon />
+                        </span>
+                        <span>Cartão da casa</span>
+                    </SelectItem>
+                    {temPessoas ? (
+                        <>
+                            <SelectSeparator />
+                            <SelectGroup className="flex flex-col gap-1">
+                                <SelectLabel>Pessoas</SelectLabel>
+                                {ids.map((uid) => (
+                                    <SelectItem key={uid} value={uid}>
+                                        <AvatarDoMembro linha={linha(uid)} nome={nome(uid)} />
+                                        {nome(uid)}
+                                    </SelectItem>
+                                ))}
+                                {foraDaCarteira && valor ? (
+                                    <SelectItem value={valor}>
+                                        <AvatarDoMembro linha={linha(valor)} nome={nome(valor)} />
+                                        {nome(valor)} (fora da carteira)
+                                    </SelectItem>
+                                ) : null}
+                            </SelectGroup>
+                        </>
                     ) : null}
                 </SelectContent>
             </Select>

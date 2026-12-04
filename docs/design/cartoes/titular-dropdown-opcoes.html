@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titular · opções do dropdown</title>
+<style>
+  :root { --bg:#f6f6f7; --fg:#111; --muted:#6b6b72; --card:#fff; --pop:rgba(255,255,255,.92); --ring:rgba(0,0,0,.08); --row:rgba(0,0,0,.06); --field:rgba(0,0,0,.05); }
+  :root[data-theme="dark"] { --bg:#0b0b0c; --fg:#f5f5f6; --muted:#9a9aa2; --card:#161618; --pop:rgba(40,40,44,.92); --ring:rgba(255,255,255,.1); --row:rgba(255,255,255,.09); --field:rgba(255,255,255,.06); color-scheme:dark }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 Inter, system-ui, sans-serif; padding:24px max(16px, env(safe-area-inset-left)); }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap }
+  h1 { font-size:18px; margin:0 } button.t { background:var(--field); color:var(--fg); border:0; border-radius:999px; padding:8px 14px; cursor:pointer }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:24px }
+  .opt { background:var(--card); border:1px solid var(--ring); border-radius:22px; padding:20px; display:flex; flex-direction:column; gap:12px; min-width:0 }
+  .opt h2 { font-size:15px; margin:0 } .opt p { color:var(--muted); margin:0; font-size:13px }
+  .rec { font-size:11px; background:var(--fg); color:var(--bg); border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:2px }
+  label.l { font-size:13px; font-weight:500 }
+  .trigger { height:36px; border-radius:999px; background:var(--field); display:flex; align-items:center; gap:8px; padding:0 12px 0 6px; }
+  .trigger .chev { margin-left:auto; color:var(--muted) }
+  .pop { background:var(--pop); border:1px solid var(--ring); border-radius:22px; padding:8px; display:flex; flex-direction:column; box-shadow:0 12px 32px rgba(0,0,0,.25) }
+  .pop.gap4 { gap:4px }
+  .row { display:flex; align-items:center; gap:12px; padding:8px 32px 8px 8px; border-radius:14px; position:relative; min-height:24px }
+  .row.sel { background:var(--row) } .row .ck { position:absolute; right:12px; }
+  .row .tx { display:flex; flex-direction:column; min-width:0 } .row .tx small { color:var(--muted); font-size:12px }
+  .lbl { font-size:12px; color:var(--muted); padding:8px 8px 4px }
+  .sep { height:1px; background:var(--ring); margin:4px 8px }
+  .av { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:600; flex:none }
+  .a1 { background:#e9b4f0; color:#4a1452 } .a2 { background:#a9d7f5; color:#0e3a57 }
+  .home { background:var(--field); color:var(--muted) }
+  .home svg { width:14px; height:14px }
+</style>
+</head>
+<body>
+<header>
+  <h1>Titular do cartão · como o dropdown pode ficar</h1>
+  <button class="t" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Claro / escuro</button>
+</header>
+<div class="grid" id="g"></div>
+<script>
+const casa = `<span class="av home"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.5 2 9h2v8h4.5v-5h3v5H16V9h2z"/></svg></span>`;
+const kl = `<span class="av a1">KL</span>`, rr = `<span class="av a2">RR</span>`;
+const ck = `<span class="ck">✓</span>`;
+function row(av, nome, sel, desc){ return `<div class="row${sel?' sel':''}">${av}<span class="tx">${nome}${desc?`<small>${desc}</small>`:''}</span>${sel?ck:''}</div>` }
+const trig = `<span class="l">Titular</span><div class="trigger">${casa}<span>Cartão da casa</span><span class="chev">⌄</span></div>`;
+const opts = [
+  { t:'A · Avatar e respiro', rec:true, p:'Cada linha com o avatar da pessoa (24) e a casa com ícone. Linha de 40, 4px entre linhas. O campo fechado mostra o avatar escolhido. "(sem titular)" sai do nome.',
+    pop:`<div class="pop gap4">${row(casa,'Cartão da casa',true)}${row(kl,'Kauã Leandro')}${row(rr,'Renata Raab')}</div>` },
+  { t:'B · Avatar e uma linha de explicação', p:'O A, mais uma linha curta embaixo de cada nome dizendo quem vê a fatura. Mais alto (52 por linha).',
+    pop:`<div class="pop gap4">${row(casa,'Cartão da casa',true,'Todos da carteira veem a fatura')}${row(kl,'Kauã Leandro',false,'Só ele e o dono veem a fatura')}${row(rr,'Renata Raab',false,'Só ela e o dono veem a fatura')}</div>` },
+  { t:'C · Casa separada das pessoas', p:'O A, com a casa no topo e as pessoas num grupo "Titular" abaixo de um fio. Deixa claro que são dois tipos de escolha.',
+    pop:`<div class="pop">${row(casa,'Cartão da casa',true)}<div class="sep"></div><div class="lbl">Pessoas</div><div style="display:flex;flex-direction:column;gap:4px">${row(kl,'Kauã Leandro')}${row(rr,'Renata Raab')}</div></div>` },
+];
+document.getElementById('g').innerHTML = opts.map(o => `<section class="opt"><h2>${o.t}${o.rec?'<span class="rec">recomendada</span>':''}</h2><p>${o.p}</p>${trig}${o.pop}</section>`).join('');
+document.documentElement.dataset.theme = 'dark';
+</script>
+</body>
+</html>
