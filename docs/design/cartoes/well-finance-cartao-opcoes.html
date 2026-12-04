@@ -71,6 +71,26 @@ const OPCOES = [
       <filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".007" numOctaves="2" seed="${s}"/><feDisplacementMap in="SourceGraphic" scale="90" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
       <rect x="-50" y="-50" width="417" height="300" fill="url(#${id}g)" filter="url(#${id}f)"/>` },
 
+  { id:'A2', nome:'Faixas da borda em ondas', tag:'nova · ondas do Wrapped',
+    texto:'A faixa da borda feita de ondas, como as do Wrapped: arcos achatados saindo da borda direita, cada um com o próprio brilho (borda índigo, cor, miolo claro) e escuro entre eles. As cores andam pela rampa de dentro para fora, e o lado do texto fica escuro.',
+    svg:(id, s) => {
+      const n = 5, w = 1/(n+.6); let st = `<stop offset="0" style="stop-color:var(--brand-green)"/>`;
+      for (let i = 0; i < n; i++) {
+        const a = (i+.3)*w, c = ORDEM[i], fim = Math.min(1, a + w*.95);
+        st += `<stop offset="${a.toFixed(3)}" stop-color="var(--base)"/>`
+            + `<stop offset="${(a+w*.18).toFixed(3)}" style="stop-color:var(--brand-indigo)"/>`
+            + `<stop offset="${(a+w*.4).toFixed(3)}" style="stop-color:var(${c})"/>`
+            + `<stop offset="${(a+w*.5).toFixed(3)}" style="stop-color:color-mix(in oklch, var(${c}), white 45%)"/>`
+            + `<stop offset="${(a+w*.6).toFixed(3)}" style="stop-color:var(${c})"/>`
+            + `<stop offset="${(a+w*.8).toFixed(3)}" style="stop-color:var(--brand-indigo)"/>`
+            + `<stop offset="${fim.toFixed(3)}" stop-color="var(--base)"/>`;
+      }
+      return `<defs><radialGradient id="${id}g" gradientUnits="userSpaceOnUse" cx="310" cy="100" r="400" gradientTransform="translate(310 100) scale(.82 1) translate(-310 -100)">${st}</radialGradient>
+        <linearGradient id="${id}m" x1="0" x2="1"><stop offset=".05" stop-color="#fff" stop-opacity=".15"/><stop offset=".45" stop-color="#fff"/></linearGradient>
+        <mask id="${id}k"><rect x="-40" y="-40" width="400" height="280" fill="url(#${id}m)"/></mask>
+        <filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="2" seed="${s}"/><feDisplacementMap in="SourceGraphic" scale="30" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="3"/></filter></defs>
+        <g mask="url(#${id}k)"><rect x="-40" y="-40" width="400" height="280" fill="url(#${id}g)" filter="url(#${id}f)"/></g>`; } },
+
   { id:'D', nome:'Monograma derretido', tag:'a marca no cartão',
     texto:'O W da marca, enorme e borrado, lido pela mesma rampa: o núcleo quente tem a forma da letra, como o texto derretido do Wrapped.',
     svg:(id, s) => {

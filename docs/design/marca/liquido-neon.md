@@ -67,6 +67,10 @@ O dono ainda não aprovou o rosto do cartão. Em 04/12/2026 ficaram três opçõ
 com o botão de tema claro e escuro:
 
 - **A · Faixas da borda**: está no app hoje, como rascunho.
+- **A2 · Faixas da borda em ondas** (pedida em 04/12/2026): a faixa da borda feita das ondas do
+  Wrapped. São cinco arcos (`radialGradient` achatado a 0,82, centro em 310·100, r 400). Cada arco tem
+  o próprio brilho, com a borda índigo, a cor e o miolo a 45% de branco, e escuro entre eles. A
+  deformação é leve (escala 30) e o borrão é de 3px. Uma máscara apaga o lado do texto.
 - **D · Monograma derretido**: o W da marca, borrado e lido pela rampa. O `feComponentTransfer` não
   aceita `var()`: no app, ele pede a cor resolvida em tempo de execução, ou uma tabela por tema.
 - **F · Correnteza**: faixas diagonais onduladas atravessando o cartão.
