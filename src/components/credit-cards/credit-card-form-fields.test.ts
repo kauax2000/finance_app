@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { readFileSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 import {
+    CreditCardBillingFields,
+    CreditCardCardFields,
     CreditCardFormFields,
     formatarValidade,
     type CreditCardFormFieldsProps,
@@ -121,5 +123,36 @@ describe("formatarValidade", () => {
         ["083", "08/3", "08", "3"],
     ])("%s", (raw, texto, mes, ano) => {
         expect(formatarValidade(raw)).toEqual({ texto, mes, ano })
+    })
+})
+
+describe("as duas metades", () => {
+    it("CreditCardCardFields: o cartão e os campos dele, sem a fatura", () => {
+        const html = renderToStaticMarkup(createElement(CreditCardCardFields, {
+            idPrefix: "t", name: "Nubank Roxinho", onNameChange: noop, lastFour: "4821", onLastFourChange: noop,
+            brand: null, onBrandChange: noop, expiryMonth: "", onExpiryMonthChange: noop, expiryYear: "", onExpiryYearChange: noop,
+        }))
+        expect(html).toContain("Nubank Roxinho")
+        expect(html).toContain('id="t-last-four"')
+        expect(html).toContain("Bandeira")
+        expect(html).not.toContain("Fecha dia")
+        expect(html).not.toContain("Limite")
+    })
+
+    it("CreditCardBillingFields: a fatura e o limite, sem o cartão", () => {
+        const html = renderToStaticMarkup(createElement(CreditCardBillingFields, {
+            idPrefix: "t", closingDay: "", onClosingDayChange: noop, dueDay: "", onDueDayChange: noop,
+            creditLimit: "", onCreditLimitChange: noop,
+        }))
+        expect(html).toContain("Fecha dia")
+        expect(html).toContain("Vence dia")
+        expect(html).toContain("Limite")
+        expect(html).not.toContain("Bandeira")
+        expect(html).not.toContain('id="t-name"')
+    })
+
+    it("CreditCardFormFields continua sendo as duas metades, na mesma ordem", () => {
+        const html = render()
+        expect(html.indexOf("Bandeira")).toBeLessThan(html.indexOf("Fecha dia"))
     })
 })

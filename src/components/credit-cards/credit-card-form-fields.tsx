@@ -116,8 +116,20 @@ function toInt(v: string): number | null {
     return Number.isNaN(n) ? null : n
 }
 
-export function CreditCardFormFields({
-    formKey: _formKey,
+type Metade<K extends keyof CreditCardFormFieldsProps> = Pick<CreditCardFormFieldsProps, K>
+
+export type CreditCardCardFieldsProps = Metade<
+    | "idPrefix" | "name" | "onNameChange" | "lastFour" | "onLastFourChange" | "brand" | "onBrandChange"
+    | "expiryMonth" | "onExpiryMonthChange" | "expiryYear" | "onExpiryYearChange"
+>
+
+export type CreditCardBillingFieldsProps = Metade<
+    | "idPrefix" | "closingDay" | "onClosingDayChange" | "dueDay" | "onDueDayChange"
+    | "creditLimit" | "onCreditLimitChange" | "holderUserId" | "onHolderUserIdChange"
+>
+
+/** O cartão ao vivo e o grupo "O cartão". */
+export function CreditCardCardFields({
     idPrefix,
     name,
     onNameChange,
@@ -125,19 +137,11 @@ export function CreditCardFormFields({
     onLastFourChange,
     brand,
     onBrandChange,
-    closingDay,
-    onClosingDayChange,
-    dueDay,
-    onDueDayChange,
-    creditLimit,
-    onCreditLimitChange,
     expiryMonth,
     onExpiryMonthChange,
     expiryYear,
     onExpiryYearChange,
-    holderUserId = null,
-    onHolderUserIdChange,
-}: CreditCardFormFieldsProps) {
+}: CreditCardCardFieldsProps) {
     // Bandeira salva fora dos chips (Diners, Discover) aparece como "Outra".
     const chipMarcado =
         brand == null
@@ -271,6 +275,24 @@ export function CreditCardFormFields({
                     </RadioGroup>
                 </FieldSet>
             </FieldSet>
+        </>
+    )
+}
+
+/** O grupo "A fatura", o limite e o titular. */
+export function CreditCardBillingFields({
+    idPrefix,
+    closingDay,
+    onClosingDayChange,
+    dueDay,
+    onDueDayChange,
+    creditLimit,
+    onCreditLimitChange,
+    holderUserId = null,
+    onHolderUserIdChange,
+}: CreditCardBillingFieldsProps) {
+    return (
+        <>
             <FieldSet size="sm" className="gap-3">
                 <FieldLegend variant="label" className="mb-3 text-foreground">
                     A fatura
@@ -303,6 +325,15 @@ export function CreditCardFormFields({
             {onHolderUserIdChange ? (
                 <TitularDoCartaoField id={`${idPrefix}-titular`} valor={holderUserId} onChange={onHolderUserIdChange} />
             ) : null}
+        </>
+    )
+}
+
+export function CreditCardFormFields(p: CreditCardFormFieldsProps) {
+    return (
+        <>
+            <CreditCardCardFields {...p} />
+            <CreditCardBillingFields {...p} />
         </>
     )
 }
