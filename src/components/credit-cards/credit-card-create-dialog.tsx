@@ -267,24 +267,22 @@ export function CreditCardCreateDialog({
                             )}
                         </div>
                     </DialogBody>
-                    <DialogFooter
-                        className="sm:gap-3"
-                        start={
-                            etapa === 1 ? (
-                                <Button
-                                    variant="tertiary"
-                                    type="button"
-                                    disabled={saving}
-                                    onClick={() => setEtapa(0)}
-                                >
-                                    Voltar
-                                </Button>
-                            ) : undefined
-                        }
-                    >
-                        <DialogClose asChild>
-                            <FormCancel>Cancelar</FormCancel>
-                        </DialogClose>
+                    <DialogFooter className="sm:gap-3">
+                        {/* Na 2ª tela o Voltar toma o lugar do Cancelar: o × do topo já fecha (decisão do dono, 04/12/2026). */}
+                        {etapa === 1 ? (
+                            <Button
+                                variant="tertiary"
+                                type="button"
+                                disabled={saving}
+                                onClick={() => setEtapa(0)}
+                            >
+                                Voltar
+                            </Button>
+                        ) : (
+                            <DialogClose asChild>
+                                <FormCancel>Cancelar</FormCancel>
+                            </DialogClose>
+                        )}
                         <FormSubmit>{etapa === 0 ? "Continuar" : "Adicionar cartão"}</FormSubmit>
                     </DialogFooter>
                 </CustomForm>

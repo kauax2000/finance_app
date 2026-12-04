@@ -15,4 +15,10 @@ describe("Novo cartão compartilhado", () => {
     expect(src).toContain("dirty={dirty}")
     expect(src).toContain("confirmDiscard")
   })
+
+  it("na 2ª tela o Voltar toma o lugar do Cancelar (o × já fecha)", () => {
+    const src = lerFonte("src/components/credit-cards/credit-card-create-dialog.tsx")
+    expect(src).not.toMatch(/<DialogFooter[^>]*start=/)
+    expect(src).toMatch(/etapa === 1 \? \([\s\S]*?Voltar[\s\S]*?\) : \([\s\S]*?<FormCancel>Cancelar<\/FormCancel>/)
+  })
 })
