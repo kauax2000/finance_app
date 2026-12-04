@@ -91,23 +91,23 @@ describe("CreditCardFormFields", () => {
     })
 })
 
-describe("CreditCardFormFields: nome com lista inteligente", () => {
+describe("CreditCardFormFields: nome livre", () => {
     it("o Nome é um campo de digitar com rótulo, id, valor e placeholder", () => {
         const html = render({ name: "Nubank" })
         expect(html).toContain(">Nome<")
         expect(html).toContain('id="t-name"')
         expect(html).toContain('value="Nubank"')
-        expect(html).toContain('data-slot="combobox-text-field"')
+        expect(html).not.toContain('data-slot="combobox')
         expect(html).toContain('placeholder="Ex.: Nubank Roxinho"')
     })
 
-    it("a fonte sugere por sugerir() e só preenche a bandeira quando ela está vazia", () => {
+    it("o nome não abre lista e só preenche a bandeira quando ela está vazia", () => {
         const src = readFileSync(
             "src/components/credit-cards/credit-card-form-fields.tsx",
             "utf8"
         )
-        expect(src).toContain("sugerir(")
-        expect(src).not.toContain("ComboboxEmpty")
+        expect(src).not.toContain("sugerir(")
+        expect(src).not.toContain("Combobox")
         expect(src).toMatch(/!brand[\s\S]{0,120}bandeiraDoNome\(|bandeiraDoNome\([\s\S]{0,120}!brand/)
         expect(src).toMatch(/onBrandChange\(/)
     })

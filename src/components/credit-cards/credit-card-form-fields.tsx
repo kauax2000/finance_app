@@ -14,17 +14,8 @@ import {
     BANDEIRAS_DO_FORMULARIO,
     CREDIT_CARD_BRAND_UNIDENTIFIED,
 } from "@/lib/credit-card-number"
-import {
-    Combobox,
-    ComboboxClear,
-    ComboboxContent,
-    ComboboxField,
-    ComboboxItem,
-    ComboboxList,
-    ComboboxTextField,
-} from "@/components/ui/combobox"
 import { FormInput } from "@/components/ui/form"
-import { bandeiraDoNome, coresDoCartao, sugerir } from "@/lib/cartoes-catalogo"
+import { bandeiraDoNome } from "@/lib/cartoes-catalogo"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
     Select,
@@ -169,64 +160,22 @@ export function CreditCardCardFields({
                 <FieldLegend variant="label" className="mb-3 text-foreground">
                     O cartão
                 </FieldLegend>
-                <Field size="sm">
-                    <FieldLabel>Nome</FieldLabel>
-                    <Combobox
-                        variant="input"
-                        value={name}
-                        // Escolher uma linha grava o produto; digitar não mexe na bandeira,
-                        // e uma bandeira já escolhida nunca é sobrescrita.
-                        onValueChange={(produto) => {
-                            onNameChange(produto)
-                            const sugerida = bandeiraDoNome(produto)
-                            if (!brand && sugerida) onBrandChange(sugerida)
-                        }}
-                        inputValue={name}
-                        // `sugerir` já filtra (inclusive pelo apelido do banco) e ordena.
-                        shouldFilter={false}
-                        // Quem digita o próprio apelido e dá Enter não troca pelo produto destacado.
-                        enterEscolheSoDepoisDeSetas
-                        onInputValueChange={onNameChange}
-                    >
-                        <ComboboxField>
-                            <FieldControl>
-                                <ComboboxTextField
-                                    id={`${idPrefix}-name`}
-                                    placeholder="Ex.: Nubank Roxinho"
-                                    required
-                                />
-                            </FieldControl>
-                            <ComboboxClear />
-                        </ComboboxField>
-                        {/* Sem item de "vazio": nome livre vale, e lista vazia só fecha. */}
-                        <ComboboxContent>
-                            <ComboboxList>
-                                {sugerir(name).map(({ produto, banco }) => {
-                                    const cor = coresDoCartao(produto)
-                                    return (
-                                        <ComboboxItem
-                                            key={produto}
-                                            value={produto}
-                                            textValue={produto}
-                                            description={banco.nome}
-                                            media={
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="size-5 rounded-full"
-                                                    style={{
-                                                        background: `linear-gradient(135deg, ${cor.c0}, ${cor.c2})`,
-                                                    }}
-                                                />
-                                            }
-                                        >
-                                            {produto}
-                                        </ComboboxItem>
-                                    )
-                                })}
-                            </ComboboxList>
-                        </ComboboxContent>
-                    </Combobox>
-                </Field>
+                {/* O nome é texto livre: o rosto acima deduz banco, cor e bandeira dele. */}
+                <FormInput
+                    id={`${idPrefix}-name`}
+                    fieldSize="sm"
+                    label="Nome"
+                    value={name}
+                    onChange={(e) => onNameChange(e.target.value)}
+                    // Ao sair do campo, a bandeira que o nome diz marca a ficha, se nenhuma foi escolhida.
+                    onBlur={() => {
+                        const sugerida = bandeiraDoNome(name)
+                        if (!brand && sugerida) onBrandChange(sugerida)
+                    }}
+                    placeholder="Ex.: Nubank Roxinho"
+                    autoComplete="off"
+                    required
+                />
                 <FieldRow stack={false}>
                     <FormInput
                         id={`${idPrefix}-last-four`}
