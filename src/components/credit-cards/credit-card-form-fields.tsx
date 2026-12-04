@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+import { LockClosedIcon } from "@heroicons/react/16/solid"
 import {
     Field,
     FieldControl,
@@ -15,6 +17,7 @@ import {
     CREDIT_CARD_BRAND_UNIDENTIFIED,
 } from "@/lib/credit-card-number"
 import { FormInput } from "@/components/ui/form"
+import { Caption } from "@/components/ui/typography"
 import { bandeiraDoNome } from "@/lib/cartoes-catalogo"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
@@ -25,6 +28,10 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { TitularDoCartaoField } from "@/components/credit-cards/titular-do-cartao-field"
+
+/** Por que pedimos o Final: aparece no primeiro foco do campo. */
+export const POR_QUE_O_FINAL =
+    "Só os 4 últimos dígitos, nunca o número inteiro. Eles separam este cartão dos outros nas listas e acham a compra certa quando você lança pelo iPhone."
 
 const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => String(i + 1))
 
@@ -133,6 +140,8 @@ export function CreditCardCardFields({
     expiryYear,
     onExpiryYearChange,
 }: CreditCardCardFieldsProps) {
+    // Depois do primeiro foco a frase fica: sumir no blur faria o formulário pular.
+    const [finalExplicado, setFinalExplicado] = React.useState(false)
     // Bandeira salva fora das fichas (texto livre antigo) aparece como "Outra".
     const chipMarcado =
         brand == null
@@ -186,6 +195,8 @@ export function CreditCardCardFields({
                         onChange={(e) =>
                             onLastFourChange(e.target.value.replace(/\D/g, "").slice(0, 4))
                         }
+                        onFocus={() => setFinalExplicado(true)}
+                        aria-describedby={`${idPrefix}-last-four-why`}
                         placeholder="4 dígitos"
                         className="text-sm tabular-nums"
                         required
@@ -207,6 +218,21 @@ export function CreditCardCardFields({
                         className="text-sm tabular-nums"
                     />
                 </FieldRow>
+                {/* Antes do foco fica só para o leitor de tela; o campo a cita no aria-describedby. */}
+                <div
+                    id={`${idPrefix}-last-four-why`}
+                    className={
+                        finalExplicado
+                            ? "disclosure-reveal flex items-start gap-2"
+                            : "sr-only"
+                    }
+                >
+                    <LockClosedIcon
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-muted-foreground"
+                    />
+                    <Caption>{POR_QUE_O_FINAL}</Caption>
+                </div>
                 <FieldSet size="sm" className="gap-1.5">
                     <FieldLegend variant="label" className="mb-1.5 text-foreground">
                         Bandeira

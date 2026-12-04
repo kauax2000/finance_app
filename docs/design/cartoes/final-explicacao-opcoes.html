@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Por que o final · opções</title>
+<style>
+:root{
+  --bg:#f4f4f5;--modal:#ffffff;--fg:#0b0b0c;--mut:#6b6b72;--fill:rgba(0,0,0,.06);--fill-h:rgba(0,0,0,.1);
+  --ring:rgba(0,0,0,.12);--focus:rgba(0,0,0,.28);--chip:rgba(0,0,0,.06);--btn:#0b0b0c;--btn-fg:#fff;
+  --info:oklch(0.55 0.15 250);--info-muted:oklch(0.95 0.03 250);--info-ink:oklch(0.42 0.13 250);
+  --pop:#ffffff;--shadow:0 10px 30px -10px rgba(0,0,0,.25);
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0c;--modal:#18181a;--fg:#f3f3f4;--mut:#9b9ba3;--fill:rgba(255,255,255,.07);--fill-h:rgba(255,255,255,.11);
+  --ring:rgba(255,255,255,.1);--focus:rgba(255,255,255,.35);--chip:rgba(255,255,255,.08);--btn:#f3f3f4;--btn-fg:#0b0b0c;
+  --info:oklch(0.72 0.13 250);--info-muted:oklch(0.3 0.06 250);--info-ink:oklch(0.85 0.08 250);
+  --pop:#232326;--shadow:0 10px 30px -10px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;padding:28px max(16px,env(safe-area-inset-left)) 48px;transition:background .2s}
+header.top{max-width:1280px;margin:0 auto 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0;max-width:62ch}
+.seg{display:inline-flex;background:var(--fill);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--modal);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px;align-items:start}
+.opt{display:flex;flex-direction:column;gap:12px}
+.opt-head{display:flex;gap:10px;align-items:baseline}
+.opt-head b{font-size:15px}
+.rec{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--info-ink);background:var(--info-muted);padding:3px 8px;border-radius:999px}
+.why{color:var(--mut);font-size:13px;margin:0}
+.why li{margin:2px 0}
+/* o diálogo */
+.dialog{background:var(--modal);border-radius:28px;box-shadow:var(--shadow);border:1px solid var(--ring);padding:20px 16px 16px;width:100%;max-width:384px;position:relative}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dh b{font-size:16px}
+.x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+.steps{display:flex;gap:4px;margin-bottom:14px}.steps i{height:4px;width:16px;border-radius:4px;background:var(--fill-h)}.steps i:first-child{background:var(--fg);width:24px}
+.card{position:relative;aspect-ratio:1.586;border-radius:18px;overflow:hidden;color:#fff;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;
+  background:
+   radial-gradient(120% 90% at 0% 10%, oklch(0.16 0.06 275) 30%, transparent 55%),
+   linear-gradient(110deg, oklch(0.16 0.06 275) 18%, oklch(0.55 0.2 265) 36%, oklch(0.6 0.25 300) 50%, oklch(0.68 0.26 350) 62%, oklch(0.72 0.19 35) 74%, oklch(0.82 0.16 80) 86%, oklch(0.85 0.19 130) 100%)}
+.card .nm{font-weight:600;font-size:18px;letter-spacing:-.02em}
+.card .fin{font-size:12px;letter-spacing:.04em;opacity:.92;font-variant-numeric:tabular-nums;transition:background .2s,box-shadow .2s;border-radius:6px;padding:2px 4px;margin:-2px -4px;align-self:flex-start}
+.card .fin.lit{background:rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.cap{font-size:12px;color:var(--mut);margin:6px 0 14px}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;position:relative}
+.f label{font-size:13px;font-weight:500;display:flex;align-items:center;gap:4px}
+.f label .o{color:var(--mut);font-weight:400}
+.in{height:36px;border-radius:999px;background:var(--fill);border:1px solid transparent;padding:0 14px;color:var(--fg);font:inherit;font-size:14px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+.in::placeholder{color:var(--mut)}
+.in:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--fill)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row .f{margin-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12px;background:var(--chip);border-radius:999px;padding:5px 10px}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.b{height:36px;border-radius:999px;padding:0 16px;display:inline-flex;align-items:center;font-weight:500;font-size:14px}
+.b.p{background:var(--btn);color:var(--btn-fg)}
+/* A · nota fixa */
+.nota{display:flex;gap:8px;align-items:flex-start;color:var(--mut);font-size:12.5px;line-height:1.45;margin:10px 0 14px}
+.nota svg{flex:none;margin-top:1px}
+/* B · cápsula de aviso */
+.aviso{display:flex;gap:10px;align-items:flex-start;background:var(--info-muted);color:var(--info-ink);border-radius:22px;padding:10px 12px;margin:12px 0 14px;font-size:12.5px;line-height:1.45}
+.poco{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklch,currentColor 15%,transparent)}
+.aviso b{display:block;font-size:13px;color:var(--fg);font-weight:600;margin-bottom:1px}
+/* C · revela no foco */
+.reveal{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .2s,margin .32s;margin:0}
+.reveal>div{overflow:hidden}
+.reveal.on{grid-template-rows:1fr;opacity:1;margin:10px 0 14px}
+.reveal .nota{margin:0}
+.c-rest{margin-bottom:14px}
+/* D · ⓘ */
+.info{width:20px;height:20px;border-radius:50%;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;position:relative}
+.info::after{content:"";position:absolute;inset:-12px}
+.info:hover,.info[aria-expanded="true"]{color:var(--fg);background:var(--fill)}
+.pop{position:absolute;left:0;top:28px;z-index:5;width:272px;background:var(--pop);border:1px solid var(--ring);border-radius:22px;padding:12px 14px;box-shadow:var(--shadow);font-size:12.5px;line-height:1.45;transform-origin:20px 0;transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
+.pop[hidden]{display:block!important;opacity:0;transform:scale(.92);pointer-events:none}
+.pop b{display:block;font-size:13px;margin-bottom:2px}
+.try{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.try kbd{font:inherit;font-size:11px;background:var(--fill);border-radius:6px;padding:1px 6px}
+@media (max-width:420px){.dialog{padding:16px 12px 12px}}
+</style></head><body>
+<header class="top">
+  <div>
+    <h1>O final do cartão: por que pedimos</h1>
+    <p class="sub">Novo cartão, passo 1, no diálogo de verdade. Digite o final ou clique nos campos para ver cada opção agir. O texto é o mesmo nas quatro.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Tema">
+    <button type="button" data-t="light" aria-pressed="false">Claro</button>
+    <button type="button" data-t="dark" aria-pressed="true">Escuro</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<template id="tpl">
+  <section class="opt">
+    <div class="opt-head"><b data-slot="titulo"></b><span class="rec" data-slot="rec" hidden>Recomendada</span></div>
+    <div class="dialog">
+      <div class="dh"><b>Novo cartão</b><span class="x" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z"/></svg></span></div>
+      <div class="steps"><i></i><i></i></div>
+      <div class="card"><span class="nm">Nome do cartão</span><span class="fin">•• 0000</span></div>
+      <div class="cap">O cartão</div>
+      <div class="f"><label>Nome</label><input class="in" placeholder="Ex.: Nubank Roxinho"></div>
+      <div data-slot="corpo"></div>
+      <div class="f"><label>Bandeira</label><div class="chips"><span>Visa</span><span>Mastercard</span><span>Elo</span><span>Amex</span><span>Hipercard</span><span>Outra</span></div></div>
+      <div class="foot"><span class="b">Cancelar</span><span class="b p">Continuar</span></div>
+    </div>
+    <ul class="why" data-slot="why"></ul>
+  </section>
+</template>
+
+<script>
+const TEXTO_CURTO = 'Só os 4 últimos dígitos, nunca o número inteiro.';
+const TEXTO = 'Eles separam este cartão dos outros nas listas e acham a compra certa quando você lança pelo iPhone.';
+const CADEADO = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a3.5 3.5 0 0 0-3.5 3.5V7A1.5 1.5 0 0 0 3 8.5v5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 11.5 7V4.5A3.5 3.5 0 0 0 8 1Zm2 6V4.5a2 2 0 1 0-4 0V7h4Z" clip-rule="evenodd"/></svg>';
+const INFO = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM9 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM6.75 8a.75.75 0 0 0 0 1.5h.75v1.75a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8.25 8h-1.5Z" clip-rule="evenodd"/></svg>';
+const linha = (extraLabel='') => `<div class="row">
+  <div class="f"><label>Final ${extraLabel}</label><input class="in fin-in" inputmode="numeric" maxlength="4" placeholder="4 dígitos"></div>
+  <div class="f"><label>Validade <span class="o">(opcional)</span></label><input class="in" placeholder="MM/AA"></div></div>`;
+
+const OPCOES = [
+ { titulo:'A · Nota fixa com cadeado', rec:true,
+   corpo: linha() + `<p class="nota">${CADEADO}<span>${TEXTO_CURTO} ${TEXTO}</span></p>`,
+   why:['Sempre à vista: a dúvida some antes de nascer.','Uma frase na largura inteira, sem caixa; não pesa no diálogo.','Ao focar o Final, o final do cartão acende: mostra onde o número aparece.'] },
+ { titulo:'B · Aviso em cápsula',
+   corpo: linha() + `<div class="aviso"><span class="poco">${CADEADO}</span><span><b>${TEXTO_CURTO}</b>${TEXTO}</span></div>`,
+   why:['Mais forte: título e explicação, no tom de informação.','Pesa mais que a nota; disputa atenção com o cartão.','Bom se o teste mostrar que a nota passa despercebida.'] },
+ { titulo:'C · Aparece ao focar o Final',
+   corpo: linha() + `<div class="reveal"><div><p class="nota">${CADEADO}<span>${TEXTO_CURTO} ${TEXTO}</span></p></div></div><div class="c-rest"></div>`,
+   why:['Limpo em repouso; a explicação chega no momento da dúvida.','O diálogo cresce ao focar (anima a altura).','Quem lê o formulário antes de tocar não vê.'] },
+ { titulo:'D · ⓘ ao lado do rótulo',
+   corpo: linha(`<button type="button" class="info" aria-label="Por que pedimos o final" aria-expanded="false">${INFO}</button>`)
+          + `<div class="pop" role="dialog" hidden><b>${TEXTO_CURTO}</b>${TEXTO}</div>`,
+   why:['O mais limpo.','Quem desconfia raramente toca no ⓘ: a dúvida fica.','No telefone, o ⓘ precisa de alvo de 44.'] },
+];
+
+const grid = document.getElementById('grid'), tpl = document.getElementById('tpl');
+OPCOES.forEach((o,i) => {
+  const n = tpl.content.cloneNode(true);
+  n.querySelector('[data-slot=titulo]').textContent = o.titulo;
+  if (o.rec) n.querySelector('[data-slot=rec]').hidden = false;
+  n.querySelector('[data-slot=corpo]').outerHTML = o.corpo;
+  n.querySelector('[data-slot=why]').innerHTML = o.why.map(w=>`<li>${w}</li>`).join('');
+  grid.appendChild(n);
+  const sec = grid.lastElementChild;
+  const fin = sec.querySelector('.fin-in'), face = sec.querySelector('.card .fin'), nome = sec.querySelector('.f .in');
+  fin.addEventListener('input', () => { fin.value = fin.value.replace(/\D/g,'').slice(0,4); face.textContent = '•• ' + (fin.value || '0000').padEnd(4,'0'); });
+  nome.addEventListener('input', () => { sec.querySelector('.card .nm').textContent = nome.value || 'Nome do cartão'; });
+  fin.addEventListener('focus', () => { face.classList.add('lit'); sec.querySelector('.reveal')?.classList.add('on'); });
+  fin.addEventListener('blur', () => { face.classList.remove('lit'); if (!fin.value) sec.querySelector('.reveal')?.classList.remove('on'); });
+  const btn = sec.querySelector('.info'), pop = sec.querySelector('.pop');
+  if (btn) {
+    const set = v => { pop.hidden = !v; btn.setAttribute('aria-expanded', String(v)); };
+    btn.addEventListener('click', e => { e.stopPropagation(); set(pop.hidden); });
+    document.addEventListener('click', e => { if (!pop.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  }
+});
+
+const root = document.documentElement;
+const tema = t => { root.dataset.theme = t; document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t))); };
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => tema(b.dataset.t)));
+tema('dark');
+</script>
+</body></html>

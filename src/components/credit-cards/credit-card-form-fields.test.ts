@@ -7,6 +7,7 @@ import {
     CreditCardCardFields,
     CreditCardFormFields,
     formatarValidade,
+    POR_QUE_O_FINAL,
     type CreditCardFormFieldsProps,
 } from "@/components/credit-cards/credit-card-form-fields"
 
@@ -47,6 +48,26 @@ function checkedLabels(html: string): string[] {
 }
 
 describe("CreditCardFormFields", () => {
+    it("a frase do final existe antes do foco, só para o leitor de tela", () => {
+        const html = render()
+        expect(html).toContain(POR_QUE_O_FINAL)
+        expect(html).toMatch(/id="t-last-four-why"[^>]*class="[^"]*sr-only|class="[^"]*sr-only[^"]*"[^>]*id="t-last-four-why"/)
+    })
+
+    it("o campo Final cita a frase no aria-describedby, junto da própria ajuda", () => {
+        const html = render()
+        expect(html).toMatch(
+            /id="t-last-four"[^>]*aria-describedby="[^"]*t-last-four-why|aria-describedby="[^"]*t-last-four-why[^"]*"[^>]*id="t-last-four"/
+        )
+    })
+
+    it("a frase aparece no primeiro foco e não some no blur", () => {
+        const fonte = readFileSync("src/components/credit-cards/credit-card-form-fields.tsx", "utf8")
+        expect(fonte).toMatch(/onFocus=\{\(\) => setFinalExplicado\(true\)\}/)
+        expect(fonte).not.toMatch(/setFinalExplicado\(false\)/)
+        expect(fonte).toContain("disclosure-reveal")
+    })
+
     it("tem o cartão ao vivo em cima, os grupos O cartão e A fatura, e não pede o número", () => {
         const html = render({
             name: "Nubank Roxinho",
