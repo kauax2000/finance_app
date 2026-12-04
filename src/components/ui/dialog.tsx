@@ -492,7 +492,7 @@ function DialogContent({
         }}
         aria-busy={pending || undefined}
         className={cn(
-          layout === "fixed" && "has-[[data-slot=dialog-steps]]:h-(--drawer-h)",
+          layout === "fixed" && "has-[[data-slot=dialog-steps]:not([data-fit])]:h-(--drawer-h)",
           className
         )}
         {...props}
@@ -1071,7 +1071,7 @@ function DialogMedia({
  * `dots`: uma fileira de pílulas centrada, sem barra nem texto à vista (o
  * "Passo N de M · nome" fica como nome acessível), e vai DEPOIS da descrição
  * num `DialogHeader align="center"`.
- * `fit`: o `fixed` não trava a altura; a janela segue cada passo até o teto da tela.
+ * `fit`: o `fixed` não trava a altura; a janela e a gaveta seguem cada passo até o teto da tela.
  */
 function DialogSteps({
   current,

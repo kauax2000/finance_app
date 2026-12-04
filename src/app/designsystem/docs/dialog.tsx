@@ -416,7 +416,7 @@ const [tituloRef, docked] = useDialogHeaderDock<HTMLHeadingElement>()
             type: "boolean",
             default: "false",
             description:
-              "O fixed não trava a altura nem o teto de 36rem: a janela segue cada passo até o teto da tela, com a animação de altura na troca. Para passos de alturas diferentes (o Novo cartão).",
+              "O fixed não trava a altura nem o teto de 36rem: a janela (e a gaveta, no telefone) segue cada passo até o teto da tela, com a animação de altura na troca. Para passos de alturas diferentes (o Novo cartão).",
           },
           {
             prop: "DialogHeaderRow",

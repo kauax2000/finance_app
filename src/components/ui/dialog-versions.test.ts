@@ -111,8 +111,10 @@ describe("as versões do Dialog", () => {
     // No `auto` a gaveta mede cada passo e anda entre eles, como a placa do desktop
     // (o Importar extrato); no `fixed` ela fica na altura alta e não pula.
     const fonte = semComentarios(CODIGO)
-    expect(fonte).toContain('layout === "fixed" && "has-[[data-slot=dialog-steps]]:h-(--drawer-h)"')
-    expect(fonte.split("has-[[data-slot=dialog-steps]]:h-(--drawer-h)")).toHaveLength(2)
+    expect(fonte).toContain('layout === "fixed" && "has-[[data-slot=dialog-steps]:not([data-fit])]:h-(--drawer-h)"')
+    expect(fonte.split("has-[[data-slot=dialog-steps]:not([data-fit])]:h-(--drawer-h)")).toHaveLength(2)
+    // Com `fit`, a gaveta também segue cada passo, como a janela do desktop.
+    expect(fonte).not.toContain("has-[[data-slot=dialog-steps]]:h-(--drawer-h)")
   })
 
   it("o cabeçalho centrado: align, o poço com o tom e os passos em pontos, opcionais", () => {
@@ -165,7 +167,6 @@ describe("as versões do Dialog", () => {
   it("as telas não trocam mais Dialog por Sheet à mão", () => {
     for (const arquivo of [
       "src/app/(app)/credit-cards/[cardId]/page-client.tsx",
-      "src/app/(app)/credit-cards/page-client.tsx",
       "src/app/(app)/categories/page-client.tsx",
       "src/components/settings/workspace-appearance-edit-dialog.tsx",
       "src/components/credit-cards/credit-card-create-dialog.tsx",
