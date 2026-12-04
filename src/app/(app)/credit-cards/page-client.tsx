@@ -1,17 +1,12 @@
 "use client"
 
-import { parseMoneyBrl } from "@/lib/money-brl"
 import { PlusIcon } from "@heroicons/react/16/solid"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
-import { createCreditCard } from "@/lib/credit-cards/mutations"
-import { toastError, toastSuccess } from "@/lib/toast"
-import { creditCardDetailPath } from "@/config/navigation"
 import { Alert, AlertAction, AlertActions, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { CustomForm, FormCancel, FormSubmit } from "@/components/ui/form"
 import {
     Card,
     CardDescription,
@@ -36,24 +31,10 @@ import {
     ToolbarActions,
     ToolbarButton,
 } from "@/components/ui/toolbar"
-import {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { CreditCardFormFields } from "@/components/credit-cards/credit-card-form-fields"
-import { parseExpiryFields } from "@/components/credit-cards/credit-card-form-shared"
-import { resolveCreditCardForSave } from "@/lib/credit-card-number"
+import { CreditCardCreateDialog } from "@/components/credit-cards/credit-card-create-dialog"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { useCreditCardsPageBundle } from "@/lib/queries/use-credit-cards-page-bundle"
-/** O assunto dos toasts do cadastro: o sucesso substitui o erro anterior. */
-const CREATE_TOAST_ID = "cadastrar-cartao"
-
 export default function CreditCardsPageClient() {
     const queryClient = useQueryClient()
     const router = useRouter()
@@ -84,21 +65,9 @@ export default function CreditCardsPageClient() {
         authLoading ||
         workspaceLoading ||
         (Boolean(user && currentWorkspaceId) && bundleQuery.isPending)
-    const [saving, setSaving] = useState(false)
     const [createOpen, setCreateOpen] = useState(false)
-    const [createFormKey, setCreateFormKey] = useState(0)
     const didConsumeNewQuery = useRef(false)
     const isMobile = useIsMobile()
-
-    const [name, setName] = useState("")
-    const [lastFour, setLastFour] = useState("")
-    const [brand, setBrand] = useState<string | null>(null)
-    const [closingDay, setClosingDay] = useState("")
-    const [dueDay, setDueDay] = useState("")
-    const [creditLimit, setCreditLimit] = useState("")
-    const [expiryMonth, setExpiryMonth] = useState("")
-    const [expiryYear, setExpiryYear] = useState("")
-    const [holderUserId, setHolderUserId] = useState<string | null>(null)
 
     const canCreateCard =
         !authLoading &&
@@ -126,7 +95,6 @@ export default function CreditCardsPageClient() {
         router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
 
         requestAnimationFrame(() => {
-            setCreateFormKey((k) => k + 1)
             setCreateOpen(true)
         })
     }, [
@@ -174,95 +142,6 @@ export default function CreditCardsPageClient() {
         await invalidateWorkspaceData(queryClient, currentWorkspaceId, {
             domains: ["credit_cards", "credit_card_expense_rows", "installment_plans", "bills", "transactions"],
         })
-    }
-
-    const resetCreateForm = () => {
-        setName("")
-        setLastFour("")
-        setBrand(null)
-        setClosingDay("")
-        setDueDay("")
-        setCreditLimit("")
-        setExpiryMonth("")
-        setExpiryYear("")
-        setHolderUserId(null)
-    }
-
-    const handleCreate = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!user || !currentWorkspaceId) return
-
-        const resolved = resolveCreditCardForSave({ lastFour, brand })
-        if (!resolved.ok) {
-            toastError(resolved.message, { id: CREATE_TOAST_ID })
-            return
-        }
-        const closeN = parseInt(closingDay, 10)
-        const dueN = parseInt(dueDay, 10)
-        if (
-            Number.isNaN(closeN) ||
-            closeN < 1 ||
-            closeN > 31 ||
-            Number.isNaN(dueN) ||
-            dueN < 1 ||
-            dueN > 31
-        ) {
-            toastError("Dia de fechamento e vencimento devem ser entre 1 e 31", { id: CREATE_TOAST_ID })
-            return
-        }
-
-        const exp = parseExpiryFields(expiryMonth, expiryYear)
-        if (!exp.ok) {
-            toastError(exp.message, { id: CREATE_TOAST_ID })
-            return
-        }
-
-        setSaving(true)
-        const limitVal = creditLimit.trim()
-            ? (parseMoneyBrl(creditLimit) ?? NaN)
-            : null
-        const insertRow = {
-            workspace_id: currentWorkspaceId,
-            user_id: user.id,
-            name: name.trim(),
-            last_four: resolved.lastFour,
-            brand: resolved.brand,
-            closing_day: closeN,
-            due_day: dueN,
-            credit_limit:
-                limitVal !== null && !Number.isNaN(limitVal) ? limitVal : null,
-            is_active: true,
-            ...(holderUserId ? { holder_user_id: holderUserId } : {}),
-            ...(exp.month != null && exp.year != null
-                ? { expiry_month: exp.month, expiry_year: exp.year }
-                : {}),
-        }
-        const result = await createCreditCard(insertRow)
-        setSaving(false)
-
-        if (!result.ok) {
-            toastError(result.errorMessage, { id: CREATE_TOAST_ID })
-            return
-        }
-
-        if (result.queued) {
-            toastSuccess("Cartão salvo offline", {
-                id: CREATE_TOAST_ID,
-                description: "Será sincronizado quando houver conexão",
-            })
-        } else {
-            toastSuccess("Cartão cadastrado", {
-                id: CREATE_TOAST_ID,
-                action: { label: "Ver", href: creditCardDetailPath(result.cardId) },
-            })
-        }
-        resetCreateForm()
-        setCreateOpen(false)
-        if (currentWorkspaceId) {
-            void invalidateWorkspaceData(queryClient, currentWorkspaceId, {
-                domains: ["credit_cards", "credit_card_expense_rows", "installment_plans"],
-            })
-        }
     }
 
     if (authLoading || workspaceLoading || loading) {
@@ -448,62 +327,17 @@ export default function CreditCardsPageClient() {
                 </>
             )}
 
-            {/* Diálogo no desktop, gaveta alta no telefone (`surface="auto"`).
-                Enquanto salva, o `pending` segura todo pedido de fechar. */}
-            <Dialog
-                surface="auto"
-                pending={saving}
+            <CreditCardCreateDialog
                 open={createOpen}
-                onOpenChange={(o) => {
-                    if (o) setCreateFormKey((k) => k + 1)
-                    setCreateOpen(o)
-                    if (!o) resetCreateForm()
+                onOpenChange={setCreateOpen}
+                user={user}
+                workspaceId={currentWorkspaceId}
+                onCreated={() => {
+                    void invalidateWorkspaceData(queryClient, currentWorkspaceId, {
+                        domains: ["credit_cards", "credit_card_expense_rows", "installment_plans"],
+                    })
                 }}
-            >
-                <DialogContent layout="fixed">
-                    <CustomForm
-                        pending={saving}
-                        onSubmit={handleCreate}
-                        className="flex min-h-0 flex-1 flex-col"
-                    >
-                        <DialogHeader>
-                            <DialogTitle>Novo cartão</DialogTitle>
-                        </DialogHeader>
-                        <DialogBody>
-                            <div className="space-y-3 pb-2">
-                                <CreditCardFormFields
-                                    formKey={`create-${createFormKey}`}
-                                    idPrefix="cc-new"
-                                    name={name}
-                                    onNameChange={setName}
-                                    lastFour={lastFour}
-                                    onLastFourChange={setLastFour}
-                                    brand={brand}
-                                    onBrandChange={setBrand}
-                                    closingDay={closingDay}
-                                    onClosingDayChange={setClosingDay}
-                                    dueDay={dueDay}
-                                    onDueDayChange={setDueDay}
-                                    creditLimit={creditLimit}
-                                    onCreditLimitChange={setCreditLimit}
-                                    expiryMonth={expiryMonth}
-                                    onExpiryMonthChange={setExpiryMonth}
-                                    expiryYear={expiryYear}
-                                    onExpiryYearChange={setExpiryYear}
-                                    holderUserId={holderUserId}
-                                    onHolderUserIdChange={setHolderUserId}
-                                />
-                            </div>
-                        </DialogBody>
-                        <DialogFooter className="sm:gap-3">
-                            <DialogClose asChild>
-                                <FormCancel>Cancelar</FormCancel>
-                            </DialogClose>
-                            <FormSubmit>Adicionar cartão</FormSubmit>
-                        </DialogFooter>
-                    </CustomForm>
-                </DialogContent>
-            </Dialog>
+            />
         </div>
     )
 }

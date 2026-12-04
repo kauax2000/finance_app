@@ -1015,7 +1015,7 @@ flowchart TD
     list --> largura{"Largura da tela"}
     largura -->|"telefone, abaixo do md"| pilha(["Abaixo dos painéis, a pilha Wallet: cartão atrás mostra a faixa com nome, prazo e valor; o de baixo, o rosto; inativos recolhidos"])
     largura -->|"desktop"| tiles(["Abaixo dos painéis, a grade: o rosto de cada cartão e a ficha de 3 linhas (A pagar, Fatura aberta, Limite), mais o tracejado Adicionar cartão"])
-    list -->|"Novo cartão, estado vazio ou ?new=1"| newCard(["Cadastro: apelido, número, validade, limite, fechamento, vencimento, bandeira"])
+    list -->|"Novo cartão, estado vazio ou ?new=1"| newCard(["Cadastro em duas etapas: o cartão (apelido, final, validade, bandeira) e a fatura (fechamento, vencimento, limite, titular)"])
     newCard -->|"Salvar"| valid{"Dias 1 a 31 e validade ok?"}
     valid -->|"não"| newCard
     valid -->|"sim"| created(["Cartão cadastrado"]) --> list
