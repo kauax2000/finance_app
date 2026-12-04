@@ -88,7 +88,7 @@ O cartão **Well Finance** é o rosto de todo cartão cujo nome não tem banco r
 - **A rampa usa as paradas da marca**, do núcleo para fora: `--brand-green` → `--brand-amber` →
   `--brand-coral` → `--brand-magenta` → `--brand-violet` → `--brand-indigo` → fundo índigo quase preto
   (`oklch(0.16 0.06 275)`).
-- **As faixas são concêntricas.** O centro fica fora do cartão, na borda direita (`cx 320 · cy 80 · r
+- **As faixas são concêntricas.** O centro fica fora do cartão, na borda direita (`cx 320 · cy 112 · r
   300`, num quadro de 317×200).
 - **Um ruído parado deforma as faixas**: `feTurbulence` 0,007 com 2 oitavas, e `feDisplacementMap`
   com escala 90. A semente vem do nome do cartão, para dois cartões Well Finance não saírem iguais.

@@ -83,7 +83,7 @@ function RostoLiquido({ nome }: { nome: string }) {
         <div className="rosto-liquido">
             <svg viewBox="0 0 317 200" preserveAspectRatio="xMidYMid slice">
                 <defs>
-                    <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx="320" cy="80" r="300">
+                    <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx="320" cy="112" r="300">
                         {FAIXAS.map(([o, cor]) => (
                             <stop key={o} offset={o} style={{ stopColor: cor }} />
                         ))}
