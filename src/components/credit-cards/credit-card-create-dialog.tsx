@@ -5,6 +5,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import type { User } from "@supabase/supabase-js"
 import { CustomForm, FormCancel, FormSubmit } from "@/components/ui/form"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogBody,
@@ -12,10 +13,18 @@ import {
   DialogContent,
   DialogFooter,
   DialogHeader,
+  DialogSteps,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { CreditCardFormFields } from "@/components/credit-cards/credit-card-form-fields"
-import { parseExpiryFields } from "@/components/credit-cards/credit-card-form-shared"
+import {
+  CreditCardBillingFields,
+  CreditCardCardFields,
+} from "@/components/credit-cards/credit-card-form-fields"
+import {
+  acaoDoEnvio,
+  parseExpiryFields,
+  type EtapaDoCartao,
+} from "@/components/credit-cards/credit-card-form-shared"
 import { toastError, toastSuccess } from "@/lib/toast"
 import { creditCardDetailPath } from "@/config/navigation"
 import { resolveCreditCardForSave } from "@/lib/credit-card-number"
@@ -30,17 +39,22 @@ export type CreditCardCreateDialogProps = {
     onOpenChange: (open: boolean) => void
     user: User | null
     workspaceId: string | null
+    /** Chamado depois de cadastrar (na fila ou não), antes de fechar. */
+    onCreated?: () => void
 }
 
+/** O Novo cartão em duas etapas: primeiro o cartão, depois a fatura. */
 export function CreditCardCreateDialog({
     open,
     onOpenChange,
     user,
     workspaceId,
+    onCreated,
 }: CreditCardCreateDialogProps) {
     const router = useRouter()
     const [createFormKey, setCreateFormKey] = React.useState(0)
     const [saving, setSaving] = React.useState(false)
+    const [etapa, setEtapa] = React.useState<EtapaDoCartao>(0)
 
     const [name, setName] = React.useState("")
     const [lastFour, setLastFour] = React.useState("")
@@ -62,16 +76,41 @@ export function CreditCardCreateDialog({
         setExpiryMonth("")
         setExpiryYear("")
         setHolderUserId(null)
+        setEtapa(0)
     }, [])
 
     React.useEffect(() => {
         if (open) {
             setCreateFormKey((k) => k + 1)
+            setEtapa(0)
         }
     }, [open])
 
-    const handleCreate = async (e: React.FormEvent) => {
+    // Ao abrir, o autofoco do diálogo já cuida; só a troca de etapa move o foco.
+    const etapaAnterior = React.useRef<EtapaDoCartao>(0)
+    React.useEffect(() => {
+        if (!open) {
+            etapaAnterior.current = 0
+            return
+        }
+        if (etapaAnterior.current === etapa) return
+        etapaAnterior.current = etapa
+        document.getElementById(etapa === 0 ? "cc-global-new-name" : "cc-global-new-close")?.focus()
+    }, [etapa, open])
+
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
+        const envio = acaoDoEnvio(etapa, { lastFour, brand, expiryMonth, expiryYear })
+        if (envio.acao === "erro") {
+            toastError(envio.message, { id: TOAST_ID })
+        } else if (envio.acao === "avancar") {
+            setEtapa(1)
+        } else {
+            void handleCreate()
+        }
+    }
+
+    const handleCreate = async () => {
         if (!user || !workspaceId) return
 
         const resolved = resolveCreditCardForSave({ lastFour, brand })
@@ -146,6 +185,7 @@ export function CreditCardCreateDialog({
                 action: { label: "Ver", href: creditCardDetailPath(result.cardId) },
             })
         }
+        onCreated?.()
         resetCreateForm()
         onOpenChange(false)
         dispatchFinanceCreditCardsMutated()
@@ -171,43 +211,71 @@ export function CreditCardCreateDialog({
             <DialogContent layout="fixed">
                 <CustomForm
                     pending={saving}
-                    onSubmit={handleCreate}
+                    onSubmit={handleSubmit}
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     <DialogHeader>
-                        <DialogTitle>Novo cartão</DialogTitle>
+                        <DialogTitle>
+                            {etapa === 0 ? "Novo cartão" : `Fatura do ${name.trim()}`}
+                        </DialogTitle>
+                        <DialogSteps
+                            variant="dots"
+                            current={etapa}
+                            total={2}
+                            labels={["O cartão", "A fatura"]}
+                        />
                     </DialogHeader>
                     <DialogBody>
-                        <div className="space-y-3 pb-2">
-                            <CreditCardFormFields
-                                formKey={`create-global-${createFormKey}`}
-                                idPrefix="cc-global-new"
-                                name={name}
-                                onNameChange={setName}
-                                lastFour={lastFour}
-                                onLastFourChange={setLastFour}
-                                brand={brand}
-                                onBrandChange={setBrand}
-                                closingDay={closingDay}
-                                onClosingDayChange={setClosingDay}
-                                dueDay={dueDay}
-                                onDueDayChange={setDueDay}
-                                creditLimit={creditLimit}
-                                onCreditLimitChange={setCreditLimit}
-                                expiryMonth={expiryMonth}
-                                onExpiryMonthChange={setExpiryMonth}
-                                expiryYear={expiryYear}
-                                onExpiryYearChange={setExpiryYear}
-                                holderUserId={holderUserId}
-                                onHolderUserIdChange={setHolderUserId}
-                            />
+                        {/* Só uma metade montada: o `required` nativo vale para o que está à vista. */}
+                        <div key={`create-global-${createFormKey}`} className="space-y-3 pb-2">
+                            {etapa === 0 ? (
+                                <CreditCardCardFields
+                                    idPrefix="cc-global-new"
+                                    name={name}
+                                    onNameChange={setName}
+                                    lastFour={lastFour}
+                                    onLastFourChange={setLastFour}
+                                    brand={brand}
+                                    onBrandChange={setBrand}
+                                    expiryMonth={expiryMonth}
+                                    onExpiryMonthChange={setExpiryMonth}
+                                    expiryYear={expiryYear}
+                                    onExpiryYearChange={setExpiryYear}
+                                />
+                            ) : (
+                                <CreditCardBillingFields
+                                    idPrefix="cc-global-new"
+                                    closingDay={closingDay}
+                                    onClosingDayChange={setClosingDay}
+                                    dueDay={dueDay}
+                                    onDueDayChange={setDueDay}
+                                    creditLimit={creditLimit}
+                                    onCreditLimitChange={setCreditLimit}
+                                    holderUserId={holderUserId}
+                                    onHolderUserIdChange={setHolderUserId}
+                                />
+                            )}
                         </div>
                     </DialogBody>
-                    <DialogFooter className="sm:gap-3">
+                    <DialogFooter
+                        className="sm:gap-3"
+                        start={
+                            etapa === 1 ? (
+                                <Button
+                                    variant="tertiary"
+                                    type="button"
+                                    disabled={saving}
+                                    onClick={() => setEtapa(0)}
+                                >
+                                    Voltar
+                                </Button>
+                            ) : undefined
+                        }
+                    >
                         <DialogClose asChild>
                             <FormCancel>Cancelar</FormCancel>
                         </DialogClose>
-                        <FormSubmit>Adicionar cartão</FormSubmit>
+                        <FormSubmit>{etapa === 0 ? "Continuar" : "Adicionar cartão"}</FormSubmit>
                     </DialogFooter>
                 </CustomForm>
             </DialogContent>
