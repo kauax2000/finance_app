@@ -191,7 +191,7 @@ export function CreditCardRows({
                             selected={selected}
                             onClick={() => onPick(c.id)}
                         >
-                            <CartaoLadrilho cartaoId={c.id} cartoes={cards} />
+                            <CartaoLadrilho nome={c.name} />
                             <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="truncate">{c.name}</span>
                                 <span className="nums truncate text-xs text-muted-foreground">
@@ -813,7 +813,7 @@ export function TransactionFormFields(props: TransactionFormFieldsProps) {
                                 <FormPickerPopoverTrigger id="tx-credit-card">
                                     {estornoCard ? (
                                         <span className="flex min-w-0 items-center gap-2">
-                                            <CartaoLadrilho size="xs" cartaoId={estornoCard.id} cartoes={creditCards} />
+                                            <CartaoLadrilho size="xs" nome={estornoCard.name} />
                                             <span className="min-w-0 truncate">
                                                 {estornoCard.name}
                                                 <span className="nums text-muted-foreground">
@@ -902,7 +902,7 @@ export function TransactionFormFields(props: TransactionFormFieldsProps) {
                             <FormPickerPopoverTrigger id="tx-credit-card">
                                 {selectedCard ? (
                                     <span className="flex min-w-0 items-center gap-2">
-                                        <CartaoLadrilho size="xs" cartaoId={selectedCard.id} cartoes={creditCards} />
+                                        <CartaoLadrilho size="xs" nome={selectedCard.name} />
                                         <span className="min-w-0 truncate">
                                             {selectedCard.name}
                                             <span className="nums text-muted-foreground">

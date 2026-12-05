@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest"
 import type { CreditCard } from "@/lib/supabase"
 import { lerFonte, semComentarios } from "@/test/fonte"
 import { corDoCartao } from "@/lib/cor-do-cartao"
-import { TILE_PALETTE } from "@/lib/tile-palette"
 import { CreditCardRows } from "./transaction-form-fields"
 
 vi.mock("@/lib/supabase", () => ({ supabase: {} }))
@@ -51,7 +50,7 @@ describe("CreditCardRows", () => {
 })
 
 describe("cor com cartão inativo", () => {
-  it("o ativo mantém a posição na lista completa", () => {
+  it("só o ativo ganha ladrilho, na cor do rosto dele", () => {
     const todos = [
       cartao({ id: "x", is_active: false }),
       cartao({ id: "y", name: "Inter", created_at: "2026-02-01T00:00:00Z" }),
@@ -60,15 +59,14 @@ describe("cor com cartão inativo", () => {
       h(CreditCardRows, { cards: todos, value: "", onPick: () => {}, purchaseIso: null })
     )
     expect(html.match(/data-slot="color-tile"/g)).toHaveLength(1)
-    expect(corDoCartao("y", todos)).toBe(TILE_PALETTE[1].hex)
-    expect(html.toLowerCase()).toContain(TILE_PALETTE[1].hex.toLowerCase().slice(1))
+    expect(html).toContain(corDoCartao("Inter")!)
   })
 })
 
 describe("como-foi-pago", () => {
   it("só desenha o ladrilho com o cartão conhecido", () => {
     const fonte = semComentarios(lerFonte("src/components/analise-do-mes/como-foi-pago.tsx"))
-    expect(fonte).toContain("cartoes.some((c) => c.id === formaUnica.cardId)")
+    expect(fonte).toContain("cartoes.find((c) => c.id === formaUnica.cardId)")
     expect(fonte).not.toContain('?? ""')
   })
 })

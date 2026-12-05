@@ -33,7 +33,7 @@ export function ComoFoiPago({
     /** A mesma divisão no mês anterior, para a diferença de cada forma. */
     porPagamentoAnterior: FatiaDePagamento[]
     /** Os cartões da carteira: o ladrilho do cartão no miolo da rosca de uma forma só. */
-    cartoes: Pick<CreditCard, "id" | "created_at">[]
+    cartoes: Pick<CreditCard, "id" | "name">[]
     aberto: boolean
     yearMonth: string
     despesa: boolean
@@ -96,8 +96,8 @@ export function ComoFoiPago({
                                 className="pointer-events-none absolute inset-0 grid place-items-center"
                                 style={{ color: configPagamento[formaUnica.chave].color }}
                             >
-                                {formaUnica.forma === "credit_card" && formaUnica.cardId && cartoes.some((c) => c.id === formaUnica.cardId) ? (
-                                    <CartaoLadrilho cartaoId={formaUnica.cardId} cartoes={cartoes} />
+                                {formaUnica.forma === "credit_card" && cartoes.find((c) => c.id === formaUnica.cardId) ? (
+                                    <CartaoLadrilho nome={cartoes.find((c) => c.id === formaUnica.cardId)!.name} />
                                 ) : (
                                     // `createElement`: o ícone vem de uma tabela, e não é um componente criado aqui.
                                     createElement(paymentMethodIcon(formaUnica.forma, "lg"), { className: "size-6" })

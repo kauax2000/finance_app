@@ -3,15 +3,20 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
 import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
+import { corDoCartao } from "@/lib/cor-do-cartao"
 import { lerFonte, semComentarios } from "@/test/fonte"
 
 describe("CartaoLadrilho", () => {
   it("desenha o ladrilho com o ícone", () => {
     const html = renderToStaticMarkup(
-      createElement(CartaoLadrilho, { cartaoId: "a", cartoes: [{ id: "a", created_at: "2026-01-01" }] })
+      createElement(CartaoLadrilho, { nome: "Nubank Ultravioleta" })
     )
     expect(html).toContain('data-slot="color-tile"')
     expect(html).toContain("<svg")
+  })
+  it("pinta a parada da paleta mais perto do rosto", () => {
+    const html = renderToStaticMarkup(createElement(CartaoLadrilho, { nome: "Nubank Ultravioleta" }))
+    expect(html).toContain(`--tile-color:${corDoCartao("Nubank Ultravioleta")}`)
   })
   it("não pinta cor à mão", () => {
     const fonte = semComentarios(lerFonte("src/components/credit-cards/cartao-ladrilho.tsx"))

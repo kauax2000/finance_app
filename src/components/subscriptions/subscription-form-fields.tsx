@@ -257,7 +257,7 @@ export function SubscriptionFormFields({
                             <FormPickerPopoverTrigger id="sub-form-card" disabled={saving}>
                                 {selectedCard ? (
                                     <span className="flex min-w-0 items-center gap-2">
-                                        <CartaoLadrilho size="xs" cartaoId={selectedCard.id} cartoes={creditCards} />
+                                        <CartaoLadrilho size="xs" nome={selectedCard.name} />
                                         <span className="min-w-0 truncate">
                                             {selectedCard.name}
                                             <span className="nums text-muted-foreground">

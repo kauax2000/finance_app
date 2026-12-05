@@ -206,7 +206,7 @@ export function CreditCardDetailView({
                     <PageHeaderTitleRow
                         back={ROUTES.CREDIT_CARDS}
                         backLabel="Voltar para Cartões"
-                        media={<CartaoLadrilho cartaoId={card.id} cartoes={cartoes.length ? cartoes : [card]} />}
+                        media={<CartaoLadrilho nome={card.name} />}
                         badge={
                             card.is_active ? null : (
                                 <Badge size="sm" variant="outline" tone="neutral">

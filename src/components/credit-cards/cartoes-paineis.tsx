@@ -218,7 +218,6 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const usoPct = soma > 0 ? ((soma - disponivel) / soma) * 100 : 0
     const cor: CorDoLadrilho =
         comLimite.length === 0 ? "azul" : disponivel < 0 ? "vermelho" : usoPct > CARD_LIMIT_BANDS[1] ? "âmbar" : "azul"
-    const cartoes = lista.map((x) => x.card)
     const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
 
     return (
@@ -250,7 +249,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                                     {semLimite.map((c) => (
                                         <DropdownMenuItem key={c.card.id} asChild>
                                             <Link href={editar(c.card.id)}>
-                                                <CartaoLadrilho cartaoId={c.card.id} cartoes={cartoes} size="xs" />
+                                                <CartaoLadrilho nome={c.card.name} size="xs" />
                                                 <span className="flex min-w-0 flex-col">
                                                     <span className="truncate">{c.card.name}</span>
                                                     <span className="text-xs text-muted-foreground">final {c.card.last_four}</span>
