@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastrar limite · opções</title>
+<style>
+  :root { --bg:#f6f6f7; --fg:#111; --muted:#6b6b72; --card:#fff; --ring:rgba(0,0,0,.08); --sec:rgba(0,0,0,.07); --pop:rgba(255,255,255,.96); --row:rgba(0,0,0,.06); --veil:rgba(0,0,0,.35); --fill:rgba(0,0,0,.05); --pri:#111; --prifg:#fff; --warn:#d99a2b }
+  :root[data-theme="dark"] { --bg:#0b0b0c; --fg:#f5f5f6; --muted:#9a9aa2; --card:#161618; --ring:rgba(255,255,255,.1); --sec:rgba(255,255,255,.12); --pop:rgba(30,30,33,.97); --row:rgba(255,255,255,.08); --veil:rgba(0,0,0,.55); --fill:rgba(255,255,255,.06); --pri:#f5f5f6; --prifg:#111; color-scheme:dark }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 Inter, system-ui, sans-serif; padding:24px max(16px, env(safe-area-inset-left)) 48px }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+  h1 { font-size:18px; margin:0 } .sub { color:var(--muted); margin:6px 0 24px; max-width:78ch }
+  .t { background:var(--sec); color:var(--fg); border:0; border-radius:999px; padding:8px 14px; cursor:pointer; font:inherit }
+  section.opt { margin-bottom:40px }
+  section.opt > h2 { font-size:16px; margin:0 0 4px } section.opt > p { color:var(--muted); margin:0 0 14px; max-width:78ch }
+  .rec { font-size:11px; background:var(--fg); color:var(--bg); border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:2px }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:20px; align-items:start }
+  .frame { border:1px solid var(--ring); border-radius:22px; padding:14px; background:var(--bg); position:relative; overflow:hidden; min-height:380px }
+  .cap { font-size:12px; color:var(--muted); margin-bottom:10px }
+  .card { background:var(--card); border:1px solid var(--ring); border-radius:22px; padding:14px; display:flex; flex-direction:column; gap:12px }
+  .head { display:flex; align-items:center; gap:10px }
+  .tile { width:32px; height:32px; border-radius:12px; display:grid; place-items:center; flex:none; font-size:13px; color:#0b0b0c }
+  .head b { flex:1; font-weight:600 }
+  .btn { height:28px; padding:0 12px; border-radius:999px; border:0; font:inherit; font-size:13px; font-weight:500; background:var(--sec); color:var(--fg); display:inline-flex; align-items:center; gap:6px; white-space:nowrap }
+  .btn.pri { background:var(--pri); color:var(--prifg) } .btn.ter { background:transparent } .btn.lg { height:36px; padding:0 16px; font-size:14px }
+  .muted { color:var(--muted); font-size:13px }
+  .face { height:120px; border-radius:16px; padding:14px; color:#fff; display:flex; flex-direction:column; justify-content:space-between; font-weight:600 }
+  .nu { background:linear-gradient(135deg,#7b45c4,#3b1868) } .bra { background:linear-gradient(135deg,#2a2a30,#4a4a53) }
+  .steps { border:1px solid var(--ring); border-radius:16px; overflow:hidden }
+  .step { display:flex; align-items:center; gap:10px; padding:10px 12px } .step + .step { border-top:1px solid var(--ring) }
+  .step .c { width:18px; height:18px; border-radius:50%; border:1.5px dashed var(--muted); flex:none }
+  .step .tx { flex:1; display:flex; flex-direction:column } .step small { color:var(--muted); font-size:12px }
+  .step.on { background:var(--row) }
+  .veil { position:absolute; inset:0; background:var(--veil); display:grid; place-items:center; padding:16px }
+  .dlg { width:100%; max-width:340px; background:var(--pop); border:1px solid var(--ring); border-radius:28px; padding:20px; display:flex; flex-direction:column; gap:14px; box-shadow:0 20px 50px rgba(0,0,0,.35) }
+  .dlg h3 { margin:0; font-size:17px } .dlg .d { color:var(--muted); font-size:13px; margin-top:-8px }
+  .money { display:flex; align-items:baseline; gap:6px; background:var(--fill); border-radius:16px; padding:12px 16px; font-size:28px; font-weight:600; letter-spacing:-.01em }
+  .money span { font-size:16px; color:var(--muted); font-weight:500 } .money i { width:2px; height:28px; background:var(--fg); display:inline-block; animation:blink 1s steps(1) infinite; align-self:center }
+  @keyframes blink { 50% { opacity:0 } }
+  .chips { display:flex; gap:6px; flex-wrap:wrap } .chip { height:28px; padding:0 10px; border-radius:999px; background:var(--sec); font-size:12px; display:inline-flex; align-items:center; gap:6px; border:1px solid transparent }
+  .chip.sel { border-color:var(--fg); background:transparent }
+  .foot { display:flex; justify-content:flex-end; gap:8px }
+  .hint { font-size:12px; color:var(--muted) }
+  .seg { display:flex; gap:4px; background:var(--fill); border-radius:999px; padding:4px }
+  .seg > span { flex:1; text-align:center; height:30px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:13px }
+  .seg .on { background:var(--card); box-shadow:0 1px 2px rgba(0,0,0,.2) }
+  .inl { display:flex; align-items:center; gap:8px; background:var(--fill); border-radius:999px; padding:4px 4px 4px 12px }
+  .inl .v { flex:1; font-weight:600; display:flex; align-items:center; gap:4px } .inl .v span { color:var(--muted); font-weight:400 }
+  .list { display:flex; flex-direction:column; gap:8px }
+  .li { display:flex; align-items:center; gap:10px }
+  .li .nm { flex:1; min-width:0 } .li .nm small { display:block; color:var(--muted); font-size:12px }
+  .bar { height:6px; border-radius:3px; background:var(--fill); overflow:hidden; display:flex } .bar i { display:block; height:100% }
+  .ok { display:flex; align-items:center; gap:8px; font-size:13px }
+  .ok b { color:#4cc38a }
+  .note { font-size:12px; color:var(--muted); border-left:2px solid var(--ring); padding-left:10px; margin-top:12px; max-width:78ch }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cartões · cadastrar o limite sem sair da tela</h1>
+  <button class="t" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Claro / escuro</button>
+</header>
+<p class="sub"><b>Hoje:</b> o "Cadastrar limite" do painel de cima e o passo "Cadastrar o limite" do Nubank levam ao detalhe do cartão e abrem o <i>Editar cartão</i> inteiro (nome, bandeira, fechamento, vencimento, titular…), e o campo de limite fica no meio do formulário. Depois de salvar, a pessoa está em outra tela. Cada opção abaixo mostra os dois pontos de entrada: o painel de cima e o cartão da lista.</p>
+
+<!-- ============ A ============ -->
+<section class="opt">
+  <h2>A · Diálogo curto, só o limite <span class="rec">recomendada</span></h2>
+  <p>Os dois botões abrem um diálogo pequeno ali mesmo: o cartão no topo, um campo de valor grande já em foco e Salvar. Com mais de um cartão sem limite, o painel abre o mesmo diálogo com a escolha do cartão em pílulas no topo (sem o menu "Qual cartão?" antes). Salvou, fecha, o painel e a barra do cartão já mostram o disponível.</p>
+  <div class="row">
+    <div class="frame">
+      <div class="cap">Pelo painel de cima (2 cartões sem limite)</div>
+      <div class="card"><div class="head"><span class="tile" style="background:#7fb2ff">▭</span><b>Limite</b><span class="btn">Cadastrar limite</span></div><span class="muted">Nenhum cartão com limite cadastrado</span></div>
+      <div class="veil"><div class="dlg">
+        <h3>Cadastrar limite</h3>
+        <div class="d">O total que o banco libera no cartão.</div>
+        <div class="seg"><span class="on"><span class="tile" style="width:18px;height:18px;border-radius:6px;background:#bbb"></span>Bradesco</span><span><span class="tile" style="width:18px;height:18px;border-radius:6px;background:#D0C4FF"></span>Nubank</span></div>
+        <div class="money"><span>R$</span>25.000<i></i></div>
+        <div class="hint">Em aberto hoje: R$ 18.222,97 · sobra R$ 6.777,03</div>
+        <div class="foot"><span class="btn ter lg">Cancelar</span><span class="btn pri lg">Salvar</span></div>
+      </div></div>
+    </div>
+    <div class="frame">
+      <div class="cap">Pelo passo do Nubank na lista</div>
+      <div class="card">
+        <div class="head"><b>Nubank Ultravioleta</b><span class="muted">final 4821</span></div>
+        <div class="face nu"><span>Nubank</span><span style="font-size:11px;opacity:.8">•• 4821</span></div>
+        <div class="steps"><div class="step"><span class="c"></span><span class="tx">Lançar a primeira compra<small>Para a fatura começar a contar</small></span>›</div><div class="step on"><span class="c"></span><span class="tx">Cadastrar o limite<small>Para ver quanto ainda dá para gastar</small></span>›</div></div>
+      </div>
+      <div class="veil"><div class="dlg">
+        <div class="head"><span class="tile" style="background:#D0C4FF">▭</span><div style="flex:1"><h3>Limite do Nubank</h3><div class="hint">Nubank Ultravioleta · final 4821</div></div></div>
+        <div class="money"><span>R$</span>12.000<i></i></div>
+        <div class="chips"><span class="chip">R$ 5 mil</span><span class="chip">R$ 10 mil</span><span class="chip sel">R$ 12 mil</span><span class="chip">R$ 20 mil</span></div>
+        <div class="foot"><span class="btn ter lg">Cancelar</span><span class="btn pri lg">Salvar</span></div>
+      </div></div>
+    </div>
+  </div>
+  <p class="note">Telefone: o mesmo diálogo vira gaveta (o <code>Dialog surface="auto"</code> do app), com o teclado numérico já aberto. As pílulas de valor são opcionais: atalho para quem não sabe o número exato de cabeça; dá para tirar.</p>
+</section>
+
+<!-- ============ B ============ -->
+<section class="opt">
+  <h2>B · No próprio lugar, sem diálogo</h2>
+  <p>O botão vira um campo ali mesmo. No painel de cima, cada cartão sem limite ganha uma linha com o campo e o ✓. No cartão da lista, o passo "Cadastrar o limite" abre um campo dentro da própria linha. Zero janela, zero troca de tela; o espaço é apertado, e o campo pequeno.</p>
+  <div class="row">
+    <div class="frame">
+      <div class="cap">Pelo painel de cima</div>
+      <div class="card">
+        <div class="head"><span class="tile" style="background:#7fb2ff">▭</span><b>Limite</b><span class="btn ter">Cancelar</span></div>
+        <div class="list">
+          <div class="li"><span class="tile" style="width:24px;height:24px;border-radius:8px;background:#bbb"></span><span class="nm">Bradesco Visa Infinity<small>final 3063</small></span><div class="inl" style="width:150px"><span class="v"><span>R$</span>25.000</span><span class="btn pri">✓</span></div></div>
+          <div class="li"><span class="tile" style="width:24px;height:24px;border-radius:8px;background:#D0C4FF"></span><span class="nm">Nubank Ultravioleta<small>final 4821</small></span><div class="inl" style="width:150px"><span class="v"><span>R$</span><span>0,00</span></span><span class="btn">✓</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="cap">Pelo passo do Nubank na lista</div>
+      <div class="card">
+        <div class="head"><b>Nubank Ultravioleta</b><span class="muted">final 4821</span></div>
+        <div class="face nu"><span>Nubank</span><span style="font-size:11px;opacity:.8">•• 4821</span></div>
+        <div class="steps"><div class="step"><span class="c"></span><span class="tx">Lançar a primeira compra<small>Para a fatura começar a contar</small></span>›</div>
+          <div class="step" style="flex-direction:column;align-items:stretch;gap:8px"><span class="tx">Qual o limite?</span><div class="inl"><span class="v"><span>R$</span>12.000</span><span class="btn ter">Cancelar</span><span class="btn pri">Salvar</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="opt">
+  <h2>C · Uma folha para todos os cartões</h2>
+  <p>O "Cadastrar limite" do painel abre uma folha com <b>todos</b> os cartões sem limite, um campo para cada, e um Salvar só. Do cartão da lista, a mesma folha abre com o foco no campo daquele cartão. Bom para quem tem vários cartões novos de uma vez; para um cartão só, é mais peso que o A.</p>
+  <div class="row">
+    <div class="frame" style="min-height:330px">
+      <div class="cap">Pelo painel de cima ou pelo passo (foco no Nubank)</div>
+      <div class="veil" style="place-items:center end"><div class="dlg" style="height:100%;max-width:330px;border-radius:24px">
+        <h3>Limites dos cartões</h3>
+        <div class="d">Deixe em branco o que ainda não sabe.</div>
+        <div class="list" style="gap:12px">
+          <div class="li"><span class="tile" style="width:28px;height:28px;border-radius:9px;background:#bbb"></span><span class="nm">Bradesco Visa Infinity<small>R$ 18.222,97 em aberto</small></span></div>
+          <div class="inl"><span class="v"><span>R$</span><span>0,00</span></span></div>
+          <div class="li"><span class="tile" style="width:28px;height:28px;border-radius:9px;background:#D0C4FF"></span><span class="nm">Nubank Ultravioleta<small>Nada em aberto</small></span></div>
+          <div class="inl" style="box-shadow:0 0 0 2px var(--fg)"><span class="v"><span>R$</span>12.000<i style="width:2px;height:16px;background:var(--fg);display:inline-block"></i></span></div>
+        </div>
+        <div class="foot" style="margin-top:auto"><span class="btn ter lg">Cancelar</span><span class="btn pri lg">Salvar 1 limite</span></div>
+      </div></div>
+    </div>
+    <div class="frame">
+      <div class="cap">Depois de salvar (vale para A, B e C)</div>
+      <div class="card"><div class="head"><span class="tile" style="background:#7fb2ff">▭</span><b>Limite</b></div>
+        <div style="font-size:22px;font-weight:600">R$ 12.000,00 <span class="muted" style="font-size:13px;font-weight:400">disponível</span></div>
+        <div class="bar"></div>
+        <span class="muted">de R$ 12.000 · 1 cartão sem limite</span>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="ok"><b>✓</b>Limite do Nubank salvo: R$ 12.000</div></div>
+    </div>
+  </div>
+</section>
+
+<script>document.documentElement.dataset.theme = 'dark'</script>
+</body>
+</html>

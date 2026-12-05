@@ -160,12 +160,12 @@ describe("pagarMaisAntiga", () => {
 })
 
 describe("PainelLimite", () => {
-    it("sem limite com um cartão: link para editar", () => {
+    it("sem limite com um cartão: o botão abre o diálogo, sem link", () => {
         const html = limite([semLimite("itau", "Itaú")])
         expect(html).toContain("Nenhum cartão com limite cadastrado")
-        expect(html).toContain('href="/credit-cards/itau?editar=1"')
         expect(header(html)).toContain("Cadastrar limite")
-        expect(html).not.toContain("mt-auto")
+        expect(html).not.toContain("?editar=1")
+        expect(header(html)).not.toContain("<a ")
     })
 
     it("sem limite com dois cartões: gatilho do menu", () => {
@@ -184,6 +184,15 @@ describe("PainelLimite", () => {
         expect(src).not.toMatch(/description=\{`final/)
         expect(src).toMatch(/<DropdownMenuContent align="end" size="lg"/)
     })
+
+    it("o menu continua, e cada linha abre o diálogo do cartão", () => {
+        const src = semComentarios(lerFonte("src/components/credit-cards/cartoes-paineis.tsx"))
+        expect(src).toContain('<DropdownMenuHeader title="Qual cartão?"')
+        expect(src).toContain("<LimiteDialog")
+        expect(src).not.toContain("editar=1")
+        expect(src).not.toMatch(/<Tabs|<ToggleGroup/)
+    })
+
 
     it("sem limite: o traço sai pelo MoneyDisplay e há ladrilho", () => {
         const html = limite([semLimite("itau", "Itaú")])

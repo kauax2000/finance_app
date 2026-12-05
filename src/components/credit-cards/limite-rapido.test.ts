@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { lerFonte, semComentarios } from "@/test/fonte"
+
+const mut = vi.hoisted(() => ({ updateCreditCard: vi.fn() }))
+
+vi.mock("@/lib/credit-cards/mutations", () => mut)
+vi.mock("@/lib/toast", () => ({ toastError: vi.fn(), toastSuccess: vi.fn(), toastInfo: vi.fn() }))
+vi.mock("@/lib/supabase", () => ({ supabase: {} }))
+vi.mock("@/components/workspace-provider", () => ({ useWorkspace: () => ({ currentWorkspaceId: "ws-1" }) }))
+
+import { salvarLimite, valorDoLimite } from "./limite-rapido"
+
+const update = mut.updateCreditCard
+
+describe("limite-rapido", () => {
+    beforeEach(() => update.mockReset())
+
+    it("valorDoLimite aceita o valor e recusa vazio, zero e lixo", () => {
+        expect(valorDoLimite("12.000,00")).toBe(12000)
+        expect(valorDoLimite("")).toBeNull()
+        expect(valorDoLimite("0,00")).toBeNull()
+        expect(valorDoLimite("abc")).toBeNull()
+    })
+    it("salvarLimite manda só o credit_limit", async () => {
+        update.mockResolvedValue({ ok: true })
+        await expect(salvarLimite({ workspaceId: "ws-1", cardId: "nu", valor: 12000 })).resolves.toEqual({ ok: true })
+        expect(update).toHaveBeenCalledWith({ workspaceId: "ws-1", cardId: "nu", patch: { credit_limit: 12000 } })
+    })
+    it("salvarLimite na fila conta como salvo", async () => {
+        update.mockResolvedValue({ ok: true, queued: true })
+        await expect(salvarLimite({ workspaceId: "ws-1", cardId: "nu", valor: 1 })).resolves.toEqual({ ok: true })
+    })
+    it("salvarLimite devolve o erro", async () => {
+        update.mockResolvedValue({ ok: false, errorMessage: "falhou" })
+        await expect(salvarLimite({ workspaceId: "ws-1", cardId: "nu", valor: 1 })).resolves.toEqual({ ok: false, errorMessage: "falhou" })
+    })
+    it("o diálogo diz o cartão, abre no campo e salva", () => {
+        const src = semComentarios(lerFonte("src/components/credit-cards/limite-rapido.tsx"))
+        expect(src).toMatch(/<Dialog[^>]*surface="auto"/)
+        expect(src).toMatch(/<DialogContent[^>]*size="sm"/)
+        expect(src).toMatch(/`Limite do \$\{card\.name\}`/)
+        expect(src).toMatch(/final \$\{card\.last_four\}/)
+        expect(src).toMatch(/<FormInput[^>]*money[^>]*autoFocus|<FormInput[^>]*autoFocus[^>]*money/)
+        expect(src).toMatch(/`Limite do \$\{card\.name\} salvo`/)
+        expect(src).not.toContain("editar=1")
+    })
+})

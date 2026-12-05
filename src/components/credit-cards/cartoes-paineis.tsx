@@ -32,13 +32,15 @@ import { MoneyDisplay, moneyDisplayVariants } from "@/components/ui/money-displa
 import { StatCardIcon } from "@/components/ui/stat-card"
 import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
 import { MODO_PARAM } from "@/components/bills/modo-inicial"
-import { ROUTES, creditCardDetailPath } from "@/config/navigation"
+import { LimiteDialog } from "@/components/credit-cards/limite-rapido"
+import { ROUTES } from "@/config/navigation"
 import { estagioDaFatura, rotuloDoPrazo } from "@/lib/credit-cards/fatura-estagio"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import { faturaMaisAntiga, type GastoDosCartoes, type MesDaSerie } from "@/lib/credit-cards/painel"
 import { CARD_LIMIT_BANDS } from "@/lib/budget-bands"
 import { currencyBRL } from "@/lib/formatters"
+import type { CreditCard } from "@/lib/supabase"
 import { TILE_PALETTE } from "@/lib/tile-palette"
 import { cn } from "@/lib/utils"
 import { formatMonthLongPtBr, localYmdFromDate } from "@/lib/transaction-date"
@@ -218,7 +220,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const usoPct = soma > 0 ? ((soma - disponivel) / soma) * 100 : 0
     const cor: CorDoLadrilho =
         comLimite.length === 0 ? "azul" : disponivel < 0 ? "vermelho" : usoPct > CARD_LIMIT_BANDS[1] ? "âmbar" : "azul"
-    const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
+    const [cartaoDoLimite, setCartaoDoLimite] = useState<CreditCard | null>(null)
 
     return (
         <Card className={PAINEL}>
@@ -234,8 +236,8 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 {comLimite.length === 0 && semLimite.length > 0 ? (
                     <CardAction className={ACAO_QUEBRA}>
                         {semLimite.length === 1 ? (
-                            <Button asChild variant="secondary" size="sm">
-                                <Link href={editar(semLimite[0].card.id)}>Cadastrar limite</Link>
+                            <Button variant="secondary" size="sm" onClick={() => setCartaoDoLimite(semLimite[0].card)}>
+                                Cadastrar limite
                             </Button>
                         ) : (
                             <DropdownMenu>
@@ -244,17 +246,15 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                                         Cadastrar limite
                                     </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" size="lg">
+                                <DropdownMenuContent align="end" size="lg" onCloseAutoFocus={(e) => cartaoDoLimite && e.preventDefault()}>
                                     <DropdownMenuHeader title="Qual cartão?" />
                                     {semLimite.map((c) => (
-                                        <DropdownMenuItem key={c.card.id} asChild>
-                                            <Link href={editar(c.card.id)}>
-                                                <CartaoLadrilho nome={c.card.name} size="xs" />
-                                                <span className="flex min-w-0 flex-col">
-                                                    <span className="truncate">{c.card.name}</span>
-                                                    <span className="text-xs text-muted-foreground">final {c.card.last_four}</span>
-                                                </span>
-                                            </Link>
+                                        <DropdownMenuItem key={c.card.id} onSelect={() => setCartaoDoLimite(c.card)}>
+                                            <CartaoLadrilho nome={c.card.name} size="xs" />
+                                            <span className="flex min-w-0 flex-col">
+                                                <span className="truncate">{c.card.name}</span>
+                                                <span className="text-xs text-muted-foreground">final {c.card.last_four}</span>
+                                            </span>
                                         </DropdownMenuItem>
                                     ))}
                                 </DropdownMenuContent>
@@ -291,6 +291,15 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                     </div>
                 )}
             </CardContent>
+            {cartaoDoLimite ? (
+                <LimiteDialog
+                    card={cartaoDoLimite}
+                    open
+                    onOpenChange={(aberto) => {
+                        if (!aberto) setCartaoDoLimite(null)
+                    }}
+                />
+            ) : null}
         </Card>
     )
 }
