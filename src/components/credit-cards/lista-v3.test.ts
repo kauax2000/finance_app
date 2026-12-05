@@ -35,7 +35,7 @@ describe("a lista de cartões em três painéis", () => {
         expect(lista).toMatch(/podeEscrever && frase \?/)
         expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSection>[\s\S]*?<CartoesPaineis/)
         // "Seus cartões" só quando há painéis acima para distinguir.
-        expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSectionHeader>\s*<PageSectionTitle>Seus cartões/)
+        expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSectionHeader[\s\S]*?<PageSectionTitle>Seus cartões/)
         expect(lista).not.toContain("onAdicionar")
     })
 

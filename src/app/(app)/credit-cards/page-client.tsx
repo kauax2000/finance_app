@@ -242,7 +242,9 @@ export default function CreditCardsPageClient() {
                             <Frase partes={frase} />
                         </Muted>
                     ) : null}
-                    {podeEscrever ? (
+                    {/* Com os painéis, o Novo cartão mora no cabeçalho de "Seus cartões": sozinho
+                        numa linha, ele deixava um vão entre a frase e os painéis. */}
+                    {podeEscrever && !(gasto && serie && cards.length > 0) ? (
                         <Toolbar>
                             <ToolbarActions>
                                 <ToolbarButton
@@ -311,7 +313,21 @@ export default function CreditCardsPageClient() {
                     ) : null}
                     <PageSection>
                         {podeEscrever && gasto && serie ? (
-                            <PageSectionHeader>
+                            <PageSectionHeader
+                                actions={
+                                    isMobile ? (
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            disabled={!canCreateCard}
+                                            onClick={() => setCreateOpen(true)}
+                                        >
+                                            <PlusIcon aria-hidden />
+                                            Novo cartão
+                                        </Button>
+                                    ) : undefined
+                                }
+                            >
                                 <PageSectionTitle>Seus cartões</PageSectionTitle>
                             </PageSectionHeader>
                         ) : null}
