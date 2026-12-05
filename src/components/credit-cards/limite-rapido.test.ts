@@ -52,4 +52,9 @@ describe("limite-rapido", () => {
         expect(src).toMatch(/stopPropagation\(\)/)
         expect(src).toMatch(/key === "Escape"/)
     })
+    it("o passo não envia duas vezes: o ✓ lê o pending e o envio tem trava", () => {
+        const src = semComentarios(lerFonte("src/components/credit-cards/limite-rapido.tsx"))
+        expect(src).toMatch(/<FormSubmit[^>]*aria-label="Salvar limite"/)
+        expect(src).toMatch(/enviando\.current\) return/)
+    })
 })

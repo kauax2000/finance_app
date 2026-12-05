@@ -1,9 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { CheckIcon, ChevronRightIcon } from "@heroicons/react/16/solid"
 
-import { Button } from "@/components/ui/button"
 import { Caption } from "@/components/ui/typography"
 import { useWorkspace } from "@/components/workspace-provider"
 import {
@@ -122,10 +121,17 @@ export function PassoDoLimite({ card, className }: { card: CreditCard; className
     const [aberto, setAberto] = useState(false)
     const [texto, setTexto] = useState("")
     const valor = valorDoLimite(texto)
+    const enviando = useRef(false)
 
     const enviar = async () => {
-        if (valor === null || !currentWorkspaceId) return
-        const r = await salvarLimite({ workspaceId: currentWorkspaceId, cardId: card.id, valor })
+        if (valor === null || !currentWorkspaceId || enviando.current) return
+        enviando.current = true
+        let r
+        try {
+            r = await salvarLimite({ workspaceId: currentWorkspaceId, cardId: card.id, valor })
+        } finally {
+            enviando.current = false
+        }
         if (!r.ok) {
             toastError(r.errorMessage, { id: "salvar-limite" })
             return
@@ -185,9 +191,9 @@ export function PassoDoLimite({ card, className }: { card: CreditCard; className
                         }
                     }}
                 />
-                <Button size="icon-sm" type="submit" aria-label="Salvar limite" disabled={valor === null}>
+                <FormSubmit size="icon-sm" aria-label="Salvar limite" disabled={valor === null}>
                     <CheckIcon />
-                </Button>
+                </FormSubmit>
             </Form>
         </div>
     )
