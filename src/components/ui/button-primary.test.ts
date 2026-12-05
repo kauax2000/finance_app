@@ -98,7 +98,7 @@ describe("o primário é a tecla chapada, e o colorido é de marca", () => {
 
   it("4. o colorido entra na mola, sai sem ela, e a variável está na lista de transição", () => {
     const resolvido = cn(buttonVariants({ variant: "brandColorful" }))
-    expect(resolvido).toMatch(/transition-\[[^\]]*\btranslate\b[^\]]*--button-bloom\]/)
+    expect(resolvido).toMatch(/transition-\[[^\]]*\bscale\b[^\]]*--button-bloom\]/)
     for (const estado of ["hover", "active", "aria-expanded"]) {
       expect(COLORIDO, estado).toContain(`${estado}:duration-(--duration-spring)`)
       expect(COLORIDO, estado).toContain(`${estado}:ease-(--ease-spring)`)
@@ -158,13 +158,13 @@ describe("o primário é a tecla chapada, e o colorido é de marca", () => {
     }
     expect(CSS).not.toContain("--color-primary-edge")
     // Fica `--primary-hover` (e o `--brand-fill` do `brandOutline`): opaco e longe o bastante
-    // do repouso para se ver, clareando no claro e escurecendo no escuro (ao menos 0,1 de
-    // claridade nos dois).
+    // do repouso para se ver, clareando no claro e escurecendo no escuro. Desde a v3
+    // (05/12/2026) o degrau é mais suave: ao menos 0,08 de claridade nos dois (1,27:1 e 1,29:1).
     expect(CSS).toContain("--color-primary-hover: var(--primary-hover)")
     expect(claridade(CLARO, "--primary-hover"), "claro: hover clareia").toBeGreaterThan(claridade(CLARO, "--primary"))
     expect(claridade(ESCURO, "--primary-hover"), "escuro: hover escurece").toBeLessThan(claridade(ESCURO, "--primary"))
     for (const [nome, b] of [["claro", CLARO], ["escuro", ESCURO]] as const) {
-      expect(Math.abs(claridade(b, "--primary-hover") - claridade(b, "--primary")), nome).toBeGreaterThanOrEqual(0.1)
+      expect(Math.abs(claridade(b, "--primary-hover") - claridade(b, "--primary")), nome).toBeGreaterThanOrEqual(0.08)
     }
   })
 
@@ -254,16 +254,11 @@ describe("o primário é a tecla chapada, e o colorido é de marca", () => {
     expect(grupo).not.toContain("[&>[data-variant=primary]:not(:first-child)]:ml-px")
   })
 
-  it("o primário acende um fio interno branco só no cursor, sem mexer na caixa", () => {
-    // `inset-ring` é sombra por dentro do `padding-box`: a medida não muda. Em
-    // repouso o fio já existe, transparente, para esmaecer em vez de pular.
-    expect(PRIMARIO).toContain("inset-ring-1")
-    expect(PRIMARIO).toContain("inset-ring-transparent")
-    expect(PRIMARIO).toContain("hover:inset-ring-primary-hover-ring")
-    expect(PRIMARIO.filter((c) => /^(active|aria-expanded):inset-ring/.test(c))).toStrictEqual([])
+  it("o primário não acende fio nenhum: a resposta é só o fundo (v3, 05/12/2026)", () => {
+    // O fio interno branco do cursor saiu com o token dele.
+    expect(PRIMARIO.filter((c) => c.includes("inset-ring"))).toStrictEqual([])
     expect(PRIMARIO.filter((c) => /^(hover:)?(border|ring)-[0-9]/.test(c))).toStrictEqual([])
-    expect(claridade(CLARO, "--primary-hover-ring")).toBe(1)
-    expect(claridade(ESCURO, "--primary-hover-ring")).toBe(1)
+    expect(CSS).not.toContain("--primary-hover-ring")
   })
 
   it("7. `brandTertiary` em repouso é a tinta do terciário; o véu acende no cursor, no toque e no menu aberto, no formato da cápsula", () => {
@@ -293,14 +288,14 @@ describe("o desabilitado das teclas preenchidas é opaco", () => {
         expect(bloco).toContain("background-color: var(--background);")
         expect(bloco).toContain("background-image: linear-gradient(var(--button-disabled-surface), var(--button-disabled-surface));")
     })
-    it("o secondary é o preenchimento translúcido do iOS nos dois temas, e o realce do botão é 60% do total", () => {
+    it("o secondary é o preenchimento translúcido do iOS nos dois temas, e o realce do botão é 25% do total (v3)", () => {
         const css = semComentarios(lerFonte("src/app/globals.css"))
         expect(css).toContain("--secondary: oklch(0 0 0 / 9%);")
         expect(css).toContain("--secondary-hover: oklch(0 0 0 / 21%);")
         expect(css).toContain("--secondary: oklch(1 0 0 / 12%);")
         expect(css).toContain("--secondary-hover: oklch(1 0 0 / 18%);")
         expect(buttonVariants({ variant: "secondary" })).toContain(
-            "[--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_60%,transparent)]"
+            "[--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_25%,transparent)]"
         )
     })
     it("primary e secondary a vestem com a própria cor", () => {

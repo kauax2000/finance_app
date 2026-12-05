@@ -78,24 +78,27 @@ describe("resposta ao toque do Button", () => {
   // (`scaleX` com a origem trocando de lado) e recolhe para a direita na saída.
   it("5. os pesos com fundo no hover realçam chapado, sem florescer, e o disco do ponteiro não volta", () => {
     // A cor do peso pinta por cima do repouso e esmaece no ritmo da casa (`@utility button-
-    // hover`); a transição da base carrega a variável e mantém `translate`.
-    for (const variant of ["secondary", "tertiary", "outline", "floating", "destructive"] as const) {
+    // hover`); a transição da base carrega a variável e o `scale` do clique. O `destructive`
+    // saiu desta lista na v3: é tecla cheia e troca o fundo, como o primário
+    // (`button-destructive.test.ts`).
+    for (const variant of ["secondary", "tertiary", "outline", "floating"] as const) {
       const cru = buttonVariants({ variant })
       expect(cru, variant).toContain("button-hover")
       expect(cru, variant).toMatch(/\[--button-hover-fill:/)
       expect(cru, variant).not.toMatch(/button-bloom|--duration-spring|--ease-spring/)
       const resolvido = cn(cru)
-      expect(resolvido, variant).toMatch(/transition-\[[^\]]*\btranslate\b[^\]]*--button-hover\]/)
+      expect(resolvido, variant).toMatch(/transition-\[[^\]]*\bscale\b[^\]]*--button-hover\]/)
     }
-    // Os pesos sem cor realçam com a tinta do texto (12% no claro, 10% no escuro): o
-    // `--accent` a 50% separava só 1,10–1,15 e sumia sobre o vidro das folhas (2026-11-08).
-    // O `destructive` tem par `dark:`.
+    // Os pesos sem cor realçam com a tinta do texto (6% no claro, 7% no escuro): o realce
+    // leve da v3 (05/12/2026; era 12% e 10%).
     for (const variant of ["tertiary", "outline", "floating"] as const) {
       expect(buttonVariants({ variant }), variant).toContain(
-        "[--button-hover-fill:color-mix(in_oklab,var(--foreground)_12%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+        "[--button-hover-fill:color-mix(in_oklab,var(--foreground)_6%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_7%,transparent)]"
       )
     }
-    expect(buttonVariants({ variant: "destructive" })).toMatch(/dark:\[--button-hover-fill:color-mix\(/)
+    expect(buttonVariants({ variant: "secondary" })).toContain(
+      "[--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_25%,transparent)]"
+    )
     // `brand`, `brandOutline` e `link` têm o hover próprio; só o
     // `brandColorful` floresce.
     for (const variant of ["primary", "brand", "brandOutline", "link"] as const) {
@@ -163,13 +166,18 @@ describe("resposta ao toque do Button", () => {
   })
 })
 
-describe("o gatilho de menu também afunda, só no clique", () => {
-  it("o afundar é uma animação de duração fixa no pointerdown, sem estado preso", () => {
+describe("o gatilho de menu também encolhe, só no clique", () => {
+  it("o encolher é uma animação de duração fixa no pointerdown, sem estado preso", () => {
     const fonte = lerFonte("src/components/ui/button.tsx")
-    expect(fonte).toContain("el.animate(AFUNDAR")
-    expect(fonte).toContain("afundar(e)")
-    expect(fonte).not.toContain("aria-expanded:translate-y-px")
-    expect(fonte).not.toContain("data-pressed:translate-y-px")
+    expect(fonte).toContain("el.animate(ENCOLHER")
+    expect(fonte).toContain("encolher(e)")
+    expect(fonte).toContain('{ scale: "0.97", offset: 0.35 }')
+    expect(fonte).not.toMatch(/AFUNDAR|translate: "0 1px"/)
+    const base = buttonVariants({}).split(/\s+/)
+    expect(base).toContain("active:scale-97")
+    expect(base).not.toContain("active:translate-y-px")
+    expect(fonte).not.toContain("aria-expanded:scale-97")
+    expect(fonte).not.toContain("data-pressed:scale-97")
   })
 })
 
