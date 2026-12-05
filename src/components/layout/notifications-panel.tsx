@@ -81,6 +81,15 @@ const ESQUELETO_DAS_LINHAS = [
  */
 const exclusoesPendentes = new Set<string>()
 
+/**
+ * Busca a lista e a guarda, antes de a folha abrir: ela monta já com a lista nova,
+ * em vez de abrir com a guardada e trocar na frente da pessoa (05/12/2026).
+ */
+export async function prepararNotificacoes(userId: string, workspaceId: string) {
+    const rows = (await listNotifications(userId, workspaceId)).filter((n) => !exclusoesPendentes.has(n.id))
+    guardar(chaveListaGuardada(userId, workspaceId), rows)
+}
+
 /** O fechar da folha (380ms, `sheet.tsx`) e uma folga: o toast só chega depois. */
 const DEPOIS_DE_FECHAR_MS = 420
 

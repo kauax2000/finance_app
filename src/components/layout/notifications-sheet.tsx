@@ -1,19 +1,32 @@
 "use client"
 
+import { useEffect } from "react"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { useAuth } from "@/components/providers"
+import { useWorkspace } from "@/components/workspace-provider"
 import { useNotificationsUi } from "@/components/layout/notifications-ui-provider"
-import { NotificationsPanel } from "@/components/layout/notifications-panel"
+import { NotificationsPanel, prepararNotificacoes } from "@/components/layout/notifications-panel"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 export function NotificationsSheet() {
-    const { isOpen, close, open } = useNotificationsUi()
+    const { isOpen, close, open, registrarPreparo } = useNotificationsUi()
     const isMobile = useIsMobile()
+    const userId = useAuth().user?.id
+    const { currentWorkspaceId } = useWorkspace()
+
+    // A busca que o abrir espera: a folha monta já com a lista nova.
+    useEffect(() => {
+        registrarPreparo(
+            userId && currentWorkspaceId ? () => prepararNotificacoes(userId, currentWorkspaceId) : null
+        )
+        return () => registrarPreparo(null)
+    }, [userId, currentWorkspaceId, registrarPreparo])
 
     return (
         <Sheet
             open={isOpen}
             onOpenChange={(next) => {
-                if (next) open()
+                if (next) void open()
                 else close()
             }}
         >
