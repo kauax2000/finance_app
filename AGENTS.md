@@ -531,7 +531,7 @@ entre coisas **diferentes**: um bloco e o seguinte, um campo e o próximo.
   (`button-disabled-solid`, com `--background` por baixo) e o selo do avatar.
 - **`--secondary-hover`** (21% / 18%) puxa a base na direção do próprio texto (escurece no
   claro, clareia no escuro) e é o total, para quem troca o fundo por ele; o `Button`, que
-  pinta o realce por cima do repouso, usa 60% dele. Não use `bg-secondary/80`. **`--primary-hover`**
+  pinta o realce por cima do repouso, usa 25% dele (v3). Não use `bg-secondary/80`. **`--primary-hover`**
   clareia no claro e escurece no escuro.
 - **Identidade**: `--identity-1..6` distinguem pessoas — seis cores chapadas,
   uma família cada (ember, gold, grove, ocean, iris, bloom), em duas versões: a
@@ -1030,12 +1030,22 @@ declaração de `background-color` no trilho).
   preenche de preto (branco no escuro), `secondary` de cinza, `tertiary` não
   preenche nada. **Uma tela tem um `primary` só.**
   - O `primary` é a tecla chapada: no cursor, no toque e em `aria-expanded` vai
-    a `--primary-hover`, sem cor. **No cursor acende um fio interno branco**
-    (`inset-ring-1` em `--primary-hover-ring`: 35% no claro, cheio no escuro),
-    que não mexe na caixa; em repouso ele existe, transparente. O fundo é recortado no `padding-box`
+    a `--primary-hover` (0,29 no claro, 0,90 no escuro), sem cor e **sem fio**: o
+    fio interno branco saiu na v3 (05/12/2026). O fundo é recortado no `padding-box`
     (`bg-clip-padding`), e o vão da borda desenha a emenda no `ButtonGroup`.
-  - `secondary`, `tertiary`, `outline`, `floating` e `destructive` pintam o
-    hover **chapado por cima do fundo** (`@utility button-hover`, uma camada de
+  - **O `destructive` é a tecla cheia, forte como o `primary`** (v3, 05/12/2026):
+    `--destructive-strong` com rótulo branco (4,76:1; 5,89:1 no hover), troca o
+    fundo direto (`hover:`, `active:`, `aria-expanded:`) e veste o desabilitado
+    opaco. Os tokens são próprios e iguais nos dois temas, porque o `--destructive`
+    do escuro é claro, com texto escuro, e serve `Badge` e `Alert`.
+  - **O clique encolhe a 97% e volta** (`active:scale-97` + `ENCOLHER`, a Web
+    Animations API no `pointerdown`, para o gatilho de menu do Radix); era o
+    afundar de 1px. Movimento reduzido: nada.
+  - `secondary`, `tertiary`, `outline` e `floating` pintam o
+    hover **chapado por cima do fundo**, e leve: `tertiary`, `outline` e
+    `floating` com a tinta do texto a 6% (7% no escuro), o `secondary` a 25% do
+    `--secondary-hover`. No escuro o `secondary` leva um fio interno de 6%
+    (`inset-ring-foreground/6`), **a única borda da escada** (`@utility button-hover`, uma camada de
     `background-image` animada pela `@property --button-hover`); cada peso
     declara só `--button-hover-fill`. **Não pode ser pseudo-elemento**: o
     `::after` é o alvo de toque ampliado e o `::before` o divisor do grupo.

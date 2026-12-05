@@ -29634,3 +29634,26 @@ com o degrau). `variant="square"`: 36 (`size-9`) em todo degrau do `Item`, `roun
 `text-muted-foreground` e ícone de 20. `dashed` (boolean, só vale com `square`, `data-dashed`) tira o
 `bg-muted` e desenha `border border-dashed border-border`, a mesma caixa, para o que ainda não existe.
 Página `/designsystem/item` ("Ladrilho quadrado") e `item-versions.test.ts` trancam.
+
+## Rodada 419 — botões v3 (05/12/2026, WEL-67)
+
+Pedido do dono: o excluir forte como o primário, e o primário e o secundário refinados, com o Linear
+como inspiração e não como modelo. Spec em `docs/superpowers/specs/2026-12-05-botoes-v3-design.md`,
+mockup aprovado em https://claude.ai/artifact/HWE4FfrP5vSZZD6FWSitoQ.
+
+- **Recusadas**: a v1 (bordas e contorno em todo peso, pesada demais) e a v2 (cópia do Linear, com
+  peso 510, sombra e brilho interno, mostrada lado a lado com a referência). O app separa por
+  preenchimento e espaço, não por linha: borda nova só o fio de 6% do `secondary` no escuro.
+- **`destructive` cheio**: tokens novos `--destructive-strong` (oklch 0,58 0,21 27), `-hover`
+  (0,53) e `-foreground` (branco), iguais nos dois temas. O branco mede 4,76:1 no repouso e 5,89:1 no
+  hover (oklch → sRGB). Não reaproveita `--destructive`: no escuro ele é 0,704 com texto escuro e
+  serve `Badge`, `Alert`, o ladrilho do `Item` e o deslize da linha. Troca o fundo direto, como o
+  primário, e veste o desabilitado opaco. `button-destructive.test.ts`.
+- **Primário**: sai o fio interno branco do cursor (e o token `--primary-hover-ring`); o hover fica
+  mais perto do repouso, 0,29 no claro (1,27:1, rótulo 13,5:1) e 0,90 no escuro (1,29:1, rótulo
+  14,7:1). O piso do teste cai de 0,1 a 0,08 de claridade.
+- **Realce leve**: `tertiary`, `outline` e `floating` de 12%/10% para 6%/7% da tinta; o `secondary`
+  de 60% para 25% do `--secondary-hover`.
+- **Clique**: encolhe a 97% (`active:scale-97` + `ENCOLHER`) no lugar do afundar de 1px. Quem copiou
+  o afundar fora do botão (`toggle`, `carousel`, `command`) ficou como estava; a seta do carrossel
+  soma a centragem com o 1px no `:active` (`CONTROL_PRESS_FIX`) e agora também encolhe.
