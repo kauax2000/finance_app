@@ -7,7 +7,6 @@ import type { CreditCard, WorkspaceInstallmentPlan } from "@/lib/supabase"
 
 import {
     faturaMaisAntiga,
-    fraseDaSituacao,
     gastoDosCartoes,
     mesmoPontoDaFaturaAnterior,
     serieDasFaturas,
@@ -163,45 +162,6 @@ function item(id: string, faturas: VirtualCreditCardBill[], over: Partial<Cartao
         ...over,
     }
 }
-const texto = (p: { texto: string }[] | null) => p?.map((x) => x.texto).join("").replace(/[  ]/g, " ")
-const hoje = dia("2026-12-02")
-
-describe("fraseDaSituacao", () => {
-    it("vencida, no plural", () => {
-        const f = fraseDaSituacao(
-            [item("a", [bill("a", "2026-10-10"), bill("a", "2026-11-10")]), item("b", [bill("b", "2026-12-04")])],
-            hoje,
-        )
-        expect(texto(f)).toBe("Você tem 3 faturas para pagar; a mais antiga venceu há 53 dias.")
-        expect(f![1]).toEqual({ texto: "3 faturas para pagar", forte: true })
-    })
-
-    it("vencida, no singular", () => {
-        expect(texto(fraseDaSituacao([item("a", [bill("a", "2026-11-30")])], hoje))).toBe(
-            "Você tem 1 fatura para pagar; ela venceu há 2 dias.",
-        )
-    })
-
-    it("fechada no prazo soma as que vencem no mesmo dia", () => {
-        const l = [item("a", [bill("a", "2026-12-05", 1000.4)]), item("b", [bill("b", "2026-12-05", 7281)])]
-        expect(texto(fraseDaSituacao(l, hoje))).toBe("A próxima fatura vence em 3 dias (R$ 8.281).")
-    })
-
-    it("hoje e amanhã", () => {
-        expect(texto(fraseDaSituacao([item("a", [bill("a", "2026-12-02", 50)])], hoje))).toBe("A próxima fatura vence hoje (R$ 50).")
-        expect(texto(fraseDaSituacao([item("a", [bill("a", "2026-12-03", 50)])], hoje))).toBe("A próxima fatura vence amanhã (R$ 50).")
-    })
-
-    it("nada a pagar diz quando a próxima fecha", () => {
-        // fecha dia 27: hoje 02/12 → 27/12 = 25 dias
-        expect(texto(fraseDaSituacao([item("a", [])], hoje))).toBe("Nenhuma fatura para pagar. A próxima fecha em 25 dias.")
-    })
-
-    it("sem cartões ativos, null", () => {
-        expect(fraseDaSituacao([], hoje)).toBeNull()
-        expect(fraseDaSituacao([item("a", [bill("a", "2026-10-10")], { inativo: true })], hoje)).toBeNull()
-    })
-})
 
 describe("faturaMaisAntiga", () => {
     it("a de menor vencimento; empate fica com a primeira da lista; inativos ficam fora", () => {

@@ -9,8 +9,6 @@ import {
 } from "@/lib/credit-card-billing"
 import { sumProjectedCreditCardInstallmentsInWindow } from "@/lib/credit-card-installment-projection"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
-import type { ParteDaFrase } from "@/lib/composicao-do-mes"
-import { currencyBRL } from "@/lib/formatters"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { roundCents } from "@/lib/money-brl"
 import type { CreditCard, WorkspaceInstallmentPlan } from "@/lib/supabase"
@@ -28,14 +26,6 @@ function diasEntre(a: Date, b: Date): number {
     const meioDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime()
     return Math.round((meioDia(b) - meioDia(a)) / MS_DIA)
 }
-
-function diasEntreYmd(deYmd: string, ateYmd: string): number {
-    const [y, m, d] = deYmd.split("-").map(Number)
-    const [y2, m2, d2] = ateYmd.split("-").map(Number)
-    return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y, m - 1, d)) / MS_DIA)
-}
-
-const umDia = (n: number) => (n === 1 ? "1 dia" : `${n} dias`)
 
 // ───────────────────────── série das faturas ─────────────────────────
 
@@ -161,7 +151,7 @@ export function gastoDosCartoes(args: {
     }
 }
 
-// ───────────────────────── a frase de situação ─────────────────────────
+// ───────────────────────── a fatura mais antiga ─────────────────────────
 
 export function faturaMaisAntiga(lista: CartaoDaLista[]): { bill: VirtualCreditCardBill; card: CreditCard } | null {
     let melhor: { bill: VirtualCreditCardBill; card: CreditCard } | null = null
@@ -172,40 +162,4 @@ export function faturaMaisAntiga(lista: CartaoDaLista[]): { bill: VirtualCreditC
         }
     }
     return melhor
-}
-
-export function fraseDaSituacao(lista: CartaoDaLista[], today: Date): ParteDaFrase[] | null {
-    const ativos = lista.filter((c) => !c.inativo)
-    if (ativos.length === 0) return null
-    const hojeYmd = localYmdFromDate(today)
-    const faturas = ativos.flatMap((c) => c.faturas)
-    const maisAntiga = faturaMaisAntiga(lista)
-
-    if (maisAntiga && maisAntiga.bill.due_date_ymd < hojeYmd) {
-        const d = diasEntreYmd(maisAntiga.bill.due_date_ymd, hojeYmd)
-        const n = faturas.length
-        return n === 1
-            ? [
-                  { texto: "Você tem " },
-                  { texto: "1 fatura para pagar", forte: true },
-                  { texto: `; ela venceu há ${umDia(d)}.` },
-              ]
-            : [
-                  { texto: "Você tem " },
-                  { texto: `${n} faturas para pagar`, forte: true },
-                  { texto: `; a mais antiga venceu há ${umDia(d)}.` },
-              ]
-    }
-
-    if (maisAntiga) {
-        const venc = maisAntiga.bill.due_date_ymd
-        const d = diasEntreYmd(hojeYmd, venc)
-        const valor = faturas.filter((f) => f.due_date_ymd === venc).reduce((s, f) => s + f.amount_estimated, 0)
-        const quando = d === 0 ? "hoje" : d === 1 ? "amanhã" : `em ${d} dias`
-        const reais = currencyBRL(valor, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-        return [{ texto: `A próxima fatura vence ${quando} (${reais}).` }]
-    }
-
-    const d = Math.min(...ativos.map((c) => diasEntreYmd(hojeYmd, localYmdFromDate(janelas(c.card, today).nextClose))))
-    return [{ texto: `Nenhuma fatura para pagar. A próxima fecha em ${umDia(d)}.` }]
 }

@@ -17,15 +17,14 @@ import { CreditCardsEmptyState } from "@/components/credit-cards/credit-cards-em
 import { CartoesGrade } from "@/components/credit-cards/cartao-da-grade"
 import { Button } from "@/components/ui/button"
 import { Muted } from "@/components/ui/typography"
-import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
+import { PageHeader, PageHeaderActions, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
 import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
-import { FraseDaSituacao as Frase } from "@/components/credit-cards/frase-da-situacao"
 import { CartoesPaineis } from "@/components/credit-cards/cartoes-paineis"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
-import { fraseDaSituacao, gastoDosCartoes, serieDasFaturas } from "@/lib/credit-cards/painel"
+import { gastoDosCartoes, serieDasFaturas } from "@/lib/credit-cards/painel"
 import {
     Toolbar,
     ToolbarActions,
@@ -120,17 +119,16 @@ export default function CreditCardsPageClient() {
             today,
             somenteLeitura: !podeEscrever,
         })
-        // O convidado só vê as compras dele: sem frase, sem painéis, sem números.
-        if (!podeEscrever) return { lista, frase: null, gasto: null, serie: null }
+        // O convidado só vê as compras dele: sem painéis, sem números.
+        if (!podeEscrever) return { lista, gasto: null, serie: null }
         const ativos = cards.filter((c) => c.is_active)
         return {
             lista,
-            frase: fraseDaSituacao(lista, today),
             gasto: gastoDosCartoes({ cards: ativos, transactions: ccTransactions, installmentPlans, today }),
             serie: serieDasFaturas({ cards: ativos, transactions: ccTransactions, installmentPlans, today, meses: 8 }),
         }
     }, [cards, ccTransactions, installmentPlans, bundle?.invoicePayments, bundle?.statementTotals, podeEscrever])
-    const { frase, gasto, serie } = telefone
+    const { gasto, serie } = telefone
     // Os painéis somam só os ativos: com um inativo na grade, a contagem diz "ativos".
     const nAtivos = cards.filter((c) => c.is_active).length
     const contagemDosPaineis =
@@ -237,11 +235,6 @@ export default function CreditCardsPageClient() {
                 desktop, o cabeçalho de Assinaturas e Categorias, com os totais na faixa dele. */}
             {isMobile ? (
                 <>
-                    {podeEscrever && frase ? (
-                        <Muted>
-                            <Frase partes={frase} />
-                        </Muted>
-                    ) : null}
                     {podeEscrever ? (
                         <Toolbar>
                             <ToolbarActions>
@@ -279,11 +272,6 @@ export default function CreditCardsPageClient() {
                                 Novo cartão
                             </Button>
                         </PageHeaderActions>
-                    ) : null}
-                    {podeEscrever && frase ? (
-                        <PageHeaderDescription>
-                            <Frase partes={frase} />
-                        </PageHeaderDescription>
                     ) : null}
                 </PageHeader>
             )}

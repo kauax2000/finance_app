@@ -4,7 +4,6 @@ import { lerFonte, semComentarios } from "@/test/fonte"
 
 const lista = semComentarios(lerFonte("src/app/(app)/credit-cards/page-client.tsx"))
 const detalhe = semComentarios(lerFonte("src/app/(app)/credit-cards/[cardId]/page-client.tsx"))
-const frase = semComentarios(lerFonte("src/components/credit-cards/frase-da-situacao.tsx"))
 const esqueleto = semComentarios(lerFonte("src/components/credit-cards/credit-cards-page-skeleton.tsx"))
 
 describe("a lista de cartões em três painéis", () => {
@@ -20,19 +19,16 @@ describe("a lista de cartões em três painéis", () => {
         expect(lista).toContain("gastoDosCartoes(")
         expect(lista).toContain("serieDasFaturas(")
         expect(lista).toContain("meses: 8")
-        expect(lista).toContain("fraseDaSituacao(")
         expect(lista).toContain("cards.filter((c) => c.is_active)")
         expect(lista.match(/new Date\(\)/g)).toHaveLength(1)
     })
 
-    it("a frase: descrição do cabeçalho no desktop, parágrafo no topo do telefone; forte em font-semibold", () => {
-        expect(lista).toContain("<PageHeaderDescription")
-        expect(frase).toContain("font-semibold text-foreground")
-        expect(lista).toMatch(/<Muted>\s*<Frase partes=\{frase\} \/>/)
+    it("sem a frase de situação no topo: o painel Pagar já diz o valor e o vencimento (05/12/2026)", () => {
+        expect(lista).not.toContain("PageHeaderDescription")
+        expect(lista).not.toMatch(/fraseDaSituacao|FraseDaSituacao/)
     })
 
-    it("o convidado não vê frase nem painéis, e a grade não tem o tracejado", () => {
-        expect(lista).toMatch(/podeEscrever && frase \?/)
+    it("o convidado não vê painéis, e a grade não tem o tracejado", () => {
         expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSection>[\s\S]*?<CartoesPaineis/)
         // "Seus cartões" só quando há painéis acima para distinguir.
         expect(lista).toMatch(/podeEscrever && gasto && serie \? \(\s*<PageSectionHeader>\s*<PageSectionTitle>Seus cartões/)
