@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastrar limite · opções do menu</title>
+<style>
+  :root { --bg:#f6f6f7; --fg:#111; --muted:#6b6b72; --card:#fff; --ring:rgba(0,0,0,.08); --sec:rgba(0,0,0,.07); --pop:rgba(255,255,255,.92); --row:rgba(0,0,0,.06) }
+  :root[data-theme="dark"] { --bg:#0b0b0c; --fg:#f5f5f6; --muted:#9a9aa2; --card:#161618; --ring:rgba(255,255,255,.1); --sec:rgba(255,255,255,.12); --pop:rgba(36,36,40,.94); --row:rgba(255,255,255,.08); color-scheme:dark }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 Inter, system-ui, sans-serif; padding:24px max(16px, env(safe-area-inset-left)) }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap }
+  h1 { font-size:18px; margin:0 } .sub { color:var(--muted); margin:0 0 20px }
+  button.t { background:var(--sec); color:var(--fg); border:0; border-radius:999px; padding:8px 14px; cursor:pointer }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:28px; align-items:start }
+  .col { display:flex; flex-direction:column; gap:10px; min-width:0 }
+  .col h2 { font-size:15px; margin:0 } .col p { color:var(--muted); margin:0; font-size:13px }
+  .rec { font-size:11px; background:var(--fg); color:var(--bg); border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:2px }
+  .card { background:var(--card); border:1px solid var(--ring); border-radius:22px; padding:16px; display:flex; flex-direction:column; gap:14px; min-height:200px; position:relative }
+  .head { display:flex; align-items:center; gap:10px }
+  .tile { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; color:#0b0b0c; font-size:15px; flex:none }
+  .head b { font-weight:600; flex:1 }
+  .btn { height:28px; padding:0 12px; border-radius:999px; border:0; font:inherit; font-size:13px; font-weight:500; background:var(--sec); color:var(--fg); display:inline-flex; align-items:center; gap:6px }
+  .empty { color:var(--muted); font-size:13px }
+  .menu { position:absolute; top:54px; right:16px; background:var(--pop); border:1px solid var(--ring); border-radius:22px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,.25); min-width:240px; display:flex; flex-direction:column; gap:4px; z-index:2 }
+  .mt { font-size:12px; color:var(--muted); padding:6px 10px 4px }
+  .it { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:14px }
+  .it:hover, .it.on { background:var(--row) }
+  .ct { width:24px; height:24px; border-radius:7px; flex:none; display:grid; place-items:center; color:#0b0b0c; font-size:11px }
+  .face { width:34px; height:22px; border-radius:5px; flex:none; position:relative; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15) }
+  .face i { position:absolute; left:4px; bottom:3px; font-style:normal; font-size:7px; color:rgba(255,255,255,.85); letter-spacing:.05em }
+  .tx { display:flex; flex-direction:column; flex:1; min-width:0 } .tx small { color:var(--muted); font-size:12px }
+  .chev { color:var(--muted) }
+  .rows { display:flex; flex-direction:column; border:1px solid var(--ring); border-radius:16px; overflow:hidden }
+  .rw { display:flex; align-items:center; gap:10px; padding:10px 12px }
+  .rw + .rw { border-top:1px solid var(--ring) }
+  .rw:hover { background:var(--row) }
+  .lnk { font-size:13px; font-weight:500 }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel Limite · menu "Cadastrar limite" (2+ cartões sem limite)</h1>
+  <button class="t" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Claro / escuro</button>
+</header>
+<p class="sub">Hoje: o menu só lista os nomes, colado à esquerda do botão, sem título. Cada coluna mostra uma saída.</p>
+<div class="grid" id="g"></div>
+<script>
+const cards = [
+  { n:'Bradesco Visa Infinity', f:'1029', c:'#e8a84a', g:'linear-gradient(135deg,#1d1d22,#3b3b44)' },
+  { n:'Nubank Ultravioleta', f:'4821', c:'#a58cf0', g:'linear-gradient(135deg,#6a3fa0,#241238)' },
+];
+const head = (btn) => `<div class="head"><span class="tile" style="background:#7fb2ff">▭</span><b>Limite</b>${btn}</div>`;
+const btn = (open) => `<span class="btn">Cadastrar limite ${open ? '▾' : ''}</span>`;
+const empty = `<span class="empty">Nenhum cartão com limite ainda.</span>`;
+
+const A = `<div class="card">${head(btn(true))}${empty}
+  <div class="menu"><div class="mt">Qual cartão?</div>
+  ${cards.map((c,i)=>`<div class="it${i?'':' on'}"><span class="ct" style="background:${c.c}">▭</span><span class="tx"><span>${c.n}</span><small>final ${c.f}</small></span></div>`).join('')}
+  </div></div>`;
+
+const B = `<div class="card">${head(btn(true))}${empty}
+  <div class="menu"><div class="mt">Qual cartão?</div>
+  ${cards.map((c,i)=>`<div class="it${i?'':' on'}"><span class="face" style="background:${c.g}"><i>${c.f}</i></span><span class="tx"><span>${c.n}</span><small>final ${c.f}</small></span><span class="chev">›</span></div>`).join('')}
+  </div></div>`;
+
+const C = `<div class="card">${head('')}
+  <span class="empty">Cadastre o limite para ver quanto ainda dá para gastar.</span>
+  <div class="rows">${cards.map(c=>`<div class="rw"><span class="ct" style="background:${c.c}">▭</span><span class="tx"><span>${c.n}</span><small>final ${c.f}</small></span><span class="lnk">Cadastrar ›</span></div>`).join('')}</div>
+  </div>`;
+
+const opts = [
+  { t:'A · Ladrilho e final', rec:true, p:'Título "Qual cartão?", cada linha com o ladrilho na cor do cartão (o mesmo da grade), o nome e "final 4821". Abre alinhado à direita do botão. Menor mudança: o menu continua.', h:A },
+  { t:'B · Mini rosto do cartão', rec:false, p:'Igual ao A, mas a linha leva um rosto miniatura (o degradê da bandeira) e a seta ›. Mais reconhecível, mais peso visual e um desenho novo de manter.', h:B },
+  { t:'C · Sem menu: lista no painel', rec:false, p:'O botão sai. O painel lista os cartões sem limite, cada um com "Cadastrar ›". Um clique a menos e nada escondido, mas o painel cresce com cada cartão.', h:C },
+];
+document.getElementById('g').innerHTML = opts.map(o => `<section class="col"><h2>${o.t}${o.rec?'<span class="rec">recomendada</span>':''}</h2><p>${o.p}</p>${o.h}</section>`).join('');
+document.documentElement.dataset.theme = 'dark';
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import type { GastoDosCartoes } from "@/lib/credit-cards/painel"
 import type { CreditCard } from "@/lib/supabase"
 import { localYmdFromDate } from "@/lib/transaction-date"
+import { lerFonte, semComentarios } from "@/test/fonte"
 
 const pay = vi.hoisted(() => ({ executePayBillFlow: vi.fn() }))
 const toast = vi.hoisted(() => ({ toastError: vi.fn(), toastSuccess: vi.fn(), toastInfo: vi.fn() }))
@@ -173,6 +174,14 @@ describe("PainelLimite", () => {
         expect(html).toContain('aria-haspopup="menu"')
         expect(html).not.toContain("?editar=1")
         expect(header(html)).toContain("Cadastrar limite")
+    })
+
+    it("o menu de cadastrar limite nomeia a escolha e mostra ladrilho e final", () => {
+        const src = semComentarios(lerFonte("src/components/credit-cards/cartoes-paineis.tsx"))
+        expect(src).toContain('<DropdownMenuHeader title="Qual cartão?"')
+        expect(src).toMatch(/<CartaoLadrilho[^>]*size="xs"/)
+        expect(src).toMatch(/description=\{`final \$\{c\.card\.last_four\}`\}/)
+        expect(src).toMatch(/<DropdownMenuContent align="end" size="lg"/)
     })
 
     it("sem limite: o traço sai pelo MoneyDisplay e há ladrilho", () => {

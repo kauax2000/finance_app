@@ -20,10 +20,17 @@ import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@/components/ui/carousel"
 import { ChartBars, type ChartConfig } from "@/components/ui/chart"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuHeader,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay, moneyDisplayVariants } from "@/components/ui/money-display"
 import { StatCardIcon } from "@/components/ui/stat-card"
+import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
 import { MODO_PARAM } from "@/components/bills/modo-inicial"
 import { ROUTES, creditCardDetailPath } from "@/config/navigation"
 import { estagioDaFatura, rotuloDoPrazo } from "@/lib/credit-cards/fatura-estagio"
@@ -211,6 +218,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const usoPct = soma > 0 ? ((soma - disponivel) / soma) * 100 : 0
     const cor: CorDoLadrilho =
         comLimite.length === 0 ? "azul" : disponivel < 0 ? "vermelho" : usoPct > CARD_LIMIT_BANDS[1] ? "âmbar" : "azul"
+    const cartoes = lista.map((x) => x.card)
     const editar = (id: string) => `${creditCardDetailPath(id)}?editar=1`
 
     return (
@@ -237,10 +245,14 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                                         Cadastrar limite
                                     </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="start">
+                                <DropdownMenuContent align="end" size="lg">
+                                    <DropdownMenuHeader title="Qual cartão?" />
                                     {semLimite.map((c) => (
-                                        <DropdownMenuItem key={c.card.id} asChild>
-                                            <Link href={editar(c.card.id)}>{c.card.name}</Link>
+                                        <DropdownMenuItem key={c.card.id} asChild description={`final ${c.card.last_four}`}>
+                                            <Link href={editar(c.card.id)}>
+                                                <CartaoLadrilho cartaoId={c.card.id} cartoes={cartoes} size="xs" />
+                                                {c.card.name}
+                                            </Link>
                                         </DropdownMenuItem>
                                     ))}
                                 </DropdownMenuContent>
