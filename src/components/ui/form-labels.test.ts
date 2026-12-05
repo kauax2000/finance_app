@@ -26,6 +26,14 @@ describe("os rótulos do Form", () => {
     expect(html).toContain('placeholder="Apelido (opcional)"')
   })
 
+  it("dinheiro mostra só o número: nem o nome escondido nem texto entram no placeholder (05/12/2026)", () => {
+    expect(solto("hidden", { label: "Limite do Nubank", money: true })).toContain('placeholder="0,00"')
+    expect(solto("visible", { label: "Valor", money: true })).toContain('placeholder="0,00"')
+    expect(solto("hidden", { label: "Valor", money: true, placeholder: "1.500,00" })).toContain(
+      'placeholder="1.500,00"'
+    )
+  })
+
   it("o ícone e o × moram na caixa, e o × só aparece com texto", () => {
     const com = solto("hidden", { label: "E-mail", defaultValue: "ana@exemplo.com", icon: h("svg"), clearable: true })
     expect(com).toContain('data-slot="form-field-icon"')

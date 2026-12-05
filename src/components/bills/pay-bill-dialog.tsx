@@ -241,7 +241,7 @@ export function PayBillDialog({
                                 label="Valor pago"
                                 value={amountStr}
                                 onValueChange={(v) => setAmountStr(v)}
-                                placeholder="R$ 0,00"
+                                placeholder="0,00"
                             />
                         ) : (
                             <p className="text-sm text-muted-foreground">

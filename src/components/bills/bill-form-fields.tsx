@@ -287,8 +287,8 @@ export function BillFormFields({
                 money
                 value={amountEstimatedStr}
                 onValueChange={setAmountEstimatedStr}
-                placeholder="Ex.: 250,90 — só ajuda nas previsões"
-                description="Não será lançado automaticamente."
+                placeholder="250,90"
+                description="Só ajuda nas previsões. Não será lançado automaticamente."
             />
             <ContaValorVariavelWireframe
                 valorVariavel={valorVariavel}

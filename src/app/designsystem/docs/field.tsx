@@ -188,13 +188,13 @@ export default function FieldDoc() {
           <Field>
             <FieldLabel>Mês</FieldLabel>
             <FieldControl>
-              <Input placeholder="MM" inputMode="numeric" maxLength={2} />
+              <Input placeholder="12" inputMode="numeric" maxLength={2} />
             </FieldControl>
           </Field>
           <Field>
             <FieldLabel>Ano</FieldLabel>
             <FieldControl>
-              <Input placeholder="AAAA" inputMode="numeric" maxLength={4} />
+              <Input placeholder="2030" inputMode="numeric" maxLength={4} />
             </FieldControl>
           </Field>
         </FieldRow>

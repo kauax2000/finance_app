@@ -452,6 +452,7 @@ type FilhoDeCampo = React.ReactElement<{
   defaultValue?: unknown
   placeholder?: string
   className?: string
+  money?: boolean
 }>
 
 /** Limpar sem perder o `onChange` de quem chama, controlado ou não: o setter do protótipo mais um `input` que borbulha passam pelo caminho de sempre. O foco volta ao campo (senão cairia no `<body>`). */
@@ -474,7 +475,8 @@ function limparCampo(e: React.MouseEvent<HTMLButtonElement>) {
  * `FieldError`.
  *
  * Com `labels="hidden"` o placeholder diz o nome (o do rótulo, com
- * "(opcional)") e o rótulo segue no DOM. `hidden`, `icon` e `clearable` pedem
+ * "(opcional)") e o rótulo segue no DOM — menos no `money`, que mostra só o
+ * número ("0,00"). `hidden`, `icon` e `clearable` pedem
  * um `<input>` como filho (o `FormInput`) e se decidem na montagem: ligar um
  * depois põe a caixa em volta do campo e ele remonta.
  */
@@ -511,8 +513,11 @@ function FormField({
 
   React.useEffect(() => registrar?.(id), [registrar, id])
 
+  // Campo de dinheiro não recebe o nome: o placeholder dele é o número que entra.
   const placeholder =
-    escondido && nome ? `${nome}${optional ? " (opcional)" : ""}` : filho.props.placeholder
+    escondido && nome && !filho.props.money
+      ? `${nome}${optional ? " (opcional)" : ""}`
+      : filho.props.placeholder
   const caixa = !!icon || !!clearable
 
   const controle = (

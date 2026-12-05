@@ -68,6 +68,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       onChange,
       onBlur,
       onValueChange,
+      placeholder,
       ...props
     },
     ref
@@ -103,6 +104,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         inputMode={money ? (inputMode ?? "decimal") : inputMode}
         autoComplete={money ? (autoComplete ?? "off") : autoComplete}
         spellCheck={money ? (spellCheck ?? false) : spellCheck}
+        // O placeholder do dinheiro mostra só o que o campo aceita: número.
+        placeholder={money ? (placeholder ?? "0,00") : placeholder}
         data-slot="input"
         data-size={size}
         data-money={money || undefined}

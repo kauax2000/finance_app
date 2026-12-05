@@ -628,13 +628,13 @@ function PassosDemo() {
           {passo === 0 ? (
             <Field>
               <FieldLabel htmlFor="ds-dialog-renda">Renda</FieldLabel>
-              <Input id="ds-dialog-renda" inputMode="decimal" placeholder="R$ 0,00" />
+              <Input id="ds-dialog-renda" inputMode="decimal" placeholder="0,00" />
             </Field>
           ) : passo === 1 ? (
             ["Mercado", "Moradia", "Transporte", "Lazer"].map((c) => (
               <Field key={c}>
                 <FieldLabel htmlFor={`ds-dialog-cat-${c}`}>{c}</FieldLabel>
-                <Input id={`ds-dialog-cat-${c}`} inputMode="decimal" placeholder="R$ 0,00" />
+                <Input id={`ds-dialog-cat-${c}`} inputMode="decimal" placeholder="0,00" />
               </Field>
             ))
           ) : (

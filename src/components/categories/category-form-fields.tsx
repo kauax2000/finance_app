@@ -145,7 +145,7 @@ export function CategoryBudgetFields({
                 id={`${idPrefix}-budget`}
                 money
                 label="Valor"
-                placeholder="Ex: 1.500,00"
+                placeholder="1.500,00"
                 value={budget.amount}
                 onValueChange={budget.onAmountChange}
             />
