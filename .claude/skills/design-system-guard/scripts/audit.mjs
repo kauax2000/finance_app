@@ -247,6 +247,8 @@ const RAW_PRIMITIVE_EXCEPTIONS = [
   // com fio entre as linhas, irmã de um `<Link>`; o `Button` traria a cápsula, e o
   // `Item flush` apagaria o fio do `divide-y` (04/12/2026).
   ["cartao-da-grade", "button"],
+  // O mesmo passo "Cadastrar o limite", fechado: a mesma linha de lista, agora no `PassoDoLimite`.
+  ["limite-rapido", "button"],
   // Linhas de menu fora de um menu (servem a folha do telefone): o
   // `DropdownMenuItem` só existe dentro do `Menu` do Radix, e o `Button`
   // traria a cápsula e o realce dele.

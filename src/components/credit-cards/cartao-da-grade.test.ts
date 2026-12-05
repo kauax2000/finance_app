@@ -203,7 +203,8 @@ describe("CartoesGrade", () => {
             expect(html).toContain("Para a fatura começar a contar")
             expect(html).toContain("Cadastrar o limite")
             expect(html).toContain("Para ver quanto ainda dá para gastar")
-            expect(html).toMatch(/href="[^"]*\?editar=1"/)
+            expect(html).not.toContain("?editar=1")
+            expect(html).toMatch(/<button[^>]*type="button"[^>]*>[\s\S]*Cadastrar o limite/)
             expect(html).not.toContain('data-slot="limit-bar"')
         })
 

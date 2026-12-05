@@ -45,4 +45,11 @@ describe("limite-rapido", () => {
         expect(src).toContain("toastSuccess(`Limite do ${card.name} salvo`, { id: \"salvar-limite\" })")
         expect(src).not.toContain("editar=1")
     })
+    it("o passo abre um campo no lugar e não deixa o clique chegar ao cartão", () => {
+        const src = semComentarios(lerFonte("src/components/credit-cards/limite-rapido.tsx"))
+        expect(src).toMatch(/export function PassoDoLimite/)
+        expect(src).toMatch(/aria-label="Salvar limite"/)
+        expect(src).toMatch(/stopPropagation\(\)/)
+        expect(src).toMatch(/key === "Escape"/)
+    })
 })

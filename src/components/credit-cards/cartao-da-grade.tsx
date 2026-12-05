@@ -2,9 +2,10 @@
 
 import type { CSSProperties } from "react"
 import Link from "next/link"
-import { CheckIcon, ChevronRightIcon } from "@heroicons/react/16/solid"
+import { ChevronRightIcon } from "@heroicons/react/16/solid"
 
 import { creditCardDetailPath } from "@/config/navigation"
+import { Marca, PassoDoLimite, Texto } from "@/components/credit-cards/limite-rapido"
 import { CreditCardFaceTilt } from "@/components/credit-cards/credit-card-face-tilt"
 import { RegisteredCreditCardFace } from "@/components/credit-cards/registered-credit-card-face"
 import { Badge } from "@/components/ui/badge"
@@ -13,7 +14,6 @@ import { Collapsible, CollapsibleContent, CollapsibleRow } from "@/components/ui
 import { useGlobalShellDialogsOptional } from "@/components/layout/global-shell-dialogs-provider"
 import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay } from "@/components/ui/money-display"
-import { Caption } from "@/components/ui/typography"
 import { corDaLuz } from "@/lib/cartoes-catalogo"
 import { buildCardCycleSnapshot } from "@/lib/credit-card-billing"
 import { currencyBRL } from "@/lib/formatters"
@@ -104,27 +104,6 @@ function Ficha({ item }: { item: CartaoDaLista }) {
 const PASSO = "relative z-10 flex w-full items-center gap-3 px-3 py-2.5 text-left"
 const PASSO_VIVO = "transition-colors duration-(--duration-fast) hover:bg-foreground/9 active:bg-foreground/15"
 
-function Marca({ feito }: { feito?: boolean }) {
-    return feito ? (
-        <span className="grid size-5.5 shrink-0 place-items-center rounded-full bg-foreground text-background">
-            <CheckIcon className="size-3.5" />
-        </span>
-    ) : (
-        <span className="size-5.5 shrink-0 rounded-full border-[1.5px] border-dashed border-muted-foreground" />
-    )
-}
-
-function Texto({ titulo, sub, feito }: { titulo: string; sub?: string; feito?: boolean }) {
-    return (
-        <span className="flex min-w-0 flex-1 flex-col">
-            <span className={feito ? "text-sm font-medium text-muted-foreground line-through" : "text-sm font-medium"}>
-                {titulo}
-            </span>
-            {sub ? <Caption>{sub}</Caption> : null}
-        </span>
-    )
-}
-
 /** Dois primeiros passos no lugar da barra vazia: lançar a primeira compra e cadastrar o limite. */
 function PrimeirosPassos({ item }: { item: CartaoDaLista }) {
     const { card, limite } = item
@@ -155,11 +134,7 @@ function PrimeirosPassos({ item }: { item: CartaoDaLista }) {
                     <Texto titulo="Cadastrar o limite" feito />
                 </div>
             ) : (
-                <Link href={`${creditCardDetailPath(card.id)}?editar=1`} className={`${PASSO} ${PASSO_VIVO}`}>
-                    <Marca />
-                    <Texto titulo="Cadastrar o limite" sub="Para ver quanto ainda dá para gastar" />
-                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                </Link>
+                <PassoDoLimite card={card} className={`${PASSO} ${PASSO_VIVO}`} />
             )}
         </div>
     )

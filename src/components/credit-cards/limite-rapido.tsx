@@ -1,7 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import { CheckIcon, ChevronRightIcon } from "@heroicons/react/16/solid"
 
+import { Button } from "@/components/ui/button"
+import { Caption } from "@/components/ui/typography"
 import { useWorkspace } from "@/components/workspace-provider"
 import {
     Dialog,
@@ -16,7 +19,7 @@ import { Form, FormCancel, FormError, FormInput, FormSubmit } from "@/components
 import { updateCreditCard } from "@/lib/credit-cards/mutations"
 import { parseMoneyBrl } from "@/lib/money-brl"
 import type { CreditCard } from "@/lib/supabase"
-import { toastSuccess } from "@/lib/toast"
+import { toastError, toastSuccess } from "@/lib/toast"
 
 /** O limite digitado, ou `null` se vazio, inválido ou não positivo. */
 export function valorDoLimite(texto: string): number | null {
@@ -89,5 +92,103 @@ export function LimiteDialog({
                 </Form>
             </DialogContent>
         </Dialog>
+    )
+}
+
+export function Marca({ feito }: { feito?: boolean }) {
+    return feito ? (
+        <span className="grid size-5.5 shrink-0 place-items-center rounded-full bg-foreground text-background">
+            <CheckIcon className="size-3.5" />
+        </span>
+    ) : (
+        <span className="size-5.5 shrink-0 rounded-full border-[1.5px] border-dashed border-muted-foreground" />
+    )
+}
+
+export function Texto({ titulo, sub, feito }: { titulo: string; sub?: string; feito?: boolean }) {
+    return (
+        <span className="flex min-w-0 flex-1 flex-col">
+            <span className={feito ? "text-sm font-medium text-muted-foreground line-through" : "text-sm font-medium"}>
+                {titulo}
+            </span>
+            {sub ? <Caption>{sub}</Caption> : null}
+        </span>
+    )
+}
+
+/** O passo "Cadastrar o limite" do cartão sem compras: fechado é uma linha; aberto, o campo no lugar. */
+export function PassoDoLimite({ card, className }: { card: CreditCard; className: string }) {
+    const { currentWorkspaceId } = useWorkspace()
+    const [aberto, setAberto] = useState(false)
+    const [texto, setTexto] = useState("")
+    const valor = valorDoLimite(texto)
+
+    const enviar = async () => {
+        if (valor === null || !currentWorkspaceId) return
+        const r = await salvarLimite({ workspaceId: currentWorkspaceId, cardId: card.id, valor })
+        if (!r.ok) {
+            toastError(r.errorMessage, { id: "salvar-limite" })
+            return
+        }
+        toastSuccess(`Limite do ${card.name} salvo`, { id: "salvar-limite" })
+        setAberto(false)
+    }
+
+    if (!aberto) {
+        return (
+            <button
+                type="button"
+                className={className}
+                onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setAberto(true)
+                }}
+            >
+                <Marca />
+                <Texto titulo="Cadastrar o limite" sub="Para ver quanto ainda dá para gastar" />
+                <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+            </button>
+        )
+    }
+
+    // O cartão todo é um link esticado: nada do que se faz aqui dentro chega a ele.
+    return (
+        <div
+            className="relative z-10 flex w-full items-center gap-3 px-3 py-2.5"
+            onPointerDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget) && texto.trim() === "") setAberto(false)
+            }}
+        >
+            <Marca />
+            <Form
+                layout="none"
+                labels="hidden"
+                onSubmit={enviar}
+                onClick={(e) => e.stopPropagation()}
+                className="flex min-w-0 flex-1 items-center gap-2"
+            >
+                <FormInput
+                    money
+                    autoFocus
+                    label={`Limite do ${card.name}`}
+                    aria-label={`Limite do ${card.name}`}
+                    fieldClassName="min-w-0 flex-1"
+                    value={texto}
+                    onValueChange={setTexto}
+                    onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                            e.stopPropagation()
+                            setAberto(false)
+                        }
+                    }}
+                />
+                <Button size="icon-sm" type="submit" aria-label="Salvar limite" disabled={valor === null}>
+                    <CheckIcon />
+                </Button>
+            </Form>
+        </div>
     )
 }
