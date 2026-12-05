@@ -1,8 +1,9 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type RefObject } from "react"
 import { CheckIcon, ChevronRightIcon } from "@heroicons/react/16/solid"
 
+import { CartaoLadrilho } from "./cartao-ladrilho"
 import { Caption } from "@/components/ui/typography"
 import { useWorkspace } from "@/components/workspace-provider"
 import {
@@ -12,6 +13,7 @@ import {
     DialogDescription,
     DialogFooter,
     DialogHeader,
+    DialogMedia,
     DialogTitle,
 } from "@/components/ui/dialog"
 import { Form, FormCancel, FormError, FormInput, FormSubmit } from "@/components/ui/form"
@@ -44,10 +46,40 @@ export function LimiteDialog({
     card,
     open,
     onOpenChange,
+    retornoFoco,
 }: {
     card: CreditCard
     open: boolean
     onOpenChange: (open: boolean) => void
+    /** Quem recebe o foco ao fechar (o gatilho; o menu que o abriu já foi embora). */
+    retornoFoco?: RefObject<HTMLElement | null>
+}) {
+    const [salvando, setSalvando] = useState(false)
+
+    return (
+        <Dialog surface="auto" open={open} onOpenChange={onOpenChange} pending={salvando}>
+            <DialogContent
+                size="sm"
+                onCloseAutoFocus={(e) => {
+                    if (!retornoFoco?.current) return
+                    e.preventDefault()
+                    retornoFoco.current.focus()
+                }}
+            >
+                <FormDoLimite key={card.id} card={card} onOpenChange={onOpenChange} onSalvando={setSalvando} />
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function FormDoLimite({
+    card,
+    onOpenChange,
+    onSalvando,
+}: {
+    card: CreditCard
+    onOpenChange: (open: boolean) => void
+    onSalvando: (salvando: boolean) => void
 }) {
     const { currentWorkspaceId } = useWorkspace()
     const [texto, setTexto] = useState("")
@@ -57,7 +89,13 @@ export function LimiteDialog({
     const enviar = async () => {
         if (valor === null || !currentWorkspaceId) return
         setErro(null)
-        const r = await salvarLimite({ workspaceId: currentWorkspaceId, cardId: card.id, valor })
+        onSalvando(true)
+        let r
+        try {
+            r = await salvarLimite({ workspaceId: currentWorkspaceId, cardId: card.id, valor })
+        } finally {
+            onSalvando(false)
+        }
         if (!r.ok) {
             setErro(r.errorMessage)
             return
@@ -67,30 +105,30 @@ export function LimiteDialog({
     }
 
     return (
-        <Dialog surface="auto" open={open} onOpenChange={onOpenChange}>
-            <DialogContent size="sm">
-                <Form onSubmit={enviar}>
-                    <DialogHeader>
-                        <DialogTitle>{`Limite do ${card.name}`}</DialogTitle>
-                        <DialogDescription>{`${card.name} · final ${card.last_four}`}</DialogDescription>
-                    </DialogHeader>
-                    <DialogBody>
-                        <FormInput
-                            money
-                            autoFocus
-                            label="Limite total"
-                            value={texto}
-                            onValueChange={setTexto}
-                        />
-                        <FormError>{erro}</FormError>
-                    </DialogBody>
-                    <DialogFooter>
-                        <FormCancel onClick={() => onOpenChange(false)}>Cancelar</FormCancel>
-                        <FormSubmit disabled={valor === null}>Salvar</FormSubmit>
-                    </DialogFooter>
-                </Form>
-            </DialogContent>
-        </Dialog>
+        <Form onSubmit={enviar}>
+            <DialogHeader>
+                <DialogMedia>
+                    <CartaoLadrilho nome={card.name} size="xs" />
+                </DialogMedia>
+                <DialogTitle>{`Limite do ${card.name}`}</DialogTitle>
+                <DialogDescription>{`${card.name} · final ${card.last_four}`}</DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+                <FormInput
+                    money
+                    autoFocus
+                    size="xl"
+                    label="Limite total"
+                    value={texto}
+                    onValueChange={setTexto}
+                />
+                <FormError>{erro}</FormError>
+            </DialogBody>
+            <DialogFooter>
+                <FormCancel onClick={() => onOpenChange(false)}>Cancelar</FormCancel>
+                <FormSubmit disabled={valor === null}>Salvar</FormSubmit>
+            </DialogFooter>
+        </Form>
     )
 }
 
@@ -137,6 +175,7 @@ export function PassoDoLimite({ card, className }: { card: CreditCard; className
             return
         }
         toastSuccess(`Limite do ${card.name} salvo`, { id: "salvar-limite" })
+        setTexto("")
         setAberto(false)
     }
 

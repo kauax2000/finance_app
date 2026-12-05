@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useRef, useState, type CSSProperties, type ReactNode } from "react"
 import Link from "next/link"
 import type { User } from "@supabase/supabase-js"
 
@@ -220,7 +220,14 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const usoPct = soma > 0 ? ((soma - disponivel) / soma) * 100 : 0
     const cor: CorDoLadrilho =
         comLimite.length === 0 ? "azul" : disponivel < 0 ? "vermelho" : usoPct > CARD_LIMIT_BANDS[1] ? "âmbar" : "azul"
+    // O último cartão escolhido fica montado: o diálogo fecha com animação e só então esvazia.
     const [cartaoDoLimite, setCartaoDoLimite] = useState<CreditCard | null>(null)
+    const [aberto, setAberto] = useState(false)
+    const gatilho = useRef<HTMLButtonElement>(null)
+    const escolher = (card: CreditCard) => {
+        setCartaoDoLimite(card)
+        setAberto(true)
+    }
 
     return (
         <Card className={PAINEL}>
@@ -236,20 +243,20 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 {comLimite.length === 0 && semLimite.length > 0 ? (
                     <CardAction className={ACAO_QUEBRA}>
                         {semLimite.length === 1 ? (
-                            <Button variant="secondary" size="sm" onClick={() => setCartaoDoLimite(semLimite[0].card)}>
+                            <Button ref={gatilho} variant="secondary" size="sm" onClick={() => escolher(semLimite[0].card)}>
                                 Cadastrar limite
                             </Button>
                         ) : (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="secondary" size="sm">
+                                    <Button ref={gatilho} variant="secondary" size="sm">
                                         Cadastrar limite
                                     </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" size="lg" onCloseAutoFocus={(e) => cartaoDoLimite && e.preventDefault()}>
+                                <DropdownMenuContent align="end" size="lg" onCloseAutoFocus={(e) => aberto && e.preventDefault()}>
                                     <DropdownMenuHeader title="Qual cartão?" />
                                     {semLimite.map((c) => (
-                                        <DropdownMenuItem key={c.card.id} onSelect={() => setCartaoDoLimite(c.card)}>
+                                        <DropdownMenuItem key={c.card.id} onSelect={() => escolher(c.card)}>
                                             <CartaoLadrilho nome={c.card.name} size="xs" />
                                             <span className="flex min-w-0 flex-col">
                                                 <span className="truncate">{c.card.name}</span>
@@ -294,10 +301,9 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
             {cartaoDoLimite ? (
                 <LimiteDialog
                     card={cartaoDoLimite}
-                    open
-                    onOpenChange={(aberto) => {
-                        if (!aberto) setCartaoDoLimite(null)
-                    }}
+                    open={aberto}
+                    onOpenChange={setAberto}
+                    retornoFoco={gatilho}
                 />
             ) : null}
         </Card>

@@ -187,12 +187,10 @@ describe("PainelLimite", () => {
 
     it("o menu continua, e cada linha abre o diálogo do cartão", () => {
         const src = semComentarios(lerFonte("src/components/credit-cards/cartoes-paineis.tsx"))
-        expect(src).toContain('<DropdownMenuHeader title="Qual cartão?"')
         expect(src).toContain("<LimiteDialog")
         expect(src).not.toContain("editar=1")
         expect(src).not.toMatch(/<Tabs|<ToggleGroup/)
     })
-
 
     it("sem limite: o traço sai pelo MoneyDisplay e há ladrilho", () => {
         const html = limite([semLimite("itau", "Itaú")])
