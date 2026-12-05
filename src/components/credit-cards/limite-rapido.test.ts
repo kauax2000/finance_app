@@ -60,4 +60,9 @@ describe("limite-rapido", () => {
         expect(src).toMatch(/<FormSubmit[^>]*aria-label="Salvar limite"/)
         expect(src).toMatch(/enviando\.current\) return/)
     })
+    it("o diálogo e o passo impedem o envio nativo: o Enter não recarrega a página", () => {
+        const src = semComentarios(lerFonte("src/components/credit-cards/limite-rapido.tsx"))
+        const envios = src.match(/const enviar = async \(e: FormEvent<HTMLFormElement>\) => \{\s*e\.preventDefault\(\)/g)
+        expect(envios).toHaveLength(2)
+    })
 })

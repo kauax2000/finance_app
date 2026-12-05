@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type RefObject } from "react"
+import { useRef, useState, type FormEvent, type RefObject } from "react"
 import { CheckIcon, ChevronRightIcon } from "@heroicons/react/16/solid"
 
 import { CartaoLadrilho } from "./cartao-ladrilho"
@@ -86,7 +86,9 @@ function FormDoLimite({
     const [erro, setErro] = useState<string | null>(null)
     const valor = valorDoLimite(texto)
 
-    const enviar = async () => {
+    // O `Form` não impede o envio nativo: sem o `preventDefault`, o Enter recarregava a página.
+    const enviar = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
         if (valor === null || !currentWorkspaceId) return
         setErro(null)
         onSalvando(true)
@@ -161,7 +163,8 @@ export function PassoDoLimite({ card, className }: { card: CreditCard; className
     const valor = valorDoLimite(texto)
     const enviando = useRef(false)
 
-    const enviar = async () => {
+    const enviar = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
         if (valor === null || !currentWorkspaceId || enviando.current) return
         enviando.current = true
         let r
