@@ -640,17 +640,17 @@ const TABLE_ACTION_HOVER_CLASS =
   "hover:bg-current/10 active:bg-current/10 dark:hover:bg-current/10 dark:active:bg-current/10"
 
 /**
- * A ação destrutiva da coluna: neutra em repouso, o botão `destructive` no
- * cursor e no toque. Quem escreve `variant="destructive"` declara a intenção, e
- * a célula a troca por `tertiary` com este realce: uma lixeira vermelha em toda
- * linha, ao lado de valores de saída em vermelho, é a mistura que a invariante 3
- * proíbe; o vermelho chega na hora da decisão.
- * O realce é a superfície de repouso do próprio `Button destructive`
- * (`bg-destructive/10`, `/20` no escuro, tinta `destructive-muted-foreground`). O
- * par `dark:` pela razão de sempre.
+ * A ação destrutiva da coluna (decisão do dono, 05/12/2026, com os botões v3):
+ * discreta em repouso, só o ícone vermelho sem fundo, e o vermelho cheio do
+ * `Button destructive` no cursor e no toque. Quem escreve `variant="destructive"`
+ * declara a intenção, e a célula (e as ações da linha do `DataTable`) a troca por
+ * `tertiary` com esta classe: um círculo vermelho cheio em toda linha gritaria
+ * numa lista longa. O realce entra pela camada do `tertiary`
+ * (`--button-hover-fill`, com o par `dark:` que vence o dele), cheia em
+ * `--destructive-strong`, e o ícone vai ao branco.
  */
 const TABLE_ACTION_DESTRUCTIVE_CLASS =
-  "hover:bg-destructive/10 hover:text-destructive-muted-foreground active:bg-destructive/10 active:text-destructive-muted-foreground dark:hover:bg-destructive/20 dark:active:bg-destructive/20"
+  "text-destructive [--button-hover-fill:var(--destructive-strong)] dark:[--button-hover-fill:var(--destructive-strong)] hover:text-destructive-strong-foreground active:text-destructive-strong-foreground aria-expanded:text-destructive-strong-foreground"
 
 /**
  * Os filhos da coluna de ações, com os fragmentos abertos: quem escreve as ações
@@ -1255,6 +1255,7 @@ export {
   TableRowDetail,
   TableSizeContext,
   TableSkeleton,
+  TABLE_ACTION_DESTRUCTIVE_CLASS,
   tableVariants,
 }
 export type { TableSkeletonColumn }
