@@ -265,9 +265,10 @@ export const ROTAS_DE_VOCE_EM_SETTINGS: readonly string[] = [
 
 /**
  * Subpáginas do telefone cujo nome já nasce no centro da barra, sem esperar a
- * rolagem: as telas de configuração da Você, Membros e Assinaturas (29/11/2026).
+ * rolagem: as telas de configuração da Você, Membros e Assinaturas (29/11/2026),
+ * e Cartões (05/12/2026).
  */
-export const ROTAS_COM_TITULO_NA_BARRA: readonly string[] = [...ROTAS_DE_VOCE_EM_SETTINGS, ROUTES.MEMBERS, ROUTES.SUBSCRIPTIONS]
+export const ROTAS_COM_TITULO_NA_BARRA: readonly string[] = [...ROTAS_DE_VOCE_EM_SETTINGS, ROUTES.MEMBERS, ROUTES.SUBSCRIPTIONS, ROUTES.CREDIT_CARDS]
 
 export type VoceGroup = {
     id: "carteira" | "conta"

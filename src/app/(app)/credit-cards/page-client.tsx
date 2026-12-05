@@ -233,7 +233,7 @@ export default function CreditCardsPageClient() {
 
     return (
         <div className="flex min-w-0 flex-col gap-4">
-            {/* No telefone a tela de aba não tem título; "Novo cartão" mora na barra da lista. No
+            {/* No telefone o nome fica fixo na barra (`TituloDaTela`); "Novo cartão" mora na barra da lista. No
                 desktop, o cabeçalho de Assinaturas e Categorias, com os totais na faixa dele. */}
             {isMobile ? (
                 <>
