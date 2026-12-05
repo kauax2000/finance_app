@@ -60,7 +60,7 @@ export function LimiteDialog({
             setErro(r.errorMessage)
             return
         }
-        toastSuccess(`Limite do ${card.name} salvo`)
+        toastSuccess(`Limite do ${card.name} salvo`, { id: "salvar-limite" })
         onOpenChange(false)
     }
 
@@ -70,7 +70,7 @@ export function LimiteDialog({
                 <Form onSubmit={enviar}>
                     <DialogHeader>
                         <DialogTitle>{`Limite do ${card.name}`}</DialogTitle>
-                        <DialogDescription>{`final ${card.last_four}`}</DialogDescription>
+                        <DialogDescription>{`${card.name} · final ${card.last_four}`}</DialogDescription>
                     </DialogHeader>
                     <DialogBody>
                         <FormInput
