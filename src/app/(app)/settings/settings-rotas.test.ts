@@ -37,7 +37,7 @@ describe("rotas das seções de Configurações", () => {
         expect(titulo).toContain("ROTAS_COM_TITULO_NA_BARRA.includes(pathname)")
         const nav = semComentarios(lerFonte("src/config/mobile-navigation.ts"))
         expect(nav).toContain(
-            "ROTAS_COM_TITULO_NA_BARRA: readonly string[] = [...ROTAS_DE_VOCE_EM_SETTINGS, ROUTES.MEMBERS, ROUTES.SUBSCRIPTIONS]"
+            "ROTAS_COM_TITULO_NA_BARRA: readonly string[] = [...ROTAS_DE_VOCE_EM_SETTINGS, ROUTES.MEMBERS, ROUTES.SUBSCRIPTIONS, ROUTES.CREDIT_CARDS]"
         )
         expect(titulo).toContain("docked: fixo ||")
         const secao = semComentarios(lerFonte("src/components/settings/settings-section.tsx"))

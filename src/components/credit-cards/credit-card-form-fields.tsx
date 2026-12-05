@@ -197,7 +197,7 @@ export function CreditCardCardFields({
                         onFocus={() => setFinalEmFoco(true)}
                         onBlur={() => setFinalEmFoco(false)}
                         aria-describedby={`${idPrefix}-last-four-why`}
-                        placeholder="4821"
+                        placeholder="0000"
                         className="text-sm tabular-nums"
                         required
                     />

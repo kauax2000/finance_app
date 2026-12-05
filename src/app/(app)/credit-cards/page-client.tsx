@@ -233,7 +233,7 @@ export default function CreditCardsPageClient() {
 
     return (
         <div className="flex min-w-0 flex-col gap-4">
-            {/* No telefone a tela de aba não tem título; "Novo cartão" mora na barra da lista. No
+            {/* No telefone o nome fica fixo na barra (`TituloDaTela`); "Novo cartão" mora na barra da lista. No
                 desktop, o cabeçalho de Assinaturas e Categorias, com os totais na faixa dele. */}
             {isMobile ? (
                 <>
@@ -242,7 +242,9 @@ export default function CreditCardsPageClient() {
                             <Frase partes={frase} />
                         </Muted>
                     ) : null}
-                    {podeEscrever ? (
+                    {/* Com os painéis, o Novo cartão mora no cabeçalho de "Seus cartões": sozinho
+                        numa linha, ele deixava um vão entre a frase e os painéis. */}
+                    {podeEscrever && !(gasto && serie && cards.length > 0) ? (
                         <Toolbar>
                             <ToolbarActions>
                                 <ToolbarButton
@@ -311,7 +313,21 @@ export default function CreditCardsPageClient() {
                     ) : null}
                     <PageSection>
                         {podeEscrever && gasto && serie ? (
-                            <PageSectionHeader>
+                            <PageSectionHeader
+                                actions={
+                                    isMobile ? (
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            disabled={!canCreateCard}
+                                            onClick={() => setCreateOpen(true)}
+                                        >
+                                            <PlusIcon aria-hidden />
+                                            Novo cartão
+                                        </Button>
+                                    ) : undefined
+                                }
+                            >
                                 <PageSectionTitle>Seus cartões</PageSectionTitle>
                             </PageSectionHeader>
                         ) : null}
