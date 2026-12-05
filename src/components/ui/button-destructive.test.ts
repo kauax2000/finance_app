@@ -51,3 +51,41 @@ describe("Button destructive", () => {
     expect(claridade("--destructive-strong-hover")).toBeLessThan(claridade("--destructive-strong"))
   })
 })
+
+/**
+ * A linha de excluir dos menus "acende cheio" (05/12/2026): em repouso só a tinta, e no
+ * foco, no toque e armada a tecla vermelha forte com tudo em branco. Vale para os menus
+ * (`menuItemClassName`), o `Select` e a folha de ações do telefone.
+ */
+describe("a linha de excluir dos menus", () => {
+  it("acende na tecla forte, com o branco, e o véu apagado não volta", async () => {
+    const { menuItemClassName, menuItemDestructiveClassName } = await import("@/lib/menu-classes")
+    expect(menuItemClassName).toContain(menuItemDestructiveClassName)
+    for (const c of [
+      "data-[variant=destructive]:text-destructive-strong-ink",
+      "data-[variant=destructive]:focus:bg-destructive-strong",
+      "data-[variant=destructive]:active:bg-destructive-strong-hover",
+      "data-[variant=destructive]:focus:**:text-destructive-strong-foreground",
+      "data-[variant=destructive]:data-armed:bg-destructive-strong",
+    ]) {
+      expect(menuItemDestructiveClassName, c).toContain(c)
+    }
+    expect(lerFonte("src/components/ui/select.tsx")).toContain("menuItemDestructiveClassName")
+    const folha = lerFonte("src/components/ui/drawer.tsx")
+    expect(folha).toContain("data-[variant=destructive]:hover:bg-destructive-strong")
+    expect(folha).toContain("data-[variant=destructive]:active:bg-destructive-strong-hover")
+    for (const f of ["src/lib/menu-classes.ts", "src/components/ui/select.tsx", "src/components/ui/drawer.tsx"]) {
+      expect(lerFonte(f), f).not.toMatch(/focus:bg-destructive\/(10|20)/)
+    }
+  })
+
+  it("a tinta do texto existe nos dois temas: a tecla no claro, mais clara no escuro", () => {
+    const CSS = lerFonte("src/app/globals.css")
+    expect(CSS).toContain("--color-destructive-strong-ink: var(--destructive-strong-ink)")
+    const valores = [...CSS.matchAll(/\n\s*--destructive-strong-ink: oklch\(([0-9.]+) 0\.21 27\);/g)].map((m) =>
+      Number(m[1])
+    )
+    // Claro 0,58 (4,76:1 sobre o branco); escuro 0,64 (4,82:1 sobre o --popover; 0,58 dava 3,76:1).
+    expect(valores).toEqual([0.58, 0.64])
+  })
+})

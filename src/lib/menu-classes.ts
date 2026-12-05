@@ -84,6 +84,19 @@ export const menuItemGeometryClassName = [
 export const menuItemFadeClassName =
   "transition-colors duration-(--duration-slow) ease-(--ease-emphasized)"
 
+/**
+ * A linha de excluir (`variant="destructive"`), "acende cheio" (05/12/2026): em repouso só a
+ * tinta (`--destructive-strong-ink`, o vermelho da tecla; no escuro um degrau mais claro, pelo
+ * contraste); no foco, no toque e armada (`confirm`), a tecla vermelha forte com tudo em branco —
+ * o gesto da lixeira da tabela. Mockup: `docs/design/mockups/excluir-vermelho-forte-opcoes.html`.
+ */
+export const menuItemDestructiveClassName = [
+  "data-[variant=destructive]:text-destructive-strong-ink data-[variant=destructive]:*:[svg]:text-destructive-strong-ink",
+  "data-[variant=destructive]:focus:bg-destructive-strong data-[variant=destructive]:data-armed:bg-destructive-strong data-[variant=destructive]:active:bg-destructive-strong-hover",
+  "data-[variant=destructive]:focus:text-destructive-strong-foreground data-[variant=destructive]:data-armed:text-destructive-strong-foreground",
+  "data-[variant=destructive]:focus:**:text-destructive-strong-foreground data-[variant=destructive]:data-armed:**:text-destructive-strong-foreground",
+].join(" ")
+
 /** A linha. `group/menu-item` é o nome que o atalho procura para acender junto. */
 export const menuItemClassName = [
   "group/menu-item",
@@ -91,9 +104,9 @@ export const menuItemClassName = [
   menuItemFadeClassName,
   "focus:bg-foreground/9 active:bg-foreground/15 focus:text-accent-foreground",
   "data-inset:pl-7.5",
-  "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20",
   "data-disabled:pointer-events-none data-disabled:opacity-50",
-  "focus:*:[svg]:text-accent-foreground data-[variant=destructive]:*:[svg]:text-destructive",
+  "focus:*:[svg]:text-accent-foreground",
+  menuItemDestructiveClassName,
 ].join(" ")
 
 /** O gatilho de submenu: a linha, mais o estado aberto. */

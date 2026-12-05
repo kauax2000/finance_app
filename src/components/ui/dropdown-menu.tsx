@@ -656,7 +656,7 @@ function useEscolha({
 }
 
 /**
- * `variant="destructive"` traz o `focus:bg-destructive/10`, o par escuro e a
+ * `variant="destructive"` acende cheio no foco (`menuItemDestructiveClassName`) e pinta a
  * tinta do ícone. `shortcut` desenha a tecla com o `Kbd` (só a dica);
  * `description` vira a segunda linha (a linha vira grade, como no
  * `ContextMenu`); `confirm` pede o segundo toque; um `onSelect` que devolve

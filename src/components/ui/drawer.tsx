@@ -936,7 +936,11 @@ const drawerActionClassName = cn(
   "hover:bg-foreground/9 active:bg-foreground/15 focus-visible:bg-foreground/9",
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   "[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
-  "data-[variant=destructive]:text-destructive data-[variant=destructive]:[&_svg]:text-destructive"
+  // A de excluir acende cheia, como nos menus (`menuItemDestructiveClassName`): o cursor, o toque e o teclado.
+  "data-[variant=destructive]:text-destructive-strong-ink data-[variant=destructive]:[&_svg]:text-destructive-strong-ink",
+  "data-[variant=destructive]:hover:bg-destructive-strong data-[variant=destructive]:focus-visible:bg-destructive-strong data-[variant=destructive]:data-armed:bg-destructive-strong data-[variant=destructive]:active:bg-destructive-strong-hover",
+  "data-[variant=destructive]:hover:**:text-destructive-strong-foreground data-[variant=destructive]:focus-visible:**:text-destructive-strong-foreground data-[variant=destructive]:active:**:text-destructive-strong-foreground data-[variant=destructive]:data-armed:**:text-destructive-strong-foreground",
+  "data-[variant=destructive]:hover:text-destructive-strong-foreground data-[variant=destructive]:focus-visible:text-destructive-strong-foreground data-[variant=destructive]:active:text-destructive-strong-foreground data-[variant=destructive]:data-armed:text-destructive-strong-foreground"
 )
 
 /** Uma linha da folha de ações. O ícone é desenhado a 20px (`20/solid`); `asChild` para um link. */

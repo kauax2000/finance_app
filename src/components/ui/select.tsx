@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
 
-import { menuItemFadeClassName, menuPanelSurfaceClassName } from "@/lib/menu-classes"
+import { menuItemDestructiveClassName, menuItemFadeClassName, menuPanelSurfaceClassName } from "@/lib/menu-classes"
 import { cn } from "@/lib/utils"
 import { anchoredCollisionPadding } from "@/lib/anchored-surface"
 import { scrollFadeViewportClassName } from "@/lib/scroll-fade-classes"
@@ -192,8 +192,7 @@ function SelectItem({
         "not-data-[variant=destructive]:not-data-[variant=none]:focus:[&_[data-slot=color-tile]]:text-(--tile-ink) not-data-[variant=destructive]:not-data-[variant=none]:focus:[&_[data-slot=color-tile]_*]:text-inherit",
         // O acender dos menus — ver `menuItemFadeClassName`.
         menuItemFadeClassName,
-        variant === "destructive" &&
-          "text-destructive focus:bg-destructive/10 focus:text-destructive [&_svg]:text-destructive",
+        menuItemDestructiveClassName,
         className
       )}
       {...props}

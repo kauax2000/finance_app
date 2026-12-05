@@ -29717,3 +29717,19 @@ mockup aprovado em https://claude.ai/artifact/HWE4FfrP5vSZZD6FWSitoQ.
   cheio no cursor e no toque, pela `TABLE_ACTION_DESTRUCTIVE_CLASS` (a mesma da coluna da `Table`,
   que antes era neutra em repouso e suave no hover). O realce entra pela camada do `tertiary`
   (`--button-hover-fill: var(--destructive-strong)`), e o ícone vai ao branco.
+
+## Rodada 423 — a linha de excluir dos menus acende cheia (05/12/2026)
+
+Pedido do dono: a linha de excluir dos menus ainda era o véu apagado (`bg-destructive/10` no foco,
+texto vermelho), ao lado da tecla vermelha forte da rodada 422. Mockup com três opções em
+`docs/design/mockups/excluir-vermelho-forte-opcoes.html`; escolhida a **A · Acende cheio** (recusadas
+B, o véu mais forte, e C, o ícone num poço vermelho com o texto neutro).
+
+- **`menuItemDestructiveClassName`** (`lib/menu-classes`), dentro do `menuItemClassName` e usado pelo
+  `Select`: em repouso só a tinta; no foco, armada (`confirm`) e no toque, `--destructive-strong` com
+  o texto, o ícone e a descrição em branco. A folha de ações do telefone (`drawerActionClassName`)
+  faz o mesmo no cursor, no foco do teclado e no toque.
+- **Token novo `--destructive-strong-ink`**: o vermelho da tecla como texto. O dono pediu o mesmo do
+  fundo; no claro é ele (0,58, 4,76:1 sobre o branco), no escuro a tecla mede 3,76:1 sobre o
+  `--popover` e o token sobe a 0,64 (mesmo matiz e croma, 4,82:1).
+- `button-destructive.test.ts` tranca as classes, o véu que não volta e os dois valores do token.
