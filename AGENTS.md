@@ -1038,6 +1038,10 @@ declaração de `background-color` no trilho).
     fundo direto (`hover:`, `active:`, `aria-expanded:`) e veste o desabilitado
     opaco. Os tokens são próprios e iguais nos dois temas, porque o `--destructive`
     do escuro é claro, com texto escuro, e serve `Badge` e `Alert`.
+    **Na linha de uma tabela não**: a ação destrutiva da coluna da `Table` e das
+    ações da linha do `DataTable` é `tertiary` com `TABLE_ACTION_DESTRUCTIVE_CLASS`,
+    o ícone vermelho sem fundo em repouso e o vermelho cheio no cursor e no toque
+    (decisão do dono, 05/12/2026).
   - **O clique encolhe a 97% e volta** (`active:scale-97` + `ENCOLHER`, a Web
     Animations API no `pointerdown`, para o gatilho de menu do Radix); era o
     afundar de 1px. Movimento reduzido: nada.

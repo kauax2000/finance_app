@@ -144,6 +144,8 @@ const ACOES = (avisar: (t: string) => void) => [
   {
     label: "Excluir",
     icon: <TrashIcon aria-hidden />,
+    // À vista, como em Transações: o ícone vermelho em repouso e o vermelho cheio no cursor.
+    primary: true,
     variant: "destructive" as const,
     confirm: true,
     onSelect: (l: Lancamento) => new Promise<void>((r) => window.setTimeout(() => (avisar(`Excluído ${l.descricao}`), r()), 600)),

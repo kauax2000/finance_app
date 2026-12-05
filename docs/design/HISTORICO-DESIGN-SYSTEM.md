@@ -29657,3 +29657,8 @@ mockup aprovado em https://claude.ai/artifact/HWE4FfrP5vSZZD6FWSitoQ.
 - **Clique**: encolhe a 97% (`active:scale-97` + `ENCOLHER`) no lugar do afundar de 1px. Quem copiou
   o afundar fora do botão (`toggle`, `carousel`, `command`) ficou como estava; a seta do carrossel
   soma a centragem com o 1px no `:active` (`CONTROL_PRESS_FIX`) e agora também encolhe.
+- **Lixeira na linha**: com o excluir cheio, a ação de cada linha do `DataTable` (Transações) virava
+  um círculo vermelho por linha. Decisão do dono: o ícone vermelho sem fundo em repouso e o vermelho
+  cheio no cursor e no toque, pela `TABLE_ACTION_DESTRUCTIVE_CLASS` (a mesma da coluna da `Table`,
+  que antes era neutra em repouso e suave no hover). O realce entra pela camada do `tertiary`
+  (`--button-hover-fill: var(--destructive-strong)`), e o ícone vai ao branco.

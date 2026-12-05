@@ -141,6 +141,7 @@ import {
   TableRowDetail,
   TableSizeContext,
   TableSkeleton,
+  TABLE_ACTION_DESTRUCTIVE_CLASS,
   type TablePin,
   type TableSize,
   type TableSkeletonColumn,
@@ -1575,9 +1576,12 @@ function AcoesDaLinha<T>({ row, actions, label }: { row: T; actions: DataTableAc
       {avista.map((a) => (
         <Tooltip key={a.label}>
           <TooltipTrigger asChild>
+            {/* A destrutiva é discreta em repouso e cheia no cursor e no toque,
+                como na coluna de ações da `Table` (`TABLE_ACTION_DESTRUCTIVE_CLASS`). */}
             <Button
               type="button"
-              variant={a.variant === "destructive" ? "destructive" : "tertiary"}
+              variant="tertiary"
+              className={a.variant === "destructive" ? TABLE_ACTION_DESTRUCTIVE_CLASS : undefined}
               size="icon-md"
               aria-label={`${a.label} ${label}`}
               onClick={(e) => {
