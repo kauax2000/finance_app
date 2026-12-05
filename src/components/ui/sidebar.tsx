@@ -712,7 +712,7 @@ function SidebarTriggerButton({
       }}
       {...props}
     >
-      <SidebarToggleIcon />
+      <SidebarToggleIcon aberta={aberta} />
     </Button>
   )
 
@@ -805,7 +805,7 @@ function SidebarToggleSimple({
       className={className}
       onClick={toggleSidebar}
     >
-      {children ?? <SidebarToggleIcon />}
+      {children ?? <SidebarToggleIcon aberta={state === "expanded"} />}
     </Button>
   )
   if (!tooltip) return botao
@@ -1117,7 +1117,7 @@ function SidebarFooter({
                 shortcut: `mod+${SIDEBAR_KEYBOARD_SHORTCUT}`,
               }}
             >
-              <SidebarToggleIcon />
+              <SidebarToggleIcon aberta={state === "expanded"} />
               <span>Recolher</span>
               <Kbd
                 aria-hidden

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ícone da barra lateral · versão C</title>
+<style>
+  :root { --bg:#f6f6f7; --fg:#111; --muted:#6b6b72; --card:#fff; --ring:rgba(0,0,0,.08); --plate:rgba(255,255,255,.75); --hover:rgba(0,0,0,.06); --side:#efeff1;
+    /* as molas do app: --ease-spring do globals.css (500ms, passa 3,8%) e a BALANCO de lib/spring (640ms, passa 12,7%) */
+    --mola: linear(0, 0.0213, 0.0761, 0.1533, 0.2438, 0.3403, 0.4373, 0.5309, 0.6182, 0.6973, 0.7673, 0.8279, 0.8791, 0.9214, 0.9555, 0.9822, 1.0024, 1.0172, 1.0272, 1.0335, 1.0367, 1.0376, 1.0368, 1.0347, 1.0318, 1.0283, 1.0247, 1.021, 1.0175, 1.0143, 1.0113, 1.0087, 1.0064, 1.0045, 1.0029, 1.0016, 1.0006, 0.9999, 0.9993, 0.999, 1); --balanco: linear(0.0, 0.0348, 0.124, 0.2476, 0.3882, 0.5323, 0.6693, 0.7922, 0.8965, 0.9803, 1.0434, 1.0871, 1.1136, 1.1256, 1.1262, 1.1184, 1.1048, 1.0879, 1.0696, 1.0515, 1.0348, 1.0202, 1.0081, 0.9986, 0.9917, 0.9872, 0.9847, 0.9838, 0.9843, 0.9856, 0.9876, 0.9899, 0.9922, 0.9944, 0.9964, 0.9982, 0.9996, 1.0006, 1.0013, 1.0018, 1);
+    --ease: var(--mola); --dur: 500ms; }
+  :root[data-theme="dark"] { --bg:#0b0b0c; --fg:#f5f5f6; --muted:#9a9aa2; --card:#161618; --ring:rgba(255,255,255,.1); --plate:rgba(40,40,44,.8); --hover:rgba(255,255,255,.09); --side:#141416; color-scheme:dark }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 Inter, system-ui, sans-serif; padding:24px max(16px, env(safe-area-inset-left)) }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px }
+  h1 { font-size:18px; margin:0 } .sub { color:var(--muted); margin:0 0 20px; max-width:70ch }
+  .ctl { display:flex; gap:8px; flex-wrap:wrap }
+  .ctl button { background:var(--hover); color:var(--fg); border:0; border-radius:999px; padding:8px 14px; cursor:pointer; font:inherit }
+  .ctl button[aria-pressed="true"] { background:var(--fg); color:var(--bg) }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; max-width:560px }
+  .card { background:var(--card); border:1px solid var(--ring); border-radius:22px; padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0 }
+  .card h2 { font-size:15px; margin:0 } .card p { margin:0; color:var(--muted); font-size:13px }
+  .stage { display:flex; align-items:center; gap:18px; flex-wrap:wrap }
+  .big { width:96px; height:96px; display:grid; place-items:center; border-radius:20px; background:var(--hover); cursor:pointer; border:0; color:var(--fg) }
+  .big svg { width:72px; height:72px }
+  .sizes { display:flex; align-items:center; gap:12px }
+  .pill { width:36px; height:36px; border-radius:999px; display:grid; place-items:center; background:var(--plate); box-shadow:inset 0 0 0 1px var(--ring); border:0; color:var(--fg); cursor:pointer }
+  .pill:hover { background:var(--hover) }
+  .pill svg { width:16px; height:16px }
+  .pill.s20 svg { width:20px; height:20px }
+  .pill.s20 { width:44px; height:44px }
+  .lbl { font-size:12px; color:var(--muted) }
+  .shell { display:flex; height:120px; border:1px solid var(--ring); border-radius:16px; overflow:hidden; background:var(--bg) }
+  .shell .side { width:110px; background:var(--side); border-right:1px solid var(--ring); transition: width var(--dur) var(--ease); padding:8px; box-sizing:border-box; display:flex; flex-direction:column; gap:6px }
+  .shell[data-state="collapsed"] .side { width:48px }
+  .shell .side i { display:block; height:8px; border-radius:4px; background:var(--hover) }
+  .shell .main { flex:1; padding:8px; display:flex; align-items:flex-start }
+  .state { font-size:12px; color:var(--muted) }
+
+  /* --- o ícone: 16/solid, currentColor --- */
+  svg.ic { overflow:visible }
+  svg.ic .mv { transition: transform var(--dur) var(--ease); transform-box: view-box }
+  /* C · a barrinha: um retângulo só, de pontas redondas; anda só a largura (3,5 → 2) */
+  [data-v="c"] .barra { width:3.5px; transition: width var(--dur) var(--ease) }
+  [data-v="c"][data-state="collapsed"] .barra { width:2px }
+  @media (prefers-reduced-motion: reduce) { svg.ic *, .shell .side { transition: none !important } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ícone de recolher a barra lateral · C, a pílula que alarga</h1>
+  <div class="ctl">
+    <button id="toggleAll" type="button">Alternar todas</button>
+    <button id="loop" type="button" aria-pressed="false">Repetir sozinho</button>
+    <button id="slow" type="button" aria-pressed="false">Câmera lenta</button>
+    <button id="mola" type="button" aria-pressed="true">Mola da casa</button>
+    <button id="bal" type="button" aria-pressed="false">Balanço</button>
+    <button type="button" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Claro / escuro</button>
+  </div>
+</header>
+<p class="sub">Todas na grade do Heroicons <code>16/solid</code> (viewBox 16, preenchido, <code>currentColor</code>), a mesma moldura do ícone de hoje. Aberta, a coluna é maior; recolhida, menor. O movimento é a mola do app: a da casa (<code>--ease-spring</code>, 500ms) ou o Balanço (<code>BALANCO</code>, 640ms, quique mais visível). Parado com movimento reduzido. A pílula fica com a mesma altura e o mesmo raio; só a largura anda, de 2 (recolhida) a 3,5 (aberta). Clique em qualquer ícone. Ao lado, a pílula de 36 do app (ícone de 16) e a do toque (44, ícone de 20).</p>
+<div class="grid" id="g"></div>
+
+<script>
+const FRAME = 'M11 2C12.6569 2 14 3.34315 14 5V11C14 12.6569 12.6569 14 11 14H5C3.34315 14 2 12.6569 2 11V5C2 3.34315 3.34315 2 5 2H11ZM5 3.5C4.17157 3.5 3.5 4.17157 3.5 5V11C3.5 11.8284 4.17157 12.5 5 12.5H11C11.8284 12.5 12.5 11.8284 12.5 11V5C12.5 4.17157 11.8284 3.5 11 3.5H5Z';
+const CLIP = '<clipPath id="CID"><path d="M5 3.5C4.17157 3.5 3.5 4.17157 3.5 5V11C3.5 11.8284 4.17157 12.5 5 12.5H11C11.8284 12.5 12.5 11.8284 12.5 11V5C12.5 4.17157 11.8284 3.5 11 3.5H5Z"/></clipPath>';
+let n = 0;
+const icon = (v) => {
+  const cid = 'c' + (n++);
+  const clip = CLIP.replace('CID', cid);
+  const inner = {
+    c: `<path d="${FRAME}"/><rect class="barra" x="4.75" y="4.75" width="3.5" height="6.5" rx="1"/>`,
+  }[v];
+  return `<svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${inner}</svg>`;
+};
+const opts = [
+  { v:'c', t:'C · A pílula que alarga', p:'Uma barrinha só (um retângulo de pontas redondas) dentro da moldura, sem fio. Aberta, larga (3,5); recolhida, estreita (2). A altura (6,5) e as pontas redondas não mudam.' },
+];
+const g = document.getElementById('g');
+g.innerHTML = opts.map(o => `
+  <section class="card" data-v="${o.v}" data-state="expanded">
+    <h2>${o.t}</h2><p>${o.p}</p>
+    <div class="stage">
+      <button class="big" type="button" aria-label="Alternar">${icon(o.v)}</button>
+      <div class="sizes">
+        <button class="pill" type="button" aria-label="Alternar">${icon(o.v)}</button>
+        <button class="pill s20" type="button" aria-label="Alternar">${icon(o.v)}</button>
+      </div>
+      <span class="state">Aberta</span>
+    </div>
+    <div class="shell" data-state="expanded"><div class="side"><i></i><i></i><i></i></div><div class="main"><button class="pill" type="button" aria-label="Alternar">${icon(o.v)}</button></div></div>
+  </section>`).join('');
+const flip = (card) => {
+  const s = card.dataset.state === 'expanded' ? 'collapsed' : 'expanded';
+  card.dataset.state = s;
+  card.querySelector('.shell').dataset.state = s;
+  card.querySelector('.state').textContent = s === 'expanded' ? 'Aberta' : 'Recolhida';
+};
+g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) flip(b.closest('.card')); });
+document.getElementById('toggleAll').onclick = () => document.querySelectorAll('.card').forEach(flip);
+let timer = null;
+document.getElementById('loop').onclick = (e) => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', on);
+  clearInterval(timer); if (on) timer = setInterval(() => document.querySelectorAll('.card').forEach(flip), 1400);
+};
+document.getElementById('slow').onclick = (e) => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', on);
+  slow = on; aplicar();
+};
+let curva = 'mola', slow = false;
+const aplicar = () => {
+  const base = curva === 'mola' ? 500 : 640;
+  document.documentElement.style.setProperty('--ease', `var(--${curva === 'mola' ? 'mola' : 'balanco'})`);
+  document.documentElement.style.setProperty('--dur', (slow ? base * 4 : base) + 'ms');
+  document.getElementById('mola').setAttribute('aria-pressed', curva === 'mola');
+  document.getElementById('bal').setAttribute('aria-pressed', curva === 'bal');
+};
+document.getElementById('mola').onclick = () => { curva = 'mola'; aplicar(); };
+document.getElementById('bal').onclick = () => { curva = 'bal'; aplicar(); };
+document.documentElement.dataset.theme = 'dark';
+</script>
+</body>
+</html>
