@@ -50,7 +50,7 @@ export default function TooltipDoc() {
 
       <DocSection
         title="Padrão, e sobre um controle desabilitado"
-        description="O TooltipProvider já está no layout raiz; não repita. O gatilho usa asChild para envolver o controle existente. Se o filho está disabled, o gatilho o embrulha sozinho num alvo focável — um botão desligado não recebe ponteiro nem foco, e a dica que explica o porquê nunca abria."
+        description="O TooltipProvider já está no layout raiz; não repita. No cursor a dica espera 300ms; a vizinha abre na hora; pelo teclado abre na hora. O gatilho usa asChild para envolver o controle existente. Se o filho está disabled, o gatilho o embrulha sozinho num alvo focável — um botão desligado não recebe ponteiro nem foco, e a dica que explica o porquê nunca abria."
         code={`<Tooltip>
   <TooltipTrigger asChild>
     <Button variant="outline" size="icon-md" aria-label="Excluir" disabled>
