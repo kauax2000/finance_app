@@ -248,10 +248,13 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                                 <DropdownMenuContent align="end" size="lg">
                                     <DropdownMenuHeader title="Qual cartão?" />
                                     {semLimite.map((c) => (
-                                        <DropdownMenuItem key={c.card.id} asChild description={`final ${c.card.last_four}`}>
+                                        <DropdownMenuItem key={c.card.id} asChild>
                                             <Link href={editar(c.card.id)}>
                                                 <CartaoLadrilho cartaoId={c.card.id} cartoes={cartoes} size="xs" />
-                                                {c.card.name}
+                                                <span className="flex min-w-0 flex-col">
+                                                    <span className="truncate">{c.card.name}</span>
+                                                    <span className="text-xs text-muted-foreground">final {c.card.last_four}</span>
+                                                </span>
                                             </Link>
                                         </DropdownMenuItem>
                                     ))}

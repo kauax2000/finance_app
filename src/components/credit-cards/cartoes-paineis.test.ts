@@ -180,7 +180,8 @@ describe("PainelLimite", () => {
         const src = semComentarios(lerFonte("src/components/credit-cards/cartoes-paineis.tsx"))
         expect(src).toContain('<DropdownMenuHeader title="Qual cartão?"')
         expect(src).toMatch(/<CartaoLadrilho[^>]*size="xs"/)
-        expect(src).toMatch(/description=\{`final \$\{c\.card\.last_four\}`\}/)
+        expect(src).toMatch(/final \{c\.card\.last_four\}/)
+        expect(src).not.toMatch(/description=\{`final/)
         expect(src).toMatch(/<DropdownMenuContent align="end" size="lg"/)
     })
 
