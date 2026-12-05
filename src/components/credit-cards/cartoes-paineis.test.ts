@@ -176,6 +176,16 @@ describe("PainelLimite", () => {
         expect(header(html)).toContain("Cadastrar limite")
     })
 
+    it("com limite em um cartão e outro sem: o botão fica no topo (05/12/2026)", () => {
+        const html = limite([base, semLimite("itau", "Itaú")])
+        expect(html).toContain("1 cartão sem limite")
+        expect(header(html)).toContain("Cadastrar limite")
+    })
+
+    it("todos com limite: sem botão", () => {
+        expect(header(limite([base]))).not.toContain("Cadastrar limite")
+    })
+
     it("o menu de cadastrar limite nomeia a escolha e mostra ladrilho e final", () => {
         const src = semComentarios(lerFonte("src/components/credit-cards/cartoes-paineis.tsx"))
         expect(src).toContain('<DropdownMenuHeader title="Qual cartão?"')

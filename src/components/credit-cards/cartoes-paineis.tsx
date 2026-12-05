@@ -240,7 +240,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 }
             >
                 <CardTitle size="sm" className="self-center">Limite</CardTitle>
-                {comLimite.length === 0 && semLimite.length > 0 ? (
+                {semLimite.length > 0 ? (
                     <CardAction className={ACAO_QUEBRA}>
                         {semLimite.length === 1 ? (
                             <Button ref={gatilho} variant="secondary" size="sm" onClick={() => escolher(semLimite[0].card)}>
