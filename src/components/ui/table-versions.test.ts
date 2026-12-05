@@ -641,22 +641,24 @@ describe("escada do Table", () => {
     )
   })
 
-  it("21. a ação destrutiva é neutra em repouso e vira o botão `destructive` no cursor e no toque", () => {
+  it("21. a ação destrutiva é o ícone vermelho em repouso e o vermelho cheio no cursor e no toque (05/12/2026)", () => {
     const perigo = CODE.match(/const TABLE_ACTION_DESTRUCTIVE_CLASS =\s*"([^"]+)"/)?.[1] ?? ""
     const classes = perigo.split(" ")
-    // A superfície de repouso do `Button destructive`, nos dois temas e nos dois gatilhos.
     for (const c of [
-      "hover:bg-destructive/10",
-      "active:bg-destructive/10",
-      "dark:hover:bg-destructive/20",
-      "dark:active:bg-destructive/20",
-      "hover:text-destructive-muted-foreground",
-      "active:text-destructive-muted-foreground",
+      "text-destructive",
+      "[--button-hover-fill:var(--destructive-strong)]",
+      "dark:[--button-hover-fill:var(--destructive-strong)]",
+      "hover:text-destructive-strong-foreground",
+      "active:text-destructive-strong-foreground",
     ]) {
       expect(classes, c).toContain(c)
     }
-    // Nada de vermelho em repouso: nenhuma classe sem variante de estado.
-    for (const c of classes) expect(c, `${c} pinta em repouso`).toMatch(/^(?:dark:)?(?:hover|active):/)
+    // Em repouso, sem fundo: nenhum `bg-*` fora de estado.
+    for (const c of classes) expect(c, `${c} pinta fundo em repouso`).not.toMatch(/^bg-/)
+    // As ações da linha do `DataTable` vestem a mesma classe, sobre `tertiary`.
+    const tabela = lerFonte("src/components/ui/data-table.tsx")
+    expect(tabela).toContain('className={a.variant === "destructive" ? TABLE_ACTION_DESTRUCTIVE_CLASS : undefined}')
+    expect(tabela).not.toContain('variant={a.variant === "destructive" ? "destructive" : "tertiary"}')
     // A célula troca a intenção por `tertiary` — senão o vermelho ficaria em toda linha.
     expect(CODE).toContain('const destrutiva = no.props.variant === "destructive"')
     expect(CODE).toContain('...(destrutiva ? { variant: "tertiary" } : {})')

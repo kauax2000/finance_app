@@ -98,6 +98,9 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-muted: var(--destructive-muted);
   --color-destructive-muted-foreground: var(--destructive-muted-foreground);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-destructive-strong-hover: var(--destructive-strong-hover);
+  --color-destructive-strong-foreground: var(--destructive-strong-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -107,7 +110,6 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-hover-ring: var(--primary-hover-ring);
   --color-primary-accent: var(--primary-accent);
   --color-primary-muted: var(--primary-muted);
   --color-primary-muted-foreground: var(--primary-muted-foreground);
@@ -216,16 +218,12 @@
      chapado e não veste arco-íris (`button-primary.test.ts` cobra que os tokens da
      tecla em relevo não voltem). `--primary-hover` é opaco, porque um alfa sobre a
      superfície clareava num tema e escurecia no outro, e no claro ele clareia: a
-     tecla já é quase preta, e escurecer media 1,10:1 contra o repouso (hoje 1,4:1,
-     rótulo acima de 10:1). */
+     tecla já é quase preta, e escurecer media 1,10:1 contra o repouso. Desde a v3
+     (05/12/2026) o degrau é mais suave: 0,29 mede 1,27:1 contra o repouso e o rótulo
+     13,5:1 sobre ele. */
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --primary-hover: oklch(0.32 0 0);
-  /* O fio interno branco que acende no cursor sobre `--primary-hover`. Branco
-     nos dois temas, com o volume pelo fundo: no claro a tecla é quase preta e
-     o branco cheio gritaria; no escuro o hover é cinza a 0,87 e só o branco
-     cheio aparece. */
-  --primary-hover-ring: oklch(1 0 0 / 35%);
+  --primary-hover: oklch(0.29 0 0);
   /* `--primary` preenche e é medido contra o texto em cima; `--primary-accent` é a
      marca sobre a página (texto, ícone, traço). Os dois coincidem com `--foreground`,
      mas o papel é separado: `text-primary` segue proibido, porque no escuro seria
@@ -305,7 +303,7 @@
   --secondary-foreground: oklch(0.205 0 0);
   /* O hover do secundário puxa a base na direção do próprio texto (escurece no
      claro, clareia no escuro). É o total (quem troca o fundo por ele, o `Toggle` e o
-     selo do avatar); o `Button`, que pinta o realce por cima do repouso, usa 60% dele. */
+     selo do avatar); o `Button`, que pinta o realce por cima do repouso, usa 25% dele (v3). */
   --secondary-hover: oklch(0 0 0 / 21%);
   --muted: oklch(0.92 0 0);
   --muted-foreground: oklch(0.5 0 0);
@@ -315,6 +313,13 @@
   --destructive-foreground: oklch(0.985 0 0);
   --destructive-muted: oklch(0.94 0.065 27);
   --destructive-muted-foreground: oklch(0.45 0.16 27);
+  /* O vermelho da tecla de excluir (v3, 05/12/2026): tão forte quanto o primário,
+     com rótulo branco. Valor físico igual nos dois temas, porque o `--destructive`
+     do escuro é claro, com texto escuro, e serve Badge, Alert e companhia. O branco
+     mede 4,76:1 no repouso e 5,89:1 no hover. */
+  --destructive-strong: oklch(0.58 0.21 27);
+  --destructive-strong-hover: oklch(0.53 0.21 27);
+  --destructive-strong-foreground: oklch(1 0 0);
   --border: oklch(0.88 0 0);
   /* O contorno de campo está fora da WCAG 1.4.11 por decisão do dono, com a
      referência (`border-beam` do 21st) na mesa: o fio contrasta 1,16 com o
@@ -640,12 +645,11 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  /* A tecla branca, chapada. O rótulo é preto, então o hover escurece; a 0,87 a
-     troca mede 1,4:1. */
+  /* A tecla branca, chapada. O rótulo é preto, então o hover escurece; a 0,90 a
+     troca mede 1,29:1, e o rótulo 14,7:1 sobre ela (v3, 05/12/2026). */
   --primary: oklch(0.985 0 0);
   --primary-foreground: oklch(0.145 0 0);
-  --primary-hover: oklch(0.87 0 0);
-  --primary-hover-ring: oklch(1 0 0);
+  --primary-hover: oklch(0.9 0 0);
   --primary-accent: oklch(0.985 0 0);
   --primary-muted: oklch(0.269 0 0);
   --primary-muted-foreground: oklch(0.985 0 0);
@@ -696,6 +700,10 @@
   --destructive-foreground: oklch(0.145 0 0);
   --destructive-muted: oklch(0.32 0.1 27);
   --destructive-muted-foreground: oklch(0.92 0.06 27);
+  /* O mesmo vermelho do claro: ver o `:root`. */
+  --destructive-strong: oklch(0.58 0.21 27);
+  --destructive-strong-hover: oklch(0.53 0.21 27);
+  --destructive-strong-foreground: oklch(1 0 0);
   --border: oklch(1 0 0 / 10%);
   /* O par do claro: fio quase invisível por decisão. Não volta ao branco translúcido
      a 10% (1,02 contra o fill, e compunha diferente sobre página e cartão); chapado a

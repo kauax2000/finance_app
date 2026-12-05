@@ -24,17 +24,17 @@ const REALCE_EXPANDIDO = `${REALCE} aria-expanded:[--button-hover:1]`
  * porque o `tailwind-merge` troca a lista da base em vez de acrescentar.
  */
 const FLORESCER =
-  "hover:[--button-bloom:1] active:[--button-bloom:1] aria-expanded:[--button-bloom:1] transition-[color,background-color,border-color,box-shadow,opacity,translate,--button-bloom] duration-(--duration-slow) ease-(--ease-out) hover:duration-(--duration-spring) hover:ease-(--ease-spring) active:duration-(--duration-spring) active:ease-(--ease-spring) aria-expanded:duration-(--duration-spring) aria-expanded:ease-(--ease-spring)"
+  "hover:[--button-bloom:1] active:[--button-bloom:1] aria-expanded:[--button-bloom:1] transition-[color,background-color,border-color,box-shadow,opacity,scale,--button-bloom] duration-(--duration-slow) ease-(--ease-out) hover:duration-(--duration-spring) hover:ease-(--ease-spring) active:duration-(--duration-spring) active:ease-(--ease-spring) aria-expanded:duration-(--duration-spring) aria-expanded:ease-(--ease-spring)"
 
 /** O véu do `brandTertiary`: o mesmo gesto do florescer, em `--button-veil`. */
 const ACENDER_VEU =
-  "hover:[--button-veil:1] active:[--button-veil:1] aria-expanded:[--button-veil:1] transition-[color,background-color,border-color,box-shadow,opacity,translate,--button-veil] duration-(--duration-slow) ease-(--ease-out) hover:duration-(--duration-spring) hover:ease-(--ease-spring) active:duration-(--duration-spring) active:ease-(--ease-spring) aria-expanded:duration-(--duration-spring) aria-expanded:ease-(--ease-spring)"
+  "hover:[--button-veil:1] active:[--button-veil:1] aria-expanded:[--button-veil:1] transition-[color,background-color,border-color,box-shadow,opacity,scale,--button-veil] duration-(--duration-slow) ease-(--ease-out) hover:duration-(--duration-spring) hover:ease-(--ease-spring) active:duration-(--duration-spring) active:ease-(--ease-spring) aria-expanded:duration-(--duration-spring) aria-expanded:ease-(--ease-spring)"
 
 // O rótulo corta a caixa na altura das maiúsculas (`text-box: trim-both cap alphabetic`): o botão
 // centra as maiúsculas, e não a linha de 20px, que a linha de base arredondada deixava até 0,66px
 // acima do centro nos degraus pequenos (o "Ver os 19" do detalhe, 18/11/2026). Sem suporte, nada muda.
-// O afundar do clique é o `active:translate-y-px` mais o `afundar` (abaixo), que
-// cobre o gatilho de menu do Radix: lá o `:active` não chega a pintar.
+// O clique encolhe a 97% (v3, 05/12/2026; era afundar 1px): o `active:scale-97` mais o
+// `encolher` (abaixo), que cobre o gatilho de menu do Radix: lá o `:active` não chega a pintar.
 /**
  * O alvo de toque dos degraus que moram dentro de outro controle (`xs` 24, `sm` 28): o
  * desenho fica, e no toque um `::after` invisível de 44 cobre a altura, centrado, sem
@@ -45,7 +45,7 @@ const alvoDeToque =
   "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,translate,--button-hover] duration-(--duration-fast) ease-(--ease-out) outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&>[data-slot=button-label]]:first-letter:uppercase [&_[data-slot=button-label]]:[text-box:trim-both_cap_alphabetic] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale,--button-hover] duration-(--duration-fast) ease-(--ease-out) outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/45 active:scale-97 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&>[data-slot=button-label]]:first-letter:uppercase [&_[data-slot=button-label]]:[text-box:trim-both_cap_alphabetic] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       // A hierarquia é uma escada em peso visual: `primary` preenche de preto,
@@ -59,12 +59,10 @@ const buttonVariants = cva(
         // `bg-clip-padding` da base): o vão de 1px da borda transparente
         // desenha a emenda do primário no `ButtonGroup`. Enviando
         // (`aria-busy`) a opacidade fica cheia, para "salvando" não ler como
-        // "desabilitado". No cursor acende também um fio interno branco
-        // (`--primary-hover-ring`; `inset-ring`, sombra por dentro do
-        // `padding-box`: não mexe na caixa); em repouso ele já existe,
-        // transparente, para esmaecer. Só no cursor: o toque não tem hover.
+        // "desabilitado". Sem fio interno: o branco que acendia no cursor saiu
+        // na v3 (05/12/2026); a resposta é só o fundo.
         primary:
-          "bg-primary text-primary-foreground inset-ring-1 inset-ring-transparent hover:bg-primary-hover hover:inset-ring-primary-hover-ring active:bg-primary-hover aria-expanded:bg-primary-hover aria-busy:disabled:opacity-100 button-disabled-solid [--button-disabled-fill:var(--primary)] [--button-disabled-ink:var(--primary-foreground)]",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover aria-expanded:bg-primary-hover aria-busy:disabled:opacity-100 button-disabled-solid [--button-disabled-fill:var(--primary)] [--button-disabled-ink:var(--primary-foreground)]",
         // A tecla do primário em repouso e, no cursor, no toque e com o menu
         // aberto, cinco paradas do arco-íris florescem do centro
         // (`@utility button-colorful`). Um CTA de marca por tela.
@@ -77,7 +75,7 @@ const buttonVariants = cva(
         // CTA neutro: superfície do `secondary` com o fio do sistema; o
         // arco-íris acende num arco da borda conforme o ponteiro se aproxima
         // (`@utility brand-glow` + `useBrandGlow`). O fundo não muda no cursor:
-        // a resposta é o próprio brilho, e o clique afunda 1px. Intensidade
+        // a resposta é o próprio brilho, e o clique encolhe. Intensidade
         // cheia: numa caixa de 32px o arco tem poucos pixels. Sem ponteiro fino
         // não há brilho. `brand-rainbow-image` declara `--brand-rainbow` no
         // elemento. Um por tela.
@@ -93,24 +91,31 @@ const buttonVariants = cva(
         // Sem borda visível: `bg-clip-border` faz o preenchimento chegar à
         // aresta (com `bg-clip-padding` o cinza pintava 30px dentro de 32).
         // Preferido a `border-0` porque a borda de 1px mantém a geometria igual
-        // entre as variantes.
-        secondary: `bg-clip-border bg-secondary text-secondary-foreground button-disabled-solid [--button-disabled-fill:var(--secondary)] [--button-disabled-ink:var(--secondary-foreground)] [--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_60%,transparent)] ${REALCE} aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
+        // entre as variantes. No escuro um fio interno de 6% (`inset-ring`, por
+        // dentro do `padding-box`: não mexe na caixa) separa o cinza translúcido
+        // da placa; é a única borda da v3 (05/12/2026). O realce vai a 25% do
+        // `--secondary-hover` (era 60%): o degrau sutil do mockup aprovado.
+        secondary: `bg-clip-border bg-secondary text-secondary-foreground dark:inset-ring-1 dark:inset-ring-foreground/6 button-disabled-solid [--button-disabled-fill:var(--secondary)] [--button-disabled-ink:var(--secondary-foreground)] [--button-hover-fill:color-mix(in_oklab,var(--secondary-hover)_25%,transparent)] ${REALCE} aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
         // O realce é chapado: a cor do peso (`--button-hover-fill`) pinta por
         // cima do repouso e esmaece em `--duration-fast`. `tertiary`, `outline`
-        // e `floating` usam `--accent` a 50%, o realce das linhas da barra lateral
-        // (`bg-sidebar-accent/50`; no escuro os dois tokens são o mesmo 0,269),
-        // pedido do dono; `destructive` 22% (25% no escuro). O par
+        // e `floating` usam a tinta do texto a 6% (7% no escuro): o realce leve
+        // da v3 (05/12/2026; era 12% e 10%). O par
         // `active:` é necessário: `hover:` compila dentro de `@media (hover:
         // hover)`, e sem ele o terciário não responde ao toque.
-        tertiary: `[--button-hover-fill:color-mix(in_oklab,var(--foreground)_12%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-foreground active:text-foreground aria-expanded:text-foreground ${REALCE_EXPANDIDO}`,
+        tertiary: `[--button-hover-fill:color-mix(in_oklab,var(--foreground)_6%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground active:text-foreground aria-expanded:text-foreground ${REALCE_EXPANDIDO}`,
         // O fio é o `--border` também no escuro (era o `--input`, 0,31 chapado): com o
         // `bg-clip-padding` da base ele soma à página, no contraste da barra lateral.
-        outline: `border-border bg-background [--button-hover-fill:color-mix(in_oklab,var(--foreground)_12%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-foreground active:text-foreground aria-expanded:text-foreground dark:bg-input-fill/30 ${REALCE_EXPANDIDO}`,
+        outline: `border-border bg-background [--button-hover-fill:color-mix(in_oklab,var(--foreground)_6%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground active:text-foreground aria-expanded:text-foreground dark:bg-input-fill/30 ${REALCE_EXPANDIDO}`,
         // A pílula flutuante: a receita das placas soltas (`--popover` chapado,
         // anel de 1px, sombra) num botão, com a tinta do `tertiary` e o realce
         // chapado. `bg-clip-border` evita 1px da página entre a placa e o anel.
-        floating: `bg-clip-border bg-popover text-muted-foreground shadow-sm ring-1 ring-foreground/10 [--button-hover-fill:color-mix(in_oklab,var(--foreground)_12%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_10%,transparent)] hover:text-foreground active:text-foreground aria-expanded:text-foreground ${REALCE_EXPANDIDO}`,
-        destructive: `bg-destructive/10 text-destructive-muted-foreground [--button-hover-fill:color-mix(in_oklab,var(--destructive)_22%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--destructive)_25%,transparent)] focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 ${REALCE}`,
+        floating: `bg-clip-border bg-popover text-muted-foreground shadow-sm ring-1 ring-foreground/10 [--button-hover-fill:color-mix(in_oklab,var(--foreground)_6%,transparent)] dark:[--button-hover-fill:color-mix(in_oklab,var(--foreground)_7%,transparent)] hover:text-foreground active:text-foreground aria-expanded:text-foreground ${REALCE_EXPANDIDO}`,
+        // O excluir é a tecla cheia, forte como o primário (v3, 05/12/2026): vermelho
+        // com rótulo branco, trocando o fundo direto como o primário. Os tokens são
+        // próprios (`--destructive-strong*`), iguais nos dois temas, porque o
+        // `--destructive` do escuro é claro, com texto escuro, e serve Badge e Alert.
+        destructive:
+          "bg-destructive-strong text-destructive-strong-foreground hover:bg-destructive-strong-hover active:bg-destructive-strong-hover aria-expanded:bg-destructive-strong-hover aria-busy:disabled:opacity-100 button-disabled-solid [--button-disabled-fill:var(--destructive-strong)] [--button-disabled-ink:var(--destructive-strong-foreground)] focus-visible:border-destructive-strong focus-visible:ring-destructive/40",
         // O link é sublinhado por um `::after` que vive em `scaleX(0)` com a
         // origem à direita e, no cursor, troca a origem para a esquerda e vai a
         // `scaleX(1)`: entra pela esquerda, sai pela direita. Não há traço em
@@ -152,7 +157,7 @@ const buttonVariants = cva(
       },
       // `spin` é a meia-volta do "tentar novamente": no cursor e no toque o
       // ícone gira 180° na mola da casa. É `rotate` (propriedade independente
-      // do Tailwind v4), que não disputa com o `translate` do clique.
+      // do Tailwind v4), que não disputa com o `scale` do clique.
       iconMotion: {
         none: "",
         spin: "[&_svg]:transition-[rotate] [&_svg]:duration-(--duration-spring) [&_svg]:ease-(--ease-spring) hover:[&_svg]:rotate-180 active:[&_svg]:rotate-180",
@@ -185,27 +190,27 @@ function contarAcoes(nos: React.ReactNode): number {
 }
 
 /**
- * O afundar do clique, como animação de duração fixa: desce 1px e volta. O
+ * O encolher do clique, como animação de duração fixa: vai a 97% e volta. O
  * `:active` sozinho não basta no gatilho de um menu do Radix — ele abre no
  * `pointerdown`, chama `preventDefault`, o menu modal põe `pointer-events: none`
  * no `body` e o React leva ~120ms montando o menu: medido, o aperto durava 11ms
  * pintado. A animação da Web Animations API anda pelo tempo, e não pelo aperto,
  * então se vê inteira e o botão volta com o menu já aberto. Segurando um botão
- * comum, o `:active` continua o mantendo embaixo. Movimento reduzido: nada.
+ * comum, o `:active` continua o mantendo encolhido. Movimento reduzido: nada.
  */
-const AFUNDAR: Keyframe[] = [
-  { translate: "0 0" },
-  { translate: "0 1px", offset: 0.35 },
-  { translate: "0 1px", offset: 0.6 },
-  { translate: "0 0" },
+const ENCOLHER: Keyframe[] = [
+  { scale: "1" },
+  { scale: "0.97", offset: 0.35 },
+  { scale: "0.97", offset: 0.6 },
+  { scale: "1" },
 ]
 
-function afundar(e: React.PointerEvent<HTMLElement>) {
+function encolher(e: React.PointerEvent<HTMLElement>) {
   if (e.button !== 0) return
   const el = e.currentTarget
   const janela = el.ownerDocument.defaultView
   if (!el.animate || janela?.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-  el.animate(AFUNDAR, { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" })
+  el.animate(ENCOLHER, { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" })
 }
 
 function Button({
@@ -262,7 +267,7 @@ function Button({
       {...props}
       onPointerDown={(e: React.PointerEvent<HTMLButtonElement>) => {
         onPointerDown?.(e)
-        afundar(e)
+        encolher(e)
       }}
     >
       {content}

@@ -29689,3 +29689,31 @@ sem `label`, a faixa é o texto lido, a do de baixo em `sr-only`. A lista de Car
 a quem escreve. `card-stack-versions.test.ts` tranca (sem `onSelect`, nenhum `<button`, e o nome do
 cartão continua lido); a página de docs ganhou o interruptor `onSelect` e a nota, e deixou de dizer que
 nenhuma tela usa a pilha.
+
+## Rodada 422 — botões v3 (05/12/2026, WEL-67)
+
+Pedido do dono: o excluir forte como o primário, e o primário e o secundário refinados, com o Linear
+como inspiração e não como modelo. Spec em `docs/superpowers/specs/2026-12-05-botoes-v3-design.md`,
+mockup aprovado em https://claude.ai/artifact/HWE4FfrP5vSZZD6FWSitoQ.
+
+- **Recusadas**: a v1 (bordas e contorno em todo peso, pesada demais) e a v2 (cópia do Linear, com
+  peso 510, sombra e brilho interno, mostrada lado a lado com a referência). O app separa por
+  preenchimento e espaço, não por linha: borda nova só o fio de 6% do `secondary` no escuro.
+- **`destructive` cheio**: tokens novos `--destructive-strong` (oklch 0,58 0,21 27), `-hover`
+  (0,53) e `-foreground` (branco), iguais nos dois temas. O branco mede 4,76:1 no repouso e 5,89:1 no
+  hover (oklch → sRGB). Não reaproveita `--destructive`: no escuro ele é 0,704 com texto escuro e
+  serve `Badge`, `Alert`, o ladrilho do `Item` e o deslize da linha. Troca o fundo direto, como o
+  primário, e veste o desabilitado opaco. `button-destructive.test.ts`.
+- **Primário**: sai o fio interno branco do cursor (e o token `--primary-hover-ring`); o hover fica
+  mais perto do repouso, 0,29 no claro (1,27:1, rótulo 13,5:1) e 0,90 no escuro (1,29:1, rótulo
+  14,7:1). O piso do teste cai de 0,1 a 0,08 de claridade.
+- **Realce leve**: `tertiary`, `outline` e `floating` de 12%/10% para 6%/7% da tinta; o `secondary`
+  de 60% para 25% do `--secondary-hover`.
+- **Clique**: encolhe a 97% (`active:scale-97` + `ENCOLHER`) no lugar do afundar de 1px. Quem copiou
+  o afundar fora do botão (`toggle`, `carousel`, `command`) ficou como estava; a seta do carrossel
+  soma a centragem com o 1px no `:active` (`CONTROL_PRESS_FIX`) e agora também encolhe.
+- **Lixeira na linha**: com o excluir cheio, a ação de cada linha do `DataTable` (Transações) virava
+  um círculo vermelho por linha. Decisão do dono: o ícone vermelho sem fundo em repouso e o vermelho
+  cheio no cursor e no toque, pela `TABLE_ACTION_DESTRUCTIVE_CLASS` (a mesma da coluna da `Table`,
+  que antes era neutra em repouso e suave no hover). O realce entra pela camada do `tertiary`
+  (`--button-hover-fill: var(--destructive-strong)`), e o ícone vai ao branco.
