@@ -7,6 +7,7 @@ import {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
     type ReactNode,
 } from "react"
@@ -14,10 +15,14 @@ import { unreadAfterDelta } from "@/lib/unread-count"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 export type NotificationsUiContextValue = {
-    open: () => void
+    open: () => Promise<void>
     close: () => void
     toggle: () => void
     isOpen: boolean
+    /** A lista está sendo buscada antes de a folha abrir. */
+    abrindo: boolean
+    /** Quem desenha a folha registra a busca que roda antes de abrir. */
+    registrarPreparo: (preparar: (() => Promise<void>) | null) => void
     unreadCount: number
     setUnreadCount: (n: number) => void
     adjustUnreadCount: (delta: number) => void
@@ -25,6 +30,9 @@ export type NotificationsUiContextValue = {
     invalidateUnreadBadge: () => void
     badgeNonce: number
 }
+
+/** O teto da espera antes de abrir: com a rede lenta, abre com a guardada e a busca corrige. */
+const TETO_DO_PREPARO_MS = 1200
 
 const NotificationsUiContext = createContext<NotificationsUiContextValue | null>(null)
 
@@ -36,7 +44,7 @@ function NotificationsQuerySyncInner() {
 
     useEffect(() => {
         if (searchParams.get("notifications") !== "1") return
-        open()
+        void open()
         const next = new URLSearchParams(searchParams.toString())
         next.delete("notifications")
         const q = next.toString()
@@ -51,9 +59,39 @@ export function NotificationsUiProvider({ children }: { children: ReactNode }) {
     const [unreadCount, setUnreadCount] = useState(0)
     const [badgeNonce, setBadgeNonce] = useState(0)
 
-    const open = useCallback(() => setIsOpen(true), [])
+    const [abrindo, setAbrindo] = useState(false)
+    const prepararRef = useRef<(() => Promise<void>) | null>(null)
+    const abrindoRef = useRef(false)
+    const isOpenRef = useRef(false)
+    isOpenRef.current = isOpen
+    const registrarPreparo = useCallback((preparar: (() => Promise<void>) | null) => {
+        prepararRef.current = preparar
+    }, [])
+
+    // Primeiro a lista, depois a folha: ela abre já atualizada (05/12/2026).
+    const open = useCallback(async () => {
+        if (isOpenRef.current || abrindoRef.current) return
+        abrindoRef.current = true
+        setAbrindo(true)
+        try {
+            const preparar = prepararRef.current
+            if (preparar) {
+                await Promise.race([
+                    preparar().catch(() => undefined),
+                    new Promise((r) => setTimeout(r, TETO_DO_PREPARO_MS)),
+                ])
+            }
+        } finally {
+            abrindoRef.current = false
+            setAbrindo(false)
+        }
+        setIsOpen(true)
+    }, [])
     const close = useCallback(() => setIsOpen(false), [])
-    const toggle = useCallback(() => setIsOpen((o) => !o), [])
+    const toggle = useCallback(() => {
+        if (isOpenRef.current) setIsOpen(false)
+        else void open()
+    }, [open])
     const adjustUnreadCount = useCallback((delta: number) => {
         setUnreadCount((cur) => unreadAfterDelta(cur, delta))
     }, [])
@@ -65,6 +103,8 @@ export function NotificationsUiProvider({ children }: { children: ReactNode }) {
             close,
             toggle,
             isOpen,
+            abrindo,
+            registrarPreparo,
             unreadCount,
             setUnreadCount,
             adjustUnreadCount,
@@ -76,6 +116,8 @@ export function NotificationsUiProvider({ children }: { children: ReactNode }) {
             close,
             toggle,
             isOpen,
+            abrindo,
+            registrarPreparo,
             unreadCount,
             setUnreadCount,
             adjustUnreadCount,

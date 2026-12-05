@@ -91,7 +91,7 @@ export function useUnreadBellCount() {
 
 /** O botão do sino, sem a sondagem: lê a contagem do `NotificationsUi`. */
 export function NotificationBellButton() {
-    const { toggle, isOpen, unreadCount } = useNotificationsUi()
+    const { toggle, isOpen, abrindo, unreadCount } = useNotificationsUi()
 
     return (
         <TopBarAction
@@ -102,6 +102,7 @@ export function NotificationBellButton() {
             count={unreadCount}
             countLabel={`${unreadCount} não ${unreadCount === 1 ? "lida" : "lidas"}`}
             aria-expanded={isOpen}
+            aria-busy={abrindo || undefined}
             onClick={() => toggle()}
         >
             {/* `24/outline` a 16px, por decisão: não existe `16/outline`, e o

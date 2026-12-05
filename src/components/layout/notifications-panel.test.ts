@@ -116,4 +116,11 @@ describe("painel de notificações (fonte)", () => {
     it("a seção de preferências é a âncora do menu", () => {
         expect(lerFonte("src/components/settings/notification-preferences.tsx")).toContain('id="notificacoes"')
     })
+
+    it("busca a lista antes de abrir, com teto (05/12/2026)", () => {
+        const ui = semComentarios(lerFonte("src/components/layout/notifications-ui-provider.tsx"))
+        // O abrir espera o preparo (ou o teto) e só então liga a folha.
+        expect(ui).toMatch(/await Promise\.race\(\[[\s\S]*TETO_DO_PREPARO_MS[\s\S]*setIsOpen\(true\)/)
+        expect(folha).toMatch(/registrarPreparo\([\s\S]*prepararNotificacoes\(userId, currentWorkspaceId\)/)
+    })
 })
