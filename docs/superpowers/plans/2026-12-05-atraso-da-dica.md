@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** No desktop, a `Tooltip` deixa de abrir no instante em que o cursor passa: espera 300ms parado em cima; depois que uma dica abriu, a vizinha abre na hora por 300ms.
+**Goal:** No desktop, a `Tooltip` deixa de abrir no instante em que o cursor passa: espera 450ms parado em cima; a vizinha abre na hora se o cursor chegar nela até 100ms depois de a anterior fechar. (Revisão de 05/12: os tempos do Linear, lidos no código do app, `transitionDelay ?? 450` e a janela de 100ms.)
 
 **Architecture:** O atraso é do `TooltipProvider` (`src/components/ui/tooltip.tsx`), que está uma vez só no layout raiz e hoje fixa `delayDuration = 0`. Mudar o padrão dele muda todas as dicas do app de uma vez; nenhuma tela declara `delayDuration`.
 
@@ -12,12 +12,12 @@
 
 ## Global Constraints
 
-- `delayDuration` padrão do `TooltipProvider`: `300` (ms). **Escolha minha**: leve, abaixo dos 700 do Radix, acima do instantâneo.
-- `skipDelayDuration` padrão: `300` (ms), declarado à mão (é o do Radix, mas fica escrito, para ninguém ler o arquivo e achar que é zero).
+- `delayDuration` padrão do `TooltipProvider`: `450` (ms), o do Linear.
+- `skipDelayDuration` padrão: `100` (ms), a janela do Linear.
 - Quem passa `delayDuration`/`skipDelayDuration` ao provider continua vencendo.
 - O foco por teclado abre na hora (o Radix não atrasa o foco) — não mexer nisso.
 - A confirmação (`confirmation`) continua abrindo na hora (ela controla `open`).
-- Página `/designsystem/tooltip` (`src/app/designsystem/docs/tooltip.tsx`): a descrição da seção "Padrão…" ganha uma frase dizendo o atraso de 300ms no cursor, a vizinha na hora e o foco na hora.
+- Página `/designsystem/tooltip` (`src/app/designsystem/docs/tooltip.tsx`): a descrição da seção "Padrão…" ganha uma frase dizendo o atraso de 450ms no cursor, a vizinha na hora e o foco na hora.
 - Arquivos do dono que não se tocam nem se commitam: `AGENTS.md`, `CLAUDE.md`, `graphify-out/graph.json`, `src/components/subscriptions/subscription-charges-chart(.test).ts(x)`, `src/components/ui/chart.tsx`, `src/components/ui/chart-versions.test.ts`, `src/components/ui/top-bar.tsx`, `docs/design/assinaturas/*`, `docs/design/painel/*`.
 - `git add` só por caminho explícito; sem push; commit termina com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
@@ -39,7 +39,7 @@
 - Test: `src/components/ui/tooltip-atraso.test.ts` (novo)
 
 **Interfaces:**
-- Produces: `TooltipProvider({ delayDuration = 300, skipDelayDuration = 300, ...props })`.
+- Produces: `TooltipProvider({ delayDuration = 450, skipDelayDuration = 100, ...props })`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -48,10 +48,10 @@ import { describe, expect, it } from "vitest"
 import { lerFonte, semComentarios } from "@/test/fonte"
 
 describe("o atraso da dica", () => {
-  it("o provider espera 300ms e abre a vizinha na hora por 300ms", () => {
+  it("o provider usa os tempos do Linear: 450ms, e a vizinha na hora por 100ms", () => {
     const src = semComentarios(lerFonte("src/components/ui/tooltip.tsx"))
-    expect(src).toMatch(/delayDuration = 300/)
-    expect(src).toMatch(/skipDelayDuration = 300/)
+    expect(src).toMatch(/delayDuration = 450/)
+    expect(src).toMatch(/skipDelayDuration = 100/)
     expect(src).not.toMatch(/delayDuration = 0\b/)
   })
 

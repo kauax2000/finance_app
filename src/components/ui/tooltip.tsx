@@ -22,10 +22,11 @@ const TooltipAbertoContext = React.createContext<{
   confirmacao: React.ReactNode
 }>({ aberto: false, confirmacao: null })
 
-// Espera o cursor parar: passar sem parar não acende a dica; a vizinha abre na hora.
+// Os tempos do Linear (05/12/2026): a dica espera 450ms no cursor, e a vizinha abre
+// na hora se o cursor chegar nela até 100ms depois de a anterior fechar.
 function TooltipProvider({
-  delayDuration = 300,
-  skipDelayDuration = 300,
+  delayDuration = 450,
+  skipDelayDuration = 100,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
