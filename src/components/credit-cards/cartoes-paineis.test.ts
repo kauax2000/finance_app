@@ -20,6 +20,7 @@ vi.mock("@/lib/bills/pay-bill-flow", () => pay)
 vi.mock("@/lib/toast", () => toast)
 
 import {
+    CadastrarLimite,
     CartoesPaineis,
     corDoGasto,
     estadoDoPagar,
@@ -356,5 +357,20 @@ describe("regras dos painéis", () => {
         expect(corDoGasto(gastoCom(0.31))).toBe("coral")
         expect(corDoGasto(gastoCom(-0.12))).toBe("verde")
         expect(corDoGasto(gastoCom(null))).toBe("violeta")
+    })
+
+    it("CadastrarLimite: sem cartão sem limite não desenha gatilho nem pede o lugar dele", () => {
+        const gatilhoEm = vi.fn((g) => g)
+        const html = renderToStaticMarkup(
+            h(CadastrarLimite, { semLimite: [], gatilhoEm, children: h("button", { type: "button" }, "Cadastrar limite") }),
+        )
+        expect(html).toBe("")
+        expect(gatilhoEm).not.toHaveBeenCalled()
+    })
+
+    it("o PainelLimite não prende o diálogo à CardAction: ela é só o lugar do gatilho", () => {
+        const fonte = semComentarios(lerFonte("src/components/credit-cards/cartoes-paineis.tsx"))
+        expect(fonte).toMatch(/<CadastrarLimite[^>]*gatilhoEm=/)
+        expect(fonte).not.toMatch(/<CardAction[^>]*>\s*<CadastrarLimite/)
     })
 })

@@ -75,10 +75,10 @@ export function Ladrilho({
 }: {
     cor: CorDoLadrilho
     children: ReactNode
-    size?: "md" | "lg"
+    size?: "sm" | "lg"
 }) {
     return (
-        <StatCardIcon size={size === "md" ? "sm" : "lg"} color={corDaPaleta(cor)} tint="vivid">
+        <StatCardIcon size={size} color={corDaPaleta(cor)} tint="vivid">
             {children}
         </StatCardIcon>
     )
@@ -260,7 +260,16 @@ export function limiteDosCartoes(lista: CartaoDaLista[], resumo: Resumo) {
  * O "Cadastrar limite": `children` é o gatilho. Com um cartão sem limite abre o diálogo direto; com
  * dois ou mais pergunta "Qual cartão?". Leva junto o diálogo e o foco de volta ao gatilho.
  */
-export function CadastrarLimite({ semLimite, children }: { semLimite: CartaoDaLista[]; children: ReactElement }) {
+export function CadastrarLimite({
+    semLimite,
+    children,
+    gatilhoEm,
+}: {
+    semLimite: CartaoDaLista[]
+    children: ReactElement
+    /** Onde o gatilho mora (ex.: a `CardAction`). Só roda com cartão sem limite; o diálogo fica montado de qualquer jeito. */
+    gatilhoEm?: (gatilho: ReactNode) => ReactNode
+}) {
     // O último cartão escolhido fica montado: o diálogo fecha com animação e só então esvazia.
     const [cartaoDoLimite, setCartaoDoLimite] = useState<CreditCard | null>(null)
     const [aberto, setAberto] = useState(false)
@@ -275,11 +284,11 @@ export function CadastrarLimite({ semLimite, children }: { semLimite: CartaoDaLi
             ...extra,
         })
 
-    return (
-        <>
-            {semLimite.length === 1 ? (
-                botao({ onClick: () => escolher(semLimite[0].card) })
-            ) : (
+    // O diálogo não depende do gatilho: quando o último cartão ganha limite, o gatilho some e ele fecha com animação.
+    const gatilhoDoLimite =
+        semLimite.length === 0 ? null : semLimite.length === 1 ? (
+            botao({ onClick: () => escolher(semLimite[0].card) })
+        ) : (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>{botao({})}</DropdownMenuTrigger>
                     <DropdownMenuContent align="end" size="lg" onCloseAutoFocus={(e) => aberto && e.preventDefault()}>
@@ -295,7 +304,11 @@ export function CadastrarLimite({ semLimite, children }: { semLimite: CartaoDaLi
                         ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
-            )}
+        )
+
+    return (
+        <>
+            {gatilhoDoLimite && gatilhoEm ? gatilhoEm(gatilhoDoLimite) : gatilhoDoLimite}
             {cartaoDoLimite ? (
                 <LimiteDialog card={cartaoDoLimite} open={aberto} onOpenChange={setAberto} retornoFoco={gatilho} />
             ) : null}
@@ -317,15 +330,14 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 }
             >
                 <CardTitle size="sm" className="self-center">Limite</CardTitle>
-                {semLimite.length > 0 ? (
-                    <CardAction className={ACAO_QUEBRA}>
-                        <CadastrarLimite semLimite={semLimite}>
-                            <Button variant="secondary" size="sm">
-                                Cadastrar limite
-                            </Button>
-                        </CadastrarLimite>
-                    </CardAction>
-                ) : null}
+                <CadastrarLimite
+                    semLimite={semLimite}
+                    gatilhoEm={(gatilho) => <CardAction className={ACAO_QUEBRA}>{gatilho}</CardAction>}
+                >
+                    <Button variant="secondary" size="sm">
+                        Cadastrar limite
+                    </Button>
+                </CadastrarLimite>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
                 {comLimite.length > 0 ? (
