@@ -23,10 +23,10 @@ import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
 import { CartoesPaineis } from "@/components/credit-cards/cartoes-paineis"
 import { CartoesResumoTelefone } from "@/components/credit-cards/cartoes-resumo-telefone"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { usePageChromeMenu } from "@/components/layout/page-chrome-provider"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
 import { gastoDosCartoes, serieDasFaturas } from "@/lib/credit-cards/painel"
-import { Toolbar } from "@/components/ui/toolbar"
 import { TopBarAction } from "@/components/ui/top-bar"
 import { CreditCardCreateDialog } from "@/components/credit-cards/credit-card-create-dialog"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
@@ -72,6 +72,25 @@ export default function CreditCardsPageClient() {
         !loading &&
         Boolean(user && currentWorkspaceId) &&
         !creditCardsTableMissing
+
+    // O "+" do telefone mora na cápsula do topo; o nó é memorizado (a publicação refaz a cada nó novo).
+    const novoNoTopo = useMemo(
+        () =>
+            podeEscrever ? (
+                <TopBarAction
+                    type="button"
+                    label="Novo cartão"
+                    plate
+                    tooltip={false}
+                    disabled={!canCreateCard}
+                    onClick={() => setCreateOpen(true)}
+                >
+                    <PlusIcon className="size-4" aria-hidden />
+                </TopBarAction>
+            ) : null,
+        [podeEscrever, canCreateCard],
+    )
+    usePageChromeMenu(novoNoTopo, isMobile)
 
     useEffect(() => {
         didConsumeNewQuery.current = false
@@ -229,30 +248,9 @@ export default function CreditCardsPageClient() {
 
     return (
         <div className="flex min-w-0 flex-col gap-4">
-            {/* No telefone a tela de aba não tem título; "Novo cartão" mora na barra da lista. No
+            {/* No telefone a tela de aba não tem título; o "+" de Novo cartão mora na cápsula do topo. No
                 desktop, o cabeçalho de Assinaturas e Categorias, com os totais na faixa dele. */}
-            {isMobile ? (
-                <>
-                    {podeEscrever ? (
-                        <Toolbar>
-                            {/* O vidro do "+" de Assinaturas e Categorias; sozinho na linha,
-                                ocupa a largura toda, com o rótulo. */}
-                            <TopBarAction
-                                type="button"
-                                label="Novo cartão"
-                                plate
-                                tooltip={false}
-                                className="max-md:w-full! max-md:gap-2 max-md:[&_svg]:size-4"
-                                disabled={!canCreateCard}
-                                onClick={() => setCreateOpen(true)}
-                            >
-                                <PlusIcon aria-hidden />
-                                Novo cartão
-                            </TopBarAction>
-                        </Toolbar>
-                    ) : null}
-                </>
-            ) : (
+            {isMobile ? null : (
                 <PageHeader collapse>
                     <PageHeaderTitleRow>
                         <PageHeaderTitle asChild>

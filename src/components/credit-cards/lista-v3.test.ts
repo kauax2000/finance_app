@@ -40,6 +40,18 @@ describe("a lista de cartões em três painéis", () => {
         expect(lista).toContain("<PageSectionTitle count={contagemDosPaineis}>Todos os cartões</PageSectionTitle>")
     })
 
+    it("o + mora na cápsula do topo", () => {
+        expect(lista).toContain("usePageChromeMenu(novoNoTopo, isMobile)")
+        expect(lista).toMatch(/useMemo\([\s\S]*?label="Novo cartão"[\s\S]*?\[podeEscrever, canCreateCard\]/)
+        expect(lista).toMatch(/podeEscrever\s*\?[\s\S]*?:\s*null/)
+    })
+
+    it("a linha do + saiu do corpo", () => {
+        expect(lista).not.toContain("<Toolbar>")
+        expect(lista).not.toContain("@/components/ui/toolbar")
+        expect(lista).toMatch(/<PageHeaderActions>[\s\S]*?Novo cartão/)
+    })
+
     it("pagar invalida os cartões, as faturas e os lançamentos", () => {
         expect(lista).toContain("onPago=")
         expect(lista).toMatch(/domains: \[[^\]]*"credit_cards"[^\]]*"bills"[^\]]*\]/)
