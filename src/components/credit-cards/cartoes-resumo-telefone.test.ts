@@ -7,6 +7,7 @@ import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import type { GastoDosCartoes, MesDaSerie } from "@/lib/credit-cards/painel"
 import type { CreditCard } from "@/lib/supabase"
 import { localYmdFromDate } from "@/lib/transaction-date"
+import { lerFonte, semComentarios } from "@/test/fonte"
 
 vi.mock("@/components/workspace-provider", () => ({ useWorkspace: () => ({ currentWorkspaceId: "ws-1" }) }))
 vi.mock("@/components/providers", () => ({ useAuth: () => ({ user: { id: "u-1" } }) }))
@@ -70,9 +71,12 @@ const emBreve = () => {
     d.setDate(d.getDate() + 2)
     return localYmdFromDate(d)
 }
-/** O HTML sem `aria-label`, `title` e a linha da `LimitBar` que o par esconde: o que se lê na tela. */
+/** O HTML sem `aria-label`, `title`, o `sr-only` e a linha da `LimitBar` que o par esconde: o que se vê na tela. */
 const visivel = (html: string) =>
-    html.replace(/(aria-label|title)="[^"]*"/g, "").replace(/<p[^>]*data-slot="limit-bar-text"[\s\S]*?<\/p>/g, "")
+    html
+        .replace(/(aria-label|title)="[^"]*"/g, "")
+        .replace(/<span class="sr-only">[^<]*<\/span>/g, "")
+        .replace(/<p[^>]*data-slot="limit-bar-text"[\s\S]*?<\/p>/g, "")
 
 describe("CartoesResumoTelefone", () => {
     it("sem carrossel", () => {
@@ -118,10 +122,20 @@ describe("CartoesResumoTelefone", () => {
         expect(html).toContain("R$ 7.443")
         expect(visivel(html)).not.toContain("7.443,37")
         expect(visivel(html)).not.toContain("5.000,00")
-        // O valor cheio continua para quem passa o dedo ou lê com leitor de tela.
-        expect(html).toContain('title="R$ 7.443,37"')
+        // O leitor de tela ouve o valor cheio; o arredondado é só visual.
+        expect(html).toContain('<span class="sr-only">R$ 7.443,37</span>')
+        expect(html).toContain('<span class="sr-only">R$ 5.000,00</span>')
+        expect(html).toMatch(/data-slot="money-display"[^>]*aria-hidden="true"[^>]*>R\$ 7\.443</)
         // A linha "R$ X disponível de R$ Y" da barra repetiria o valor com centavos: o par a esconde.
         expect(html).toContain("[&amp;&gt;[data-slot=limit-bar-text]]:hidden")
+    })
+
+    it("a linha que o par esconde ainda é filha direta da LimitBar com o mesmo data-slot", () => {
+        // O par cala a linha por `[&>[data-slot=limit-bar-text]]:hidden`: renomear ou aninhar a linha quebra isso.
+        const fonte = semComentarios(lerFonte("src/components/ui/limit-bar.tsx"))
+        expect(fonte).toMatch(/<div data-slot="limit-bar"[\s\S]*?<\/div>\s*<p[^>]*data-slot="limit-bar-text"/)
+        const html = tela()
+        expect(html).toMatch(/<div data-slot="limit-bar"[^>]*>(?:<div[\s\S]*?<\/div>)<p[^>]*data-slot="limit-bar-text"/)
     })
 
     it("um cartão sem limite: cadastrar abre o diálogo", () => {

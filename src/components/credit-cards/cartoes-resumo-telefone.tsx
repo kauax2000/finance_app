@@ -33,18 +33,26 @@ import type { GastoDosCartoes, MesDaSerie } from "@/lib/credit-cards/painel"
 import { currencyBRL } from "@/lib/formatters"
 import { localYmdFromDate } from "@/lib/transaction-date"
 
-/** O valor do par, sem centavos para caber em meia largura de 375px; o cheio vai no `title`. */
+/**
+ * O valor do par, sem centavos para caber em meia largura de 375px. O leitor de tela ouve o valor
+ * cheio (`sr-only`), e o arredondado fica só para os olhos; o `title` serve a quem passa o cursor.
+ */
 function ValorDoPar({ value }: { value: number | null }) {
+    const cheio = value === null ? undefined : currencyBRL(value)
     return (
-        <MoneyDisplay
-            value={value}
-            size="xl"
-            minimumFractionDigits={0}
-            maximumFractionDigits={0}
-            tone={value === null ? "muted" : undefined}
-            title={value === null ? undefined : currencyBRL(value)}
-            className="truncate"
-        />
+        <span className="flex min-w-0">
+            <MoneyDisplay
+                value={value}
+                size="xl"
+                minimumFractionDigits={0}
+                maximumFractionDigits={0}
+                tone={value === null ? "muted" : undefined}
+                title={cheio}
+                aria-hidden={cheio ? true : undefined}
+                className="truncate"
+            />
+            {cheio ? <span className="sr-only">{cheio}</span> : null}
+        </span>
     )
 }
 
