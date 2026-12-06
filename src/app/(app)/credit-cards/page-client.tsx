@@ -90,7 +90,8 @@ export default function CreditCardsPageClient() {
             ) : null,
         [podeEscrever, canCreateCard],
     )
-    usePageChromeMenu(novoNoTopo, isMobile)
+    // Sem o papel carregado `podeEscrever` é falso: publicar `null` agora encolheria a cápsula e ela cresceria de novo.
+    usePageChromeMenu(novoNoTopo, isMobile && !authLoading && !workspaceLoading)
 
     useEffect(() => {
         didConsumeNewQuery.current = false

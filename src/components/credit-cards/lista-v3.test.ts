@@ -41,9 +41,8 @@ describe("a lista de cartões em três painéis", () => {
     })
 
     it("o + mora na cápsula do topo", () => {
-        expect(lista).toContain("usePageChromeMenu(novoNoTopo, isMobile)")
-        expect(lista).toMatch(/useMemo\([\s\S]*?label="Novo cartão"[\s\S]*?\[podeEscrever, canCreateCard\]/)
-        expect(lista).toMatch(/podeEscrever\s*\?[\s\S]*?:\s*null/)
+        expect(lista).toContain("usePageChromeMenu(novoNoTopo, isMobile && !authLoading && !workspaceLoading)")
+        expect(lista).toMatch(/const novoNoTopo = useMemo\(\s*\(\) =>\s*podeEscrever \? \(\s*<TopBarAction[\s\S]*?label="Novo cartão"[\s\S]*?\) : null,\s*\[podeEscrever, canCreateCard\]/)
     })
 
     it("a linha do + saiu do corpo", () => {
