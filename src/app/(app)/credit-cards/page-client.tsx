@@ -21,6 +21,7 @@ import { PageHeader, PageHeaderActions, PageHeaderTitle, PageHeaderTitleRow } fr
 import { CreditCardsPageSkeleton } from "@/components/credit-cards/credit-cards-page-skeleton"
 import { CartoesPilha } from "@/components/credit-cards/cartoes-pilha"
 import { CartoesPaineis } from "@/components/credit-cards/cartoes-paineis"
+import { CartoesResumoTelefone } from "@/components/credit-cards/cartoes-resumo-telefone"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
@@ -292,13 +293,11 @@ export default function CreditCardsPageClient() {
                                     <PageSectionTitle count={contagemDosPaineis}>Todos os cartões</PageSectionTitle>
                                 )}
                             </PageSectionHeader>
-                            <CartoesPaineis
-                                lista={telefone.lista}
-                                gasto={gasto}
-                                serie={serie}
-                                onPago={aoPagar}
-                                layout={isMobile ? "telefone" : "grade"}
-                            />
+                            {isMobile ? (
+                                <CartoesResumoTelefone lista={telefone.lista} gasto={gasto} serie={serie} onPago={aoPagar} />
+                            ) : (
+                                <CartoesPaineis lista={telefone.lista} gasto={gasto} serie={serie} onPago={aoPagar} />
+                            )}
                         </PageSection>
                     ) : null}
                     <PageSection>

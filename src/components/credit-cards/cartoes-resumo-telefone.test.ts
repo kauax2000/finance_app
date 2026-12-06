@@ -91,7 +91,7 @@ describe("CartoesResumoTelefone", () => {
         expect(html).toContain("bg-warning-muted")
         expect(html).toContain(">Já paguei<")
         expect(html).toContain(">Ver fatura<")
-        expect(html).toContain('href="/credit-cards/nu"')
+        expect(html).toContain('href="/credit-cards/nu?fatura=2026-10-20"')
         expect(html).toContain("Nubank")
     })
 

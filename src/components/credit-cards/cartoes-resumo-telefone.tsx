@@ -26,7 +26,7 @@ import {
     usePagarFatura,
     type CorDoLadrilho,
 } from "@/components/credit-cards/cartoes-paineis"
-import { creditCardDetailPath, ROUTES } from "@/config/navigation"
+import { creditCardInvoicePath, ROUTES } from "@/config/navigation"
 import type { CartaoDaLista } from "@/lib/credit-cards/lista"
 import { resumoDosCartoes } from "@/lib/credit-cards/lista"
 import type { GastoDosCartoes, MesDaSerie } from "@/lib/credit-cards/painel"
@@ -175,7 +175,7 @@ export function CartoesResumoTelefone({
                                 Já paguei
                             </Button>
                             <Button asChild variant="tertiary">
-                                <Link href={creditCardDetailPath(maisAntiga.card.id)}>Ver fatura</Link>
+                                <Link href={creditCardInvoicePath(maisAntiga.card.id, maisAntiga.bill.statement_close_date_ymd)}>Ver fatura</Link>
                             </Button>
                         </div>
                     ) : null}

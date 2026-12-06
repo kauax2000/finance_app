@@ -30,7 +30,6 @@ import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay, moneyDisplayVariants } from "@/components/ui/money-display"
 import { StatCardIcon } from "@/components/ui/stat-card"
 import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
-import { CartoesResumoTelefone } from "@/components/credit-cards/cartoes-resumo-telefone"
 import { MODO_PARAM } from "@/components/bills/modo-inicial"
 import { LimiteDialog } from "@/components/credit-cards/limite-rapido"
 import { ROUTES } from "@/config/navigation"
@@ -177,7 +176,6 @@ export function PainelPagar({
     onPago,
 }: {
     lista: CartaoDaLista[]
-    resumo: Resumo
     onPago: () => void | Promise<void>
 }) {
     const { maisAntiga, vencida, cor, tom, icone: chaveDoIcone, contexto, outras } = estadoDoPagar(
@@ -460,20 +458,17 @@ export function CartoesPaineis({
     gasto,
     serie,
     onPago,
-    layout,
 }: {
     lista: CartaoDaLista[]
     gasto: GastoDosCartoes
     serie: MesDaSerie[]
     onPago: () => void | Promise<void>
-    layout: "grade" | "telefone"
 }) {
-    if (layout === "telefone") return <CartoesResumoTelefone lista={lista} gasto={gasto} serie={serie} onPago={onPago} />
     const resumo = resumoDosCartoes(lista)
     // Os três da mesma altura: a linha da grade estica, e cada painel ocupa a célula (`h-full`).
     return (
         <div className="grid gap-(--space-block) md:grid-cols-3">
-            <PainelPagar lista={lista} resumo={resumo} onPago={onPago} />
+            <PainelPagar lista={lista} onPago={onPago} />
             <PainelLimite lista={lista} resumo={resumo} />
             <PainelGasto gasto={gasto} serie={serie} />
         </div>

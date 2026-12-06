@@ -65,7 +65,7 @@ const semLimite = (id: string, name: string): CartaoDaLista => ({ ...base, card:
 
 const limpa = (html: string) => html.replace(/[  ]/g, " ")
 const pagar = (lista: CartaoDaLista[], onPago = async () => {}) =>
-    limpa(renderToStaticMarkup(h(PainelPagar, { lista, resumo: resumoDosCartoes(lista), onPago })))
+    limpa(renderToStaticMarkup(h(PainelPagar, { lista, onPago })))
 const limite = (lista: CartaoDaLista[]) =>
     limpa(renderToStaticMarkup(h(PainelLimite, { lista, resumo: resumoDosCartoes(lista) })))
 const header = (html: string) => html.match(/data-slot="card-header"[\s\S]*?(?=data-slot="card-content")/)?.[0] ?? ""
@@ -306,16 +306,13 @@ describe("CartoesPaineis", () => {
         serie: [],
         onPago: async () => {},
     }
-    it("grade traz os três painéis; telefone traz a pilha", () => {
-        const grade = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "grade" }))
+    it("traz os três painéis", () => {
+        const grade = renderToStaticMarkup(h(CartoesPaineis, props))
         for (const t of ["Pagar", "Limite", "Gasto"]) expect(grade).toContain(`>${t}<`)
-        const telefone = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "telefone" }))
-        expect(telefone).toContain("Fatura a pagar")
-        expect(telefone).not.toContain('data-slot="carousel"')
     })
 
     it("os três painéis têm a mesma altura: a linha estica e cada painel ocupa a célula", () => {
-        const html = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "grade" }))
+        const html = renderToStaticMarkup(h(CartoesPaineis, props))
         expect(html.match(/^<div class="([^"]*)"/)?.[1]).toBe("grid gap-(--space-block) md:grid-cols-3")
         expect(html.match(/data-slot="card"[^>]*class="[^"]*\bh-full\b/g)).toHaveLength(3)
     })
