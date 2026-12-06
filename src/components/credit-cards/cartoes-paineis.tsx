@@ -18,7 +18,6 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@/components/ui/carousel"
 import { ChartBars, type ChartConfig } from "@/components/ui/chart"
 import {
     DropdownMenu,
@@ -31,6 +30,7 @@ import { LimitBar } from "@/components/ui/limit-bar"
 import { MoneyDisplay, moneyDisplayVariants } from "@/components/ui/money-display"
 import { StatCardIcon } from "@/components/ui/stat-card"
 import { CartaoLadrilho } from "@/components/credit-cards/cartao-ladrilho"
+import { CartoesResumoTelefone } from "@/components/credit-cards/cartoes-resumo-telefone"
 import { MODO_PARAM } from "@/components/bills/modo-inicial"
 import { LimiteDialog } from "@/components/credit-cards/limite-rapido"
 import { ROUTES } from "@/config/navigation"
@@ -47,10 +47,10 @@ import { formatMonthLongPtBr, localYmdFromDate } from "@/lib/transaction-date"
 
 type Resumo = ReturnType<typeof resumoDosCartoes>
 
-const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
+export const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
 
 /** "2026-10-20" → "outubro" (dia 1 ao meio-dia local: não cai no mês vizinho por fuso). */
-const mesPorExtenso = (ymd: string) =>
+export const mesPorExtenso = (ymd: string) =>
     formatMonthLongPtBr(new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, 1, 12))
 
 export type CorDoLadrilho = "âmbar" | "azul" | "violeta" | "coral" | "verde" | "vermelho"
@@ -115,7 +115,7 @@ export async function pagarMaisAntiga(args: {
     })
 }
 
-const ICONES_DO_PAGAR = {
+export const ICONES_DO_PAGAR = {
     ok: <CheckIcon className="size-5" data-icon="ok" />,
     calendario: <CalendarIcon className="size-5" data-icon="calendario" />,
     relogio: <ClockIcon className="size-5" data-icon="relogio" />,
@@ -371,7 +371,7 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     )
 }
 
-const CONFIG_GASTO = {
+export const CONFIG_GASTO = {
     // A tinta do `tile-tonal` (na `CardAction`), na cor do ladrilho: forte no claro, acesa no escuro.
     valor: { label: "Fatura", color: "color-mix(in oklab, var(--tile-ink) 45%, transparent)" },
 } satisfies ChartConfig
@@ -466,29 +466,16 @@ export function CartoesPaineis({
     gasto: GastoDosCartoes
     serie: MesDaSerie[]
     onPago: () => void | Promise<void>
-    layout: "grade" | "carrossel"
+    layout: "grade" | "telefone"
 }) {
+    if (layout === "telefone") return <CartoesResumoTelefone lista={lista} gasto={gasto} serie={serie} onPago={onPago} />
     const resumo = resumoDosCartoes(lista)
-    const paineis = [
-        <PainelPagar key="pagar" lista={lista} resumo={resumo} onPago={onPago} />,
-        <PainelLimite key="limite" lista={lista} resumo={resumo} />,
-        <PainelGasto key="gasto" gasto={gasto} serie={serie} />,
-    ]
-
-    if (layout === "grade") {
-        // Os três da mesma altura: a linha da grade estica, e cada painel ocupa a célula (`h-full`).
-        return <div className="grid gap-(--space-block) md:grid-cols-3">{paineis}</div>
-    }
+    // Os três da mesma altura: a linha da grade estica, e cada painel ocupa a célula (`h-full`).
     return (
-        <Carousel aria-label="Painéis dos cartões" controls="none" fade={false} className="flex flex-col gap-(--space-inline)">
-            <CarouselContent>
-                {paineis.map((p) => (
-                    <CarouselItem key={p.key} className="basis-[85%]">
-                        {p}
-                    </CarouselItem>
-                ))}
-            </CarouselContent>
-            <CarouselDots variant="pill" />
-        </Carousel>
+        <div className="grid gap-(--space-block) md:grid-cols-3">
+            <PainelPagar lista={lista} resumo={resumo} onPago={onPago} />
+            <PainelLimite lista={lista} resumo={resumo} />
+            <PainelGasto gasto={gasto} serie={serie} />
+        </div>
     )
 }

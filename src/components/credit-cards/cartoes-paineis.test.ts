@@ -306,11 +306,12 @@ describe("CartoesPaineis", () => {
         serie: [],
         onPago: async () => {},
     }
-    it("grade e carrossel trazem os três painéis", () => {
-        for (const layout of ["grade", "carrossel"] as const) {
-            const html = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout }))
-            for (const t of ["Pagar", "Limite", "Gasto"]) expect(html).toContain(`>${t}<`)
-        }
+    it("grade traz os três painéis; telefone traz a pilha", () => {
+        const grade = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "grade" }))
+        for (const t of ["Pagar", "Limite", "Gasto"]) expect(grade).toContain(`>${t}<`)
+        const telefone = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "telefone" }))
+        expect(telefone).toContain("Fatura a pagar")
+        expect(telefone).not.toContain('data-slot="carousel"')
     })
 
     it("os três painéis têm a mesma altura: a linha estica e cada painel ocupa a célula", () => {
