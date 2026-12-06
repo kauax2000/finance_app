@@ -25,11 +25,8 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@/components/ui/page-section"
 import { montarCartoesDaLista } from "@/lib/credit-cards/lista"
 import { gastoDosCartoes, serieDasFaturas } from "@/lib/credit-cards/painel"
-import {
-    Toolbar,
-    ToolbarActions,
-    ToolbarButton,
-} from "@/components/ui/toolbar"
+import { Toolbar } from "@/components/ui/toolbar"
+import { TopBarAction } from "@/components/ui/top-bar"
 import { CreditCardCreateDialog } from "@/components/credit-cards/credit-card-create-dialog"
 import type { CcTxRow } from "@/lib/credit-cards-workspace-transactions"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
@@ -237,17 +234,20 @@ export default function CreditCardsPageClient() {
                 <>
                     {podeEscrever ? (
                         <Toolbar>
-                            <ToolbarActions>
-                                <ToolbarButton
-                                    type="button"
-                                    variant="secondary"
-                                    collapse
-                                    icon={<PlusIcon aria-hidden />}
-                                    label="Novo cartão"
-                                    disabled={!canCreateCard}
-                                    onClick={() => setCreateOpen(true)}
-                                />
-                            </ToolbarActions>
+                            {/* O vidro do "+" de Assinaturas e Categorias; sozinho na linha,
+                                ocupa a largura toda, com o rótulo. */}
+                            <TopBarAction
+                                type="button"
+                                label="Novo cartão"
+                                plate
+                                tooltip={false}
+                                className="max-md:w-full! max-md:gap-2 max-md:[&_svg]:size-4"
+                                disabled={!canCreateCard}
+                                onClick={() => setCreateOpen(true)}
+                            >
+                                <PlusIcon aria-hidden />
+                                Novo cartão
+                            </TopBarAction>
                         </Toolbar>
                     ) : null}
                 </>
@@ -286,14 +286,18 @@ export default function CreditCardsPageClient() {
                     {podeEscrever && gasto && serie ? (
                         <PageSection>
                             <PageSectionHeader>
-                                <PageSectionTitle count={contagemDosPaineis}>Todos os cartões</PageSectionTitle>
+                                {isMobile ? (
+                                    <PageSectionTitle>Resumo</PageSectionTitle>
+                                ) : (
+                                    <PageSectionTitle count={contagemDosPaineis}>Todos os cartões</PageSectionTitle>
+                                )}
                             </PageSectionHeader>
                             <CartoesPaineis
                                 lista={telefone.lista}
                                 gasto={gasto}
                                 serie={serie}
                                 onPago={aoPagar}
-                                layout={isMobile ? "carrossel" : "grade"}
+                                layout={isMobile ? "telefone" : "grade"}
                             />
                         </PageSection>
                     ) : null}

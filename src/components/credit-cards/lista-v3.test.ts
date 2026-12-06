@@ -9,7 +9,8 @@ const esqueleto = semComentarios(lerFonte("src/components/credit-cards/credit-ca
 describe("a lista de cartões em três painéis", () => {
     it("monta os painéis nas duas formas e não usa mais os componentes antigos", () => {
         expect(lista).toContain('<CartoesPaineis')
-        expect(lista).toContain('layout={isMobile ? "carrossel" : "grade"}')
+        expect(lista).toContain('layout={isMobile ? "telefone" : "grade"}')
+        expect(lista).toContain("<PageSectionTitle>Resumo</PageSectionTitle>")
         for (const antigo of ["CartoesResumo", "CartoesProximosVencimentos", "CreditCardsHistoryChart", "CartoesTotais"]) {
             expect(lista, antigo).not.toContain(antigo)
         }
