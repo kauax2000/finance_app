@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { cloneElement, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type Ref } from "react"
 import Link from "next/link"
 import type { User } from "@supabase/supabase-js"
 
@@ -53,14 +53,14 @@ const ddmm = (ymd: string) => ymd.slice(8, 10) + "/" + ymd.slice(5, 7)
 const mesPorExtenso = (ymd: string) =>
     formatMonthLongPtBr(new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, 1, 12))
 
-type CorDoLadrilho = "âmbar" | "azul" | "violeta" | "coral" | "verde" | "vermelho"
+export type CorDoLadrilho = "âmbar" | "azul" | "violeta" | "coral" | "verde" | "vermelho"
 
 /**
  * A cor de cada painel é a da casa (âmbar, azul, violeta) no dia a dia e muda com o estado:
  * coral e âmbar pedem atenção, vermelho pede ação, verde é a boa notícia. Verde e vermelho
  * vêm dos tokens de estado (não da paleta que a pessoa escolhe); o `tile-vivid` lê só o matiz.
  */
-const corDaPaleta = (nome: CorDoLadrilho) =>
+export const corDaPaleta = (nome: CorDoLadrilho) =>
     nome === "verde"
         ? "var(--success)"
         : nome === "vermelho"
@@ -68,9 +68,17 @@ const corDaPaleta = (nome: CorDoLadrilho) =>
           : TILE_PALETTE.find((p) => p.nome === nome)!.hex
 
 /** O ladrilho do assunto no cabeçalho do painel: a cor da paleta, na versão viva. */
-function Ladrilho({ cor, children }: { cor: CorDoLadrilho; children: ReactNode }) {
+export function Ladrilho({
+    cor,
+    children,
+    size = "lg",
+}: {
+    cor: CorDoLadrilho
+    children: ReactNode
+    size?: "md" | "lg"
+}) {
     return (
-        <StatCardIcon size="lg" color={corDaPaleta(cor)} tint="vivid">
+        <StatCardIcon size={size === "md" ? "sm" : "lg"} color={corDaPaleta(cor)} tint="vivid">
             {children}
         </StatCardIcon>
     )
@@ -107,43 +115,50 @@ export async function pagarMaisAntiga(args: {
     })
 }
 
-export function PainelPagar({
-    lista,
-    resumo,
-    onPago,
-}: {
-    lista: CartaoDaLista[]
-    resumo: Resumo
-    onPago: () => void | Promise<void>
-}) {
-    const { user } = useAuth()
-    const { currentWorkspaceId } = useWorkspace()
-    const [pagando, setPagando] = useState(false)
-    const maisAntiga = faturaMaisAntiga(lista)
+const ICONES_DO_PAGAR = {
+    ok: <CheckIcon className="size-5" data-icon="ok" />,
+    calendario: <CalendarIcon className="size-5" data-icon="calendario" />,
+    relogio: <ClockIcon className="size-5" data-icon="relogio" />,
+    alerta: <ExclamationTriangleIcon className="size-5" data-icon="alerta" />,
+}
 
+/** O estado do "Pagar" sem JSX: o desktop e o telefone leem a mesma regra. */
+export function estadoDoPagar(lista: CartaoDaLista[], hojeYmd: string) {
+    const maisAntiga = faturaMaisAntiga(lista)
     let contexto = "Nenhuma fatura fechada para pagar"
     let tom = "text-muted-foreground"
-    let icone = <CheckIcon className="size-5" data-icon="ok" />
+    let icone: keyof typeof ICONES_DO_PAGAR = "ok"
     let vencida = false
     let cor: CorDoLadrilho = "verde"
+    let prazo: string | null = null
     if (maisAntiga) {
         const { bill, card } = maisAntiga
-        const { estagio, dias } = estagioDaFatura(bill.due_date_ymd, localYmdFromDate(new Date()))
+        const { estagio, dias } = estagioDaFatura(bill.due_date_ymd, hojeYmd)
         vencida = estagio === "vencida"
-        contexto = `${card.name} · ${rotuloDoPrazo(estagio, dias)}${vencida ? "" : `, ${ddmm(bill.due_date_ymd)}`}`
-        icone = <CalendarIcon className="size-5" data-icon="calendario" />
+        prazo = rotuloDoPrazo(estagio, dias)
+        contexto = `${card.name} · ${prazo}${vencida ? "" : `, ${ddmm(bill.due_date_ymd)}`}`
+        icone = "calendario"
         cor = "âmbar"
         if (vencida) {
             cor = "vermelho"
             tom = "text-destructive-muted-foreground"
-            icone = <ExclamationTriangleIcon className="size-5" data-icon="alerta" />
+            icone = "alerta"
         } else if (estagio === "vence_em_breve") {
             tom = "text-warning-muted-foreground"
             cor = "coral"
-            icone = <ClockIcon className="size-5" data-icon="relogio" />
+            icone = "relogio"
         }
     }
-    const outras = maisAntiga ? resumo.nFaturas - 1 : 0
+    const outras = maisAntiga ? resumoDosCartoes(lista).nFaturas - 1 : 0
+    return { maisAntiga, vencida, cor, tom, icone, prazo, contexto, outras }
+}
+
+/** O "Já paguei": quem paga e se está pagando; `onPago` só roda se o pagamento deu certo. */
+export function usePagarFatura(lista: CartaoDaLista[], onPago: () => void | Promise<void>) {
+    const { user } = useAuth()
+    const { currentWorkspaceId } = useWorkspace()
+    const [pagando, setPagando] = useState(false)
+    const maisAntiga = faturaMaisAntiga(lista)
 
     const pagar = async () => {
         if (!maisAntiga || !user || !currentWorkspaceId || pagando) return
@@ -154,6 +169,23 @@ export function PainelPagar({
             setPagando(false)
         }
     }
+    return { pagar, pagando }
+}
+
+export function PainelPagar({
+    lista,
+    onPago,
+}: {
+    lista: CartaoDaLista[]
+    resumo: Resumo
+    onPago: () => void | Promise<void>
+}) {
+    const { maisAntiga, vencida, cor, tom, icone: chaveDoIcone, contexto, outras } = estadoDoPagar(
+        lista,
+        localYmdFromDate(new Date()),
+    )
+    const icone = ICONES_DO_PAGAR[chaveDoIcone]
+    const { pagar, pagando } = usePagarFatura(lista, onPago)
 
     return (
         <Card className={PAINEL}>
@@ -203,7 +235,8 @@ export function PainelPagar({
     )
 }
 
-export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo: Resumo }) {
+/** Os números do "Limite": quem tem limite, a soma, as fatias da barra e a cor do painel. */
+export function limiteDosCartoes(lista: CartaoDaLista[], resumo: Resumo) {
     const ativos = lista.filter((c) => !c.inativo)
     const comLimite = ativos.filter((c) => c.limite)
     const semLimite = ativos.filter((c) => !c.limite)
@@ -220,6 +253,14 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
     const usoPct = soma > 0 ? ((soma - disponivel) / soma) * 100 : 0
     const cor: CorDoLadrilho =
         comLimite.length === 0 ? "azul" : disponivel < 0 ? "vermelho" : usoPct > CARD_LIMIT_BANDS[1] ? "âmbar" : "azul"
+    return { comLimite, semLimite, soma, segmentos, disponivel, cor }
+}
+
+/**
+ * O "Cadastrar limite": `children` é o gatilho. Com um cartão sem limite abre o diálogo direto; com
+ * dois ou mais pergunta "Qual cartão?". Leva junto o diálogo e o foco de volta ao gatilho.
+ */
+export function CadastrarLimite({ semLimite, children }: { semLimite: CartaoDaLista[]; children: ReactElement }) {
     // O último cartão escolhido fica montado: o diálogo fecha com animação e só então esvazia.
     const [cartaoDoLimite, setCartaoDoLimite] = useState<CreditCard | null>(null)
     const [aberto, setAberto] = useState(false)
@@ -228,6 +269,42 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
         setCartaoDoLimite(card)
         setAberto(true)
     }
+    const botao = (extra: { onClick?: () => void }) =>
+        cloneElement(children as ReactElement<{ ref?: Ref<HTMLButtonElement>; onClick?: () => void }>, {
+            ref: gatilho,
+            ...extra,
+        })
+
+    return (
+        <>
+            {semLimite.length === 1 ? (
+                botao({ onClick: () => escolher(semLimite[0].card) })
+            ) : (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>{botao({})}</DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" size="lg" onCloseAutoFocus={(e) => aberto && e.preventDefault()}>
+                        <DropdownMenuHeader title="Qual cartão?" />
+                        {semLimite.map((c) => (
+                            <DropdownMenuItem key={c.card.id} onSelect={() => escolher(c.card)}>
+                                <CartaoLadrilho nome={c.card.name} size="xs" />
+                                <span className="flex min-w-0 flex-col">
+                                    <span className="truncate">{c.card.name}</span>
+                                    <span className="text-xs text-muted-foreground">final {c.card.last_four}</span>
+                                </span>
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
+            {cartaoDoLimite ? (
+                <LimiteDialog card={cartaoDoLimite} open={aberto} onOpenChange={setAberto} retornoFoco={gatilho} />
+            ) : null}
+        </>
+    )
+}
+
+export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo: Resumo }) {
+    const { comLimite, semLimite, soma, segmentos, disponivel, cor } = limiteDosCartoes(lista, resumo)
 
     return (
         <Card className={PAINEL}>
@@ -242,31 +319,11 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                 <CardTitle size="sm" className="self-center">Limite</CardTitle>
                 {semLimite.length > 0 ? (
                     <CardAction className={ACAO_QUEBRA}>
-                        {semLimite.length === 1 ? (
-                            <Button ref={gatilho} variant="secondary" size="sm" onClick={() => escolher(semLimite[0].card)}>
+                        <CadastrarLimite semLimite={semLimite}>
+                            <Button variant="secondary" size="sm">
                                 Cadastrar limite
                             </Button>
-                        ) : (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button ref={gatilho} variant="secondary" size="sm">
-                                        Cadastrar limite
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" size="lg" onCloseAutoFocus={(e) => aberto && e.preventDefault()}>
-                                    <DropdownMenuHeader title="Qual cartão?" />
-                                    {semLimite.map((c) => (
-                                        <DropdownMenuItem key={c.card.id} onSelect={() => escolher(c.card)}>
-                                            <CartaoLadrilho nome={c.card.name} size="xs" />
-                                            <span className="flex min-w-0 flex-col">
-                                                <span className="truncate">{c.card.name}</span>
-                                                <span className="text-xs text-muted-foreground">final {c.card.last_four}</span>
-                                            </span>
-                                        </DropdownMenuItem>
-                                    ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        )}
+                        </CadastrarLimite>
                     </CardAction>
                 ) : null}
             </CardHeader>
@@ -298,14 +355,6 @@ export function PainelLimite({ lista, resumo }: { lista: CartaoDaLista[]; resumo
                     </div>
                 )}
             </CardContent>
-            {cartaoDoLimite ? (
-                <LimiteDialog
-                    card={cartaoDoLimite}
-                    open={aberto}
-                    onOpenChange={setAberto}
-                    retornoFoco={gatilho}
-                />
-            ) : null}
         </Card>
     )
 }
@@ -315,7 +364,7 @@ const CONFIG_GASTO = {
     valor: { label: "Fatura", color: "color-mix(in oklab, var(--tile-ink) 45%, transparent)" },
 } satisfies ChartConfig
 
-function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } | null {
+export function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string } | null {
     if (gasto.anterior === null) return { texto: "Primeira fatura destes cartões", tom: "text-muted-foreground" }
     // Curto ("nov."), para a comparação caber na linha do fechamento.
     const mes = `${mesPorExtenso(`${gasto.ymAnterior}-01`).slice(0, 3)}.`
@@ -333,14 +382,17 @@ function fraseDaComparacao(gasto: GastoDosCartoes): { texto: string; tom: string
         : { texto: `${pct}% acima de ${mes}`, tom: "text-warning-muted-foreground" }
 }
 
+/** O mesmo corte de 5% da frase de comparação. */
+export function corDoGasto(gasto: GastoDosCartoes): CorDoLadrilho {
+    return gasto.variacao === null || Math.abs(gasto.variacao) <= 0.05 ? "violeta" : gasto.variacao < 0 ? "verde" : "coral"
+}
+
 export function PainelGasto({ gasto, serie }: { gasto: GastoDosCartoes; serie: MesDaSerie[] }) {
     const meses = serie.slice(-8)
     const aberta = meses.find((m) => m.aberta)
     const ultimaFechada = meses.findLast((m) => !m.aberta)
     const comparacao = fraseDaComparacao(gasto)
-    // O mesmo corte de 5% da frase de comparação.
-    const cor: CorDoLadrilho =
-        gasto.variacao === null || Math.abs(gasto.variacao) <= 0.05 ? "violeta" : gasto.variacao < 0 ? "verde" : "coral"
+    const cor = corDoGasto(gasto)
 
     return (
         <Card className={PAINEL}>

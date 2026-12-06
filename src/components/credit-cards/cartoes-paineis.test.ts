@@ -19,7 +19,17 @@ vi.mock("@/lib/supabase", () => ({ supabase: {} }))
 vi.mock("@/lib/bills/pay-bill-flow", () => pay)
 vi.mock("@/lib/toast", () => toast)
 
-import { CartoesPaineis, PainelGasto, PainelLimite, PainelPagar, pagarMaisAntiga } from "./cartoes-paineis"
+import {
+    CartoesPaineis,
+    corDoGasto,
+    estadoDoPagar,
+    limiteDosCartoes,
+    PainelGasto,
+    PainelLimite,
+    PainelPagar,
+    pagarMaisAntiga,
+} from "./cartoes-paineis"
+import { estagioDaFatura, rotuloDoPrazo } from "@/lib/credit-cards/fatura-estagio"
 
 function cartao(id: string, name: string, credit_limit: number | null) {
     return { id, name, last_four: "0000", credit_limit, is_active: true } as CreditCard
@@ -306,5 +316,45 @@ describe("CartoesPaineis", () => {
         const html = renderToStaticMarkup(h(CartoesPaineis, { ...props, layout: "grade" }))
         expect(html.match(/^<div class="([^"]*)"/)?.[1]).toBe("grid gap-(--space-block) md:grid-cols-3")
         expect(html.match(/data-slot="card"[^>]*class="[^"]*\bh-full\b/g)).toHaveLength(3)
+    })
+})
+
+describe("regras dos painéis", () => {
+    const hoje = "2026-12-06"
+    const gastoCom = (variacao: number | null): GastoDosCartoes => ({
+        atual: 900,
+        anterior: 1000,
+        variacao,
+        ymAnterior: "2026-11",
+        fechaAteYmd: null,
+    })
+
+    it("estadoDoPagar: fatura vencida pede ação", () => {
+        const e = estadoDoPagar([{ ...base, faturas: [fatura("2026-11-01")] }], hoje)
+        const { estagio, dias } = estagioDaFatura("2026-11-01", hoje)
+        expect(e).toMatchObject({ vencida: true, cor: "vermelho", icone: "alerta", prazo: rotuloDoPrazo(estagio, dias) })
+    })
+
+    it("estadoDoPagar: sem fatura, em dia", () => {
+        expect(estadoDoPagar([], hoje)).toMatchObject({
+            maisAntiga: null,
+            cor: "verde",
+            icone: "ok",
+            prazo: null,
+            outras: 0,
+            contexto: "Nenhuma fatura fechada para pagar",
+        })
+    })
+
+    it("limiteDosCartoes: soma, cartões sem limite e cor", () => {
+        const l = limiteDosCartoes([base, semLimite("b", "Bradesco")], resumoDosCartoes([base, semLimite("b", "Bradesco")]))
+        expect(l).toMatchObject({ soma: 8000, cor: "azul" })
+        expect(l.semLimite).toHaveLength(1)
+    })
+
+    it("corDoGasto: acima coral, abaixo verde, sem base violeta", () => {
+        expect(corDoGasto(gastoCom(0.31))).toBe("coral")
+        expect(corDoGasto(gastoCom(-0.12))).toBe("verde")
+        expect(corDoGasto(gastoCom(null))).toBe("violeta")
     })
 })
