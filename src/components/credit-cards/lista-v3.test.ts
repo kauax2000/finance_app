@@ -61,6 +61,12 @@ describe("a lista de cartões em três painéis", () => {
     })
 })
 
+describe("o + do Novo cartão na cápsula", () => {
+    it("fica desligado quando o pacote falha ao carregar", () => {
+        expect(lista).toMatch(/const canCreateCard =[^]*?!\(bundleQuery\.isError && !bundle\)/)
+    })
+})
+
 describe("o detalhe do cartão com ?editar=1", () => {
     it("lê editar, consome uma vez, tira da URL e abre o Editar depois que o cartão carrega", () => {
         expect(detalhe).toContain('get("editar")')

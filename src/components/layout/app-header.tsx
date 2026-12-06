@@ -218,7 +218,7 @@ export function AppHeader({ pathname, titleMode }: AppHeaderProps) {
                 </Popover>
             </span>
         ) : null
-    // O ⋯ da tela, na ponta parada da cápsula. Como o filtro, a publicação da
+    // O ⋯ ou o + da tela, na ponta parada da cápsula. Como o filtro, a publicação da
     // página vence (o `null` do convidado o tira); antes dela, a rota declara o
     // ⋯ inerte na mesma forma, que não abre nada e não esmaece.
     const novo = mobileHeaderNovoFor(pathname)
@@ -350,7 +350,7 @@ export function AppHeader({ pathname, titleMode }: AppHeaderProps) {
                     // dois colam numa cápsula, a lupa primeiro. O grupo é o
                     // mesmo com ou sem filtro: ele pinga da lupa ao chegar e
                     // volta a ela ao sair, e a identidade (`month`, `filter`)
-                    // troca o ícone no lugar. O ⋯ da tela é a ponta parada
+                    // troca o ícone no lugar. O ⋯ ou o + da tela é a ponta parada
                     // (`end`), fora do esticar. A cápsula leva no máximo duas
                     // ações: com o ⋯ e o filtro, a lupa sai (a busca segue no ⌘K
                     // e na lupa das outras telas) e fica `[filtro | ⋯]`.

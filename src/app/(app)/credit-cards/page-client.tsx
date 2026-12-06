@@ -71,7 +71,8 @@ export default function CreditCardsPageClient() {
         !workspaceLoading &&
         !loading &&
         Boolean(user && currentWorkspaceId) &&
-        !creditCardsTableMissing
+        !creditCardsTableMissing &&
+        !(bundleQuery.isError && !bundle)
 
     // O "+" do telefone mora na cápsula do topo; o nó é memorizado (a publicação refaz a cada nó novo).
     const novoNoTopo = useMemo(
