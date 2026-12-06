@@ -3,7 +3,7 @@
 import * as React from "react"
 import { AppCommandPalette } from "@/components/layout/app-command-palette"
 import { NotificationBellButton, useUnreadBellCount } from "@/components/layout/notification-bell-link"
-import { CalendarIcon, ChevronDownIcon, EllipsisHorizontalIcon, MagnifyingGlassIcon } from "@heroicons/react/16/solid"
+import { CalendarIcon, ChevronDownIcon, EllipsisHorizontalIcon, MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/16/solid"
 import { Button } from "@/components/ui/button"
 import { usePageTitleDock } from "@/hooks/use-page-title-dock"
 import { labelYearMonthPt, shortLabelYearMonthPt } from "@/lib/budget-month"
@@ -30,7 +30,7 @@ import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher"
 import { filtroDoCabecalho, usePageChromeFilterFor, usePageChromeMenuFor, usePageChromeState } from "@/components/layout/page-chrome-provider"
 import { useBuscaDoCabecalho } from "@/hooks/use-busca-do-cabecalho"
 import { ROUTES } from "@/config/navigation"
-import { isVoceTabActive, mobileHeaderFilterFor, mobileHeaderMenuFor, voceBackHref } from "@/config/mobile-navigation"
+import { isVoceTabActive, mobileHeaderFilterFor, mobileHeaderMenuFor, mobileHeaderNovoFor, voceBackHref } from "@/config/mobile-navigation"
 
 export function defaultMobileBackHref(pathname: string): string | undefined {
     const sub = resolveAppSubPageMeta(pathname)
@@ -221,12 +221,17 @@ export function AppHeader({ pathname, titleMode }: AppHeaderProps) {
     // O ⋯ da tela, na ponta parada da cápsula. Como o filtro, a publicação da
     // página vence (o `null` do convidado o tira); antes dela, a rota declara o
     // ⋯ inerte na mesma forma, que não abre nada e não esmaece.
+    const novo = mobileHeaderNovoFor(pathname)
     const menu =
         menuPublicado !== undefined ? (
             menuPublicado
         ) : mobileHeaderMenuFor(pathname) ? (
             <TopBarAction type="button" label="Opções" plate tooltip={false} aria-disabled>
                 <EllipsisHorizontalIcon className="size-4" aria-hidden />
+            </TopBarAction>
+        ) : novo ? (
+            <TopBarAction type="button" label={novo} plate tooltip={false} aria-disabled>
+                <PlusIcon className="size-4" aria-hidden />
             </TopBarAction>
         ) : null
     // A identidade do miolo da cápsula: o ícone que o botão desenha. Sem `icon`, o botão é o funil,

@@ -386,3 +386,11 @@ export function mobileHeaderMenuFor(pathname: string): boolean {
     if (/^\/credit-cards\/[^/]+$/.test(pathname)) return true
     return /^\/categories\/[^/]+$/.test(pathname) && pathname !== `${ROUTES.DASHBOARD_CATEGORIES}/new`
 }
+
+/**
+ * O rótulo do "+" que a rota declara na cápsula do telefone: a lista de Cartões.
+ * Como o ⋯, nasce com a rota (inerte até a tela publicar o real), para a cápsula não crescer depois do clique.
+ */
+export function mobileHeaderNovoFor(pathname: string): string | null {
+    return pathname === ROUTES.CREDIT_CARDS ? "Novo cartão" : null
+}

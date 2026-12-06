@@ -21,4 +21,9 @@ describe("o ⋯ da tela na cápsula do telefone", () => {
         expect(CABECALHO).toMatch(/menuPublicado !== undefined \? \(\s*menuPublicado\s*\) : mobileHeaderMenuFor\(pathname\) \? \(\s*<TopBarAction type="button" label="Opções" plate tooltip=\{false\} aria-disabled>/)
         expect(CABECALHO).toMatch(/<TopBarActionGroup trailingKey=\{menu \? undefined : chaveDoFiltro\} end=\{menu\}>/)
     })
+
+    it("antes de a tela falar, a rota do + declara o + inerte", () => {
+        expect(CABECALHO).toContain("mobileHeaderNovoFor(pathname)")
+        expect(CABECALHO).toMatch(/<TopBarAction type="button" label=\{novo\} plate tooltip=\{false\} aria-disabled>\s*<PlusIcon/)
+    })
 })

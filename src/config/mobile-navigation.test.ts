@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { ArrowTrendingUpIcon } from "@heroicons/react/24/outline"
 import { MAIN_NAVIGATION, ROUTES } from "@/config/navigation"
-import { getMobileNavTabs, getVoceGroups, isVoceTabActive, mobileHeaderFilterFor, mobileHeaderMenuFor, voceBackHref } from "@/config/mobile-navigation"
+import { getMobileNavTabs, getVoceGroups, isVoceTabActive, mobileHeaderFilterFor, mobileHeaderMenuFor, mobileHeaderNovoFor, voceBackHref } from "@/config/mobile-navigation"
 import { arquivosTsx, lerFonte } from "@/test/fonte"
 
 const hrefs = (g: ReturnType<typeof getVoceGroups>[number]) => g.items.map((i) => i.href)
@@ -132,5 +132,14 @@ describe("o ⋯ do cabeçalho pela rota", () => {
         expect(mobileHeaderMenuFor(ROUTES.DASHBOARD_CATEGORIES)).toBe(false)
         expect(mobileHeaderMenuFor(ROUTES.TRANSACTIONS)).toBe(false)
         expect(lerFonte("src/app/(app)/categories/[categoryId]/page-client.tsx")).toContain("usePageChromeMenu(")
+    })
+})
+
+describe("o + do cabeçalho pela rota", () => {
+    it("só a lista de Cartões declara o Novo cartão", () => {
+        expect(mobileHeaderNovoFor("/credit-cards")).toBe("Novo cartão")
+        expect(mobileHeaderNovoFor("/credit-cards/abc")).toBeNull()
+        expect(mobileHeaderNovoFor("/dashboard")).toBeNull()
+        expect(mobileHeaderNovoFor("/categories")).toBeNull()
     })
 })
