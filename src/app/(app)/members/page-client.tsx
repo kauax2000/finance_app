@@ -25,10 +25,10 @@ import { LimitesSecao } from "@/components/members/limites-secao"
 import { memberDisplayName, PessoasSecao, type MemberWithProfile } from "@/components/members/pessoas-secao"
 import { fetchMembersPageBundle } from "@/lib/queries/fetch-members-page-bundle"
 import { fetchInviteLinks, INVITE_LINKS_STALE_MS } from "@/lib/queries/fetch-invite-links"
+import { revogarConviteOtimista, trocarPapelOtimista } from "@/lib/members/otimista"
 import { inviteLinksKeys, membersPageBundleKeys } from "@/lib/queries/keys"
 import { WorkspaceInviteDialog } from "@/components/members/workspace-invite-dialog"
 import { CarteiraNoTopo } from "@/components/members/carteira-no-topo"
-import { rotuloDoPapel } from "@/lib/papeis/papeis"
 import {
     dismissPageFetchError,
     toastError,
@@ -50,7 +50,6 @@ import {
 import { PageHeader, PageHeaderActions, PageHeaderTitle, PageHeaderTitleRow } from "@/components/ui/page-header"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
-    dispatchFinanceMembersMutated,
     FINANCE_MEMBERS_MUTATED_EVENT,
 } from "@/lib/workspace-data-events"
 import Loading from "./loading"
@@ -133,23 +132,26 @@ export default function MembersPage() {
             window.removeEventListener(FINANCE_MEMBERS_MUTATED_EVENT, onMutated)
     }, [recarregar])
 
+    // Otimista: o papel muda já e, no erro, volta com um toast só; a releitura (pacote e
+    // diretório) é a da escrita, sem a ponte de Membros.
     const handleTrocarPapel = async (pessoa: MemberWithProfile, papel: "member" | "guest") => {
         if (!currentWorkspaceId || !canManageMembers) return
         const userId = pessoa.user_id
-        const id = `trocar-papel:${userId}`
         setBusyMemberId(userId)
-        const { error } = await supabase.rpc("trocar_papel", {
-            p_workspace_id: currentWorkspaceId,
-            p_user_id: userId,
-            p_role: papel,
+        await trocarPapelOtimista({
+            queryClient,
+            workspaceId: currentWorkspaceId,
+            userId,
+            papel,
+            escrever: async () => {
+                const { error } = await supabase.rpc("trocar_papel", {
+                    p_workspace_id: currentWorkspaceId,
+                    p_user_id: userId,
+                    p_role: papel,
+                })
+                return error ? (formatSupabasePostgrestError(error) ?? "Não foi possível trocar o papel.") : null
+            },
         })
-        if (error) {
-            toastError(formatSupabasePostgrestError(error) ?? "Não foi possível trocar o papel.", { id })
-        } else {
-            toastSuccess(`${memberDisplayName(pessoa)} agora é ${rotuloDoPapel(papel).toLowerCase()}.`, { id })
-            dispatchFinanceMembersMutated()
-        }
-        await recarregar()
         setBusyMemberId(null)
     }
 
@@ -189,19 +191,21 @@ export default function MembersPage() {
             actionLabel: "Revogar",
         })
         if (!ok) return
+        if (!currentWorkspaceId) return
+        // Otimista: o convite sai já da lista e, no erro, volta com um toast só (sem a ponte).
         setBusyInviteId(inviteId)
-        const { error } = await supabase
-            .from("workspace_invites")
-            .update({ status: "revoked" })
-            .eq("id", inviteId)
-
-        if (error) {
-            toastError("Não foi possível revogar o convite", { id: `revogar-convite:${inviteId}` })
-        } else {
-            toastSuccess("Convite revogado", { id: `revogar-convite:${inviteId}` })
-            dispatchFinanceMembersMutated()
-        }
-        await recarregar()
+        await revogarConviteOtimista({
+            queryClient,
+            workspaceId: currentWorkspaceId,
+            inviteId,
+            escrever: async () => {
+                const { error } = await supabase
+                    .from("workspace_invites")
+                    .update({ status: "revoked" })
+                    .eq("id", inviteId)
+                return error ? "Não foi possível revogar o convite" : null
+            },
+        })
         setBusyInviteId(null)
     }
 
