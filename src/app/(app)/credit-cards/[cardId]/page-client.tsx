@@ -15,9 +15,9 @@ import {
     type Transaction,
     type WorkspaceInstallmentPlan,
 } from "@/lib/supabase"
+import { escreverAtivoDoCartao } from "@/lib/credit-cards/ativo-otimista"
 import {
     deleteCreditCard,
-    setCreditCardActive,
     updateCreditCard,
 } from "@/lib/credit-cards/mutations"
 import {
@@ -800,19 +800,16 @@ export default function CreditCardDetailPageClient() {
         router.push(ROUTES.CREDIT_CARDS)
     }
 
+    // Otimista: o cartão muda já e, no erro, volta com um toast só (sem a ponte de Cartões).
     const handleSetActive = async (active: boolean) => {
         if (!card || !currentWorkspaceId) return
-        const result = await setCreditCardActive({
+        await escreverAtivoDoCartao({
+            queryClient,
             workspaceId: currentWorkspaceId,
             cardId: card.id,
             isActive: active,
+            setLocal: (ativo) => setCard((prev) => (prev ? { ...prev, is_active: ativo } : prev)),
         })
-        if (!result.ok) {
-            toastError(result.errorMessage, { id: "ativar-cartao" })
-            return
-        }
-        toastSuccess(active ? "Cartão ativado" : "Cartão desativado", { id: "ativar-cartao" })
-        setCard((prev) => (prev ? { ...prev, is_active: active } : prev))
     }
 
     if (authLoading || workspaceLoading || loading) {

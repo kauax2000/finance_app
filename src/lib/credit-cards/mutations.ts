@@ -79,11 +79,17 @@ export type CreditCardMutationResult =
  * gateway offline e sem NENHUMA invalidação de cache — os bundles (e o IDB)
  * continuavam servindo cartão renomeado/excluído. Caminho único aqui.
  */
-export async function updateCreditCard(input: {
-    workspaceId: string
-    cardId: string
-    patch: CreditCardUpdatePatch
-}): Promise<CreditCardMutationResult> {
+/** `avisar: false`: quem chama é a escrita otimista, cuja releitura do fim é a única (sem a ponte). */
+export type OpcoesDaEscrita = { avisar?: boolean }
+
+export async function updateCreditCard(
+    input: {
+        workspaceId: string
+        cardId: string
+        patch: CreditCardUpdatePatch
+    },
+    opcoes: OpcoesDaEscrita = {},
+): Promise<CreditCardMutationResult> {
     const gateway = await executeMutation({
         entity: "credit_card",
         operation: "update",
@@ -107,20 +113,26 @@ export async function updateCreditCard(input: {
     })
 
     if (!gateway.ok) return { ok: false, errorMessage: gateway.errorMessage }
-    dispatchFinanceCreditCardsMutated()
+    if (opcoes.avisar !== false) dispatchFinanceCreditCardsMutated()
     return { ok: true, queued: "queued" in gateway ? gateway.queued : undefined }
 }
 
-export async function setCreditCardActive(input: {
-    workspaceId: string
-    cardId: string
-    isActive: boolean
-}): Promise<CreditCardMutationResult> {
-    return updateCreditCard({
-        workspaceId: input.workspaceId,
-        cardId: input.cardId,
-        patch: { is_active: input.isActive },
-    })
+export async function setCreditCardActive(
+    input: {
+        workspaceId: string
+        cardId: string
+        isActive: boolean
+    },
+    opcoes: OpcoesDaEscrita = {},
+): Promise<CreditCardMutationResult> {
+    return updateCreditCard(
+        {
+            workspaceId: input.workspaceId,
+            cardId: input.cardId,
+            patch: { is_active: input.isActive },
+        },
+        opcoes,
+    )
 }
 
 export async function deleteCreditCard(input: {
