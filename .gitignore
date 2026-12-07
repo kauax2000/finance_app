@@ -64,6 +64,8 @@ supabase/.temp/
 # cujo diretório pai está excluído, então um `!` sozinho sobre `.claude/` não
 # teria efeito nenhum.
 .claude/*
+# Os plugins do projeto (superpowers) moram aqui, para valer também na nuvem.
+!.claude/settings.json
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/design-system-guard/
