@@ -66,8 +66,8 @@ import {
     formatSupabasePostgrestError,
     isPostgrestRelationMissingError,
 } from "@/lib/supabase-errors"
-import { toastError, toastSuccess } from "@/lib/toast"
-import { transactionsWorkspaceAuxKeys } from "@/lib/queries/keys"
+import { toastSuccess } from "@/lib/toast"
+import { escreverPagamentoDaFatura, marcarFaturaNosPagamentos } from "@/lib/bills/fatura-otimista"
 import { CreditCardInvoiceCategorySpendSection } from "@/components/credit-cards/credit-card-invoice-category-spend-section"
 
 
@@ -430,6 +430,7 @@ export function CreditCardInvoiceAnalyticsPanel({
 }: CreditCardInvoiceAnalyticsPanelProps) {
     const queryClient = useQueryClient()
     const [paymentSaving, setPaymentSaving] = useState(false)
+    const [pagoOtimista, setPagoOtimista] = useState<boolean | null>(null)
 
     const closeYmd = useMemo(
         () => localYmdFromDate(snapshot.nextClose),
@@ -447,8 +448,20 @@ export function CreditCardInvoiceAnalyticsPanel({
     )
 
     const hero = useMemo(
-        () => deriveInvoiceHeroStatus(cycleOffset, closeYmd, invoicePayments),
-        [cycleOffset, closeYmd, invoicePayments]
+        () =>
+            deriveInvoiceHeroStatus(
+                cycleOffset,
+                closeYmd,
+                pagoOtimista === null || !cardId
+                    ? invoicePayments
+                    : marcarFaturaNosPagamentos(invoicePayments, {
+                          cardId,
+                          closeYmd,
+                          pago: pagoOtimista,
+                          userId: userId ?? "",
+                      })
+            ),
+        [cycleOffset, closeYmd, invoicePayments, pagoOtimista, cardId, userId]
     )
 
     const unpaidPastDue =
@@ -461,88 +474,67 @@ export function CreditCardInvoiceAnalyticsPanel({
     const showInvoicePaymentMenu =
         cycleOffset < 0 && Boolean(workspaceId && cardId && userId)
 
-    const handleMarkInvoicePaid = useCallback(async () => {
-        if (!workspaceId || !cardId || !userId) return
-        setPaymentSaving(true)
-        const paidAt = new Date().toISOString()
-        const { error } = await supabase.from("credit_card_invoice_payments").upsert(
-            {
-                workspace_id: workspaceId,
-                credit_card_id: cardId,
-                statement_close_date: closeYmd,
-                status: "paid",
-                created_by: userId,
-                paid_at: paidAt,
-            },
-            {
-                onConflict: "workspace_id,credit_card_id,statement_close_date",
-            }
-        )
-        setPaymentSaving(false)
-        if (error) {
-            if (isPostgrestRelationMissingError(error)) {
-                toastError("Tabela de pagamentos indisponível", {
-                    id: INVOICE_PAYMENT_TOAST_ID,
-                    description: "Aplique a migração do banco de dados",
-                })
-            } else {
-                toastError(
-                    formatSupabasePostgrestError(error) ??
-                        "Não foi possível marcar a fatura como paga",
-                    { id: INVOICE_PAYMENT_TOAST_ID }
-                )
-            }
-            return
-        }
-        toastSuccess("Fatura marcada como paga", { id: INVOICE_PAYMENT_TOAST_ID })
-        if (workspaceId) {
-            void queryClient.invalidateQueries({
-                queryKey: transactionsWorkspaceAuxKeys.detail(workspaceId),
+    // Marcar e desmarcar, otimistas: a fatura muda já (aqui e no cache) e volta no erro, com um toast só.
+    // O `pagoOtimista` vale até o pai trazer os pagamentos relidos.
+    const escreverPagamento = useCallback(
+        async (pago: boolean) => {
+            if (!workspaceId || !cardId || !userId) return
+            setPaymentSaving(true)
+            setPagoOtimista(pago)
+            const ok = await escreverPagamentoDaFatura({
+                queryClient,
+                workspaceId,
+                cardId,
+                closeYmd,
+                pago,
+                userId,
+                escrever: async () => {
+                    const { error } = pago
+                        ? await supabase.from("credit_card_invoice_payments").upsert(
+                              {
+                                  workspace_id: workspaceId,
+                                  credit_card_id: cardId,
+                                  statement_close_date: closeYmd,
+                                  status: "paid",
+                                  created_by: userId,
+                                  paid_at: new Date().toISOString(),
+                              },
+                              { onConflict: "workspace_id,credit_card_id,statement_close_date" }
+                          )
+                        : await supabase
+                              .from("credit_card_invoice_payments")
+                              .delete()
+                              .eq("workspace_id", workspaceId)
+                              .eq("credit_card_id", cardId)
+                              .eq("statement_close_date", closeYmd)
+                    if (!error) return null
+                    return isPostgrestRelationMissingError(error)
+                        ? "Tabela de pagamentos indisponível. Aplique a migração do banco de dados"
+                        : (formatSupabasePostgrestError(error) ??
+                              (pago
+                                  ? "Não foi possível marcar a fatura como paga"
+                                  : "Não foi possível desmarcar o pagamento"))
+                },
+                mensagemDeErro: pago
+                    ? "Não foi possível marcar a fatura como paga"
+                    : "Não foi possível desmarcar o pagamento",
             })
-        }
-        await onInvoicePaymentChanged?.()
-    }, [
-        workspaceId,
-        cardId,
-        userId,
-        closeYmd,
-        onInvoicePaymentChanged,
-        queryClient,
-    ])
+            setPaymentSaving(false)
+            if (!ok) {
+                setPagoOtimista(null)
+                return
+            }
+            toastSuccess(pago ? "Fatura marcada como paga" : "Pagamento desmarcado", {
+                id: INVOICE_PAYMENT_TOAST_ID,
+            })
+            await onInvoicePaymentChanged?.()
+            setPagoOtimista(null)
+        },
+        [workspaceId, cardId, userId, closeYmd, onInvoicePaymentChanged, queryClient]
+    )
 
-    const handleUnmarkInvoicePaid = useCallback(async () => {
-        if (!workspaceId || !cardId) return
-        setPaymentSaving(true)
-        const { error } = await supabase
-            .from("credit_card_invoice_payments")
-            .delete()
-            .eq("workspace_id", workspaceId)
-            .eq("credit_card_id", cardId)
-            .eq("statement_close_date", closeYmd)
-        setPaymentSaving(false)
-        if (error) {
-            if (isPostgrestRelationMissingError(error)) {
-                toastError("Tabela de pagamentos indisponível", {
-                    id: INVOICE_PAYMENT_TOAST_ID,
-                    description: "Aplique a migração do banco de dados",
-                })
-            } else {
-                toastError(
-                    formatSupabasePostgrestError(error) ??
-                        "Não foi possível desmarcar o pagamento",
-                    { id: INVOICE_PAYMENT_TOAST_ID }
-                )
-            }
-            return
-        }
-        toastSuccess("Pagamento desmarcado", { id: INVOICE_PAYMENT_TOAST_ID })
-        if (workspaceId) {
-            void queryClient.invalidateQueries({
-                queryKey: transactionsWorkspaceAuxKeys.detail(workspaceId),
-            })
-        }
-        await onInvoicePaymentChanged?.()
-    }, [workspaceId, cardId, closeYmd, onInvoicePaymentChanged, queryClient])
+    const handleMarkInvoicePaid = useCallback(() => escreverPagamento(true), [escreverPagamento])
+    const handleUnmarkInvoicePaid = useCallback(() => escreverPagamento(false), [escreverPagamento])
 
     const comparison = useMemo(
         () =>

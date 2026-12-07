@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
 import { localYmdFromDate } from "@/lib/transaction-date"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { transactionsWorkspaceAuxKeys } from "@/lib/queries/keys"
 
 const workspace = vi.hoisted(() => ({ isAdulto: true }))
 const pay = vi.hoisted(() => ({ executePayBillFlow: vi.fn() }))
@@ -39,7 +41,11 @@ function fatura(id: string, due: string, amount: number): VirtualCreditCardBill 
 
 const render = (bills: VirtualCreditCardBill[]) =>
     renderToStaticMarkup(
-        h(DashboardFaturasAPagar, { ...listarFaturasAPagar({ bills, today: hoje }), onPaid: async () => {} }),
+        h(
+            QueryClientProvider,
+            { client: new QueryClient() },
+            h(DashboardFaturasAPagar, { ...listarFaturasAPagar({ bills, today: hoje }), onPaid: async () => {} }),
+        ),
     ).replace(/\u00a0/g, " ")
 
 beforeEach(() => {
@@ -125,6 +131,39 @@ describe("pagarFaturaDoPainel", () => {
         expect(toast.toastError).toHaveBeenCalledWith("Pagar conta requer conexão.", expect.anything())
         expect(toast.toastSuccess).not.toHaveBeenCalled()
         expect(onPaid).not.toHaveBeenCalled()
+    })
+})
+
+describe("pagarFaturaDoPainel otimista", () => {
+    const bill = fatura("nu", "2026-11-28", 100)
+    const user = { id: "u-1" } as Parameters<typeof pagarFaturaDoPainel>[0]["user"]
+    const AUX = transactionsWorkspaceAuxKeys.detail("ws-1")
+    const pagos = (qc: QueryClient) =>
+        (qc.getQueryData(AUX) as { invoicePayments: { credit_card_id: string }[] }).invoicePayments
+
+    it("Já paguei aparece antes da resposta", async () => {
+        const qc = new QueryClient()
+        qc.setQueryData(AUX, { invoicePayments: [] })
+        let resolver!: (v: unknown) => void
+        pay.executePayBillFlow.mockReturnValue(new Promise((r) => (resolver = r)))
+        const onPaid = vi.fn()
+        const p = pagarFaturaDoPainel({ bill, user, workspaceId: "ws-1", onPaid, queryClient: qc })
+        await new Promise((r) => setTimeout(r, 0))
+        expect(pagos(qc).map((x) => x.credit_card_id)).toEqual(["nu"])
+        resolver({ ok: true })
+        expect(await p).toBe(true)
+        // A releitura do fim é a da escrita: o onPaid (outra releitura) não roda.
+        expect(onPaid).not.toHaveBeenCalled()
+    })
+
+    it("Já paguei volta no erro, com um toast só", async () => {
+        const qc = new QueryClient()
+        qc.setQueryData(AUX, { invoicePayments: [] })
+        pay.executePayBillFlow.mockResolvedValue({ ok: false, error: "Pagar conta requer conexão." })
+        expect(await pagarFaturaDoPainel({ bill, user, workspaceId: "ws-1", onPaid: vi.fn(), queryClient: qc })).toBe(false)
+        expect(pagos(qc)).toEqual([])
+        expect(toast.toastError).toHaveBeenCalledTimes(1)
+        expect(toast.toastSuccess).not.toHaveBeenCalled()
     })
 })
 

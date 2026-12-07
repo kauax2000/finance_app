@@ -101,11 +101,15 @@ import { fetchTransactionForDetailSheet } from "@/lib/transactions-detail-sheet-
 import { ROUTES, transactionsHrefForCreditCard } from "@/config/navigation"
 import { usePageChromeSlot } from "@/components/layout/page-chrome-provider"
 import { useQueryClient } from "@tanstack/react-query"
+import {
+    escreverPagamentoDaFatura,
+    marcarFaturaNosPagamentos,
+    TOAST_DO_PAGAMENTO_DA_FATURA,
+} from "@/lib/bills/fatura-otimista"
 import { executePayBillFlow } from "@/lib/bills/pay-bill-flow"
 import type { VirtualCreditCardBill } from "@/lib/bills/credit-card-bill-projector"
 import { montarResumoDoCartao } from "@/lib/credit-cards/resumo"
 import { useStatementTotalsQuery } from "@/lib/queries/use-statement-totals"
-import { creditCardsPageBundleKeys, transactionsWorkspaceAuxKeys } from "@/lib/queries/keys"
 import { localYmdFromDate } from "@/lib/transaction-date"
 
 export default function CreditCardDetailPageClient() {
@@ -605,34 +609,50 @@ export default function CreditCardDetailPageClient() {
         [card, ccAnalyticsRows, installmentPlans, invoicePayments, statementTotalsQuery.data, todayAnchor]
     )
 
-    // O "Marcar como paga" de Contas a pagar: offline o fluxo devolve o erro, que vira aviso, e nada muda na tela.
+    // O "Marcar como paga" de Contas a pagar, otimista: a fatura fica paga já (na tela e no cache) e volta
+    // no erro, com um toast só; offline o fluxo devolve o erro, que vira o aviso, e nada muda.
     const marcarFaturaPaga = useCallback(
         async (virtual: VirtualCreditCardBill) => {
             if (!user || !currentWorkspaceId) return
-            const res = await executePayBillFlow({
-                supabase,
-                user,
+            const alvo = {
+                cardId: virtual.credit_card_id,
+                closeYmd: virtual.statement_close_date_ymd,
+                pago: true,
+                userId: user.id,
+            }
+            const antes = invoicePayments
+            setInvoicePayments((lista) => marcarFaturaNosPagamentos(lista, alvo))
+            const ok = await escreverPagamentoDaFatura({
+                queryClient,
                 workspaceId: currentWorkspaceId,
-                input: { kind: "virtual_cc", virtual },
-                payload: {
-                    amount: virtual.amount_estimated,
-                    paidDateYmd: localYmdFromDate(new Date()),
-                    categoryId: null,
-                    paymentMethod: null,
-                    paymentCreditCardId: null,
-                    description: null,
+                ...alvo,
+                escrever: async () => {
+                    const res = await executePayBillFlow({
+                        supabase,
+                        user,
+                        workspaceId: currentWorkspaceId,
+                        input: { kind: "virtual_cc", virtual },
+                        payload: {
+                            amount: virtual.amount_estimated,
+                            paidDateYmd: localYmdFromDate(new Date()),
+                            categoryId: null,
+                            paymentMethod: null,
+                            paymentCreditCardId: null,
+                            description: null,
+                        },
+                    })
+                    return res.ok ? null : res.error
                 },
+                mensagemDeErro: "Não foi possível marcar a fatura como paga",
             })
-            if (!res.ok) {
-                toastError(res.error, { id: "pagamento-fatura" })
+            if (!ok) {
+                setInvoicePayments(antes)
                 return
             }
-            toastSuccess("Fatura marcada como paga", { id: "pagamento-fatura" })
-            void queryClient.invalidateQueries({ queryKey: transactionsWorkspaceAuxKeys.detail(currentWorkspaceId) })
-            void queryClient.invalidateQueries({ queryKey: creditCardsPageBundleKeys.bundle(currentWorkspaceId) })
+            toastSuccess("Fatura marcada como paga", { id: TOAST_DO_PAGAMENTO_DA_FATURA })
             await refreshInvoicePayments()
         },
-        [user, currentWorkspaceId, queryClient, refreshInvoicePayments]
+        [user, currentWorkspaceId, queryClient, refreshInvoicePayments, invoicePayments]
     )
 
     const memberDirQuery = useMemberDirectoryQuery(currentWorkspaceId)
