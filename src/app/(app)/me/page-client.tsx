@@ -6,6 +6,7 @@ import { useAbasFora } from "@/components/layout/abas-fora"
 import { EditProfileDialog } from "@/components/account/edit-profile-dialog"
 import { SeloDeMembro } from "@/components/account/selo-de-membro"
 import { VoceAvatar } from "@/components/layout/voce-avatar"
+import { usePreCargaAoTocar } from "@/components/layout/use-pre-carga-ao-tocar"
 import { CartaoDaIa } from "@/components/me/cartao-da-ia"
 import { descricaoDaLista, iaNaVoce } from "@/components/me/estado-na-voce"
 import { MePageSkeleton } from "@/components/me/me-page-skeleton"
@@ -51,6 +52,8 @@ export default function MePage() {
     const [erro, setErro] = useState<string | null>(null)
     const [editarAberto, setEditarAberto] = useState(false)
     const grupos = getVoceGroups(useAbasFora(), useWorkspace().papel)
+    // Cartões, Contas a pagar e Assinaturas pré-carregam no toque; as outras linhas não têm o que buscar.
+    const preCarregar = usePreCargaAoTocar()
     const isMobile = useIsMobile()
     const esperando = loading || (user && !profileReady)
     const ias = useIasConectadas()
@@ -135,7 +138,11 @@ export default function MePage() {
                                             const descricao = item.href === ROUTES.SETTINGS_IAS ? descricaoDasIas : item.description
                                             return (
                                                 <Item key={item.href} variant="flush" interactive asChild className="min-h-12">
-                                                    <Link href={item.href}>
+                                                    <Link
+                                                        href={item.href}
+                                                        onPointerDown={() => preCarregar(item.href)}
+                                                        onFocus={() => preCarregar(item.href)}
+                                                    >
                                                         <ItemMedia variant="icon">
                                                             <Icon className="size-5" aria-hidden />
                                                         </ItemMedia>

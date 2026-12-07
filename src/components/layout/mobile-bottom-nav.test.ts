@@ -47,3 +47,39 @@ describe("abas que não cabem vão para a página Você", () => {
     expect(quemSai(larguras, 255, opcoes)).toEqual([])
   })
 })
+
+/** Plano app instantâneo, Task 4: a barra de baixo pré-carrega a tela no toque e no foco. */
+describe("pré-carga na barra de baixo do telefone", () => {
+  it("o pointerdown e o foco pré-carregam o href da aba uma vez só", async () => {
+    const { criarPreCargaAoTocar } = await import("@/components/layout/pre-carga-ao-tocar")
+    const chamadas: string[] = []
+    const preCarregar = criarPreCargaAoTocar((href) => chamadas.push(href), () => false)
+    preCarregar("/bills")
+    preCarregar("/bills")
+    preCarregar("/subscriptions")
+    expect(chamadas).toEqual(["/bills", "/subscriptions"])
+  })
+
+  it("com economia de dados nada é pré-carregado", async () => {
+    const { criarPreCargaAoTocar } = await import("@/components/layout/pre-carga-ao-tocar")
+    const chamadas: string[] = []
+    const preCarregar = criarPreCargaAoTocar((href) => chamadas.push(href), () => true)
+    preCarregar("/bills")
+    expect(chamadas).toEqual([])
+  })
+
+  it("liga no pointerdown e no foco de cada aba, menos a ativa, e só no gesto", () => {
+    const aba = NAV.slice(NAV.indexOf("{naBarra.map("), NAV.indexOf("href={ROUTES.ME}"))
+    expect(aba).toContain("const ativa = isMobileNavTabActive(pathname, item.href)")
+    expect(aba).toContain("onPointerDown={ativa ? undefined : () => preCarregar(item.href)}")
+    expect(aba).toContain("onFocus={ativa ? undefined : () => preCarregar(item.href)}")
+    expect(NAV).toContain("const preCarregar = usePreCargaAoTocar()")
+  })
+
+  it("as linhas da página Você também pré-carregam no toque e no foco", () => {
+    const ME = semComentarios(lerFonte("src/app/(app)/me/page-client.tsx"))
+    expect(ME).toContain("const preCarregar = usePreCargaAoTocar()")
+    expect(ME).toContain("onPointerDown={() => preCarregar(item.href)}")
+    expect(ME).toContain("onFocus={() => preCarregar(item.href)}")
+  })
+})

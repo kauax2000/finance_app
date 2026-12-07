@@ -13,6 +13,7 @@ import { publicarAbasFora } from "@/components/layout/abas-fora"
 import { QuickActionButton } from "@/components/layout/quick-actions"
 import { OfflinePill } from "@/components/pwa/offline-banner"
 import { VoceAvatar } from "@/components/layout/voce-avatar"
+import { usePreCargaAoTocar } from "@/components/layout/use-pre-carga-ao-tocar"
 import { BottomBar, BottomBarTab } from "@/components/ui/bottom-bar"
 import { getMobileNavTabs, isVoceTabActive, solidIconFor } from "@/config/mobile-navigation"
 import { isExactPath, ROUTES } from "@/config/navigation"
@@ -96,6 +97,8 @@ export function MobileBottomNav() {
     const naBarra = navTabs.slice(0, navTabs.length - saem)
     const noMais = navTabs.slice(navTabs.length - saem)
     const hrefsQueSairam = noMais.map((item) => item.href)
+    // No dedo não há `mouseenter`: a aba pré-carrega no toque e no foco, e navega no clique.
+    const preCarregar = usePreCargaAoTocar()
 
     // Quem saiu aparece no topo da página Você, que não mede a barra: ela lê o
     // que a barra publica. A cada render, porque a medida muda o `saem`; a mesma
@@ -109,16 +112,21 @@ export function MobileBottomNav() {
     return (
         <div ref={raiz} className="contents">
             <BottomBar labels action={<QuickActionButton variant="fab" />} accessory={<OfflinePill />}>
-                {naBarra.map((item) => (
-                    <BottomBarTab
-                        key={item.href}
-                        href={item.href}
-                        label={item.name}
-                        icon={item.icon}
-                        iconActive={solidIconFor(item.icon)}
-                        active={isMobileNavTabActive(pathname, item.href)}
-                    />
-                ))}
+                {naBarra.map((item) => {
+                    const ativa = isMobileNavTabActive(pathname, item.href)
+                    return (
+                        <BottomBarTab
+                            key={item.href}
+                            href={item.href}
+                            label={item.name}
+                            icon={item.icon}
+                            iconActive={solidIconFor(item.icon)}
+                            active={ativa}
+                            onPointerDown={ativa ? undefined : () => preCarregar(item.href)}
+                            onFocus={ativa ? undefined : () => preCarregar(item.href)}
+                        />
+                    )
+                })}
 
                 {/* Você fica ativa em /me e nas telas que a página abre (como no iOS, o
                     que foi empurrado de uma aba continua debaixo dela). O avatar nunca
