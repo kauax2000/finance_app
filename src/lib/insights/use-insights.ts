@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase"
 import { formatSupabasePostgrestError, isPostgrestRelationMissingError } from "@/lib/supabase-errors"
 import { localYmdFromDate } from "@/lib/transaction-date"
 import { filtroDaCaixa, marcarInsight, seguroEstaBaixo, type Insight } from "./acoes"
+import { marcarInsightOtimista, silenciarInsightOtimista } from "./otimista"
 
 const chave = (workspaceId: string | null) => ["insights", workspaceId] as const
 
@@ -51,31 +52,51 @@ export function useInsights(workspaceId: string | null) {
         for (const i of q.data ?? []) {
             if (i.status !== "new" || vistos.has(i.id)) continue
             vistos.add(i.id)
-            void marcarInsight(i.id, "seen")
+            if (workspaceId)
+                void marcarInsightOtimista({
+                    queryClient: qc,
+                    workspaceId,
+                    id: i.id,
+                    status: "seen",
+                    escrever: () => marcarInsight(i.id, "seen"),
+                })
         }
-    }, [q.data])
+    }, [q.data, qc, workspaceId])
 
     const recarregar = useCallback(() => qc.invalidateQueries({ queryKey: chave(workspaceId) }), [qc, workspaceId])
 
     const marcar = useCallback(
+        // Otimista: o insight sai já da caixa e, no erro, volta com um toast só (a releitura é a da escrita).
         async (id: string, status: "dismissed" | "acted") => {
-            const erro = await marcarInsight(id, status)
-            await recarregar()
-            return erro
+            if (!workspaceId) return null
+            return marcarInsightOtimista({
+                queryClient: qc,
+                workspaceId,
+                id,
+                status,
+                escrever: () => marcarInsight(id, status),
+            })
         },
-        [recarregar],
+        [qc, workspaceId],
     )
 
     const silenciar = useCallback(
         async (kind: string): Promise<string | null> => {
             if (!user) return "Sessão expirada. Entre novamente."
-            const { error } = await supabase.from("insights_silenciados").insert({ user_id: user.id, kind })
-            await recarregar()
-            // Já silenciado (outra aba) é o mesmo que silenciar agora.
-            if (error && error.code !== "23505") return formatSupabasePostgrestError(error) ?? "Não foi possível silenciar."
-            return null
+            if (!workspaceId) return null
+            return silenciarInsightOtimista({
+                queryClient: qc,
+                workspaceId,
+                kind,
+                escrever: async () => {
+                    const { error } = await supabase.from("insights_silenciados").insert({ user_id: user.id, kind })
+                    // Já silenciado (outra aba) é o mesmo que silenciar agora.
+                    if (error && error.code !== "23505") return formatSupabasePostgrestError(error) ?? "Não foi possível silenciar."
+                    return null
+                },
+            })
         },
-        [user, recarregar],
+        [user, qc, workspaceId],
     )
 
     return {

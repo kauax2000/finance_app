@@ -69,6 +69,7 @@ import {
     type InsightDaCategoria,
 } from "@/lib/insights-da-categoria"
 import { atualizarPrecoDaAssinatura, marcarInsight, statusAoTocarOLink, type Insight } from "@/lib/insights/acoes"
+import { marcarInsightOtimista } from "@/lib/insights/otimista"
 import { useInsightsDaCaixa } from "@/lib/insights/use-insights-da-categoria"
 import { totalDaCategoriaNoMes } from "@/lib/category-month-total"
 import { buildCategoryEmbeddedExpenseRows } from "@/lib/category-expense-month-rows"
@@ -582,7 +583,16 @@ export default function CategoryDetailPageClient({ categoryId }: { categoryId: s
                     rolarParaLancamentos()
                     return
                 case "conta-a-pagar":
-                    if (daCaixa) void marcarInsight(daCaixa.id, statusAoTocarOLink(daCaixa.kind))
+                    if (daCaixa && currentWorkspaceId) {
+                        const status = statusAoTocarOLink(daCaixa.kind)
+                        void marcarInsightOtimista({
+                            queryClient,
+                            workspaceId: currentWorkspaceId,
+                            id: daCaixa.id,
+                            status,
+                            escrever: () => marcarInsight(daCaixa.id, status),
+                        })
+                    }
                     router.push("/bills?new=1")
                     return
                 case "recorrencia":
@@ -602,7 +612,7 @@ export default function CategoryDetailPageClient({ categoryId }: { categoryId: s
                 }
             }
         },
-        [linhasDaCaixa, openLimitDialog, recarregarCaixa, rolarParaLancamentos, router, filtrarPorDescricao, ordenarPorValor],
+        [linhasDaCaixa, openLimitDialog, recarregarCaixa, rolarParaLancamentos, router, filtrarPorDescricao, ordenarPorValor, currentWorkspaceId, queryClient],
     )
     const categoriasDaRecorrencia = React.useMemo(
         () => txController.categories.filter((c) => c.type === "expense").map((c) => ({ id: c.id, name: c.name })),
