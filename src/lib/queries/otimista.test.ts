@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query"
+import { QueryClient, QueryObserver } from "@tanstack/react-query"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const toastError = vi.fn()
@@ -107,5 +107,66 @@ describe("escreverOtimista", () => {
             mensagemDeErro: "x",
         })
         expect(qc.getQueryData(["vazia"])).toBeUndefined()
+    })
+
+    it("sobrepostas: a releitura só vem quando a última termina, e não ressuscita o excluído", async () => {
+        const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        let servidor: Linha[] = [{ id: "a", nome: "A" }, { id: "b", nome: "B" }]
+        const leitura = vi.fn(async () => servidor.map((l) => ({ ...l })))
+        const obs = new QueryObserver(qc, { queryKey: LISTA, queryFn: leitura })
+        const sair = obs.subscribe(() => {})
+        await vi.waitFor(() => expect(qc.getQueryData(LISTA)).toHaveLength(2))
+        leitura.mockClear()
+
+        const editar = adiada()
+        const excluir = adiada()
+        const um = escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [LISTA], mensagemDeErro: "x",
+            aplicar: (antes) => antes?.map((l) => (l.id === "a" ? { ...l, nome: "A!" } : l)),
+            escrever: () => editar.promessa,
+        })
+        const dois = escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [LISTA], mensagemDeErro: "x",
+            aplicar: (antes) => antes?.filter((l) => l.id !== "b"),
+            escrever: () => excluir.promessa,
+        })
+        await vi.waitFor(() => expect(qc.getQueryData(LISTA)).toEqual([{ id: "a", nome: "A!" }]))
+        servidor = [{ id: "a", nome: "A!" }, { id: "b", nome: "B" }] // o servidor ainda tem o "b"
+        editar.resolver()
+        await um
+        expect(leitura).not.toHaveBeenCalled()
+        expect(qc.getQueryData(LISTA)).toEqual([{ id: "a", nome: "A!" }])
+        servidor = [{ id: "a", nome: "A!" }]
+        excluir.resolver()
+        await dois
+        await vi.waitFor(() => expect(leitura).toHaveBeenCalledTimes(1))
+        expect(qc.getQueryData(LISTA)).toEqual([{ id: "a", nome: "A!" }])
+        sair()
+    })
+
+    it("sobrepostas: a que falha não apaga o toque da outra em voo", async () => {
+        const qc = criar()
+        const invalidar = vi.spyOn(qc, "invalidateQueries")
+        const primeira = adiada()
+        const segunda = adiada()
+        const um = escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [LISTA], mensagemDeErro: "falhou",
+            aplicar: (antes) => antes?.map((l) => ({ ...l, nome: l.nome + "1" })),
+            escrever: () => primeira.promessa,
+        })
+        const dois = escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [LISTA], mensagemDeErro: "x",
+            aplicar: (antes) => antes?.map((l) => ({ ...l, nome: l.nome + "2" })),
+            escrever: () => segunda.promessa,
+        })
+        await vi.waitFor(() => expect(qc.getQueryData(LISTA)).toEqual([{ id: "a", nome: "A12" }]))
+        primeira.rejeitar(new Error("recusado"))
+        await expect(um).resolves.toBe(false)
+        expect(toastError).toHaveBeenCalledTimes(1)
+        expect(qc.getQueryData(LISTA)).toEqual([{ id: "a", nome: "A12" }])
+        expect(invalidar).not.toHaveBeenCalled()
+        segunda.resolver()
+        await dois
+        expect(invalidar).toHaveBeenCalledWith({ queryKey: LISTA })
     })
 })
