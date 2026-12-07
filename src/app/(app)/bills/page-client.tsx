@@ -13,7 +13,8 @@ import { PlusIcon } from "@heroicons/react/16/solid"
 import { FunnelIcon, MagnifyingGlassIcon, ReceiptPercentIcon } from "@heroicons/react/24/outline"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
+import { tirarInstanciaPendente } from "@/lib/bills/instancia-otimista"
 import type { User } from "@supabase/supabase-js"
 import { useAuth } from "@/components/providers"
 import { useWorkspace } from "@/components/workspace-provider"
@@ -79,32 +80,36 @@ import { numberBR } from "@/lib/formatters"
 
 const DETAIL_QUERY = "detail"
 
+// Otimista: a instância sai já das pendentes e, no erro, volta com um toast só; a releitura
+// é a da escrita (as chaves de Contas a pagar).
 async function handleSkipBillInstance(opts: {
     workspaceId: string | null
     user: User
     instanceId: string
     bill: BillRowWithCategory
     dueYmd: string
-    onInvalidate: () => Promise<void>
+    queryClient: QueryClient
 }) {
-    const { workspaceId, user, instanceId, bill, dueYmd, onInvalidate } = opts
+    const { workspaceId, user, instanceId, bill, dueYmd, queryClient } = opts
     if (!workspaceId) return
-    const sk = await skipBillInstance({
-        supabase,
-        user,
+    await tirarInstanciaPendente({
+        queryClient,
         workspaceId,
         instanceId,
-        bill,
-        currentDueYmd: dueYmd,
+        toastId: "ignorar-parcela",
+        mensagemDeErro: "Não foi possível ignorar a parcela",
+        escrever: async () => {
+            const sk = await skipBillInstance({
+                supabase,
+                user,
+                workspaceId,
+                instanceId,
+                bill,
+                currentDueYmd: dueYmd,
+            })
+            return sk.ok ? null : sk.error
+        },
     })
-    if (!sk.ok) toastError(sk.error, { id: "ignorar-parcela" })
-    else {
-        toastSuccess("Parcela ignorada", {
-            id: "ignorar-parcela",
-            description: "A próxima é gerada quando aplicável",
-        })
-        await onInvalidate()
-    }
 }
 
 function comparePendingRows(
@@ -468,18 +473,22 @@ export default function BillsPageClient() {
     const handleLigarPagamento = useCallback(
         async (c: Casamento) => {
             const row = regularRows.find((r) => r.kind === "regular" && r.instance.id === c.instanciaId)
-            if (!row || row.kind !== "regular") return
-            const r = await ligarPagamento(supabase, c, computeNextBillInstanceDueYmd(row.bill, row.dueYmd))
-            if (!r.ok) {
-                toastError(r.erro ?? "Não foi possível ligar o pagamento.", { id: "casamento-conta" })
-                // A pergunta ficou velha (já ligado ou já paga): recarrega para ela sair.
-                if (r.conflito) await onInvalidate()
-                return
-            }
-            toastSuccess("Pagamento ligado à conta", { id: "casamento-conta" })
-            await onInvalidate()
+            if (!row || row.kind !== "regular" || !currentWorkspaceId) return
+            // Otimista: a conta sai já das pendentes e, no erro, volta com um toast só. A
+            // pergunta velha (conflito) sai pela releitura do fim, que é a da escrita.
+            await tirarInstanciaPendente({
+                queryClient: qc,
+                workspaceId: currentWorkspaceId,
+                instanceId: c.instanciaId,
+                toastId: "casamento-conta",
+                mensagemDeErro: "Não foi possível ligar o pagamento.",
+                escrever: async () => {
+                    const r = await ligarPagamento(supabase, c, computeNextBillInstanceDueYmd(row.bill, row.dueYmd))
+                    return r.ok ? null : (r.erro ?? "Não foi possível ligar o pagamento.")
+                },
+            })
         },
-        [regularRows, onInvalidate]
+        [regularRows, qc, currentWorkspaceId]
     )
 
     const handleSaveBill = useCallback(
@@ -833,7 +842,7 @@ export default function BillsPageClient() {
                                               instanceId: row.instance.id,
                                               bill: row.bill,
                                               dueYmd: row.dueYmd,
-                                              onInvalidate,
+                                              queryClient: qc,
                                           })
                                       }}
                                       onDeleteBill={() => {
@@ -924,7 +933,7 @@ export default function BillsPageClient() {
                         instanceId: inst.id,
                         bill,
                         dueYmd: inst.due_date.slice(0, 10),
-                        onInvalidate,
+                        queryClient: qc,
                     })
                 }
             />
