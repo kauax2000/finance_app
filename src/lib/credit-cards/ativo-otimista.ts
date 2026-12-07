@@ -33,7 +33,8 @@ function marcarNoCache(dado: unknown, cardId: string, ativo: boolean): unknown {
 
 /**
  * Arquivar ou reativar, otimista: o cartão muda já (estado local e cache dos cartões) e, no
- * erro, volta, com um toast só. Sem a ponte de Cartões: a releitura do fim é a das chaves.
+ * erro, volta, com um toast só. Sem a ponte de Cartões: a releitura do fim é a das chaves
+ * dos mesmos domínios que a ponte relia (cartões, linhas da fatura e parcelas).
  * Na fila offline resolve. Devolve `true` quando passou.
  */
 export async function escreverAtivoDoCartao({
@@ -59,7 +60,7 @@ export async function escreverAtivoDoCartao({
         },
     }
     const vistas = new Set<string>()
-    const chaves = chavesDosDominios(workspaceId, ["credit_cards"]).filter((k) => {
+    const chaves = chavesDosDominios(workspaceId, ["credit_cards", "credit_card_expense_rows", "installment_plans"]).filter((k) => {
         const h = hashKey(k)
         if (vistas.has(h)) return false
         vistas.add(h)

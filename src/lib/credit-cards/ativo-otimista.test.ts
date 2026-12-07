@@ -19,6 +19,7 @@ vi.mock("@/lib/supabase", () => ({
     },
 }))
 
+import { chavesDosDominios } from "@/lib/queries/invalidate-workspace-data"
 import { creditCardsPageBundleKeys } from "@/lib/queries/keys"
 import { escreverAtivoDoCartao, TOAST_DO_ATIVO_DO_CARTAO } from "./ativo-otimista"
 
@@ -64,5 +65,15 @@ describe("arquivar cartão otimista", () => {
         expect(local).toHaveBeenLastCalledWith(true)
         expect(h.toastError).toHaveBeenCalledTimes(1)
         expect(h.toastError.mock.calls[0][1]).toMatchObject({ id: TOAST_DO_ATIVO_DO_CARTAO })
+    })
+
+    it("relê os domínios da ponte de Cartões: cartões, linhas da fatura e parcelas", async () => {
+        const qc = cliente()
+        h.update.mockResolvedValue({ error: null })
+        const inv = vi.spyOn(qc, "invalidateQueries")
+        await escreverAtivoDoCartao({ queryClient: qc, workspaceId: WS, cardId: "c1", isActive: false, setLocal: vi.fn() })
+        const relidas = inv.mock.calls.map((c) => JSON.stringify(c[0]?.queryKey))
+        for (const k of chavesDosDominios(WS, ["credit_cards", "credit_card_expense_rows", "installment_plans"]))
+            expect(relidas).toContain(JSON.stringify(k))
     })
 })
