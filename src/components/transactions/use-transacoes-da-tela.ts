@@ -29,8 +29,8 @@ import {
     consumirParametroImportar,
 } from "@/lib/transactions-list-search-params"
 import { escreverFiltrosNaUrl, lerFiltrosDaUrl, type EstadoDaLista } from "@/lib/transactions/filtros"
+import { marcarTodosConferidos } from "@/lib/transactions/mutations"
 import { fetchTransacoesPagina } from "@/lib/queries/transacoes-filtradas"
-import { conferirNasListas } from "@/lib/transactions/otimista"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { transacoesKeys } from "@/lib/queries/keys"
 import { useCategoriesQuery } from "@/lib/queries/use-categories"
@@ -407,11 +407,12 @@ export function useTransacoesDaTela() {
         [currentWorkspaceId, invalidar],
     )
 
-    /** O Confirmar todos do aviso: todos os "a conferir" da carteira, otimista (o aviso some já; o erro volta e vira toast). */
+    /** O Confirmar todos do aviso: todos os "a conferir" da carteira; o erro sobe ao aviso (não é otimista: o erro mora no diálogo). */
     const confirmarTodosAConferir = useCallback(async () => {
         if (!currentWorkspaceId) return
-        await conferirNasListas({ queryClient, workspaceId: currentWorkspaceId, ids: "todos" })
-    }, [currentWorkspaceId, queryClient])
+        await marcarTodosConferidos(currentWorkspaceId)
+        await invalidar()
+    }, [currentWorkspaceId, invalidar])
 
     // --- Excluir: abre a confirmação; confirmar exclui, volta a página vazia e recarrega.
     const [pendente, setPendente] = useState<{ ids: string[]; linhas: Transaction[] } | null>(null)

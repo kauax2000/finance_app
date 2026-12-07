@@ -146,7 +146,8 @@ describe("transações otimistas", () => {
         await expect(salvar(qc, payload())).resolves.toBe(false)
         expect(ids(qc)).toEqual(["a", "b", "c"])
         // A mensagem do servidor fica no toast (o mesmo assunto da genérica).
-        expect(h.toastError).toHaveBeenLastCalledWith("Sem permissão.", expect.objectContaining({ id: expect.any(String) }))
+        expect(h.toastError).toHaveBeenCalledTimes(1)
+        expect(h.toastError.mock.calls[0][1]).toMatchObject({ description: "Sem permissão." })
     })
 
     it("editar aparece antes da resposta e tira o a conferir", async () => {
@@ -166,6 +167,7 @@ describe("transações otimistas", () => {
         const qc = criar()
         h.save = async () => ({ ok: false, errorMessage: "falhou" })
         await salvar(qc, payload({ editingId: "a", amount: 99 }))
+        expect(h.toastError).toHaveBeenCalledTimes(1)
         expect(qc.getQueryData<Pagina>(PAGINA)!.transactions[0]).toMatchObject({ id: "a", amount: 10, needs_review: true })
         expect(qc.getQueryData(CONTAGEM)).toBe(1)
     })
@@ -176,6 +178,8 @@ describe("transações otimistas", () => {
         h.excluir.mockReturnValue(servidor.promessa)
         const feito = deleteTransactionsByIds({} as never, ["b"], WS, { rows: [{ id: "b", installment_plan_id: null }], queryClient: qc })
         await vi.waitFor(() => expect(ids(qc)).toEqual(["a", "c"]))
+        // Otimista: a ponte não dispara por dentro; a releitura é a do fim da escrita.
+        expect(h.excluir).toHaveBeenCalledWith("b", WS, { avisar: false })
         servidor.resolver({ ok: true })
         await expect(feito).resolves.toBe(true)
     })
@@ -211,7 +215,8 @@ describe("transações otimistas", () => {
         expect(ok).toBe(false)
         expect(ids(qc)).toEqual(["a", "b", "c"])
         expect(qc.getQueryData(CONTAGEM)).toBe(1)
-        expect(h.toastError).toHaveBeenLastCalledWith("falhou", expect.anything())
+        expect(h.toastError).toHaveBeenCalledTimes(1)
+        expect(h.toastError.mock.calls[0][1]).toMatchObject({ description: "falhou" })
     })
 
     it("mudar categoria aparece antes da resposta", async () => {
@@ -236,20 +241,24 @@ describe("transações otimistas", () => {
         h.categorizar.mockRejectedValue(new Error("falhou"))
         const ok = await categorizarNasListas({ queryClient: qc, workspaceId: WS, ids: ["a"], categoria: null })
         expect(ok).toBe(false)
+        expect(h.categorizar).toHaveBeenCalledWith(["a"], null, WS, { avisar: false })
+        expect(h.toastError).toHaveBeenCalledTimes(1)
         expect(qc.getQueryData<Pagina>(PAGINA)!.transactions[0]).toMatchObject({ id: "a", needs_review: true })
         expect(qc.getQueryData(CONTAGEM)).toBe(1)
     })
 
-    it("conferir todos aparece antes da resposta e volta no erro", async () => {
+    it("conferir aparece antes da resposta, sem a ponte, e volta no erro com um toast só", async () => {
         const qc = criar()
         const servidor = adiada()
-        h.conferirTodos.mockReturnValue(servidor.promessa)
-        const feito = conferirNasListas({ queryClient: qc, workspaceId: WS, ids: "todos" })
+        h.conferir.mockReturnValue(servidor.promessa)
+        const feito = conferirNasListas({ queryClient: qc, workspaceId: WS, ids: ["a"] })
         await vi.waitFor(() => expect(qc.getQueryData(CONTAGEM)).toBe(0))
+        expect(h.conferir).toHaveBeenCalledWith(["a"], WS, { avisar: false })
         servidor.rejeitar(new Error("falhou"))
         await expect(feito).resolves.toBe(false)
         expect(qc.getQueryData(CONTAGEM)).toBe(1)
         expect(qc.getQueryData<Pagina>(PAGINA)!.transactions[0].needs_review).toBe(true)
+        expect(h.toastError).toHaveBeenCalledTimes(1)
     })
 
     it("sem rede vai para a fila sem erro", async () => {

@@ -280,6 +280,8 @@ export async function deleteTransactionsByIds(
     if (!ids.length) return false
 
     let partes: ReturnType<typeof partitionTransactionDeletes> | null = null
+    // Na escrita otimista a releitura é a do fim dela: a ponte não dispara por dentro.
+    const avisar = !options?.queryClient
     const executar = async (): Promise<string | null> => {
         const resolved = await resolveTransactionDeleteRows(
             supabase,
@@ -290,11 +292,11 @@ export async function deleteTransactionsByIds(
         if (!resolved.ok) return resolved.errorMessage
         partes = partitionTransactionDeletes(resolved.rows)
         for (const planId of partes.planIds) {
-            const result = await deleteInstallmentPlanCascade(planId, workspaceId)
+            const result = await deleteInstallmentPlanCascade(planId, workspaceId, { avisar })
             if (!result.ok) return result.errorMessage
         }
         for (const id of partes.plainTransactionIds) {
-            const result = await deletePlainTransactionById(id, workspaceId)
+            const result = await deletePlainTransactionById(id, workspaceId, { avisar })
             if (!result.ok) return result.errorMessage
         }
         return null

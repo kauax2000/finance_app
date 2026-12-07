@@ -68,3 +68,19 @@ describe("marcarTodosConferidos", () => {
         h.erro = null
     })
 })
+
+describe("a ponte de transações", () => {
+    it("só não dispara com avisar: false (a escrita otimista)", async () => {
+        h.erro = null
+        const ouvir = vi.fn()
+        const alvo = new EventTarget()
+        vi.stubGlobal("window", Object.assign(alvo, { dispatchEvent: alvo.dispatchEvent.bind(alvo) }))
+        window.addEventListener("finance:transactions-mutated", ouvir)
+        await marcarConferidos(["a"], "ws", { avisar: false })
+        await categorizarEmLote(["a"], null, "ws", { avisar: false })
+        expect(ouvir).not.toHaveBeenCalled()
+        await marcarConferidos(["a"], "ws")
+        expect(ouvir).toHaveBeenCalledTimes(1)
+        vi.unstubAllGlobals()
+    })
+})

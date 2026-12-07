@@ -3,8 +3,10 @@ import { chavesDosDominios } from "@/lib/queries/invalidate-workspace-data"
 import { queryRoot } from "@/lib/queries/keys"
 import { escreverOtimista } from "@/lib/queries/otimista"
 import type { Category, Transaction } from "@/lib/supabase"
-import { categorizarEmLote, marcarConferidos, marcarTodosConferidos } from "@/lib/transactions/mutations"
-import { toastError, type ToastOptions } from "@/lib/toast"
+import { categorizarEmLote, marcarConferidos } from "@/lib/transactions/mutations"
+import type { ToastOptions } from "@/lib/toast"
+
+const TOAST_DAS_TRANSACOES = "escrita-transacoes"
 
 /**
  * Os domínios que uma escrita de lançamento mexe: os mesmos da ponte
@@ -105,6 +107,15 @@ export async function escreverNasTransacoes({
     opcoesDoToast,
 }: EscritaNasTransacoes): Promise<boolean> {
     let erro: string | null = null
+    // Um toast só, num assunto fixo: a genérica no título e a do servidor na descrição
+    // (lida na hora do toast, depois da falha).
+    const toast: ToastOptions = {
+        id: TOAST_DAS_TRANSACOES,
+        ...opcoesDoToast,
+        get description() {
+            return erro && erro !== mensagemDeErro ? erro : opcoesDoToast?.description
+        },
+    }
     const ok = await escreverOtimista<unknown>({
         queryClient,
         chaves: chavesDasTransacoes(workspaceId),
@@ -128,10 +139,8 @@ export async function escreverNasTransacoes({
             }
         },
         mensagemDeErro,
-        opcoesDoToast,
+        opcoesDoToast: toast,
     })
-    // A mensagem do servidor toma o lugar da genérica, no mesmo toast.
-    if (!ok && erro && erro !== mensagemDeErro) toastError(erro, opcoesDoToast)
     return ok
 }
 
@@ -161,29 +170,24 @@ function mensagemDe(e: unknown, padrao: string): string {
     return e instanceof Error ? e.message : padrao
 }
 
-/**
- * Tira o "a conferir" das `ids` (ou de todos, com `"todos"`) já nas listas;
- * no erro volta e vira toast. Devolve `true` quando gravou.
- */
+/** Tira o "a conferir" das `ids` já nas listas; no erro volta e vira toast. Devolve `true` quando gravou. */
 export async function conferirNasListas(o: {
     queryClient: QueryClient
     workspaceId: string
-    ids: readonly string[] | "todos"
+    ids: readonly string[]
 }): Promise<boolean> {
     const { queryClient, workspaceId, ids } = o
-    const todos = ids === "todos"
-    const sai = new Set(todos ? [] : ids)
-    const conta = (t: Transaction) => t.needs_review === true && (todos || sai.has(t.id))
-    const saindo = todos ? 0 : marcadosAConferir(queryClient, workspaceId, ids)
+    const sai = new Set(ids)
+    const conta = (t: Transaction) => t.needs_review === true && sai.has(t.id)
+    const saindo = marcadosAConferir(queryClient, workspaceId, ids)
     return escreverNasTransacoes({
         queryClient,
         workspaceId,
         mudar: (ts) => (ts.some(conta) ? ts.map((t) => (conta(t) ? { ...t, needs_review: false } : t)) : ts),
-        aConferir: (n) => (todos ? 0 : n - saindo),
+        aConferir: (n) => n - saindo,
         escrever: async () => {
             try {
-                if (todos) await marcarTodosConferidos(workspaceId)
-                else await marcarConferidos([...ids], workspaceId)
+                await marcarConferidos([...ids], workspaceId, { avisar: false })
             } catch (e) {
                 return mensagemDe(e, MSG_CONFERIR)
             }
@@ -218,7 +222,7 @@ export async function categorizarNasListas(o: {
         aConferir: (n) => n - saindo,
         escrever: async () => {
             try {
-                await categorizarEmLote([...ids], categoria?.id ?? null, workspaceId)
+                await categorizarEmLote([...ids], categoria?.id ?? null, workspaceId, { avisar: false })
             } catch (e) {
                 return mensagemDe(e, msg)
             }

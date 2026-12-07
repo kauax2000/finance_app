@@ -167,6 +167,9 @@ export async function saveTransaction(
     return { ok: false, errorMessage: "Resposta inesperada ao salvar transação." }
 }
 
+/** `avisar: false`: quem chama é a escrita otimista, cuja releitura do fim é a única (sem a ponte). */
+export type OpcoesDaEscrita = { avisar?: boolean }
+
 export async function updateInstallmentPlan(
     planId: string,
     payload: InstallmentPlanUpdatePayload
@@ -234,7 +237,8 @@ export async function encerrarInstallmentPlan(
 
 export async function deleteInstallmentPlanCascade(
     planId: string,
-    workspaceId: string
+    workspaceId: string,
+    opcoes: OpcoesDaEscrita = {}
 ): Promise<{ ok: true } | { ok: false; errorMessage: string }> {
     const gateway = await executeMutation({
         entity: "transaction",
@@ -253,7 +257,7 @@ export async function deleteInstallmentPlanCascade(
                         "Não foi possível cancelar a compra parcelada."
                 )
             }
-            dispatchFinanceTransactionsMutated()
+            if (opcoes.avisar !== false) dispatchFinanceTransactionsMutated()
             return { ok: true as const }
         },
     })
@@ -275,7 +279,8 @@ export async function deleteInstallmentPlanCascade(
 
 export async function deletePlainTransactionById(
     id: string,
-    workspaceId: string
+    workspaceId: string,
+    opcoes: OpcoesDaEscrita = {}
 ): Promise<{ ok: true } | { ok: false; errorMessage: string }> {
     const gateway = await executeMutation({
         entity: "transaction",
@@ -295,7 +300,7 @@ export async function deletePlainTransactionById(
             }
             if (!data?.length) throw new Error(NADA_MUDOU)
             await removerObjetos(supabase, anexos)
-            dispatchFinanceTransactionsMutated()
+            if (opcoes.avisar !== false) dispatchFinanceTransactionsMutated()
             return { ok: true as const }
         },
     })
@@ -321,7 +326,7 @@ export async function deleteTransactionById(
 }
 
 /** Tira a marca de "a conferir" de um lote de lançamentos (Confirmar todos). */
-export async function marcarConferidos(ids: string[], workspaceId: string): Promise<void> {
+export async function marcarConferidos(ids: string[], workspaceId: string, opcoes: OpcoesDaEscrita = {}): Promise<void> {
     if (!ids.length) return
     const { error } = await supabase
         .from("transactions")
@@ -331,7 +336,7 @@ export async function marcarConferidos(ids: string[], workspaceId: string): Prom
     if (error) {
         throw new Error(formatSupabasePostgrestError(error) ?? "Não foi possível confirmar os lançamentos.")
     }
-    dispatchFinanceTransactionsMutated()
+    if (opcoes.avisar !== false) dispatchFinanceTransactionsMutated()
 }
 
 /** Tira a marca de todos os "a conferir" da carteira (o Confirmar todos do aviso). */
@@ -352,6 +357,7 @@ export async function categorizarEmLote(
     ids: string[],
     categoryId: string | null,
     workspaceId: string,
+    opcoes: OpcoesDaEscrita = {},
 ): Promise<void> {
     if (!ids.length) return
     const { error } = await supabase
@@ -362,5 +368,5 @@ export async function categorizarEmLote(
     if (error) {
         throw new Error(formatSupabasePostgrestError(error) ?? "Não foi possível categorizar os lançamentos.")
     }
-    dispatchFinanceTransactionsMutated()
+    if (opcoes.avisar !== false) dispatchFinanceTransactionsMutated()
 }
