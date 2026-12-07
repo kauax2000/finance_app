@@ -47,10 +47,18 @@ export async function escreverOtimista<T>({
         const guardados: [QueryKey, T | undefined][] = chaves.flatMap((queryKey) =>
             queryClient.getQueriesData<T>({ queryKey }),
         )
-        for (const [chave, anterior] of guardados) {
-            // Chave nunca lida fica como está: o otimista não inventa uma lista.
-            if (anterior === undefined) continue
-            queryClient.setQueryData<T>(chave, aplicar(anterior, chave))
+        const aplicadas: [QueryKey, T | undefined][] = []
+        try {
+            for (const [chave, anterior] of guardados) {
+                // Chave nunca lida fica como está: o otimista não inventa uma lista.
+                if (anterior === undefined) continue
+                queryClient.setQueryData<T>(chave, aplicar(anterior, chave))
+                aplicadas.push([chave, anterior])
+            }
+        } catch (e) {
+            // O cache nunca fica pela metade: as já aplicadas voltam à foto, e o erro sobe.
+            for (const [chave, anterior] of aplicadas) queryClient.setQueryData<T>(chave, anterior)
+            throw e
         }
 
         try {

@@ -215,4 +215,26 @@ describe("escreverOtimista", () => {
         })
         expect(invalidar).toHaveBeenCalledWith({ queryKey: LISTA })
     })
+
+    it("aplicar que lança no meio devolve as chaves já aplicadas e relança", async () => {
+        const qc = criar()
+        const escrever = vi.fn(async () => {})
+        let vez = 0
+        await expect(
+            escreverOtimista<Linha[]>({
+                queryClient: qc,
+                chaves: [LISTA],
+                mensagemDeErro: "x",
+                aplicar: (anterior) => {
+                    vez++
+                    if (vez === 2) throw new Error("aplicar quebrou")
+                    return [...(anterior ?? []), { id: "z", nome: "Z" }]
+                },
+                escrever,
+            }),
+        ).rejects.toThrow("aplicar quebrou")
+        expect(qc.getQueryData(LISTA)).toEqual([{ id: "a", nome: "A" }])
+        expect(qc.getQueryData(FILTRADA)).toEqual([{ id: "b", nome: "B" }])
+        expect(escrever).not.toHaveBeenCalled()
+    })
 })
