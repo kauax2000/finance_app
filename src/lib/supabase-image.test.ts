@@ -10,7 +10,10 @@ describe("ehImagemPublicaDoSupabase", () => {
 
     it("recusa a URL assinada de anexo privado", () => {
         expect(ehImagemPublicaDoSupabase(`${BASE}/storage/v1/object/sign/anexos/a.png?token=x`, BASE)).toBe(false)
-        expect(ehImagemPublicaDoSupabase(`${BASE}/storage/v1/object/public/avatars/u.png?token=x`, BASE)).toBe(false)
+    })
+
+    it("aceita a foto pública com a query de versão do upload", () => {
+        expect(ehImagemPublicaDoSupabase(`${BASE}/storage/v1/object/public/avatars/u.png?v=123`, BASE)).toBe(true)
     })
 
     it("recusa outro domínio, blob: e vazio", () => {

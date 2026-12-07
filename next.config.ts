@@ -22,8 +22,8 @@ const withSerwist = withSerwistInit({
 });
 
 // O otimizador do `next/image` só serve a foto pública do Supabase Storage. A
-// URL assinada de anexo privado mora em `/object/sign/` e leva `?token=`: o
-// caminho e o `search: ""` a deixam fora, para ela nunca ir ao cache dele.
+// URL assinada de anexo privado mora em `/object/sign/`: o caminho público
+// a deixa fora, para ela nunca ir ao cache dele. A query (`?v=`) passa.
 const supabaseUrl = (() => {
   try {
     return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL.trim()) : null
@@ -41,7 +41,6 @@ const nextConfig: NextConfig = {
             hostname: supabaseUrl.hostname,
             port: supabaseUrl.port,
             pathname: "/storage/v1/object/public/**",
-            search: "",
           },
         ]
       : [],
