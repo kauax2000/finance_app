@@ -169,4 +169,50 @@ describe("escreverOtimista", () => {
         await dois
         expect(invalidar).toHaveBeenCalledWith({ queryKey: LISTA })
     })
+
+    it("chaves em prefixo contam como a mesma lista: sem releitura no meio, sem foto por cima", async () => {
+        const qc = criar()
+        const invalidar = vi.spyOn(qc, "invalidateQueries")
+        const pagina = adiada()
+        const lista = adiada()
+        const um = escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [FILTRADA], mensagemDeErro: "x",
+            aplicar: (antes) => antes?.map((l) => ({ ...l, nome: "P" })),
+            escrever: () => pagina.promessa,
+        })
+        const dois = escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [LISTA], mensagemDeErro: "falhou",
+            aplicar: (antes) => antes?.map((l) => ({ ...l, nome: l.nome + "L" })),
+            escrever: () => lista.promessa,
+        })
+        await vi.waitFor(() => expect(qc.getQueryData(FILTRADA)).toEqual([{ id: "b", nome: "PL" }]))
+        lista.rejeitar(new Error("recusado"))
+        await expect(dois).resolves.toBe(false)
+        // A falha do prefixo não volta à foto por cima da página em voo, nem relê.
+        expect(qc.getQueryData(FILTRADA)).toEqual([{ id: "b", nome: "PL" }])
+        expect(invalidar).not.toHaveBeenCalled()
+        pagina.resolver()
+        await um
+        expect(invalidar).toHaveBeenCalledWith({ queryKey: FILTRADA })
+        expect(invalidar).toHaveBeenCalledWith({ queryKey: LISTA })
+    })
+
+    it("um aplicar que lança não prende a contagem: a escrita seguinte invalida", async () => {
+        const qc = criar()
+        const invalidar = vi.spyOn(qc, "invalidateQueries")
+        await expect(
+            escreverOtimista<Linha[]>({
+                queryClient: qc, chaves: [LISTA], mensagemDeErro: "x",
+                aplicar: () => { throw new Error("bug") },
+                escrever: async () => {},
+            }),
+        ).rejects.toThrow("bug")
+        invalidar.mockClear()
+        await escreverOtimista<Linha[]>({
+            queryClient: qc, chaves: [LISTA], mensagemDeErro: "x",
+            aplicar: (antes) => antes,
+            escrever: async () => {},
+        })
+        expect(invalidar).toHaveBeenCalledWith({ queryKey: LISTA })
+    })
 })

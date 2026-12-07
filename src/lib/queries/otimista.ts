@@ -38,44 +38,64 @@ export async function escreverOtimista<T>({
     opcoesDoToast,
 }: EscritaOtimista<T>): Promise<boolean> {
     const voo = emVooDe(queryClient)
-    const hashes = chaves.map((c) => hashKey(c))
-    for (const h of hashes) voo.set(h, (voo.get(h) ?? 0) + 1)
-    await Promise.all(chaves.map((queryKey) => queryClient.cancelQueries({ queryKey })))
-
-    const guardados: [QueryKey, T | undefined][] = chaves.flatMap((queryKey) =>
-        queryClient.getQueriesData<T>({ queryKey }),
-    )
-    for (const [chave, anterior] of guardados) {
-        // Chave nunca lida fica como está: o otimista não inventa uma lista.
-        if (anterior === undefined) continue
-        queryClient.setQueryData<T>(chave, aplicar(anterior, chave))
-    }
-
+    const eu: EmVoo = { chaves, aInvalidar: [...chaves] }
+    voo.add(eu)
     let ok = true
     try {
-        await escrever()
-    } catch {
-        ok = false
-        // Sozinha em voo, a foto é a verdade; com outra, a releitura do fim decide.
-        if (hashes.every((h) => voo.get(h) === 1)) {
-            for (const [chave, anterior] of guardados) queryClient.setQueryData<T>(chave, anterior)
-        }
-        toastError(mensagemDeErro, opcoesDoToast)
-    }
+        await Promise.all(chaves.map((queryKey) => queryClient.cancelQueries({ queryKey })))
 
-    const livres = chaves.filter((_, i) => {
-        const resto = (voo.get(hashes[i]) ?? 1) - 1
-        if (resto > 0) voo.set(hashes[i], resto)
-        else voo.delete(hashes[i])
-        return resto === 0
-    })
-    await Promise.all(livres.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+        const guardados: [QueryKey, T | undefined][] = chaves.flatMap((queryKey) =>
+            queryClient.getQueriesData<T>({ queryKey }),
+        )
+        for (const [chave, anterior] of guardados) {
+            // Chave nunca lida fica como está: o otimista não inventa uma lista.
+            if (anterior === undefined) continue
+            queryClient.setQueryData<T>(chave, aplicar(anterior, chave))
+        }
+
+        try {
+            await escrever()
+        } catch {
+            ok = false
+            // Sozinha em voo, a foto é a verdade; com outra, a releitura do fim decide.
+            if (outrasQueCruzam(voo, eu).length === 0) {
+                for (const [chave, anterior] of guardados) queryClient.setQueryData<T>(chave, anterior)
+            }
+            toastError(mensagemDeErro, opcoesDoToast)
+        }
+    } finally {
+        voo.delete(eu)
+        // A releitura de uma chave com outra escrita em voo nela fica para essa outra.
+        const outras = outrasQueCruzam(voo, eu)
+        if (outras.length > 0) {
+            for (const o of outras) {
+                for (const c of eu.aInvalidar) if (!o.aInvalidar.some((d) => hashKey(d) === hashKey(c))) o.aInvalidar.push(c)
+            }
+        } else {
+            await Promise.all(eu.aInvalidar.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+        }
+    }
     return ok
 }
 
-const emVoo = new WeakMap<QueryClient, Map<string, number>>()
-function emVooDe(qc: QueryClient): Map<string, number> {
-    let m = emVoo.get(qc)
-    if (!m) emVoo.set(qc, (m = new Map()))
-    return m
+type EmVoo = { chaves: readonly QueryKey[]; aInvalidar: QueryKey[] }
+
+/** Uma chave prefixo da outra é a mesma lista (`["lista", ws]` cobre `["lista", ws, { pagina }]`). */
+function prefixo(a: QueryKey, b: QueryKey): boolean {
+    return a.length <= b.length && hashKey(a) === hashKey(b.slice(0, a.length))
+}
+
+function cruzam(a: readonly QueryKey[], b: readonly QueryKey[]): boolean {
+    return a.some((x) => b.some((y) => prefixo(x, y) || prefixo(y, x)))
+}
+
+function outrasQueCruzam(voo: Set<EmVoo>, eu: EmVoo): EmVoo[] {
+    return [...voo].filter((o) => o !== eu && cruzam(o.aInvalidar, eu.aInvalidar))
+}
+
+const emVoo = new WeakMap<QueryClient, Set<EmVoo>>()
+function emVooDe(qc: QueryClient): Set<EmVoo> {
+    let s = emVoo.get(qc)
+    if (!s) emVoo.set(qc, (s = new Set()))
+    return s
 }
