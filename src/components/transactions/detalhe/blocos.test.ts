@@ -135,7 +135,7 @@ describe("os blocos de contexto do detalhe", () => {
     for (const t of [
       "linhasDoPlano(",
       "estadoDoPlano(",
-      "encerrarInstallmentPlan(",
+      "encerrarNasListas(",
       "<AlertDialog",
       "Encerrar parcelamento",
       "Excluir compra",

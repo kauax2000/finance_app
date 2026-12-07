@@ -14,6 +14,8 @@ import { formatSupabasePostgrestError } from "@/lib/supabase-errors"
 import { textoDoInsight, type Texto } from "./insights"
 import { localYmdFromDate } from "@/lib/transaction-date"
 import { deleteTransactionById } from "@/lib/transactions/mutations"
+import { excluirNasListas } from "@/lib/transactions/otimista"
+import type { QueryClient } from "@tanstack/react-query"
 import { dispatchFinanceTransactionsMutated } from "@/lib/workspace-data-events"
 
 export type Insight = {
@@ -154,6 +156,8 @@ export function qualApagar(linhas: LinhaDoRepetido[]): string | null {
 export async function apagarUm(
     insight: Insight,
     confirmar: (mensagem: string) => boolean = (m) => window.confirm(m),
+    /** Com ele, otimista: o lançamento some das listas já, e o erro é o toast da escrita. */
+    queryClient?: QueryClient,
 ): Promise<Resultado> {
     const lista = ids(insight.payload.ids)
     if (lista.length === 0) return { ok: false, erro: "Este insight não aceita essa ação." }
@@ -173,6 +177,11 @@ export async function apagarUm(
     const descricao = texto(insight.payload.descricao) ?? "o lançamento"
     if (!confirmar(`Apagar um dos dois lançamentos de ${descricao}? O que tem anexo, ou já foi revisado, fica.`))
         return { ok: false, erro: null }
+    if (queryClient) {
+        const ok = await excluirNasListas({ queryClient, workspaceId: insight.workspace_id, id: alvo })
+        if (!ok) return { ok: false, erro: null }
+        return marcarDepois(insight)
+    }
     const r = await deleteTransactionById(alvo, insight.workspace_id)
     if (!r.ok) return { ok: false, erro: r.errorMessage }
     return marcarDepois(insight)

@@ -75,12 +75,15 @@ describe("a ponte de transações", () => {
         const ouvir = vi.fn()
         const alvo = new EventTarget()
         vi.stubGlobal("window", Object.assign(alvo, { dispatchEvent: alvo.dispatchEvent.bind(alvo) }))
-        window.addEventListener("finance:transactions-mutated", ouvir)
-        await marcarConferidos(["a"], "ws", { avisar: false })
-        await categorizarEmLote(["a"], null, "ws", { avisar: false })
-        expect(ouvir).not.toHaveBeenCalled()
-        await marcarConferidos(["a"], "ws")
-        expect(ouvir).toHaveBeenCalledTimes(1)
-        vi.unstubAllGlobals()
+        try {
+            window.addEventListener("finance:transactions-mutated", ouvir)
+            await marcarConferidos(["a"], "ws", { avisar: false })
+            await categorizarEmLote(["a"], null, "ws", { avisar: false })
+            expect(ouvir).not.toHaveBeenCalled()
+            await marcarConferidos(["a"], "ws")
+            expect(ouvir).toHaveBeenCalledTimes(1)
+        } finally {
+            vi.unstubAllGlobals()
+        }
     })
 })

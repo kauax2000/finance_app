@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 
 import { WireframeBox } from "@/components/wireframe/wireframe-box"
 import { useWorkspace } from "@/components/workspace-provider"
+import { useQueryClient } from "@tanstack/react-query"
 import { shiftYearMonth } from "@/lib/budget-month"
 import {
     apagarUm,
@@ -46,6 +47,7 @@ export function InsightsDoPainel({
 }) {
     const { itens, erro, entendi, silenciar, agir, recarregar } = useInsights(workspaceId)
     const { papel } = useWorkspace()
+    const queryClient = useQueryClient()
     const { dados } = usePrevisao(workspaceId)
     const mesCorrente = calendarYm === localYmdFromDate(new Date()).slice(0, 7)
     useSeguroBaixo(workspaceId, mesCorrente ? dados : null, recarregar)
@@ -56,7 +58,7 @@ export function InsightsDoPainel({
             if (insight.kind === "recorrencia" && ajustes) {
                 r = await (ajustes.destino === "assinatura" ? virarAssinatura : virarConta)(insight, ajustes)
             } else if (insight.kind === "preco_assinatura") r = await atualizarPrecoDaAssinatura(insight)
-            else if (insight.kind === "duplicidade") r = await apagarUm(insight)
+            else if (insight.kind === "duplicidade") r = await apagarUm(insight, undefined, queryClient)
             else {
                 const e =
                     statusAoTocarOLink(insight.kind) === "seen" ? await marcarInsight(insight.id, "seen") : await agir(insight.id)
@@ -65,7 +67,7 @@ export function InsightsDoPainel({
             if (r.ok) await recarregar()
             return r
         },
-        [agir, recarregar],
+        [agir, recarregar, queryClient],
     )
 
     return (

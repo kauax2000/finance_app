@@ -5,6 +5,7 @@ import type { Transaction } from "@/lib/supabase"
 const h = vi.hoisted(() => ({
     save: null as null | ((...a: unknown[]) => Promise<unknown>),
     excluir: vi.fn(),
+    encerrar: vi.fn(),
     cascata: vi.fn(),
     categorizar: vi.fn(),
     conferir: vi.fn(),
@@ -39,6 +40,8 @@ vi.mock("@/lib/transactions/mutations", async (original) => {
         saveTransaction: (...a: Parameters<typeof real.saveTransaction>) =>
             h.save ? h.save(...a) : real.saveTransaction(...a),
         deletePlainTransactionById: (...a: unknown[]) => h.excluir(...a),
+        deleteTransactionById: (...a: unknown[]) => h.excluir(...a),
+        encerrarInstallmentPlan: (...a: unknown[]) => h.encerrar(...a),
         deleteInstallmentPlanCascade: (...a: unknown[]) => h.cascata(...a),
         categorizarEmLote: (...a: unknown[]) => h.categorizar(...a),
         marcarConferidos: (...a: unknown[]) => h.conferir(...a),
@@ -47,7 +50,8 @@ vi.mock("@/lib/transactions/mutations", async (original) => {
 })
 
 import { deleteTransactionsByIds, persistTransactionSave } from "@/lib/transaction-detail-sheet-mutations"
-import { categorizarNasListas, conferirNasListas } from "./otimista"
+import { categorizarNasListas, conferirNasListas, encerrarNasListas, excluirNasListas } from "./otimista"
+import { installmentPlansKeys } from "@/lib/queries/keys"
 import { transacoesKeys } from "@/lib/queries/keys"
 
 const WS = "ws1"
@@ -123,7 +127,7 @@ function salvar(qc: QueryClient, p: unknown) {
 beforeEach(() => {
     h.save = null
     h.online = true
-    for (const f of [h.excluir, h.cascata, h.categorizar, h.conferir, h.conferirTodos, h.toastError, h.toastSuccess, h.dispatch])
+    for (const f of [h.encerrar, h.excluir, h.cascata, h.categorizar, h.conferir, h.conferirTodos, h.toastError, h.toastSuccess, h.dispatch])
         f.mockReset()
 })
 
@@ -272,5 +276,47 @@ describe("transações otimistas", () => {
         // O otimista fica: a linha espera a fila sincronizar.
         expect(ids(qc)).toHaveLength(4)
         expect(h.toastSuccess).toHaveBeenCalledWith("Transação salva offline", expect.anything())
+    })
+
+    it("encerrar parcelada aparece antes da resposta, sem a ponte", async () => {
+        const qc = criar()
+        const PLANOS = installmentPlansKeys.list(WS)
+        qc.setQueryData(PLANOS, [{ id: "p1", is_active: true, total_installments: 3 }])
+        const servidor = adiada()
+        h.encerrar.mockReturnValue(servidor.promessa)
+        const feito = encerrarNasListas({ queryClient: qc, workspaceId: WS, planId: "p1" })
+        await vi.waitFor(() => expect(qc.getQueryData(PLANOS)).toEqual([expect.objectContaining({ id: "p1", is_active: false })]))
+        expect(h.encerrar).toHaveBeenCalledWith("p1", { avisar: false })
+        servidor.resolver({ ok: true })
+        await expect(feito).resolves.toBe(true)
+    })
+
+    it("encerrar parcelada volta no erro com um toast só", async () => {
+        const qc = criar()
+        const PLANOS = installmentPlansKeys.list(WS)
+        qc.setQueryData(PLANOS, [{ id: "p1", is_active: true, total_installments: 3 }])
+        h.encerrar.mockResolvedValue({ ok: false, errorMessage: "falhou" })
+        await expect(encerrarNasListas({ queryClient: qc, workspaceId: WS, planId: "p1" })).resolves.toBe(false)
+        expect(qc.getQueryData(PLANOS)).toEqual([expect.objectContaining({ id: "p1", is_active: true })])
+        expect(h.toastError).toHaveBeenCalledTimes(1)
+    })
+
+    it("apagar repetido aparece antes da resposta, sem a ponte", async () => {
+        const qc = criar()
+        const servidor = adiada()
+        h.excluir.mockReturnValue(servidor.promessa)
+        const feito = excluirNasListas({ queryClient: qc, workspaceId: WS, id: "b" })
+        await vi.waitFor(() => expect(ids(qc)).toEqual(["a", "c"]))
+        expect(h.excluir).toHaveBeenCalledWith("b", WS, { avisar: false })
+        servidor.resolver({ ok: true })
+        await expect(feito).resolves.toBe(true)
+    })
+
+    it("apagar repetido volta no erro com um toast só", async () => {
+        const qc = criar()
+        h.excluir.mockResolvedValue({ ok: false, errorMessage: "falhou" })
+        await expect(excluirNasListas({ queryClient: qc, workspaceId: WS, id: "b" })).resolves.toBe(false)
+        expect(ids(qc)).toEqual(["a", "b", "c"])
+        expect(h.toastError).toHaveBeenCalledTimes(1)
     })
 })

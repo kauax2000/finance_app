@@ -214,7 +214,8 @@ export async function updateInstallmentPlan(
 
 /** Para de gerar as parcelas que faltam; as já lançadas ficam. */
 export async function encerrarInstallmentPlan(
-    planId: string
+    planId: string,
+    opcoes: OpcoesDaEscrita = {}
 ): Promise<{ ok: true } | { ok: false; errorMessage: string }> {
     const { data, error } = await supabase
         .from("workspace_installment_plans")
@@ -231,7 +232,7 @@ export async function encerrarInstallmentPlan(
         }
     }
 
-    dispatchFinanceTransactionsMutated()
+    if (opcoes.avisar !== false) dispatchFinanceTransactionsMutated()
     return { ok: true }
 }
 
@@ -320,9 +321,10 @@ export async function deletePlainTransactionById(
 /** Prefer `deleteTransactionsByIds` for installment-aware batch deletes. */
 export async function deleteTransactionById(
     id: string,
-    workspaceId: string
+    workspaceId: string,
+    opcoes: OpcoesDaEscrita = {}
 ): Promise<{ ok: true } | { ok: false; errorMessage: string }> {
-    return deletePlainTransactionById(id, workspaceId)
+    return deletePlainTransactionById(id, workspaceId, opcoes)
 }
 
 /** Tira a marca de "a conferir" de um lote de lançamentos (Confirmar todos). */

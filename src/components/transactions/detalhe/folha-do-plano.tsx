@@ -45,8 +45,10 @@ import { currencyBRL } from "@/lib/formatters"
 import { paymentMethodLabel } from "@/lib/payment-methods"
 import type { Transaction, TransactionInstallmentPlanRef } from "@/lib/supabase"
 import { formatMonthShortPtBr, parseYmdLocal } from "@/lib/transaction-date"
-import { toastError, toastSuccess } from "@/lib/toast"
-import { encerrarInstallmentPlan } from "@/lib/transactions/mutations"
+import { toastSuccess } from "@/lib/toast"
+import { encerrarNasListas } from "@/lib/transactions/otimista"
+import { useQueryClient } from "@tanstack/react-query"
+import { useWorkspace } from "@/components/workspace-provider"
 import { cn } from "@/lib/utils"
 
 const ESTADO: Record<LinhaDoPlano["estado"], { rotulo: string; badge: Parameters<typeof Badge>[0] }> = {
@@ -100,6 +102,8 @@ export function FolhaDoPlano({
 }) {
   const [confirmar, setConfirmar] = useState(false)
   const [encerrando, setEncerrando] = useState(false)
+  const queryClient = useQueryClient()
+  const { currentWorkspaceId } = useWorkspace()
 
   const n = plano.total_installments
   const estado = estadoDoPlano(plano)
@@ -115,13 +119,13 @@ export function FolhaDoPlano({
     .join(" · ")
 
   const encerrar = async () => {
+    const ws = currentWorkspaceId ?? t.workspace_id
+    if (!ws) return
     setEncerrando(true)
-    const r = await encerrarInstallmentPlan(plano.id)
+    // Otimista: o plano já aparece encerrado; o erro volta e vira toast (como antes).
+    const ok = await encerrarNasListas({ queryClient, workspaceId: ws, planId: plano.id })
     setEncerrando(false)
-    if (!r.ok) {
-      toastError(r.errorMessage)
-      return
-    }
+    if (!ok) return
     setConfirmar(false)
     toastSuccess("Parcelamento encerrado")
     onEncerrado()

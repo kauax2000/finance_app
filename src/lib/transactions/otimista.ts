@@ -3,7 +3,7 @@ import { chavesDosDominios } from "@/lib/queries/invalidate-workspace-data"
 import { queryRoot } from "@/lib/queries/keys"
 import { escreverOtimista } from "@/lib/queries/otimista"
 import type { Category, Transaction } from "@/lib/supabase"
-import { categorizarEmLote, marcarConferidos } from "@/lib/transactions/mutations"
+import { categorizarEmLote, deleteTransactionById, encerrarInstallmentPlan, marcarConferidos } from "@/lib/transactions/mutations"
 import type { ToastOptions } from "@/lib/toast"
 
 const TOAST_DAS_TRANSACOES = "escrita-transacoes"
@@ -87,6 +87,8 @@ export type EscritaNasTransacoes = {
     mudar: (ts: Transaction[], chave: QueryKey) => Transaction[]
     /** A contagem de "a conferir" como fica. */
     aConferir?: (n: number) => number
+    /** O que não é lista de lançamentos (planos, por exemplo), depois de `mudar`. */
+    aplicarNoResto?: (dado: unknown, chave: QueryKey) => unknown
     /**
      * A escrita. Devolve a mensagem de erro (que vira o toast, no lugar da
      * genérica) ou nada quando passou — também quando foi para a fila sem rede.
@@ -102,6 +104,7 @@ export async function escreverNasTransacoes({
     workspaceId,
     mudar,
     aConferir,
+    aplicarNoResto,
     escrever,
     mensagemDeErro,
     opcoesDoToast,
@@ -123,13 +126,14 @@ export async function escreverNasTransacoes({
             if (typeof anterior === "number") {
                 return aConferir && ehContagemAConferir(chave) ? Math.max(0, aConferir(anterior)) : anterior
             }
-            return mexerNasTransacoes(anterior, (ts) => {
+            const mexido = mexerNasTransacoes(anterior, (ts) => {
                 const novas = mudar(ts, chave)
                 // A lista "a conferir" do Painel só mostra quem ainda está marcado.
                 return chave[0] === queryRoot.aConferir && chave[2] === "list"
                     ? novas.filter((t) => t.needs_review !== false)
                     : novas
             })
+            return aplicarNoResto ? aplicarNoResto(mexido, chave) : mexido
         },
         escrever: async () => {
             const msg = await escrever()
@@ -228,5 +232,62 @@ export async function categorizarNasListas(o: {
             }
         },
         mensagemDeErro: msg,
+    })
+}
+
+type PlanoNoCache = { id: string; is_active?: boolean; total_installments?: number }
+
+function ehPlano(x: unknown): x is PlanoNoCache {
+    return typeof x === "object" && x !== null && "id" in x && "total_installments" in x
+}
+
+/** Marca o plano como encerrado nas listas de planos (soltas ou no `installmentPlans` de um bundle). */
+function encerrarPlanoNoCache(dado: unknown, planId: string): unknown {
+    const lista = (xs: unknown[]) =>
+        xs.some((x) => ehPlano(x) && x.id === planId)
+            ? xs.map((x) => (ehPlano(x) && x.id === planId ? { ...x, is_active: false } : x))
+            : xs
+    if (Array.isArray(dado)) {
+        const novo = lista(dado)
+        return novo === dado ? dado : novo
+    }
+    if (typeof dado === "object" && dado !== null && Array.isArray((dado as { installmentPlans?: unknown }).installmentPlans)) {
+        const atual = (dado as { installmentPlans: unknown[] }).installmentPlans
+        const novo = lista(atual)
+        return novo === atual ? dado : { ...dado, installmentPlans: novo }
+    }
+    return dado
+}
+
+/** Encerra o parcelamento já nas listas (as parcelas lançadas ficam); no erro volta e vira toast. */
+export async function encerrarNasListas(o: { queryClient: QueryClient; workspaceId: string; planId: string }): Promise<boolean> {
+    const { queryClient, workspaceId, planId } = o
+    return escreverNasTransacoes({
+        queryClient,
+        workspaceId,
+        mudar: (ts) => ts,
+        aplicarNoResto: (dado) => encerrarPlanoNoCache(dado, planId),
+        escrever: async () => {
+            const r = await encerrarInstallmentPlan(planId, { avisar: false })
+            return r.ok ? null : r.errorMessage
+        },
+        mensagemDeErro: "Não foi possível encerrar o parcelamento.",
+    })
+}
+
+/** Exclui um lançamento solto já nas listas; no erro volta e vira toast. */
+export async function excluirNasListas(o: { queryClient: QueryClient; workspaceId: string; id: string }): Promise<boolean> {
+    const { queryClient, workspaceId, id } = o
+    const saindo = marcadosAConferir(queryClient, workspaceId, [id])
+    return escreverNasTransacoes({
+        queryClient,
+        workspaceId,
+        mudar: (ts) => (ts.some((t) => t.id === id) ? ts.filter((t) => t.id !== id) : ts),
+        aConferir: (n) => n - saindo,
+        escrever: async () => {
+            const r = await deleteTransactionById(id, workspaceId, { avisar: false })
+            return r.ok ? null : r.errorMessage
+        },
+        mensagemDeErro: "Não foi possível excluir a transação.",
     })
 }
