@@ -58,6 +58,7 @@ import {
     updateSubscription,
 } from "@/lib/subscriptions/mutations"
 import { dispatchFinanceSubscriptionsMutated } from "@/lib/workspace-data-events"
+import { escreverAtivoDaAssinatura } from "@/lib/subscriptions/otimista"
 import { localYmdFromDate } from "@/lib/transaction-date"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { useCobrancasDasAssinaturas } from "@/lib/queries/use-cobrancas-das-assinaturas"
@@ -301,23 +302,27 @@ export default function SubscriptionsPageClient() {
             if (!user || !currentWorkspaceId) return false
             setActiveToggleSaving(true)
             try {
-                const result = await setSubscriptionActive({
+                // Otimista: muda já na lista e volta no erro. A releitura é a da escrita
+                // (as chaves de `subscriptions` e `transactions`), sem a ponte.
+                return await escreverAtivoDaAssinatura({
+                    queryClient,
                     workspaceId: currentWorkspaceId,
                     subscriptionId: id,
                     isActive: next,
+                    escrever: async () => {
+                        const result = await setSubscriptionActive({
+                            workspaceId: currentWorkspaceId,
+                            subscriptionId: id,
+                            isActive: next,
+                        })
+                        return result.ok ? null : result.errorMessage
+                    },
                 })
-                if (!result.ok) {
-                    toastError(result.errorMessage)
-                    return false
-                }
-                dispatchFinanceSubscriptionsMutated()
-                await refreshBundle()
-                return true
             } finally {
                 setActiveToggleSaving(false)
             }
         },
-        [user, currentWorkspaceId, refreshBundle]
+        [user, currentWorkspaceId, queryClient]
     )
 
     // A nota escrita na própria folha: grava só `notes`, como o Pausar grava só o ativo.
