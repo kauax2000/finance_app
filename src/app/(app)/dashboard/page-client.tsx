@@ -56,6 +56,7 @@ import {
 } from "@/lib/transaction-detail-sheet-mutations"
 import { toastError } from "@/lib/toast"
 import { dispatchFinanceTransactionsMutated } from "@/lib/workspace-data-events"
+import { useQueryClient } from "@tanstack/react-query"
 
 const DashboardExpenseCategories = dynamic(
     () =>
@@ -87,6 +88,7 @@ function previewFrom(e: PaymentEvent | UpcomingPaymentRow): DashboardPaymentPrev
 }
 
 export default function DashboardPageClient() {
+    const queryClient = useQueryClient()
     const { loading: authLoading } = useAuth()
     const {
         currentWorkspace,
@@ -181,9 +183,10 @@ export default function DashboardPageClient() {
                 payload,
                 resolveEditingTransaction: (editingId) =>
                     detailTransaction?.id === editingId ? detailTransaction : null,
+                // Otimista: a releitura das listas é a do fim da escrita (no lugar da ponte).
+                queryClient,
                 onAfterSuccess: async () => {
                     await d.refetch()
-                    dispatchFinanceTransactionsMutated()
                 },
             })
             setSaving(false)
@@ -254,14 +257,14 @@ export default function DashboardPageClient() {
         const ok = await deleteTransactionsByIds(
             supabase,
             [pendingDelete.id],
-            d.currentWorkspaceId
+            d.currentWorkspaceId,
+            { queryClient },
         )
         setDeleting(false)
         if (!ok) return
         setPendingDelete(null)
         await d.refetch()
-        dispatchFinanceTransactionsMutated()
-    }, [pendingDelete, d.refetch])
+    }, [pendingDelete, d.refetch, queryClient])
 
     if (workspaceError) {
         return (

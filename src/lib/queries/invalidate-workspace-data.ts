@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query"
+import type { QueryClient, QueryKey } from "@tanstack/react-query"
 import {
     billsListKeys,
     billsPageBundleKeys,
@@ -34,59 +34,38 @@ export async function invalidateWorkspaceData(
     workspaceId: string,
     options?: { domains?: WorkspaceDataDomain[] },
 ): Promise<void> {
-    const domains = options?.domains ?? ["all"]
+    await Promise.all(
+        chavesDosDominios(workspaceId, options?.domains ?? ["all"]).map((queryKey) =>
+            queryClient.invalidateQueries({ queryKey }),
+        ),
+    )
+}
+
+/**
+ * As chaves (prefixos) que `invalidateWorkspaceData` invalida para os domínios:
+ * a escrita otimista as usa para guardar, mostrar e reler as mesmas listas.
+ */
+export function chavesDosDominios(workspaceId: string, domains: WorkspaceDataDomain[]): QueryKey[] {
     const all = domains.includes("all")
 
-    const tasks: Promise<unknown>[] = []
+    const keys: QueryKey[] = []
 
     if (all || domains.includes("transactions")) {
         // a busca da paleta (⌘K) lê transações
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.transactionsSearch, workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.transactionsSummary, workspaceId],
-            }),
-        )
+        keys.push([queryRoot.transactionsSearch, workspaceId])
+        keys.push([queryRoot.transactionsSummary, workspaceId])
         // o histórico da frase rápida (categoria e forma do último lançamento)
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.fraseHistorico, workspaceId],
-            }),
-        )
+        keys.push([queryRoot.fraseHistorico, workspaceId])
         // a lista "A conferir" e a contagem do Painel
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.aConferir, workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: ["transactionsSummaryOnly", workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.transactions, "list", workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.transactionsWorkspaceAux, workspaceId],
-            }),
-        )
+        keys.push([queryRoot.aConferir, workspaceId])
+        keys.push(["transactionsSummaryOnly", workspaceId])
+        keys.push([queryRoot.transactions, "list", workspaceId])
+        keys.push([queryRoot.transactionsWorkspaceAux, workspaceId])
         // a página de Transações (lista e contagem a conferir); a carteira
         // não é o 2º elemento da chave, então vai o prefixo inteiro
-        tasks.push(queryClient.invalidateQueries({ queryKey: [queryRoot.transacoes] }))
+        keys.push([queryRoot.transacoes])
         // billingStats do bundle de assinaturas deriva de transactions
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.subscriptionsPageBundle, workspaceId],
-            }),
-        )
+        keys.push([queryRoot.subscriptionsPageBundle, workspaceId])
         // Estes também somam lançamentos: um lançamento novo deixava o detalhe da
         // categoria, as faturas e as contas a pagar com o total velho.
         for (const queryKey of [
@@ -98,128 +77,48 @@ export async function invalidateWorkspaceData(
             // o gasto do mês na seção Limites de Membros
             membersPageBundleKeys.bundle(workspaceId),
         ]) {
-            tasks.push(queryClient.invalidateQueries({ queryKey }))
+            keys.push(queryKey)
         }
     }
 
     if (all || domains.includes("categories")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: categoriesKeys.list(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.categoryDetailBundle, workspaceId],
-            }),
-        )
+        keys.push(categoriesKeys.list(workspaceId))
+        keys.push([queryRoot.categoryDetailBundle, workspaceId])
     }
     if (all || domains.includes("credit_cards")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: creditCardsKeys.list(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.creditCardsPageBundle, workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: statementTotalsKeys.list(workspaceId),
-            }),
-        )
+        keys.push(creditCardsKeys.list(workspaceId))
+        keys.push([queryRoot.creditCardsPageBundle, workspaceId])
+        keys.push(statementTotalsKeys.list(workspaceId))
         // Estes bundles embutem a lista de cartões (rename/delete ficava stale)
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: billsPageBundleKeys.bundle(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.subscriptionsPageBundle, workspaceId],
-            }),
-        )
+        keys.push(billsPageBundleKeys.bundle(workspaceId))
+        keys.push([queryRoot.subscriptionsPageBundle, workspaceId])
     }
     if (all || domains.includes("credit_card_expense_rows")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: creditCardExpenseRowsKeys.pack(workspaceId),
-            }),
-        )
+        keys.push(creditCardExpenseRowsKeys.pack(workspaceId))
     }
     if (all || domains.includes("subscriptions")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: subscriptionsKeys.list(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.subscriptionsPageBundle, workspaceId],
-            }),
-        )
+        keys.push(subscriptionsKeys.list(workspaceId))
+        keys.push([queryRoot.subscriptionsPageBundle, workspaceId])
     }
     if (all || domains.includes("installment_plans")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: installmentPlansKeys.list(workspaceId),
-            }),
-        )
+        keys.push(installmentPlansKeys.list(workspaceId))
         // creditCardsPageBundle carrega installmentPlans
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: [queryRoot.creditCardsPageBundle, workspaceId],
-            }),
-        )
+        keys.push([queryRoot.creditCardsPageBundle, workspaceId])
     }
     if (all || domains.includes("member_directory")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: memberDirectoryKeys.list(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: membersPageBundleKeys.bundle(workspaceId),
-            }),
-        )
+        keys.push(memberDirectoryKeys.list(workspaceId))
+        keys.push(membersPageBundleKeys.bundle(workspaceId))
     }
     if (all || domains.includes("wallets")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: walletsKeys.list(workspaceId),
-            }),
-        )
+        keys.push(walletsKeys.list(workspaceId))
     }
     if (all || domains.includes("bills")) {
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: billsListKeys.list(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: billsPageBundleKeys.bundle(workspaceId),
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: ["dashboardPendingBills", workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: ["billDetail", workspaceId],
-            }),
-        )
-        tasks.push(
-            queryClient.invalidateQueries({
-                queryKey: ["previsaoContas", workspaceId],
-            }),
-        )
+        keys.push(billsListKeys.list(workspaceId))
+        keys.push(billsPageBundleKeys.bundle(workspaceId))
+        keys.push(["dashboardPendingBills", workspaceId])
+        keys.push(["billDetail", workspaceId])
+        keys.push(["previsaoContas", workspaceId])
     }
 
-    await Promise.all(tasks)
+    return keys
 }

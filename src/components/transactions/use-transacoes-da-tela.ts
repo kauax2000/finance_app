@@ -28,9 +28,9 @@ import {
     consumirParametroFrase,
     consumirParametroImportar,
 } from "@/lib/transactions-list-search-params"
-import { marcarTodosConferidos } from "@/lib/transactions/mutations"
 import { escreverFiltrosNaUrl, lerFiltrosDaUrl, type EstadoDaLista } from "@/lib/transactions/filtros"
 import { fetchTransacoesPagina } from "@/lib/queries/transacoes-filtradas"
+import { conferirNasListas } from "@/lib/transactions/otimista"
 import { invalidateWorkspaceData } from "@/lib/queries/invalidate-workspace-data"
 import { transacoesKeys } from "@/lib/queries/keys"
 import { useCategoriesQuery } from "@/lib/queries/use-categories"
@@ -383,14 +383,16 @@ export function useTransacoesDaTela() {
                     payload,
                     resolveEditingTransaction: (id) =>
                         transactions.find((t) => t.id === id) ?? (detalheAoVivo?.id === id ? detalheAoVivo : null),
-                    onAfterSuccess: invalidar,
+                    // Otimista: a releitura do fim da escrita é a única.
+                    queryClient,
+                    onAfterSuccess: async () => {},
                 })
             } finally {
                 // Se a persistência lançar, o botão não fica preso em "salvando".
                 setSalvando(false)
             }
         },
-        [user, currentWorkspaceId, transactions, detalheAoVivo, invalidar],
+        [user, currentWorkspaceId, transactions, detalheAoVivo, queryClient],
     )
     const atualizarParcelada = useCallback(
         async (planId: string, payload: InstallmentPlanUpdatePayload): Promise<boolean> => {
@@ -405,12 +407,11 @@ export function useTransacoesDaTela() {
         [currentWorkspaceId, invalidar],
     )
 
-    /** O Confirmar todos do aviso: todos os "a conferir" da carteira; o erro sobe ao aviso. */
+    /** O Confirmar todos do aviso: todos os "a conferir" da carteira, otimista (o aviso some já; o erro volta e vira toast). */
     const confirmarTodosAConferir = useCallback(async () => {
         if (!currentWorkspaceId) return
-        await marcarTodosConferidos(currentWorkspaceId)
-        await invalidar()
-    }, [currentWorkspaceId, invalidar])
+        await conferirNasListas({ queryClient, workspaceId: currentWorkspaceId, ids: "todos" })
+    }, [currentWorkspaceId, queryClient])
 
     // --- Excluir: abre a confirmação; confirmar exclui, volta a página vazia e recarrega.
     const [pendente, setPendente] = useState<{ ids: string[]; linhas: Transaction[] } | null>(null)
@@ -435,19 +436,19 @@ export function useTransacoesDaTela() {
                 id,
                 installment_plan_id: pendente.linhas.find((t) => t.id === id)?.installment_plan_id ?? null,
             }))
-            const ok = await deleteTransactionsByIds(supabase, pendente.ids, currentWorkspaceId, { rows })
+            // Otimista: as linhas somem já e a releitura do fim da escrita é a única.
+            const ok = await deleteTransactionsByIds(supabase, pendente.ids, currentWorkspaceId, { rows, queryClient })
             if (!ok) return false
             setPendente(null)
             if (detalheEstado.t && pendente.ids.includes(detalheEstado.t.id)) fecharDetalhe()
             const reais = transactions.filter((t) => !isProjectedTransactionRow(t)).length
             const pagina = paginaDepoisDeExcluir(estadoRef.current.page, pendente.ids.length, reais)
             if (pagina !== estadoRef.current.page) setEstado({ page: pagina })
-            await invalidar()
             return true
         } finally {
             setExcluindo(false)
         }
-    }, [pendente, currentWorkspaceId, detalheEstado.t, fecharDetalhe, transactions, setEstado, invalidar])
+    }, [pendente, currentWorkspaceId, detalheEstado.t, fecharDetalhe, transactions, setEstado, queryClient])
     const cancelarExclusao = useCallback(() => {
         if (!excluindo) setPendente(null)
     }, [excluindo])

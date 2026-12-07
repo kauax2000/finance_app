@@ -28,8 +28,9 @@ import {
 import { Form, FormCancel, FormControl, FormField, FormSubmit } from "@/components/ui/form"
 import { numberBR } from "@/lib/formatters"
 import type { Category } from "@/lib/supabase"
-import { toastError, toastSuccess } from "@/lib/toast"
-import { categorizarEmLote } from "@/lib/transactions/mutations"
+import { toastSuccess } from "@/lib/toast"
+import { categorizarNasListas } from "@/lib/transactions/otimista"
+import { useQueryClient } from "@tanstack/react-query"
 
 const SEM_CATEGORIA = "__sem__"
 
@@ -48,6 +49,7 @@ export type CategorizarEmLoteDialogProps = {
 export function CategorizarEmLoteDialog({ ids, workspaceId, tipo, categorias, onDone }: CategorizarEmLoteDialogProps) {
     const [escolha, setEscolha] = useState("")
     const [gravando, setGravando] = useState(false)
+    const queryClient = useQueryClient()
     const aberto = ids != null
     // Fechou: a próxima abertura começa vazia.
     if (!aberto && escolha) setEscolha("")
@@ -58,14 +60,15 @@ export function CategorizarEmLoteDialog({ ids, workspaceId, tipo, categorias, on
     async function gravar() {
         if (!ids || !escolha || !workspaceId) return
         setGravando(true)
-        try {
-            await categorizarEmLote(ids, escolha === SEM_CATEGORIA ? null : escolha, workspaceId)
-        } catch (e) {
-            toastError(e instanceof Error ? e.message : "Não foi possível categorizar os lançamentos.")
-            return
-        } finally {
-            setGravando(false)
-        }
+        // Otimista: a categoria muda na lista já; no erro volta e vira toast.
+        const ok = await categorizarNasListas({
+            queryClient,
+            workspaceId,
+            ids,
+            categoria: escolha === SEM_CATEGORIA ? null : ((escolhida as Category | undefined) ?? null),
+        })
+        setGravando(false)
+        if (!ok) return
         const rotulo = `${numberBR(n)} ${n === 1 ? "lançamento" : "lançamentos"}`
         toastSuccess(escolhida ? `${rotulo} em ${escolhida.name}` : `${rotulo} sem categoria`)
         onDone(true)

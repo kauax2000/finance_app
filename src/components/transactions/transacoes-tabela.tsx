@@ -77,9 +77,10 @@ import { paymentMethodLabel } from "@/lib/payment-methods"
 import { PAGE_SIZE } from "@/lib/queries/fetch-transactions-list-page"
 import type { MemberDirectoryRow } from "@/lib/queries/use-member-directory"
 import type { Transaction } from "@/lib/supabase"
-import { toastError, toastSuccess } from "@/lib/toast"
+import { toastSuccess } from "@/lib/toast"
 import { formatDayHeadingPtBr, formatTransactionDayPtBr, groupByLocalDay } from "@/lib/transaction-date"
-import { marcarConferidos } from "@/lib/transactions/mutations"
+import { conferirNasListas } from "@/lib/transactions/otimista"
+import { useQueryClient } from "@tanstack/react-query"
 import { cn, getInitials } from "@/lib/utils"
 
 /**
@@ -450,6 +451,7 @@ export function TransacoesTabela({
     const { papel, currentWorkspaceId } = useWorkspace()
     const convidado = papel === "guest"
     const { estado, setEstado, pagina } = tela
+    const queryClient = useQueryClient()
     // O "Editar filtros" do vazio abre o mesmo filtro que o cabeçalho do telefone publicou.
     const filtroPublicado = usePageChromeFilterFor(usePathname())
     const transacoes = pagina.transactions
@@ -492,15 +494,10 @@ export function TransacoesTabela({
 
     async function conferir(ids: string[], aviso: string) {
         if (!currentWorkspaceId) return false
-        try {
-            await marcarConferidos(ids, currentWorkspaceId)
-        } catch (e) {
-            toastError(e instanceof Error ? e.message : "Não foi possível confirmar os lançamentos.")
-            return false
-        }
-        toastSuccess(aviso)
-        await tela.invalidar()
-        return true
+        // Otimista: as linhas saem do "a conferir" já; a releitura do fim da escrita é a única.
+        const ok = await conferirNasListas({ queryClient, workspaceId: currentWorkspaceId, ids })
+        if (ok) toastSuccess(aviso)
+        return ok
     }
     const conferirLote = (linhas: Transaction[]) => {
         const ids = linhas.filter((t) => t.needs_review).map((t) => t.id)
@@ -746,10 +743,8 @@ export function TransacoesTabela({
                 categorias={tela.categories}
                 onDone={(gravou) => {
                     setCategorizar(null)
-                    if (gravou) {
-                        setMarcadas(new Set())
-                        void tela.invalidar()
-                    }
+                    // A releitura é a da escrita otimista do diálogo.
+                    if (gravou) setMarcadas(new Set())
                 }}
             />
         </HoverCardGroup>

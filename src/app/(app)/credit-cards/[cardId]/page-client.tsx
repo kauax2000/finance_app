@@ -109,6 +109,7 @@ import { creditCardsPageBundleKeys, transactionsWorkspaceAuxKeys } from "@/lib/q
 import { localYmdFromDate } from "@/lib/transaction-date"
 
 export default function CreditCardDetailPageClient() {
+    const queryClient = useQueryClient()
     const router = useRouter()
     const rawParams = useParams()
     const pathname = usePathname()
@@ -396,6 +397,7 @@ export default function CreditCardDetailPageClient() {
                 payload,
                 resolveEditingTransaction: (id) =>
                     detailTransaction?.id === id ? detailTransaction : null,
+                queryClient,
                 onAfterSuccess: async () => {
                     await load()
                 },
@@ -410,6 +412,7 @@ export default function CreditCardDetailPageClient() {
             detailTransaction,
             load,
             refreshDetailTransaction,
+            queryClient,
         ]
     )
 
@@ -449,13 +452,14 @@ export default function CreditCardDetailPageClient() {
                             pendingTransactionDelete.installment_plan_id,
                     },
                 ],
+                queryClient,
             }
         )
         setDeletingTransaction(false)
         if (!ok) return
         setPendingTransactionDelete(null)
         await load()
-    }, [pendingTransactionDelete, load])
+    }, [pendingTransactionDelete, load, queryClient])
 
     useEffect(() => {
         if (authLoading || workspaceLoading) return
@@ -601,7 +605,6 @@ export default function CreditCardDetailPageClient() {
         [card, ccAnalyticsRows, installmentPlans, invoicePayments, statementTotalsQuery.data, todayAnchor]
     )
 
-    const queryClient = useQueryClient()
     // O "Marcar como paga" de Contas a pagar: offline o fluxo devolve o erro, que vira aviso, e nada muda na tela.
     const marcarFaturaPaga = useCallback(
         async (virtual: VirtualCreditCardBill) => {

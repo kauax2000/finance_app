@@ -23,6 +23,7 @@ import { supabase, type SubscriptionKind } from "@/lib/supabase"
 import { useCategoriesQuery } from "@/lib/queries/use-categories"
 import { useCreditCardsQuery } from "@/lib/queries/use-credit-cards"
 import { persistTransactionSave } from "@/lib/transaction-detail-sheet-mutations"
+import { useQueryClient } from "@tanstack/react-query"
 import { toastError, toastSuccess } from "@/lib/toast"
 import {
     dispatchFinanceTransactionsMutated,
@@ -99,6 +100,7 @@ export function GlobalShellDialogsProvider({
     const txCategories = categoriesQuery.data ?? []
     const txCreditCards = creditCardsQuery.data ?? []
 
+    const queryClient = useQueryClient()
     const afterTxMutation = React.useCallback(async () => {
         dispatchFinanceTransactionsMutated()
     }, [])
@@ -138,13 +140,15 @@ export function GlobalShellDialogsProvider({
                 workspaceId: currentWorkspaceId,
                 payload,
                 resolveEditingTransaction: () => null,
-                onAfterSuccess: afterTxMutation,
+                // Otimista: a releitura é a do fim da escrita, no lugar da ponte.
+                queryClient,
+                onAfterSuccess: async () => {},
             })
             setTxSaving(false)
             if (ok) setTxOpen(false)
             return ok
         },
-        [user, currentWorkspaceId, afterTxMutation]
+        [user, currentWorkspaceId, queryClient]
     )
 
     const handleTxSaveInstallmentPlan = React.useCallback(

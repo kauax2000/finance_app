@@ -891,8 +891,9 @@ export function useTransactionsListController(
                     editingTransaction?.id === editingId
                         ? editingTransaction
                         : (transactions.find((t) => t.id === editingId) ?? null),
+                // Otimista: a releitura é a do fim da escrita.
+                queryClient,
                 onAfterSuccess: async () => {
-                    await refreshAll()
                     emitWorkspaceDataChanged()
                 },
             })
@@ -975,6 +976,7 @@ export function useTransactionsListController(
 
             const ok = await deleteTransactionsByIds(supabase, ids, currentWorkspaceId, {
                 rows,
+                queryClient,
             })
             if (!ok) return
 
@@ -986,7 +988,6 @@ export function useTransactionsListController(
             if (deletedCount >= transactions.length && page > 0) {
                 setPage(page - 1)
             }
-            await refreshAll()
             emitWorkspaceDataChanged()
         } finally {
             setDeleting(false)

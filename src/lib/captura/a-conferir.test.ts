@@ -128,7 +128,8 @@ describe("telas de a conferir", () => {
     it("Confirmar todos tira a marca da carteira inteira, num update só", () => {
         const f = fonte("src/lib/transactions/mutations.ts")
         expect(f).toMatch(/marcarTodosConferidos[\s\S]*?\.update\(\{ needs_review: false \}\)\s*\.eq\("workspace_id", workspaceId\)\s*\.eq\("needs_review", true\)/)
-        expect(fonte("src/components/transactions/use-transacoes-da-tela.ts")).toContain("marcarTodosConferidos(currentWorkspaceId)")
+        expect(fonte("src/components/transactions/use-transacoes-da-tela.ts")).toContain('conferirNasListas({ queryClient, workspaceId: currentWorkspaceId, ids: "todos" })')
+        expect(fonte("src/lib/transactions/otimista.ts")).toContain("marcarTodosConferidos(workspaceId)")
     })
 
     it("o domínio de transações invalida a lista e a contagem", () => {
