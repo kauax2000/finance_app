@@ -1,5 +1,6 @@
 "use client"
 
+import { escreverLeitura } from "@/lib/notifications-otimista"
 import Link from "next/link"
 import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react"
@@ -225,12 +226,17 @@ export function NotificationsPanel({ isActive }: NotificationsPanelProps) {
         if (!userId || !currentWorkspaceId) return
         const unread = !n.read_at
         adjustUnreadCount(unread ? -1 : 1)
-        const readAt = unread ? new Date().toISOString() : null
-        setNotifications((cur) => cur?.map((x) => (x.id === n.id ? { ...x, read_at: readAt } : x)) ?? cur)
-        void escrever(
-            () => (unread ? markRead : markUnread)(userId, currentWorkspaceId, n.id),
-            unread ? "Não foi possível marcar como lida." : "Não foi possível marcar como não lida."
-        )
+        // Otimista: a linha muda já e, no erro, volta (com um toast só); o sino se refaz no fim.
+        void escrever(async () => {
+            await escreverLeitura({
+                setLista: setNotifications,
+                ids: [n.id],
+                readAt: unread ? new Date().toISOString() : null,
+                gravar: () => (unread ? markRead : markUnread)(userId, currentWorkspaceId, n.id),
+                falha: unread ? "Não foi possível marcar como lida." : "Não foi possível marcar como não lida.",
+                avisar: toastDepoisDeFechar,
+            })
+        }, "Não foi possível marcar como lida.")
     }
 
     // Excluir é um clique só (no cursor, sem menu), então tem 8s para desfazer: a
@@ -269,12 +275,16 @@ export function NotificationsPanel({ isActive }: NotificationsPanelProps) {
     const onMarkAllRead = () => {
         if (!userId || !currentWorkspaceId) return
         setUnreadCount(0)
-        const agora = new Date().toISOString()
-        setNotifications((cur) => cur?.map((x) => (x.read_at ? x : { ...x, read_at: agora })) ?? cur)
-        void escrever(
-            () => markAllRead(userId, currentWorkspaceId),
-            "Não foi possível marcar todas como lidas."
-        )
+        void escrever(async () => {
+            await escreverLeitura({
+                setLista: setNotifications,
+                ids: "nao-lidas",
+                readAt: new Date().toISOString(),
+                gravar: () => markAllRead(userId, currentWorkspaceId),
+                falha: "Não foi possível marcar todas como lidas.",
+                avisar: toastDepoisDeFechar,
+            })
+        }, "Não foi possível marcar todas como lidas.")
     }
 
     const { confirm: confirmAction, dialog: confirmDialog } = useConfirmDialog()
