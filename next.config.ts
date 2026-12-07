@@ -21,7 +21,31 @@ const withSerwist = withSerwistInit({
     globPublicPatterns: ["icons/**/*", "logo.svg"],
 });
 
+// O otimizador do `next/image` só serve a foto pública do Supabase Storage. A
+// URL assinada de anexo privado mora em `/object/sign/` e leva `?token=`: o
+// caminho e o `search: ""` a deixam fora, para ela nunca ir ao cache dele.
+const supabaseUrl = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL.trim()) : null
+  } catch {
+    return null
+  }
+})()
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: supabaseUrl
+      ? [
+          {
+            protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",
+            hostname: supabaseUrl.hostname,
+            port: supabaseUrl.port,
+            pathname: "/storage/v1/object/public/**",
+            search: "",
+          },
+        ]
+      : [],
+  },
   // O servidor de desenvolvimento bloqueia recursos internos pedidos de outra
   // origem, e `127.0.0.1` conta como outra origem que não `localhost`. O
   // Playwright usa `127.0.0.1` como base, então o pacote do cliente não descia

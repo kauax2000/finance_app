@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/components/providers"
+import { FotoDePerfil } from "@/components/account/foto-de-perfil"
 import { ChangePasswordDialog, DeleteAccountDialog } from "@/components/security"
 import {
   Dialog,
@@ -241,8 +242,9 @@ export function EditProfileDialog({ open, onOpenChange }: EditProfileDialogProps
                 {/* Cru de propósito: 80px está acima do `xl` do `Avatar` (56), e este
                     é o retrato do formulário — ele mostra o preview do arquivo
                     escolhido antes de existir usuário nenhum para o componente. */}
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted ring-4 ring-background">
+                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted ring-4 ring-background">
                     {avatarPreview ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- prévia local do arquivo escolhido (`blob:`), fora do otimizador
                         <img
                             src={avatarPreview}
                             alt="Preview"
@@ -250,12 +252,7 @@ export function EditProfileDialog({ open, onOpenChange }: EditProfileDialogProps
                             decoding="async"
                         />
                     ) : currentAvatarUrl && !removeCurrentPhoto ? (
-                        <img
-                            src={currentAvatarUrl}
-                            alt={userName}
-                            className="aspect-square size-full object-cover"
-                            decoding="async"
-                        />
+                        <FotoDePerfil src={currentAvatarUrl} alt={userName} sizes="80px" />
                     ) : !profileReady ? (
                         <div className="size-full animate-pulse bg-muted" aria-hidden />
                     ) : (

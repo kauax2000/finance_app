@@ -60,6 +60,7 @@ export function VisualizadorDeAnexo({
                     ) : pdf ? (
                         <iframe src={prontas.ver} title={descricaoDoAnexo(mostrado!)} className="h-[70dvh] w-full rounded-row-lg" />
                     ) : (
+                        // eslint-disable-next-line @next/next/no-img-element -- URL assinada de anexo privado: não pode ir para o cache do otimizador
                         <img src={prontas.ver} alt={descricaoDoAnexo(mostrado!)} className="w-full rounded-row-lg object-contain" />
                     )}
                 </DialogBody>

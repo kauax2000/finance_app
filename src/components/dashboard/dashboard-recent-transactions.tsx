@@ -28,6 +28,7 @@ import { formatTransactionDayPtBr } from "@/lib/transaction-date"
 import { cn, getInitials } from "@/lib/utils"
 import { identityToneFor } from "@/lib/avatar"
 import { ROUTES } from "@/config/navigation"
+import { FotoDePerfil } from "@/components/account/foto-de-perfil"
 import { labelYearMonthPt } from "@/lib/budget-month"
 import { signedCurrencyBRL } from "@/lib/formatters"
 import { MoneyDisplay } from "@/components/ui/money-display"
@@ -254,13 +255,7 @@ export function DashboardRecentTransactions({
                                                         )}
                                                     >
                                                         {avatarUrl ? (
-                                                            <img
-                                                                src={avatarUrl}
-                                                                alt={author}
-                                                                className="size-full object-cover"
-                                                                loading="lazy"
-                                                                decoding="async"
-                                                            />
+                                                            <FotoDePerfil src={avatarUrl} alt={author} sizes="16px" lazy />
                                                         ) : (
                                                             <div
                                                                 className={cn(
